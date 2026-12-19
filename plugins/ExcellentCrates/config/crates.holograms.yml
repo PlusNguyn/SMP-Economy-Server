@@ -1,0 +1,4 @@
+# The identifier of the hologram provider to use. This should match the ID of a registered provider.
+provider_id: packetevents
+# The interval in ticks at which the hologram display should be updated. A lower value means more frequent updates.
+update_interval: 60

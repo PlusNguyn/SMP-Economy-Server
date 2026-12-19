@@ -1,0 +1,21 @@
+enable: false
+slot: 20
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: BAT_SPAWN_EGG
+  displayname: '&a&l🥚 Trứng sinh vật Danh mục'
+  name: '&8&lTrứng sinh vật'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem các loại trứng sinh vật.'
+    - ' &a| &7- &fTìm vật phẩm tạo sinh vật.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

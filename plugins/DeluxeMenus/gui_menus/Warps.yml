@@ -1,0 +1,68 @@
+menu_title: '&8Menu dịch chuyển'
+size: 36
+open_command:
+- warplist
+- warps
+- warp
+- essentials:warps
+- essentials:warplist
+- essentials:warplists
+- essentials:warpslist
+- essentials:warpslists
+- essentials:warp
+- ewarps
+- ewarp
+- essentials:ewarp
+- essentials:ewarps
+items:
+  'BG':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-35
+  'CLOSE':
+    material: BARRIER
+    display_name: '&a&l❌ &aĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slot: 31
+  'BACK':
+    material: ARROW
+    display_name: '&a&l⤊ &aQuay lại'
+    click_commands:
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+    - "[player] menu"
+    slot: 27
+    
+    
+  'SERVER':
+    material: GOLDEN_PICKAXE
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&aĐịa điểm máy chủ'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &a| &7Nhấp để xem tất cả'
+    - ' &a| &7địa điểm của máy chủ.'
+    - ''
+    - '&a&l| &aNHẤP ĐỂ XEM'
+    click_commands:
+    - '[player] Warp-Server'
+    - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    slot: 12
+  'RTP':
+    material: GRASS_BLOCK
+    display_name: '&aDịch chuyển ngẫu nhiên'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &a| &7Nhấp để xem tất cả'
+    - ' &a| &7Dịch chuyển ngẫu nhiên.'
+    - ''
+    - '&a&l| &aNHẤP ĐỂ XEM'
+    click_commands:
+    - '[player] Warp-RTP'
+    - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    slot: 14

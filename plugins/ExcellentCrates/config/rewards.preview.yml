@@ -1,0 +1,8 @@
+# Sets the time-to-live (TTL) for the preview cache in minutes.
+cache-ttl: 30
+# Sets the default color for rewards in the preview.
+default-reward-color:
+  red: 255
+  green: 255
+  blue: 255
+  alpha: 255

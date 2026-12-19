@@ -1,0 +1,101 @@
+base:
+  permission_required: false
+display:
+  name: '&f<b>HÒM WILD</b>'
+  lore: []
+item:
+  item:
+    Data:
+      Value: '{count:1,id:"minecraft:chest"}'
+      DataVersion: 5023
+    Provider: vanilla
+  item_stackable: true
+  use_display: true
+opening:
+  enabled: true
+  opening_commands: []
+hologram:
+  enabled: true
+  text:
+  - '%crate_name%'
+  - ''
+  - '%crate_description%'
+  - ''
+  - '<white>Nhấp trái</white><gray> để xem phần thưởng trong hòm</gray>'
+  - '<white>Nhấp phải</white><gray> để mở hòm</gray>'
+  offset:
+    x: 0.0
+    y: 0.7
+    z: 0.0
+cooldowns:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+animation:
+  enabled: true
+  profile: simple_roll:default
+effect:
+  enabled: false
+  profile: helix:default
+key_requirements:
+  enabled: true
+  keys:
+    wild:
+      amount: 1
+preview:
+  enabled: true
+  config: inventory:default
+rewards:
+  required_rewards: 1
+  reward_list:
+    ccb417ee-9923-41e0-b3bf-0b6e7a49061c:
+      reward_id: netherite_ingot
+    f813f5a1-8222-4484-8afb-1a76abc4bbb8:
+      reward_id: ominous_bottle
+    b6733860-0939-48ac-9b38-d44a470d7bec:
+      reward_id: emerald_block
+    ca4c5346-a858-400a-8cdb-1c724c54ef7e:
+      reward_id: cow_spawn_egg
+    55411247-278f-4b06-bc55-c783a2c4d52f:
+      reward_id: shulker_box
+    f5793c70-76ba-4db1-b172-a413d8bd7e67:
+      reward_id: totem_of_undying
+    5136df27-ef73-4b31-baaf-4eeadbc39b5a:
+      reward_id: chicken_spawn_egg
+    5c3abd79-bd57-4f5c-9eb9-18ddff7bdfef:
+      reward_id: diamond_block
+    a739c3a8-5c45-420b-b25b-f6125c16274f:
+      reward_id: netherite_nautilus_armor
+    eb67836b-1e09-44d3-a6ec-119d254d5c8e:
+      reward_id: golden_carrot
+    26e1357f-402f-48db-b4a2-e1b1887e871c:
+      reward_id: pig_spawn_egg
+    703c4a9c-aa96-4802-a800-343803a286d4:
+      reward_id: lapis_block
+    b63f9cad-91d6-469f-b1dd-76441268e3b9:
+      reward_id: armadillo__c2ed203b
+    3e1f0d13-6211-44bd-8e03-bd8783623a8c:
+      reward_id: gold_block
+    f3d07170-1e6b-4755-b409-56c5e5475737:
+      reward_id: enchanted_golden_apple
+    d49ed8ed-7d4f-46dd-87b5-252491815d5f:
+      reward_id: redstone_block
+    d60a2897-2b7d-41cf-a3a4-5dbc7dd65b58:
+      reward_id: sheep_spawn_egg
+    b291f78f-6347-41f2-a89a-43aef55e5c4a:
+      reward_id: bundle
+    4c7fff18-193a-45ab-944d-630703551afb:
+      reward_id: coal_block
+    363b55fb-8a06-4445-a339-b3bca4121708:
+      reward_id: netherite_horse_armor
+selective_rewards:
+  enabled: false
+blocks:
+  positions:
+    minecraft:spawn:
+    - -13.0,122.0,9.0,0.0,0.0

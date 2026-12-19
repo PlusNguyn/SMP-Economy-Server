@@ -1,0 +1,5 @@
+cooldown:
+  # Whether the cooldown is enabled for interactions.
+  enabled: true
+  # The duration of the cooldown (in seconds) for interactions.
+  duration: 3

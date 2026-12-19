@@ -1,0 +1,572 @@
+# Use a YAML editor like NotepadPlusPlus to edit this file.  
+# After editing, back up your changes before reloading the server in case you made a syntax error.  
+# Use dollar signs ($) for formatting codes, which are documented here: http://minecraft.gamepedia.com/Formatting_codes
+
+Messages:
+  RespectingClaims:
+    Text: Đã bật tuân thủ bảo vệ vùng.
+  IgnoringClaims:
+    Text: Đã bật bỏ qua bảo vệ vùng.
+  SuccessfulAbandon:
+    Text: Đã bỏ bảo vệ các vùng. Bạn hiện có {0} khối bảo vệ còn trống.
+    Notes: '0: remaining blocks'
+  RestoreNatureActivate:
+    Text: Sẵn sàng khôi phục tự nhiên! Nhấp phải để thực hiện, dùng /BasicClaims để
+      dừng.
+  RestoreNatureAggressiveActivate:
+    Text: Đã bật khôi phục mạnh. KHÔNG dùng bên dưới công trình muốn giữ! Nhấp phải
+      để khôi phục, dùng /BasicClaims để dừng.
+  FillModeActive:
+    Text: Đã bật chế độ lấp với bán kính {0}. Nhấp phải vào khu vực cần lấp.
+    Notes: '0: fill radius'
+  TransferClaimPermission:
+    Text: Lệnh này yêu cầu quyền quản lý vùng của quản trị viên.
+  TransferClaimMissing:
+    Text: Không có vùng bảo vệ tại đây. Hãy đứng trong vùng quản trị muốn chuyển.
+  TransferClaimAdminOnly:
+    Text: Chỉ vùng quản trị mới có thể chuyển cho người chơi.
+  PlayerNotFound2:
+    Text: Không có người chơi tên này đăng nhập gần đây.
+  TransferTopLevel:
+    Text: Chỉ có thể chuyển vùng chính, không chuyển vùng con. Hãy đứng ngoài vùng
+      con và thử lại.
+  TransferSuccess:
+    Text: Đã chuyển quyền sở hữu vùng.
+  TrustListNoClaim:
+    Text: Hãy đứng trong vùng bạn muốn kiểm tra.
+  ClearPermsOwnerOnly:
+    Text: Chỉ chủ vùng mới có thể xóa toàn bộ quyền.
+  UntrustIndividualAllClaims:
+    Text: Đã thu hồi quyền của {0} trên TẤT CẢ vùng của bạn. Muốn chỉnh riêng một
+      vùng, hãy đứng trong vùng đó.
+    Notes: '0: untrusted player'
+  UntrustEveryoneAllClaims:
+    Text: Đã xóa quyền trên TẤT CẢ vùng của bạn. Muốn chỉnh riêng một vùng, hãy đứng
+      trong vùng đó.
+  NoPermissionTrust:
+    Text: Bạn chưa được {0} cho phép quản lý quyền tại đây.
+    Notes: '0: claim owner''s name'
+  ClearPermissionsOneClaim:
+    Text: Đã xóa quyền trong vùng này. Muốn chỉnh TẤT CẢ vùng, hãy đứng ngoài các
+      vùng của bạn.
+  UntrustIndividualSingleClaim:
+    Text: Đã thu hồi quyền của {0} trong vùng này. Muốn chỉnh TẤT CẢ vùng, hãy đứng
+      ngoài các vùng của bạn.
+    Notes: '0: untrusted player'
+  OnlySellBlocks:
+    Text: Chỉ có thể bán khối bảo vệ, không thể mua.
+  BlockPurchaseCost:
+    Text: Mỗi khối bảo vệ có giá {0}. Số dư của bạn là {1}.
+    Notes: '0: cost of one block; 1: player''s account balance'
+  ClaimBlockLimit:
+    Text: Bạn đã đạt giới hạn khối bảo vệ, không thể mua thêm.
+  InsufficientFunds:
+    Text: Bạn không đủ tiền. Cần {0} nhưng bạn chỉ có {1}.
+    Notes: '0: total cost; 1: player''s account balance'
+  MaxBonusReached:
+    Text: Không thể mua thêm {0} khối bảo vệ. Máy chủ giới hạn {1} khối bảo vệ cộng
+      thêm.
+    Notes: '0: block count; 1: bonus claims limit'
+  PurchaseConfirmation:
+    Text: Đã trừ {0} trong tài khoản. Bạn hiện còn {1} khối bảo vệ để sử dụng.
+    Notes: '0: total cost; 1: remaining blocks'
+  OnlyPurchaseBlocks:
+    Text: Chỉ có thể mua khối bảo vệ, không thể bán.
+  BlockSaleValue:
+    Text: Mỗi khối bảo vệ bán được {0}. Bạn có thể bán {1} khối.
+    Notes: '0: block value; 1: available blocks'
+  NotEnoughBlocksForSale:
+    Text: Bạn không có đủ khối bảo vệ để bán.
+  BlockSaleConfirmation:
+    Text: Đã cộng {0} vào tài khoản. Bạn hiện còn {1} khối bảo vệ để sử dụng.
+    Notes: '0: amount deposited; 1: remaining blocks'
+  AdminClaimsMode:
+    Text: Đã bật chế độ vùng quản trị. Vùng tạo mới không tốn khối và các quản trị
+      viên khác có thể chỉnh sửa.
+  BasicClaimsMode:
+    Text: Đã trở về chế độ tạo vùng cơ bản.
+  SubdivisionMode:
+    Text: Chế độ vùng con. Dùng xẻng để tạo vùng con trong vùng đã có. Dùng /basicclaims
+      để thoát.
+  SubdivisionVideo2:
+    Text: 'Nhấp để xem hướng dẫn vùng con: {0}'
+    Notes: 0:video URL
+  DeleteClaimMissing:
+    Text: Không có vùng bảo vệ tại đây.
+  DeletionSubdivisionWarning:
+    Text: Vùng này chứa các vùng con. Nếu chắc chắn muốn xóa, dùng lại /DeleteClaim.
+  DeleteSuccess:
+    Text: Đã xóa vùng bảo vệ.
+  CantDeleteAdminClaim:
+    Text: Bạn không có quyền xóa vùng quản trị.
+  DeleteAllSuccess:
+    Text: Đã xóa toàn bộ vùng của {0}.
+    Notes: '0: owner''s name'
+  NoDeletePermission:
+    Text: Bạn không có quyền xóa vùng bảo vệ.
+  AllAdminDeleted:
+    Text: Đã xóa toàn bộ vùng quản trị.
+  AdjustBlocksSuccess:
+    Text: 'Đã điều chỉnh {1} khối bảo vệ cộng thêm cho {0}. Tổng mới: {2}.'
+    Notes: '0: player; 1: adjustment; 2: new total'
+  NotTrappedHere:
+    Text: Bạn có thể xây dựng tại đây, hãy tự tìm đường ra.
+  RescuePending:
+    Text: Đứng yên trong 10 giây để được dịch chuyển ra ngoài. Vui lòng chờ.
+  NonSiegeWorld:
+    Text: Bao vây đã bị tắt tại đây.
+  AlreadySieging:
+    Text: Bạn đang tham gia một cuộc bao vây.
+  NotSiegableThere:
+    Text: '{0} không được bảo vệ tại đó.'
+    Notes: '0: defending player'
+  SiegeTooFarAway:
+    Text: Bạn ở quá xa để bao vây.
+  NoSiegeYourself:
+    Text: Bạn không thể tự bao vây chính mình.
+  NoSiegeDefenseless:
+    Text: Người chơi đó đang được bảo vệ. Hãy chọn mục tiêu khác.
+  AlreadyUnderSiegePlayer:
+    Text: '{0} đang bị bao vây. Bạn có thể tham gia!'
+    Notes: '0: defending player'
+  AlreadyUnderSiegeArea:
+    Text: Khu vực đó đang bị bao vây. Bạn có thể tham gia!
+  NoSiegeAdminClaim:
+    Text: Bao vây đã bị tắt trong khu vực này.
+  SiegeOnCooldown:
+    Text: Bạn vẫn đang trong thời gian chờ bao vây người chơi hoặc vùng này. Hãy chọn
+      mục tiêu khác.
+  SiegeAlert:
+    Text: Bạn đang bị bao vây! Thoát ra lúc này sẽ chết. Hãy đánh bại {0}, chờ đối
+      phương bỏ cuộc hoặc tìm đường thoát.
+    Notes: '0: attacker name'
+  SiegeConfirmed:
+    Text: Cuộc bao vây bắt đầu! Thoát ra lúc này sẽ chết. Hãy đánh bại {0}, đuổi đối
+      phương đi hoặc chấp nhận thua và rời đi.
+    Notes: '0: defender name'
+  AbandonClaimMissing:
+    Text: Hãy đứng trong vùng muốn xóa, hoặc dùng /AbandonAllClaims.
+  NotYourClaim:
+    Text: Đây không phải vùng của bạn.
+  DeleteTopLevelClaim:
+    Text: Muốn xóa vùng con, hãy đứng trong đó. Hoặc dùng /AbandonTopLevelClaim để
+      xóa vùng chính và mọi vùng con.
+  AbandonSuccess:
+    Text: Đã bỏ bảo vệ vùng. Bạn hiện còn {0} khối bảo vệ để sử dụng.
+    Notes: '0: remaining claim blocks'
+  ConfirmAbandonAllClaims:
+    Text: Bạn có chắc muốn bỏ TẤT CẢ vùng không? Xác nhận bằng /AbandonAllClaims confirm
+  CantGrantThatPermission:
+    Text: Bạn không thể cấp quyền mà bản thân chưa có.
+  GrantPermissionNoClaim:
+    Text: Hãy đứng trong vùng muốn cấp quyền.
+  GrantPermissionConfirmation:
+    Text: Đã cấp cho {0} quyền {1} {2}.
+    Notes: '0: target player; 1: permission description; 2: scope (changed claims)'
+  ManageUniversalPermissionsInstruction:
+    Text: Muốn quản lý quyền của TẤT CẢ vùng, hãy đứng ngoài các vùng của bạn.
+  ManageOneClaimPermissionsInstruction:
+    Text: Muốn quản lý quyền của một vùng, hãy đứng trong vùng đó.
+  CollectivePublic:
+    Text: mọi người
+    Notes: as in 'granted the public permission to...'
+  BuildPermission:
+    Text: xây dựng
+  ContainersPermission:
+    Text: truy cập kho chứa và động vật
+  AccessPermission:
+    Text: dùng nút và cần gạt
+  PermissionsPermission:
+    Text: quản lý quyền
+  LocationCurrentClaim:
+    Text: trong vùng này
+  LocationAllClaims:
+    Text: trong tất cả vùng của bạn
+  PvPImmunityStart:
+    Text: Bạn được bảo vệ khỏi người chơi khác khi túi đồ còn trống.
+  SiegeNoDrop:
+    Text: Bạn không thể cho vật phẩm khi đang tham gia bao vây.
+  DonateItemsInstruction:
+    Text: Nhấp trái vào rương lần nữa để gửi vật phẩm đang cầm.
+  ChestFull:
+    Text: Rương này đã đầy.
+  DonationSuccess:
+    Text: Đã chuyển vật phẩm vào rương!
+  PlayerTooCloseForFire2:
+    Text: Bạn không thể châm lửa gần người chơi khác như vậy.
+  TooDeepToClaim:
+    Text: Rương này nằm quá sâu nên không thể bảo vệ tự động. Hãy chuyển lên vị trí
+      khác.
+  ChestClaimConfirmation:
+    Text: Rương này đã được bảo vệ.
+  AutomaticClaimNotification:
+    Text: Rương này và các khối xung quanh đã được bảo vệ khỏi phá hoại và trộm cắp.
+  AutomaticClaimOtherClaimTooClose:
+    Text: Không thể tạo vùng cho rương vì có vùng khác quá gần!
+  UnprotectedChestWarning:
+    Text: Rương này CHƯA được bảo vệ. Hãy dùng xẻng vàng để mở rộng vùng hiện có hoặc
+      tạo vùng mới.
+  ThatPlayerPvPImmune:
+    Text: Bạn không thể tấn công người chơi đang được bảo vệ.
+  CantFightWhileImmune:
+    Text: Bạn không thể tấn công người khác khi đang được bảo vệ khỏi PvP.
+  NoDamageClaimedEntity:
+    Text: Đó là tài sản của {0}.
+    Notes: '0: owner name'
+  ShovelBasicClaimMode:
+    Text: Xẻng đã trở về chế độ bảo vệ vùng cơ bản.
+  RemainingBlocks:
+    Text: Bạn có thể bảo vệ thêm tối đa {0} khối.
+    Notes: '0: remaining blocks'
+  CreativeBasicsVideo2:
+    Text: 'Nhấp để xem hướng dẫn bảo vệ đất: {0}'
+    Notes: '{0}: video URL'
+  SurvivalBasicsVideo2:
+    Text: 'Nhấp để xem hướng dẫn bảo vệ đất: {0}'
+    Notes: '{0}: video URL'
+  TrappedChatKeyword:
+    Text: trapped;stuck
+    Notes: When mentioned in chat, players get information about the /trapped command
+      (multiple words can be separated with semi-colons)
+  TrappedInstructions:
+    Text: Bạn bị kẹt trong vùng của người khác? Hãy thử lệnh /trapped.
+  PvPNoDrop:
+    Text: Bạn không thể thả vật phẩm khi đang PvP.
+  SiegeNoTeleport:
+    Text: Bạn không thể dịch chuyển ra khỏi vùng đang bị bao vây.
+  BesiegedNoTeleport:
+    Text: Bạn không thể dịch chuyển vào vùng đang bị bao vây.
+  SiegeNoContainers:
+    Text: Bạn không thể mở kho chứa khi đang tham gia bao vây.
+  PvPNoContainers:
+    Text: Bạn không thể mở kho chứa khi đang PvP.
+  PvPImmunityEnd:
+    Text: Bạn đã có thể chiến đấu với người chơi khác.
+  NoBedPermission:
+    Text: '{0} chưa cho phép bạn ngủ tại đây.'
+    Notes: '0: claim owner'
+  NoWildernessBuckets:
+    Text: Bạn chỉ có thể đổ xô trong vùng của mình hoặc dưới lòng đất.
+  NoLavaNearOtherPlayer:
+    Text: Bạn không thể đặt dung nham gần {0} như vậy.
+    Notes: '0: nearby player'
+  TooFarAway:
+    Text: Vị trí đó quá xa.
+  BlockNotClaimed:
+    Text: Chưa có ai bảo vệ khối này.
+  BlockClaimed:
+    Text: Khối này thuộc vùng của {0}.
+    Notes: '0: claim owner'
+  SiegeNoShovel:
+    Text: Bạn không thể dùng công cụ xẻng khi đang bao vây.
+  RestoreNaturePlayerInChunk:
+    Text: Không thể khôi phục. {0} đang ở trong chunk đó.
+    Notes: '0: nearby player'
+  NoCreateClaimPermission:
+    Text: Bạn không có quyền bảo vệ đất.
+  ResizeNeedMoreBlocks:
+    Text: Bạn không đủ khối bảo vệ cho kích thước này. Cần thêm {0} khối.
+    Notes: '0: how many needed'
+  NoCreativeUnClaim:
+    Text: Bạn không thể bỏ bảo vệ vùng này. Chỉ có thể mở rộng hoặc tạo thêm vùng.
+  ClaimResizeSuccess:
+    Text: Đã đổi kích thước vùng. Còn {0} khối bảo vệ để sử dụng.
+    Notes: '0: remaining blocks'
+  ResizeFailOverlap:
+    Text: Không thể đổi kích thước vì sẽ chồng lên vùng khác gần đó.
+  ResizeStart:
+    Text: Đang đổi kích thước vùng. Dùng xẻng chọn vị trí mới cho góc này.
+  ResizeFailOverlapSubdivision:
+    Text: Không thể tạo vùng con chồng lên vùng con khác. Dùng /abandonclaim để xóa,
+      hoặc dùng xẻng tại góc để đổi kích thước.
+  SubdivisionStart:
+    Text: Đã chọn một góc vùng con! Dùng xẻng chọn góc đối diện.
+  CreateSubdivisionOverlap:
+    Text: Khu vực đã chọn chồng lên vùng con khác.
+  SubdivisionSuccess:
+    Text: Đã tạo vùng con! Dùng /trust để chia sẻ với bạn bè.
+  CreateClaimFailOverlap:
+    Text: Không thể tạo vì chồng lên vùng khác của bạn. Dùng /abandonclaim để xóa,
+      hoặc dùng xẻng tại góc để đổi kích thước.
+  CreateClaimFailOverlapOtherPlayer:
+    Text: Không thể tạo vì chồng lên vùng của {0}.
+    Notes: '0: other claim owner'
+  ClaimsDisabledWorld:
+    Text: Bảo vệ đất bị tắt trong thế giới này.
+  ClaimStart:
+    Text: Đã chọn một góc! Dùng xẻng chọn góc đối diện để bảo vệ vùng chữ nhật. Cất
+      xẻng để hủy.
+  NewClaimTooNarrow:
+    Text: Vùng này quá nhỏ. Chiều rộng tối thiểu là {0} khối.
+    Notes: '0: minimum claim width'
+  CreateClaimInsufficientBlocks:
+    Text: Bạn không đủ khối bảo vệ cho toàn bộ khu vực. Cần thêm {0} khối.
+    Notes: '0: additional blocks needed'
+  AbandonClaimAdvertisement:
+    Text: Dùng /AbandonClaim để xóa vùng khác và lấy lại khối bảo vệ.
+  CreateClaimFailOverlapShort:
+    Text: Khu vực đã chọn chồng lên vùng đã có.
+  CreateClaimSuccess:
+    Text: Đã tạo vùng bảo vệ! Dùng /trust để chia sẻ với bạn bè.
+  SiegeWinDoorsOpen:
+    Text: Chúc mừng! Nút và cần gạt đã được mở khóa tạm thời.
+  RescueAbortedMoved:
+    Text: Bạn đã di chuyển! Đã hủy giải cứu.
+  SiegeDoorsLockedEjection:
+    Text: Hết thời gian lấy chiến lợi phẩm! Bạn đã bị đưa ra khỏi vùng.
+  NoModifyDuringSiege:
+    Text: Không thể chỉnh sửa vùng khi đang bị bao vây.
+  OnlyOwnersModifyClaims:
+    Text: Chỉ {0} mới có thể chỉnh sửa vùng này.
+    Notes: '0: owner name'
+  NoBuildUnderSiege:
+    Text: Vùng này đang bị {0} bao vây. Không ai có thể xây tại đây.
+    Notes: '0: attacker name'
+  NoBuildPvP:
+    Text: Bạn không thể xây trong vùng bảo vệ khi đang PvP.
+  NoBuildPermission:
+    Text: Bạn chưa được {0} cho phép xây tại đây.
+    Notes: '0: owner name'
+  NonSiegeMaterial:
+    Text: Vật liệu đó quá cứng để phá.
+  NoOwnerBuildUnderSiege:
+    Text: Bạn không thể chỉnh sửa khi đang bị bao vây.
+  NoAccessPermission:
+    Text: Bạn chưa được {0} cho phép sử dụng thứ này.
+    Notes: '0: owner name.  access permission controls buttons, levers, and beds'
+  NoContainersSiege:
+    Text: Vùng này đang bị {0} bao vây. Chưa thể mở kho chứa tại đây.
+    Notes: '0: attacker name'
+  NoContainersPermission:
+    Text: Bạn chưa được {0} cho phép sử dụng thứ này.
+    Notes: '0: owner''s name.  containers also include crafting blocks'
+  OwnerNameForAdminClaims:
+    Text: quản trị viên
+    Notes: as in 'You don't have an administrator's permission to build here.'
+  ClaimTooSmallForEntities:
+    Text: Vùng này chưa đủ lớn. Hãy mở rộng vùng trước.
+  TooManyEntitiesInClaim:
+    Text: Vùng này có quá nhiều thực thể. Hãy mở rộng hoặc giảm động vật, quái vật,
+      tranh và xe mỏ.
+  YouHaveNoClaims:
+    Text: Bạn chưa có vùng bảo vệ nào.
+  ConfirmFluidRemoval:
+    Text: Bỏ vùng này sẽ xóa dung nham bên trong. Nếu chắc chắn, dùng lại /AbandonClaim.
+  AutoBanNotify:
+    Text: Đã tự động cấm {0}({1}). Xem nhật ký để biết chi tiết.
+  AdjustGroupBlocksSuccess:
+    Text: 'Đã điều chỉnh {1} khối bảo vệ cộng thêm cho người có quyền {0}. Tổng mới:
+      {2}.'
+    Notes: '0: permission; 1: adjustment amount; 2: new total bonus'
+  InvalidPermissionID:
+    Text: Hãy nhập tên người chơi, hoặc quyền trong [brackets].
+  HowToClaimRegex:
+    Text: (^|.*\W)how\W.*\W(claim|protect|lock)(\W.*|$)
+    Notes: This is a Java Regular Expression.  Look it up before editing!  It's used
+      to tell players about the demo video when they ask how to claim land.
+  NoBuildOutsideClaims:
+    Text: Bạn cần bảo vệ đất trước khi xây tại đây.
+  PlayerOfflineTime:
+    Text: '  Đăng nhập lần cuối: {0} ngày trước.'
+    Notes: '0: number of full days since last login'
+  BuildingOutsideClaims:
+    Text: Người khác cũng có thể xây tại đây. Hãy tạo vùng bảo vệ công trình của bạn!
+  TrappedWontWorkHere:
+    Text: Không tìm được nơi an toàn để dịch chuyển. Vui lòng liên hệ quản trị viên.
+  CommandBannedInPvP:
+    Text: Bạn không thể dùng lệnh đó khi đang PvP.
+  UnclaimCleanupWarning:
+    Text: Đất vừa bỏ bảo vệ có thể bị người khác chỉnh sửa hoặc quản trị viên dọn
+      dẹp. Hãy bảo vệ lại nếu muốn giữ công trình.
+  BuySellNotConfigured:
+    Text: Mua bán khối bảo vệ hiện bị tắt.
+  NoTeleportPvPCombat:
+    Text: Bạn không thể dịch chuyển khi đang chiến đấu với người khác.
+  NoTNTDamageAboveSeaLevel:
+    Text: 'Lưu ý: TNT không phá khối phía trên mực nước biển.'
+  NoTNTDamageClaims:
+    Text: 'Lưu ý: TNT không phá khối đã được bảo vệ.'
+  IgnoreClaimsAdvertisement:
+    Text: Dùng /IgnoreClaims để bỏ qua bảo vệ vùng.
+  NoPermissionForCommand:
+    Text: Bạn không có quyền thực hiện thao tác này.
+  ClaimsListNoPermission:
+    Text: Bạn không có quyền xem thông tin vùng của người khác.
+  ExplosivesDisabled:
+    Text: Vùng này đã được chống nổ. Dùng lại /ClaimExplosions để tắt.
+  ExplosivesEnabled:
+    Text: Vùng này có thể bị phá bởi vụ nổ. Dùng lại /ClaimExplosions để bật bảo vệ.
+  ClaimExplosivesAdvertisement:
+    Text: Dùng /ClaimExplosions để cho phép vụ nổ phá khối trong vùng này.
+  PlayerInPvPSafeZone:
+    Text: Người chơi đó đang ở vùng an toàn PvP.
+  NoPistonsOutsideClaims:
+    Text: 'Lưu ý: Piston không đẩy khối ngoài vùng bảo vệ.'
+  SoftMuted:
+    Text: Đã bật chặn chat âm thầm cho {0}.
+    Notes: '0: The changed player''s name.'
+  UnSoftMuted:
+    Text: Đã bỏ chặn chat âm thầm cho {0}.
+    Notes: '0: The changed player''s name.'
+  DropUnlockAdvertisement:
+    Text: Người khác chưa thể nhặt đồ bạn làm rơi. Dùng /UnlockDrops để cho phép.
+  PickupBlockedExplanation:
+    Text: Bạn chưa thể nhặt đồ này cho đến khi {0} dùng /UnlockDrops.
+    Notes: '0: The item stack''s owner.'
+  DropUnlockConfirmation:
+    Text: Đã mở khóa đồ rơi. Người khác có thể nhặt cho đến lần bạn chết tiếp theo.
+  DropUnlockOthersConfirmation:
+    Text: Đã mở khóa đồ rơi của {0}.
+    Notes: '0: The owner of the unlocked drops.'
+  AdvertiseACandACB:
+    Text: Dùng /ACB để nhận thêm khối bảo vệ, hoặc /AdminClaims để tạo vùng quản trị
+      miễn phí.
+  AdvertiseAdminClaims:
+    Text: Bạn có thể dùng /AdminClaims để tạo vùng quản trị dùng chung với các quản
+      trị viên khác.
+  AdvertiseACB:
+    Text: Dùng /ACB để nhận thêm khối bảo vệ.
+  NotYourPet:
+    Text: Thú nuôi này thuộc {0} cho đến khi được chuyển cho bạn bằng /GivePet.
+    Notes: '0: owner name'
+  PetGiveawayConfirmation:
+    Text: Đã chuyển thú nuôi.
+  PetTransferCancellation:
+    Text: Đã hủy chuyển thú nuôi.
+  ReadyToTransferPet:
+    Text: Sẵn sàng chuyển! Nhấp phải thú nuôi muốn tặng, hoặc dùng /GivePet cancel
+      để hủy.
+  AvoidGriefClaimLand:
+    Text: Hãy bảo vệ đất để ngăn phá hoại công trình!
+  BecomeMayor:
+    Text: Chia đất thành các vùng con để quản lý dễ dàng hơn!
+  ClaimCreationFailedOverClaimCountLimit:
+    Text: Bạn đã đạt giới hạn số vùng. Dùng /AbandonClaim để bỏ một vùng trước khi
+      tạo thêm.
+  CreateClaimFailOverlapRegion:
+    Text: Bạn không thể bảo vệ toàn bộ khu vực vì không được phép xây tại đây.
+  ResizeFailOverlapRegion:
+    Text: Bạn không có quyền xây tại đó nên không thể bảo vệ khu vực này.
+  ShowNearbyClaims:
+    Text: Tìm thấy {0} vùng bảo vệ.
+    Notes: '0: Number of claims found.'
+  NoChatUntilMove:
+    Text: Hãy di chuyển thêm một chút trước khi chat để xác nhận bạn không phải bot.
+      :)
+  SiegeImmune:
+    Text: Người chơi đó được miễn trừ /siege.
+  SetClaimBlocksSuccess:
+    Text: Đã cập nhật số khối bảo vệ tích lũy.
+  IgnoreConfirmation:
+    Text: Bạn đã chặn tin nhắn của người chơi đó.
+  NotIgnoringPlayer:
+    Text: Bạn chưa chặn người chơi đó.
+  UnIgnoreConfirmation:
+    Text: Bạn đã bỏ chặn tin nhắn của người chơi đó.
+  SeparateConfirmation:
+    Text: Hai người chơi sẽ không thấy tin nhắn của nhau.
+  UnSeparateConfirmation:
+    Text: Hai người chơi đã có thể thấy tin nhắn của nhau.
+  NotIgnoringAnyone:
+    Text: Bạn chưa chặn ai.
+  TrustListHeader:
+    Text: 'Các quyền đã cấp tại đây:'
+    Notes: '0: The claim''s owner'
+  Manage:
+    Text: Quản lý
+  Build:
+    Text: Xây dựng
+  Containers:
+    Text: Kho chứa
+  Access:
+    Text: Sử dụng
+  HasSubclaimRestriction:
+    Text: Vùng con này không kế thừa quyền từ vùng chính
+  StartBlockMath:
+    Text: '{0} khối từ thời gian chơi + {1} cộng thêm = tổng {2}.'
+  ClaimsListHeader:
+    Text: 'Vùng bảo vệ:'
+  ContinueBlockMath:
+    Text: ' (-{0} khối)'
+  EndBlockMath:
+    Text: ' = còn {0} khối để sử dụng'
+  NoClaimDuringPvP:
+    Text: Bạn không thể bảo vệ đất khi đang PvP.
+  UntrustAllOwnerOnly:
+    Text: Chỉ chủ vùng mới có thể xóa toàn bộ quyền.
+  ManagersDontUntrustManagers:
+    Text: Chỉ chủ vùng mới có thể hạ quyền người quản lý.
+  BookAuthor:
+    Text: BigScary
+  BookTitle:
+    Text: Cách bảo vệ đất
+  BookIntro:
+    Text: Bảo vệ đất để giữ tài sản! Nhấp liên kết phía trên để xem hướng dẫn trong
+      khoảng 3 phút. :)
+  BookDisabledChestClaims:
+    Text: '  Trên máy chủ này, đặt rương KHÔNG tự động bảo vệ đất.'
+  BookUsefulCommands:
+    Text: 'Các lệnh hữu ích:'
+  BookLink:
+    Text: 'Nhấp: {0}'
+    Notes: '{0}: video URL'
+  BookTools:
+    Text: Công cụ bảo vệ đất là {0} và {1}.
+    Notes: '0: claim modification tool name; 1:claim information tool name'
+  ResizeClaimTooNarrow:
+    Text: Kích thước mới quá nhỏ. Vùng phải rộng tối thiểu {0} khối.
+    Notes: '0: minimum claim width'
+  ResizeClaimInsufficientArea:
+    Text: Vùng này quá nhỏ. Diện tích tối thiểu là {0} khối bảo vệ.
+    Notes: '0: minimum claim area'
+  NoProfanity:
+    Text: Vui lòng giữ lời nói lịch sự.
+  PlayerNotIgnorable:
+    Text: Bạn không thể chặn người chơi đó.
+  NoEnoughBlocksForChestClaim:
+    Text: Bạn không còn khối bảo vệ nên chưa được tạo vùng tự động. Dùng /ClaimsList
+      để kiểm tra số khối còn lại.
+  IsIgnoringYou:
+    Text: Người chơi đó đang chặn bạn.
+  MustHoldModificationToolForThat:
+    Text: Bạn phải cầm xẻng vàng để thực hiện thao tác này.
+  StandInClaimToResize:
+    Text: Hãy đứng trong vùng muốn đổi kích thước.
+  ClaimsExtendToSky:
+    Text: Vùng bảo vệ luôn kéo dài tới độ cao xây dựng tối đa.
+  ClaimsAutoExtendDownward:
+    Text: Vùng bảo vệ tự mở rộng xuống dưới khi bạn đặt khối bên dưới.
+  MinimumRadius:
+    Text: Bán kính tối thiểu là {0}.
+    Notes: '0: minimum radius'
+  RadiusRequiresGoldenShovel:
+    Text: Bạn phải cầm xẻng vàng khi nhập bán kính.
+  ClaimTooSmallForActiveBlocks:
+    Text: Vùng này quá nhỏ cho phễu, lồng sinh quái, đèn hiệu... Hãy mở rộng vùng
+      trước.
+  TooManyActiveBlocksInClaim:
+    Text: Vùng đã đạt giới hạn phễu, lồng sinh quái, đèn hiệu... Hãy mở rộng vùng
+      hoặc bớt các khối này.
+  ConsoleOnlyCommand:
+    Text: Lệnh này chỉ chạy được từ console máy chủ.
+  WorldNotFound:
+    Text: Không tìm thấy thế giới.
+  AdjustBlocksAllSuccess:
+    Text: Đã điều chỉnh {0} khối bảo vệ cộng thêm cho tất cả người chơi đang online.
+    Notes: '0: adjustment amount'
+  TooMuchIpOverlap:
+    Text: Có quá nhiều người chơi đăng nhập từ địa chỉ IP của bạn.
+  StandInSubclaim:
+    Text: Hãy đứng trong vùng con muốn giới hạn quyền
+  SubclaimRestricted:
+    Text: Vùng con này sẽ không còn kế thừa quyền từ vùng chính
+  SubclaimUnrestricted:
+    Text: Vùng con này sẽ kế thừa quyền từ vùng chính
+  NetherPortalTrapDetectionMessage:
+    Text: Có vẻ bạn bị kẹt trong cổng Nether. Nếu đúng, hệ thống sẽ giải cứu bạn sau
+      vài giây!
+    Notes: Sent to player on join, if they left while inside a nether portal.
+  UnknownPlayerName:
+    Text: người chơi không rõ
+    Notes: 'Name used for unknown players. UUID will be appended if available: "someone
+      (01234567-0123-0123-0123-0123456789ab)"'

@@ -1,0 +1,80 @@
+menu_title: '&8Dịch chuyển ngẫu nhiên'
+size: 27
+open_command:
+- 'Warp-RTP'
+items:
+  'background_body':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-26
+  'close':
+    material: BARRIER
+    display_name: '&a&l❌ &aĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_CHEST_CLOSE'
+    slot: 22
+  'goback':
+    material: ARROW
+    display_name: '&a&l⤊ &aQuay lại'
+    click_commands:
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+    - "[player] warps"
+    slot: 18
+  'warp_wild':
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODQ0OWI5MzE4ZTMzMTU4ZTY0YTQ2YWIwZGUxMjFjM2Q0MDAwMGUzMzMyYzE1NzQ5MzJiM2M4NDlkOGZhMGRjMiJ9fX0=
+    slot: 11
+    display_name: '&a&lWILD'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &a| &7Thu thập tài nguyên để xây dựng căn cứ'
+    - ""
+    - '&aThông tin'
+    - ' &a| &7Kích thước: &f10,000 x 10,000'
+    - ' &a| &7Bảo vệ vùng phe: &aOn'
+    - ' &a| &7Giữ đồ khi chết: &aOff'
+    - ' &a| &7Cho phép PvP: &aOn'
+    - ''
+    - '&a&l| &aᴄʟɪᴄᴋ ᴛᴏ ʀᴛᴘ'
+    click_commands:
+    - '[close]'
+    - '[player] wild'
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+
+  'warp_nether':
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjMyMGNlMzJmYWEyN2Q1MDQzNmQ1NWZkODg0ZDJlN2VmYjEwODcwZmY2MTllM2I1Y2M4MjczNjYyNzk3YzgyZCJ9fX0=
+    slot: 13
+    display_name: '&4&lNETHER'
+    lore:
+    - ""
+    - '&4Thông tin'
+    - ' &4| &7Kích thước: &f5,000 x 5,000'
+    - ' &4| &7Bảo vệ vùng phe: &aOff'
+    - ' &4| &7Giữ đồ khi chết: &aOff'
+    - ' &4| &7Cho phép PvP: &aOn'
+    - ''
+    - '&4&l| &4ᴄʟɪᴄᴋ ᴛᴏ ʀᴛᴘ'
+    click_commands:
+    - '[close]'
+    - '[player] nethertp'
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+
+  'warp_end':
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2QyNTVmZWU1ZjdjZjkwODFmMmMwZDVhMDQ0MmFjM2YzZmQxZmMyNGNiOTU2ZTNmMWQzMzE4NjNkMTFkZTE3NiJ9fX0=
+    slot: 15
+    display_name: '&d&lEND'
+    lore:
+    - ""
+    - '&dThông tin'
+    - ' &d| &7Kích thước: &f5,000 x 5,000'
+    - ' &d| &7Bảo vệ vùng phe: &aOff'
+    - ' &d| &7Giữ đồ khi chết: &aOff'
+    - ' &d| &7Cho phép PvP: &aOn'
+    - ''
+    - '&d&l| &dᴄʟɪᴄᴋ ᴛᴏ ʀᴛᴘ'
+    click_commands:
+    - '[close]'
+    - '[player] endtp'
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"

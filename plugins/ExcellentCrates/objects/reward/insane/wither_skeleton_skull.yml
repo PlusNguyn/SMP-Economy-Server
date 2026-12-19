@@ -1,0 +1,49 @@
+base:
+  weight: 1.0
+preview:
+  name: <lang:"block.minecraft.wither_skeleton_skull">
+  lore: []
+  icon:
+    Data:
+      Value: '{count:3,id:"minecraft:wither_skeleton_skull"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    c8658167-633e-4b67-93c9-6c026cadc2f6:
+      Data:
+        Value: '{count:3,id:"minecraft:wither_skeleton_skull"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: legendary

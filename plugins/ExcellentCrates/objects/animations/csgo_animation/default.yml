@@ -1,0 +1,5 @@
+settings:
+  name: CSGO (Default)
+  total_rolls: 16
+  duration_ticks: 50
+  finish_tick_delay: 20

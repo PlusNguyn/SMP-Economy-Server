@@ -1,0 +1,88 @@
+pages:
+  page1:
+    gui-rows: 4
+    items:
+      '1':
+        material: APPLE
+        buy: 15
+        sell: 1.5
+      '2':
+        material: BREAD
+        buy: 36
+        sell: 4.5
+      '3':
+        material: CAKE
+        buy: 120
+        sell: 18
+      '4':
+        material: COOKED_SALMON
+        buy: 20
+        sell: 2.5
+      '5':
+        material: COOKIE
+        buy: 18
+        sell: 2.5
+      '6':
+        material: GLISTERING_MELON_SLICE
+        buy: 160
+        sell: 25
+      '7':
+        material: GLOW_BERRIES
+        buy: 12
+        sell: 1.5
+      '8':
+        material: GOLDEN_CARROT
+        buy: 220
+        sell: 35
+      '9':
+        material: HONEY_BOTTLE
+        buy: 45
+        sell: 7
+      '10':
+        material: BAKED_POTATO
+        buy: 15
+        sell: 1.5
+      '11':
+        material: COOKED_BEEF
+        buy: 20
+        sell: 2.5
+      '12':
+        material: COOKED_CHICKEN
+        buy: 20
+        sell: 2.5
+      '13':
+        material: COOKED_MUTTON
+        buy: 20
+        sell: 2.5
+      '14':
+        material: COOKED_PORKCHOP
+        buy: 20
+        sell: 2.5
+      '15':
+        material: COOKED_RABBIT
+        buy: 20
+        sell: 2.5
+      '16':
+        material: BEEF
+        buy: 15
+        sell: 2
+      '17':
+        material: CHICKEN
+        buy: 15
+        sell: 2
+      '18':
+        material: MUTTON
+        buy: 15
+        sell: 2
+      '19':
+        material: PORKCHOP
+        buy: 15
+        sell: 2
+      '20':
+        material: RABBIT
+        buy: 15
+        sell: 2
+      '21':
+        material: BEETROOT_SOUP
+        buy: 30
+        sell: 4

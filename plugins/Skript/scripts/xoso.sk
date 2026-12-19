@@ -1,0 +1,374 @@
+# ==========================================
+# SỰ KIỆN XỔ SỐ MAY MẮN (LOTTERY)
+# Tự động mỗi 10 phút | Thưởng: 100$ - 1.000.000$ (Độc Đắc: 0.5%, các giải khác ngẫu nhiên)
+# ==========================================
+
+options:
+    prefix: &8[&6&lXỔ SỐ&8] &r
+    interval-minutes: 10        # Chu kỳ quay thưởng (10 phút)
+    countdown-seconds: 5        # Đếm ngược trước khi mở thưởng (5 giây)
+    min-players: 1              # Số người chơi tối thiểu để chạy
+    gui-title: &6&l✦ XỔ SỐ MAY MẮN ✦
+
+function xosoFormatNumber(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    if ({xoso::pot} ? 0) > 0:
+        add {xoso::pot} to {xoso::next_pot}
+    delete {xoso::pot}
+    delete {xoso::running}
+    if {xoso::next_run} is not set:
+        set {xoso::next_run} to now
+        add {@interval-minutes} minutes to {xoso::next_run}
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    add 1 to {xoso::round}
+    if ({xoso::pot} ? 0) > 0:
+        add {xoso::pot} to {xoso::next_pot}
+    delete {xoso::pot}
+    delete {xoso::running}
+
+# 1. TỰ ĐỘNG KÍCH HOẠT MỖI 10 PHÚT
+every 10 seconds:
+    {xoso::running} is not true
+    if amount of all players >= {@min-players}:
+        if now >= {xoso::next_run}:
+            startLotteryEvent()
+
+# 2. HÀM ĐẾM NGƯỢC & QUAY THƯỞNG
+function startLotteryEvent():
+    if {xoso::running} is true:
+        stop
+    set {xoso::running} to true
+    add 1 to {xoso::round}
+    set {_round} to {xoso::round}
+
+    set {xoso::next_run} to now
+    add {@interval-minutes} minutes to {xoso::next_run}
+
+    set {_startPot} to {xoso::next_pot} ? 0
+    set {xoso::pot} to {_startPot}
+    delete {xoso::next_pot}
+
+    set {_vpool::*} to "XỔ SỐ MAY MẮN", "GIỜ VÀNG MỞ THƯỞNG", "VÒNG QUAY SỐ VÀNG", "CẦU MAY TÀI LỘC", "KỲ QUAY THẦN TÀI", "ĐẠI HỘI ĐỘC ĐẮC", "VẬN MAY TRIỆU ĐÔ", "GIẤC MƠ TRIỆU PHÚ", "KHO BÁU ĐỊNH MỆNH", "THẦN TÀI GỌI TÊN", "CƠN SỐT VÀNG", "VÒNG QUAY TRIỆU PHÚ", "ĐẠI TIỆC TIỀN THƯỞNG", "KỲ TÍCH ĐỘC ĐẮC" and "TÀI LỘC THIÊN BAN"
+    set {_evName} to emPickVariant("lottery", {_vpool::*})
+    broadcast ""
+    broadcast "&8&m--------------------------------------------------"
+    broadcast "{@prefix}&e&lQUAY THƯỞNG %{_evName}% SẮP BẮT ĐẦU!"
+    broadcast "{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l1.000.000$ &7(Độc Đắc: &e0.5%%&7)!"
+    if ({xoso::pot} ? 0) > 0:
+        broadcast "{@prefix}&6Quỹ Jackpot Cộng Dồn (từ Lò Rèn): &e&l+%xosoFormatNumber({xoso::pot})%$&7!"
+    broadcast "&8&m--------------------------------------------------"
+    broadcast ""
+
+    set {_sec} to {@countdown-seconds}
+    while {_sec} > 0:
+        play sound "block.note_block.pling" with volume 0.9 and pitch 1.3 to all players
+        send action bar "&6&l✦ XỔ SỐ MỞ THƯỞNG SAU: &e&l%{_sec}%s" to all players
+        wait 1 second
+        if {_round} is not {xoso::round}:
+            stop
+        if {xoso::running} is not true:
+            stop
+        subtract 1 from {_sec}
+
+    loop all players:
+        rollLotteryFor(loop-player)
+
+    set {_carry} to {xoso::pot} ? 0
+    if {_carry} > 0:
+        add {_carry} to {xoso::next_pot}
+        if {_carry} is not {_startPot}:
+            broadcast "{@prefix}&6Quỹ Jackpot Cộng Dồn còn lại cho kỳ sau: &e&l%xosoFormatNumber({xoso::next_pot})%$&7!"
+        else:
+            broadcast "{@prefix}&6Chưa ai thắng lớn — Quỹ Jackpot Cộng Dồn tiếp tục giữ ở mức &e&l%xosoFormatNumber({xoso::next_pot})%$&7!"
+    delete {xoso::pot}
+    delete {xoso::running}
+
+# 3. HÀM QUAY SỐ THEO TỈ LỆ GIẢM DẦN (1 -> 1,000,000)
+function rollLotteryFor(p: player):
+    rollLotteryInternal({_p}, 0, false)
+
+function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, minimum: number = 0, regularTicket: boolean = false):
+    # Ngưỡng cộng dồn trên 1 triệu số, riêng cho vé Hoàng Kim.
+    set {_jackpotEnd} to 5000
+    set {_superEnd} to 25000
+    set {_legendEnd} to 65000
+    if {_minimum} > 0:
+        set {_jackpotEnd} to 7500
+        set {_superEnd} to 32500
+        set {_legendEnd} to 100000
+    if {_forcedRoll} > 0:
+        set {_roll} to {_forcedRoll}
+    else:
+        set {_roll} to random integer between 1 and 1000000
+
+    set {_potBonus} to 0
+    set {_pot} to {xoso::pot} ? 0
+    if {_minimum} > 0 or {_regularTicket} is true:
+        set {_pot} to 0
+    if {_roll} <= {_jackpotEnd}:
+        # 0.5% thường / 0.75% vàng: Giải Độc Đắc (1.000.000$ + 100% Quỹ)
+        set {_money} to 1000000
+        set {_tier} to "&6&l★ GIẢI ĐỘC ĐẮC ★"
+        set {_announce} to 2
+        if {_dryRun} is true:
+            if {_pot} > 0:
+                set {_potBonus} to {xoso::pot}
+            else:
+                set {_potBonus} to ({xoso::next_pot} ? 0)
+            add {_potBonus} to {_money}
+        else if {_pot} > 0:
+            set {_potBonus} to {xoso::pot}
+            set {xoso::pot} to 0
+            add {_potBonus} to {_money}
+    else if {_roll} <= {_superEnd}:
+        # 2.0% thường / 2.5% vàng: Giải Siêu Cấp (80.000$ - 250.000$ + 50% Quỹ)
+        set {_money} to random integer between 80000 and 250000
+        set {_tier} to "&d&l✦ GIẢI SIÊU CẤP"
+        set {_announce} to 1
+        if {_dryRun} is not true:
+            if {_pot} > 0:
+                set {_potBonus} to round({xoso::pot} * 0.5)
+                subtract {_potBonus} from {xoso::pot}
+                add {_potBonus} to {_money}
+    else if {_roll} <= {_legendEnd}:
+        # Huyền Thoại: 4% thường, 6.75% vàng
+        if {_minimum} > 0:
+            set {_money} to random integer between 60000 and 79999
+        else:
+            set {_money} to random integer between 20000 and 79999
+        set {_tier} to "&c&l✦ GIẢI HUYỀN THOẠI"
+        set {_announce} to 1
+        if {_dryRun} is not true:
+            if {_pot} > 0:
+                set {_potBonus} to round({xoso::pot} * 0.25)
+                subtract {_potBonus} from {xoso::pot}
+                add {_potBonus} to {_money}
+    else if {_minimum} > 0:
+        set {_money} to {_minimum}
+        set {_tier} to "&b&l✦ GIẢI CỰC HIẾM"
+        set {_announce} to 0
+    else if {_roll} <= 150000:
+        # 8.5%: Giải Cực Hiếm (6.000$ - 19.999$)
+        set {_money} to random integer between 6000 and 19999
+        set {_tier} to "&b&l✦ GIẢI CỰC HIẾM"
+        set {_announce} to 1
+    else if {_roll} <= 300000:
+        # 15.0%: Giải Hiếm (2.000$ - 5.999$)
+        set {_money} to random integer between 2000 and 5999
+        set {_tier} to "&aGIẢI HIẾM"
+        set {_announce} to 0
+    else if {_roll} <= 550000:
+        # 25.0%: Giải Khá (500$ - 1.999$)
+        set {_money} to random integer between 500 and 1999
+        set {_tier} to "&eGIẢI KHÁ"
+        set {_announce} to 0
+    else:
+        # 45.0%: Giải Khuyến Khích (100$ - 499$)
+        set {_money} to random integer between 100 and 499
+        set {_tier} to "&7GIẢI KHUYẾN KHÍCH"
+        set {_announce} to 0
+
+    if {_minimum} > 0:
+        set {_money} to max({_minimum}, {_money})
+        set {_tier} to "&6VÉ HOÀNG KIM &7• %{_tier}%"
+    else if {_regularTicket} is true:
+        set {_tier} to "&bVÉ THƯỜNG &7• %{_tier}%"
+    set {_newRecord} to false
+    if {_dryRun} is not true:
+        add {_money} to balance of {_p}
+
+        # Lưu kỷ lục server
+        if {xoso::record::amount} is not set:
+            set {xoso::record::amount} to {_money}
+            set {xoso::record::player} to name of {_p}
+            set {_newRecord} to true
+        else if {_money} > {xoso::record::amount}:
+            set {xoso::record::amount} to {_money}
+            set {xoso::record::player} to name of {_p}
+            set {_newRecord} to true
+
+    set {_moneyText} to xosoFormatNumber({_money})
+    set {_potText} to xosoFormatNumber({_potBonus})
+
+    # Thông báo & âm thanh theo hạng giải
+    if {_announce} is 2:
+        set {_vpool::*} to "CHẤN ĐỘNG SERVER!", "THẦN TÀI GÕ CỬA!", "VỠ ÒA GIẢI ĐỘC ĐẮC!", "TRÚNG LỚN CỰC ĐỈNH!" and "KỲ TÍCH NỔ HŨ!"
+        set {_jackpotHeader} to emPickVariant("lottery_jackpot", {_vpool::*})
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
+        play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+        send title "&6&l★ NỔ RỒI CÁC CHÁU ƠI %{_moneyText}%$ ★" with subtitle "&e%{_p}% &7vừa trúng giải Độc Đắc!" to all players for 5 seconds
+        broadcast "&6══════════════════════════════════════════════════"
+        broadcast "&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★"
+        if {_potBonus} > 0:
+            broadcast "&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!"
+        else if {_minimum} > 0:
+            broadcast "&6Vé Hoàng Kim &7• &a&l+1.000.000$ &7(0,75%%)"
+        else:
+            broadcast "&7Phần thưởng: &a&l+1.000.000$ &7(Tỉ lệ 0.5%%)"
+        broadcast "&6══════════════════════════════════════════════════"
+        if {_dryRun} is true:
+            broadcast "&8[TEST] &7Đây là bản test hiệu ứng Jackpot của admin (không cộng tiền thật & không đổi quỹ/kỷ lục)."
+    else if {_announce} is 1:
+        play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
+        send title "%{_tier}%" with subtitle "&a+%{_moneyText}%$" to {_p} for 3 seconds
+        if {_potBonus} > 0:
+            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!"
+        else:
+            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!"
+    else:
+        play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.5 to {_p}
+        send action bar "&6&lXỔ SỐ: %{_tier}% &8| &a+%{_moneyText}%$" to {_p}
+        send "{@prefix}&7Bạn trúng %{_tier}% &7và nhận được &a+%{_moneyText}%$&7!" to {_p}
+    if {_newRecord} is true:
+        broadcast "{@prefix}&6&l🏆 KỶ LỤC XỔ SỐ MỚI! &e%{_p}% &fvừa lập mốc cao nhất server: &a&l%{_moneyText}%$&f!"
+
+# 4. GIAO DIỆN GUI & LỆNH XEM THỜI GIAN, KỶ LỤC, ADMIN QUẢN LÝ
+function openXosoGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_status} to 1 of clock
+    set name of {_status} to "&e&l✦ THỜI GIAN QUAY THƯỞNG ✦"
+    if {xoso::running} is true:
+        set lore of {_status} to "&7Trạng thái: &aĐang đếm ngược mở thưởng!" and "&7Chu kỳ: &fMỗi {@interval-minutes} phút thực"
+    else if now < {xoso::next_run}:
+        set {_left} to difference between now and {xoso::next_run}
+        set lore of {_status} to "&7Kỳ quay tiếp theo sau: &e%{_left}%" and "&7Chu kỳ: &fMỗi {@interval-minutes} phút thực"
+    else:
+        set lore of {_status} to "&7Kỳ quay tiếp theo: &aSắp diễn ra..." and "&7Chu kỳ: &fMỗi {@interval-minutes} phút thực"
+    set slot 2 of {_gui} to {_status}
+
+    set {_rec} to 1 of nether star
+    set name of {_rec} to "&6&l✦ KỶ LỤC SERVER ✦"
+    if {xoso::record::amount} is set:
+        set lore of {_rec} to "&7Người trúng lớn nhất: &e%{xoso::record::player}%" and "&7Số tiền: &a&l%xosoFormatNumber({xoso::record::amount})%$"
+    else:
+        set lore of {_rec} to "&7Người trúng lớn nhất: &8Chưa có" and "&7Hãy chờ kỳ quay tiếp theo!"
+    set slot 4 of {_gui} to {_rec}
+
+    set {_potTotal} to ({xoso::pot} ? 0) + ({xoso::next_pot} ? 0)
+    set slot 6 of {_gui} to 1 of paper named "&b&lQuỹ Jackpot Cộng Dồn & Thể Lệ" with lore "&7• Tự động quay mỗi &e{@interval-minutes} phút thực", "&7• Jackpot cộng dồn (từ rèn hụt): &e&l%xosoFormatNumber({_potTotal})%$", "&8  (Độc Đắc 100%%, Siêu Cấp 50%%, Huyền Thoại 25%% • chưa trúng sẽ giữ sang kỳ sau)" and "&7• Số người tối thiểu: &f{@min-players}"
+
+    # Bảng 7 hạng giải (Slot 10..16)
+    set slot 10 of {_gui} to 1 of coal named "&7Giải Khuyến Khích" with lore "&7Tiền thưởng: &a100$ - 499$" and "&7Tỉ lệ: &f45%%"
+    set slot 11 of {_gui} to 1 of iron ingot named "&eGiải Khá" with lore "&7Tiền thưởng: &a500$ - 1.999$" and "&7Tỉ lệ: &f25%%"
+    set slot 12 of {_gui} to 1 of gold ingot named "&aGiải Hiếm" with lore "&7Tiền thưởng: &a2.000$ - 5.999$" and "&7Tỉ lệ: &f15%%"
+    set slot 13 of {_gui} to 1 of diamond named "&b&l✦ Giải Cực Hiếm" with lore "&7Tiền thưởng: &a6.000$ - 19.999$" and "&7Tỉ lệ: &f8.5%%"
+    set slot 14 of {_gui} to 1 of emerald named "&c&l✦ Giải Huyền Thoại" with lore "&7Tiền thưởng: &a20.000$ - 79.999$" and "&7Tỉ lệ: &f4%%"
+    set slot 15 of {_gui} to 1 of amethyst shard named "&d&l✦ Giải Siêu Cấp" with lore "&7Tiền thưởng: &a80.000$ - 250.000$" and "&7Tỉ lệ: &f2%%"
+    set slot 16 of {_gui} to 1 of enchanted golden apple named "&6&l★ GIẢI ĐỘC ĐẮC ★" with lore "&7Tiền thưởng: &a&l1.000.000$" and "&7Tỉ lệ: &e0.5%%"
+
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật lại thời gian đếm ngược"
+    if {_p} has permission "xoso.admin":
+        set slot 24 of {_gui} to 1 of lime wool named "&a&l[Admin] Quay Ngay" with lore "&7Chạy kỳ quay thưởng ngay lập tức"
+        set slot 25 of {_gui} to 1 of redstone block named "&c&l[Admin] Xóa Kỷ Lục" with lore "&7Đặt lại kỷ lục xổ số server"
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            openXosoGUI(player)
+        else if {_s} is 24:
+            if player has permission "xoso.admin":
+                close inventory of player
+                startLotteryEvent()
+        else if {_s} is 25:
+            if player has permission "xoso.admin":
+                delete {xoso::record::*}
+                send "{@prefix}&aĐã đặt lại kỷ lục xổ số của server." to player
+                openXosoGUI(player)
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+command /xoso [<text>] [<player>]:
+    aliases: /lottery
+    trigger:
+        if arg-1 is not set:
+            if sender is a player:
+                openXosoGUI(player)
+                stop
+            send "&8&m----------------------------------------"
+            send "&6&l✦ SỰ KIỆN XỔ SỐ MAY MẮN ✦"
+            if {xoso::running} is true:
+                send "&7Trạng thái: &aĐang mở thưởng!"
+            else if now < {xoso::next_run}:
+                set {_left} to difference between now and {xoso::next_run}
+                send "&7Kỳ quay tiếp theo sau: &e%{_left}%"
+            else:
+                send "&7Kỳ quay tiếp theo: &aSắp diễn ra..."
+
+            if {xoso::record::amount} is set:
+                send "&7Kỷ lục lớn nhất: &e%{xoso::record::player}% &7(&a%xosoFormatNumber({xoso::record::amount})%$&7)"
+            else:
+                send "&7Kỷ lục lớn nhất: &8Chưa có"
+            send "&8&m----------------------------------------"
+        else if arg-1 is "start" or "now":
+            if sender does not have permission "xoso.admin":
+                send "{@prefix}&cBạn không có quyền sử dụng lệnh này!"
+                stop
+            startLotteryEvent()
+        else if arg-1 is "testjackpot" or "test":
+            if sender does not have permission "xoso.admin":
+                send "{@prefix}&cBạn không có quyền sử dụng lệnh này!"
+                stop
+            set {_target} to arg-2
+            if {_target} is not set:
+                if sender is a player:
+                    set {_target} to player
+                else:
+                    send "{@prefix}&cTừ console hãy dùng: /xoso testjackpot <người chơi>"
+                    stop
+            rollLotteryInternal({_target}, 1, true)
+        else if arg-1 is "resetrecord":
+            if sender does not have permission "xoso.admin":
+                send "{@prefix}&cBạn không có quyền sử dụng lệnh này!"
+                stop
+            delete {xoso::record::*}
+            send "{@prefix}&aĐã đặt lại kỷ lục xổ số của server."
+        else:
+            send "{@prefix}&eSử dụng: &a/xoso &7(mở menu) | &e/xoso start &7| &b/xoso testjackpot [người chơi] &7| &c/xoso resetrecord"

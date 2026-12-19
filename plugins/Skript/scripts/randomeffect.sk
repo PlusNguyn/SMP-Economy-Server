@@ -1,0 +1,488 @@
+# ==========================================
+# SỰ KIỆN MAY RỦI — PHÚC HỌA SONG HÀNH
+# Chu kỳ: mỗi 2 giờ thực (7200s, điều phối bởi EventManager.sk)
+# Hiệu lực: 2 phút (120s) | 1 Buff + 1 Debuff an toàn | Tẩy Debuff: 25.000$
+# ==========================================
+
+options:
+    prefix: &8[&d&lMAY RỦI&8] &r
+    duration-seconds: 120       # Thời gian hiệu lực (2 phút = 120 giây)
+    cleanse-cost: 25000          # Chi phí tẩy sạch Debuff giữ lại Buff
+    gui-title: &d&l✦ SỰ KIỆN MAY RỦI ✦
+
+# ==========================================
+# 1. DỌN DẸP HIỆU ỨNG & BOSSBAR CÁ NHÂN
+# ==========================================
+function removeRandomPotionSafe(p: player, effType: potion effect type):
+    set {_eff} to active {_effType} potion effect of {_p}
+    if {_eff} is set:
+        if {_eff} is not ambient:
+            set {_maxSec} to {@duration-seconds} + 5
+            set {_maxDur} to ("%{_maxSec}% seconds" parsed as timespan)
+            if {_maxDur} is set:
+                if potion duration of {_eff} <= {_maxDur}:
+                    remove {_effType} from potion effects of {_p}
+
+function removeRandomPlayerState(p: player):
+    set {_uuid} to uuid of {_p}
+    if {randomeffect::buff-type::%{_uuid}%} is set:
+        removeRandomPotionSafe({_p}, {randomeffect::buff-type::%{_uuid}%})
+    if {randomeffect::debuff-type::%{_uuid}%} is set:
+        removeRandomPotionSafe({_p}, {randomeffect::debuff-type::%{_uuid}%})
+    delete boss bar with id "survival_events:re_%{_uuid}%"
+    delete {randomeffect::buff-type::%{_uuid}%}
+    delete {randomeffect::buff-name::%{_uuid}%}
+    delete {randomeffect::debuff-type::%{_uuid}%}
+    delete {randomeffect::debuff-name::%{_uuid}%}
+    delete {randomeffect::cleansed::%{_uuid}%}
+    delete {randomeffect::bars::%{_uuid}%}
+    delete {randomeffect::token::%{_uuid}%}
+
+function clearRandomEffects():
+    loop all players:
+        removeRandomPlayerState(loop-player)
+    loop {randomeffect::bars::*}:
+        delete boss bar with id loop-value
+    delete {randomeffect::buff-type::*}
+    delete {randomeffect::buff-name::*}
+    delete {randomeffect::debuff-type::*}
+    delete {randomeffect::debuff-name::*}
+    delete {randomeffect::cleansed::*}
+    delete {randomeffect::bars::*}
+    delete {randomeffect::token::*}
+    delete {randomeffect::active-phase}
+    delete {randomeffect::manual}
+    delete {randomeffect::end}
+    delete {randomeffect::event-name}
+    delete {randomeffect::sub-name}
+    add 1 to {randomeffect::round}
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    clearRandomEffects()
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+        set {_uuid} to uuid of loop-player
+        if {randomeffect::buff-type::%{_uuid}%} is set:
+            removeRandomPotionSafe(loop-player, {randomeffect::buff-type::%{_uuid}%})
+        if {randomeffect::debuff-type::%{_uuid}%} is set:
+            removeRandomPotionSafe(loop-player, {randomeffect::debuff-type::%{_uuid}%})
+    loop {randomeffect::bars::*}:
+        delete boss bar with id loop-value
+    add 1 to {randomeffect::round}
+    delete {randomeffect::buff-type::*}
+    delete {randomeffect::buff-name::*}
+    delete {randomeffect::debuff-type::*}
+    delete {randomeffect::debuff-name::*}
+    delete {randomeffect::cleansed::*}
+    delete {randomeffect::bars::*}
+    delete {randomeffect::token::*}
+    delete {randomeffect::active-phase}
+    delete {randomeffect::manual}
+    delete {randomeffect::end}
+    delete {randomeffect::event-name}
+    delete {randomeffect::sub-name}
+
+# ==========================================
+# 2. CƠ CHẾ BOSSBAR ĐẾM NGƯỢC & KÍCH HOẠT PHÚC - HỌA
+# ==========================================
+function randomEffectSecondsLeft() :: number:
+    if {randomeffect::end} is not set:
+        return 0
+    set {_sec} to round((unix timestamp of {randomeffect::end}) - (unix timestamp of now))
+    return max(0, {_sec})
+
+function updateRandomBossBar(p: player, sec: number, createBar: boolean):
+    set {_uuid} to uuid of {_p}
+    set {_id} to "survival_events:re_%{_uuid}%"
+    set {_buff} to {randomeffect::buff-name::%{_uuid}%} ? "Không có"
+    set {_debuff} to {randomeffect::debuff-name::%{_uuid}%}
+    set {_clamped} to min({@duration-seconds}, max(0, {_sec}))
+
+    if {_createBar} is true:
+        delete boss bar with id {_id}
+        execute console command "minecraft:bossbar add %{_id}% {text:""✦ Sự Kiện May Rủi ✦"",color:""purple""}"
+        execute console command "minecraft:bossbar set %{_id}% max {@duration-seconds}"
+        execute console command "minecraft:bossbar set %{_id}% players %name of {_p}%"
+        set {randomeffect::bars::%{_uuid}%} to {_id}
+
+    if {randomeffect::cleansed::%{_uuid}%} is true:
+        execute console command "minecraft:bossbar set %{_id}% color green"
+        execute console command "minecraft:bossbar set %{_id}% name [{text:""✦ "",color:""gold""},{text:""%{_buff}%"",color:""green""},{text:"" | "",color:""dark_gray""},{text:""Đã tẩy Debuff"",color:""aqua""},{text:"" | "",color:""dark_gray""},{text:""%{_clamped}%s (/mayrui)"",color:""yellow""}]"
+    else:
+        execute console command "minecraft:bossbar set %{_id}% color purple"
+        execute console command "minecraft:bossbar set %{_id}% name [{text:""✦ "",color:""gold""},{text:""%{_buff}%"",color:""green""},{text:"" | "",color:""dark_gray""},{text:""%{_debuff}%"",color:""red""},{text:"" | "",color:""dark_gray""},{text:""%{_clamped}%s (/mayrui)"",color:""yellow""}]"
+    execute console command "minecraft:bossbar set %{_id}% value %{_clamped}%"
+
+function startRandomEffectEvent():
+    clearRandomEffects()
+    set {_round} to {randomeffect::round}
+    set {_vpool::*} to "SỰ KIỆN MAY RỦI", "CƠN LỐC PHÚC HỌA", "BÁNH XE ĐỊNH MỆNH", "ĐỊNH MỆNH XOAY VẦN", "THIÊN MỆNH ĐẢO CHIỀU", "VÒNG XOAY ĐỊNH MỆNH", "THIÊN ĐƯỜNG HAY ĐỊA NGỤC", "CÁN CÂN VẬN MỆNH", "QUÀ TẶNG CỦA THẦN LINH", "LỜI NGUYỀN MAY RỦI", "THỬ THÁCH ĐỊNH MỆNH", "PHÚC HỌA LUÂN HỒI", "VẬN MAY VÀ TAI ƯƠNG" and "XÚC XẮC THẦN BÍ"
+    set {_evName} to emPickVariant("randomeffect", {_vpool::*})
+    set {_vpool::*} to "Phúc Họa Song Hành", "Hung Cát Luân Hồi", "Lộc Trời Kèm Thử Thách", "May Rủi Bất Ngờ" and "Ân Oán Vô Thường"
+    set {_subName} to emPickVariant("randomeffect_sub", {_vpool::*})
+    set {randomeffect::event-name} to {_evName}
+    set {randomeffect::sub-name} to {_subName}
+    set {em::display-name} to {_evName}
+    set {randomeffect::end} to now
+    add 125 seconds to {randomeffect::end}
+    broadcast "&d══════════════════════════════════════════════════"
+    broadcast "&d&l✦ %{_evName}% ĐANG XOAY CHUYỂN! %{_subName}% sắp giáng xuống sau 5 giây... ✦"
+    broadcast "&d══════════════════════════════════════════════════"
+    set {_count} to 5
+    loop 5 times:
+        if {_round} is not {randomeffect::round}:
+            stop
+        send title "&d&l%{_evName}%" with subtitle "&7Quay %{_subName}% sau &c%{_count}% giây..." to all players for 1 second
+        play sound "block.note_block.pling" with volume 1 and pitch 1.2 to all players
+        subtract 1 from {_count}
+        wait 1 second
+    if {_round} is not {randomeffect::round}:
+        stop
+
+    set {randomeffect::end} to now
+    add {@duration-seconds} seconds to {randomeffect::end}
+    set {randomeffect::active-phase} to true
+    loop all players:
+        applyRandomEffectTo(loop-player, {_round})
+
+function applyRandomEffectTo(p: player, round: integer):
+    set {_uuid} to uuid of {_p}
+    set {_dur} to {@duration-seconds} seconds
+    removeRandomPlayerState({_p})
+
+    # --- QUAY 1 BUFF (6 HIỆU ỨNG CÓ LỢI) ---
+    set {_bRoll} to random integer between 1 and 6
+    if {_bRoll} is 1:
+        set {randomeffect::buff-type::%{_uuid}%} to haste
+        apply haste 2 to {_p} for {_dur}
+        set {_bName} to "Đào Nhanh II"
+    else if {_bRoll} is 2:
+        set {randomeffect::buff-type::%{_uuid}%} to speed
+        apply speed 2 to {_p} for {_dur}
+        set {_bName} to "Tốc Độ II"
+    else if {_bRoll} is 3:
+        set {randomeffect::buff-type::%{_uuid}%} to strength
+        apply strength 2 to {_p} for {_dur}
+        set {_bName} to "Sức Mạnh II"
+    else if {_bRoll} is 4:
+        set {randomeffect::buff-type::%{_uuid}%} to resistance
+        apply resistance 1 to {_p} for {_dur}
+        set {_bName} to "Kháng Cự I"
+    else if {_bRoll} is 5:
+        set {randomeffect::buff-type::%{_uuid}%} to luck (potion effect type)
+        apply luck 3 to {_p} for {_dur}
+        set {_bName} to "May Mắn III"
+    else:
+        set {randomeffect::buff-type::%{_uuid}%} to jump boost
+        apply jump boost 2 to {_p} for {_dur}
+        set {_bName} to "Nhảy Cao II"
+
+    # --- QUAY 1 DEBUFF (6 HIỆU ỨNG BẤT LỢI AN TOÀN, TRÁNH CẶP TRIỆT TIÊU BUFF) ---
+    set {_excluded} to 0
+    if {_bRoll} is 1:
+        set {_excluded} to 2
+    else if {_bRoll} is 2:
+        set {_excluded} to 1
+    else if {_bRoll} is 5:
+        set {_excluded} to 6
+    if {_excluded} > 0:
+        set {_dRoll} to random integer between 1 and 5
+        if {_dRoll} >= {_excluded}:
+            add 1 to {_dRoll}
+    else:
+        set {_dRoll} to random integer between 1 and 6
+    if {_dRoll} is 1:
+        set {randomeffect::debuff-type::%{_uuid}%} to slowness
+        apply slowness 1 to {_p} for {_dur}
+        set {_dName} to "Chậm Chạp I"
+    else if {_dRoll} is 2:
+        set {randomeffect::debuff-type::%{_uuid}%} to mining fatigue
+        apply mining fatigue 1 to {_p} for {_dur}
+        set {_dName} to "Đào Chậm I"
+    else if {_dRoll} is 3:
+        set {randomeffect::debuff-type::%{_uuid}%} to weakness
+        apply weakness 1 to {_p} for {_dur}
+        set {_dName} to "Yếu Ớt I"
+    else if {_dRoll} is 4:
+        set {randomeffect::debuff-type::%{_uuid}%} to hunger
+        apply hunger 2 to {_p} for {_dur}
+        set {_dName} to "Đói Bụng II"
+    else if {_dRoll} is 5:
+        set {randomeffect::debuff-type::%{_uuid}%} to glowing
+        apply glowing 1 to {_p} for {_dur}
+        set {_dName} to "Phát Sáng"
+    else:
+        set {randomeffect::debuff-type::%{_uuid}%} to unluck
+        apply unluck 2 to {_p} for {_dur}
+        set {_dName} to "Xui Xẻo II"
+
+    set {randomeffect::buff-name::%{_uuid}%} to {_bName}
+    set {randomeffect::debuff-name::%{_uuid}%} to {_dName}
+    set {randomeffect::token::%{_uuid}%} to {_round}
+
+    set {_subTitle} to {randomeffect::sub-name} ? "PHÚC HỌA SONG HÀNH"
+    send title "&d&l%{_subTitle}%" with subtitle "&a+%{_bName}% &8| &c-%{_dName}%" to {_p} for 3 seconds
+    send "{@prefix}&7Cặp hiệu ứng 2 phút của bạn: &a%{_bName}% &7& &c%{_dName}% &8| &7Gõ &e/mayrui &7để tẩy Debuff (&e{@cleanse-cost}$&7)." to {_p}
+    play sound "entity.player.levelup" with volume 0.8 and pitch 1.3 to {_p}
+
+    updateRandomBossBar({_p}, {@duration-seconds}, true)
+    if weeklyIsActive(4) is true:
+        if gamemode of {_p} is survival:
+            weeklyAddContrib({_p}, 10)
+
+every 1 second:
+    {em::active} is "RANDOM_EFFECT"
+    {randomeffect::active-phase} is true
+    set {_sec} to randomEffectSecondsLeft()
+    loop all players:
+        set {_uuid} to uuid of loop-player
+        if {randomeffect::buff-name::%{_uuid}%} is set:
+            updateRandomBossBar(loop-player, {_sec}, false)
+            if name of loop-player's current inventory is "{@gui-title}":
+                openRandomEffectStatusSlot(loop-player, loop-player's current inventory)
+
+on quit:
+    set {_uuid} to uuid of player
+    delete boss bar with id "survival_events:re_%{_uuid}%"
+    delete {randomeffect::bars::%{_uuid}%}
+
+on join:
+    set {_uuid} to uuid of player
+    if {em::active} is not "RANDOM_EFFECT":
+        removeRandomPlayerState(player)
+        stop
+    if {randomeffect::end} is not set:
+        removeRandomPlayerState(player)
+        stop
+    if now >= {randomeffect::end}:
+        removeRandomPlayerState(player)
+        stop
+    if {randomeffect::active-phase} is true:
+        if {randomeffect::token::%{_uuid}%} is {randomeffect::round}:
+            set {_sec} to randomEffectSecondsLeft()
+            if {_sec} > 0:
+                set {_remDur} to ("%{_sec}% seconds" parsed as timespan)
+                if {_remDur} is set:
+                    if {randomeffect::buff-type::%{_uuid}%} is set:
+                        if {randomeffect::buff-type::%{_uuid}%} is haste:
+                            apply haste 2 to player for {_remDur}
+                        else if {randomeffect::buff-type::%{_uuid}%} is speed:
+                            apply speed 2 to player for {_remDur}
+                        else if {randomeffect::buff-type::%{_uuid}%} is strength:
+                            apply strength 2 to player for {_remDur}
+                        else if {randomeffect::buff-type::%{_uuid}%} is resistance:
+                            apply resistance 1 to player for {_remDur}
+                        else if {randomeffect::buff-type::%{_uuid}%} is luck (potion effect type):
+                            apply luck 3 to player for {_remDur}
+                        else:
+                            apply jump boost 2 to player for {_remDur}
+                    if {randomeffect::cleansed::%{_uuid}%} is not true:
+                        if {randomeffect::debuff-type::%{_uuid}%} is set:
+                            if {randomeffect::debuff-type::%{_uuid}%} is slowness:
+                                apply slowness 1 to player for {_remDur}
+                            else if {randomeffect::debuff-type::%{_uuid}%} is mining fatigue:
+                                apply mining fatigue 1 to player for {_remDur}
+                            else if {randomeffect::debuff-type::%{_uuid}%} is weakness:
+                                apply weakness 1 to player for {_remDur}
+                            else if {randomeffect::debuff-type::%{_uuid}%} is hunger:
+                                apply hunger 2 to player for {_remDur}
+                            else if {randomeffect::debuff-type::%{_uuid}%} is glowing:
+                                apply glowing 1 to player for {_remDur}
+                            else:
+                                apply unluck 2 to player for {_remDur}
+                updateRandomBossBar(player, {_sec}, true)
+        else:
+            removeRandomPlayerState(player)
+
+# ==========================================
+# 3. TẨY SẠCH DEBUFF & GIAO DIỆN RƯƠNG (/MAYRUI)
+# ==========================================
+function buildRandomStatusItem(p: player) :: item:
+    set {_status} to 1 of clock
+    set name of {_status} to "&d&l✦ TRẠNG THÁI MAY RỦI ✦"
+    if {em::active} is "RANDOM_EFFECT":
+        if {randomeffect::active-phase} is true:
+            set {_sec} to randomEffectSecondsLeft()
+            set lore of {_status} to "&7Trạng thái: &aĐANG KÍCH HOẠT!", "&7Thời gian hiệu lực còn lại: &e%{_sec}% giây" and "&7Cơ chế: &fPhúc Họa Song Hành (2 phút)"
+        else:
+            set lore of {_status} to "&7Trạng thái: &eĐang đếm ngược quay hiệu ứng..."
+    else if {em::active} is "NONE":
+        set {_interval} to {em::random-interval} ? 7200
+        set {_secLeft} to max(0, {_interval} - ({em::random-timer} ? 0))
+        set {_m} to floor({_secLeft} / 60)
+        set {_s} to mod({_secLeft}, 60)
+        set {_waitMin} to round({_interval} / 60)
+        set lore of {_status} to "&7Trạng thái: &fĐang tích lũy (%{_waitMin}% phút thực)", "&7Dự kiến kích hoạt sau: &d~%{_m}% phút %{_s}% giây" and "&8(Chỉ đếm khi có người online & không có sự kiện lớn)"
+        if weeklyIsActive(4) is true:
+            add "&b✦ Tuần Lễ Vận May: &aGiảm 20%% thời gian chờ!" to lore of {_status}
+    else:
+        set lore of {_status} to "&7Trạng thái: &eTạm dừng (đang chạy %{em::active}%)" and "&7Bộ đếm sẽ chạy tiếp khi sự kiện chính kết thúc"
+    return {_status}
+
+function openRandomEffectStatusSlot(p: player, gui: inventory):
+    set slot 4 of {_gui} to buildRandomStatusItem({_p})
+
+function cleanseRandomDebuff(p: player):
+    set {_uuid} to uuid of {_p}
+    if {em::active} is not "RANDOM_EFFECT":
+        send "{@prefix}&cHiện không có đợt May Rủi nào đang diễn ra." to {_p}
+        stop
+    if {randomeffect::debuff-type::%{_uuid}%} is not set:
+        if {randomeffect::cleansed::%{_uuid}%} is true:
+            send "{@prefix}&aBạn đã tẩy sạch Debuff trong đợt này rồi!" to {_p}
+        else:
+            send "{@prefix}&cBạn không có Debuff nào của Sự Kiện May Rủi để tẩy." to {_p}
+        stop
+    if balance of {_p} < {@cleanse-cost}:
+        send "{@prefix}&cBạn cần &e{@cleanse-cost}$ &cđể tẩy sạch Debuff (hiện có &f%balance of {_p}%$&c)!" to {_p}
+        play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+        stop
+
+    subtract {@cleanse-cost} from balance of {_p}
+    set {_oldDebuff} to {randomeffect::debuff-name::%{_uuid}%}
+    removeRandomPotionSafe({_p}, {randomeffect::debuff-type::%{_uuid}%})
+    delete {randomeffect::debuff-type::%{_uuid}%}
+    delete {randomeffect::debuff-name::%{_uuid}%}
+    set {randomeffect::cleansed::%{_uuid}%} to true
+
+    set {_sec} to randomEffectSecondsLeft()
+    updateRandomBossBar({_p}, {_sec}, false)
+    send "{@prefix}&aĐã chi &e{@cleanse-cost}$ &atẩy sạch &c%{_oldDebuff}%&a! Bạn vẫn giữ trọn Buff &a%{randomeffect::buff-name::%{_uuid}%}%&a." to {_p}
+    play sound "entity.player.levelup" with volume 1 and pitch 1.5 to {_p}
+
+function openRandomEffectGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_uuid} to uuid of {_p}
+    set {_isRunning} to false
+    if {em::active} is "RANDOM_EFFECT":
+        if {randomeffect::active-phase} is true:
+            set {_isRunning} to true
+
+    # Slot 4: Trạng thái chu kỳ / hiệu lực
+    set slot 4 of {_gui} to buildRandomStatusItem({_p})
+
+    # Slot 11: Buff hiện tại + Danh sách 6 Buff
+    set {_buffItem} to 1 of golden apple
+    set name of {_buffItem} to "&a&l✦ HIỆU ỨNG CÓ LỢI (BUFF) ✦"
+    if {_isRunning} is true:
+        if {randomeffect::buff-name::%{_uuid}%} is set:
+            set {_myBuff} to "&a&l%{randomeffect::buff-name::%{_uuid}%}%"
+        else:
+            set {_myBuff} to "&8Không có (vào sau khi quay)"
+    else:
+        set {_myBuff} to "&8Chưa kích hoạt"
+    set lore of {_buffItem} to "&7Buff hiện tại của bạn: %{_myBuff}%", "", "&eDanh sách 6 Buff (2 phút):", "&a• Đào Nhanh II &7(Haste II)", "&a• Tốc Độ II &7(Speed II)", "&a• Sức Mạnh II &7(Strength II)", "&a• Kháng Cự I &7(Resistance I)", "&a• May Mắn III &7(Luck III)" and "&a• Nhảy Cao II &7(Jump Boost II)"
+    set slot 11 of {_gui} to {_buffItem}
+
+    # Slot 13: Nút Tẩy Sạch Debuff
+    if {_isRunning} is true:
+        if {randomeffect::cleansed::%{_uuid}%} is true:
+            set {_cleanseItem} to 1 of lime dye named "&a&l✔ ĐÃ TẨY SẠCH DEBUFF" with lore "&7Bạn đã giải trừ hiệu ứng xấu." and "&7Buff &a%{randomeffect::buff-name::%{_uuid}%}% &7vẫn đang hiệu lực!"
+        else if {randomeffect::debuff-name::%{_uuid}%} is set:
+            set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Debuff đang dính: &c%{randomeffect::debuff-name::%{_uuid}%}%", "&7Chi phí tẩy giải: &a{@cleanse-cost}$", "&7Số dư hiện tại: &f%balance of {_p}%$", "" and "&a▶ Click để xóa Debuff & giữ trọn Buff!"
+        else:
+            set {_cleanseItem} to 1 of milk bucket named "&7Tẩy Sạch Debuff" with lore "&7Bạn không dính Debuff nào trong đợt này."
+    else:
+        set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Khi sự kiện kích hoạt, bạn có thể chi", "&a{@cleanse-cost}$ &7để xóa bỏ Debuff mà vẫn" and "&7giữ nguyên Buff trong suốt 2 phút!"
+    set slot 13 of {_gui} to {_cleanseItem}
+
+    # Slot 15: Debuff hiện tại + Danh sách 6 Debuff
+    set {_debuffItem} to 1 of fermented spider eye
+    set name of {_debuffItem} to "&c&l✦ HIỆU ỨNG BẤT LỢI (DEBUFF) ✦"
+    if {_isRunning} is true:
+        if {randomeffect::cleansed::%{_uuid}%} is true:
+            set {_myDebuff} to "&aĐã tẩy sạch"
+        else if {randomeffect::debuff-name::%{_uuid}%} is set:
+            set {_myDebuff} to "&c&l%{randomeffect::debuff-name::%{_uuid}%}%"
+        else:
+            set {_myDebuff} to "&8Không có"
+    else:
+        set {_myDebuff} to "&8Chưa kích hoạt"
+    set lore of {_debuffItem} to "&7Debuff hiện tại của bạn: %{_myDebuff}%", "", "&eDanh sách 6 Debuff an toàn (2 phút):", "&c• Chậm Chạp I &7(Slowness I)", "&c• Đào Chậm I &7(Mining Fatigue I)", "&c• Yếu Ớt I &7(Weakness I)", "&c• Đói Bụng II &7(Hunger II)", "&c• Phát Sáng &7(Glowing)" and "&c• Xui Xẻo II &7(Unluck II)"
+    set slot 15 of {_gui} to {_debuffItem}
+
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật thời gian & hiệu ứng"
+    if {_p} has permission "randomeffect.admin":
+        set slot 24 of {_gui} to 1 of lime wool named "&a&l[Admin] Kích Hoạt Ngay" with lore "&7Chạy Sự Kiện May Rủi ngay lập tức"
+        set slot 25 of {_gui} to 1 of redstone block named "&c&l[Admin] Dọn Hiệu Ứng" with lore "&7Kết thúc và gỡ hiệu ứng + BossBar"
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 13:
+            cleanseRandomDebuff(player)
+            openRandomEffectGUI(player)
+        else if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            openRandomEffectGUI(player)
+        else if {_s} is 24:
+            if player has permission "randomeffect.admin":
+                close inventory of player
+                if {em::active} is not "NONE":
+                    send "&cĐang có sự kiện %{em::active}%." to player
+                else:
+                    set {randomeffect::manual} to true
+                    emBegin("RANDOM_EFFECT")
+        else if {_s} is 25:
+            if player has permission "randomeffect.admin":
+                if {em::active} is "RANDOM_EFFECT":
+                    emEnd()
+                else:
+                    clearRandomEffects()
+                send "&aĐã dọn hiệu ứng sự kiện." to player
+                openRandomEffectGUI(player)
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+# ==========================================
+# 4. LỆNH NGƯỜI CHƠI & QUẢN TRỊ
+# ==========================================
+command /mayrui:
+    aliases: /hieuung
+    executable by: players
+    trigger:
+        openRandomEffectGUI(player)
+
+command /randomeffect <text>:
+    permission: randomeffect.admin
+    trigger:
+        if arg-1 is "start" or "now":
+            if {em::active} is not "NONE":
+                send "&cĐang có sự kiện %{em::active}%."
+                stop
+            set {randomeffect::manual} to true
+            emBegin("RANDOM_EFFECT")
+        else if arg-1 is "clear":
+            if {em::active} is "RANDOM_EFFECT":
+                emEnd()
+            else:
+                clearRandomEffects()
+            send "&aĐã dọn hiệu ứng sự kiện."
+        else:
+            send "&e/randomeffect start | clear"

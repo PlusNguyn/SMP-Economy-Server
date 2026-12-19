@@ -1,0 +1,11 @@
+options:
+	prefix: &6&lHƯỚNG DẪN &8&l|
+	SoundD: BLOCK_NOTE_BLOCK_PLING
+	SoundD-Volume: 1
+	SoundD-Pitch: 2
+
+command /tutorial:
+	aliases: /server, /community, /dc
+	trigger:
+		send "{@prefix} &7Bạn cần hướng dẫn bảo vệ đất? <tooltip:&6Nhấp để mở &cYou&fTube><link:https://youtu.be/VDsjXB-BaE0?list=PL6diNfcl9_VzUvUvQWrDsQfYoSs3Oizly>&etại đây." to player
+		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

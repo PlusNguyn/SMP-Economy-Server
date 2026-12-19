@@ -1,0 +1,6 @@
+# Enable or disable logging to the console.
+log_to_console: true
+# Enable or disable logging to a file.
+log_to_file: true
+# The date format to use in the logs.
+date_format: yyyy-MM-dd HH:mm:ss

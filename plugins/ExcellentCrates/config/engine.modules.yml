@@ -1,0 +1,15 @@
+modules:
+  # Enable or disable rewards module
+  rewards: true
+  # Enable or disable rarity module
+  rarity: true
+  # Enable or disable keys module
+  keys: true
+  # Enable or disable animations module
+  animations: true
+  # Enable or disable cost module
+  cost: true
+  # Enable or disable preview module
+  preview: true
+  # Enable or disable effects module
+  effects: true

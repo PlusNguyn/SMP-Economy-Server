@@ -1,0 +1,511 @@
+# Night Boss: EventManager là nơi duy nhất tự động triệu hồi.
+options:
+    world: world
+    boss-hp: 300
+    boss-pair-hp: 450
+    boss-dmg: 18
+    boss-scale: 2.2
+    min-dmg-reward: 20
+
+function cleanupNightBoss():
+    set {nightboss::despawning} to true
+    loop all living entities in world("{@world}"):
+        set {_eid} to uuid of loop-entity
+        if text data tag "survival_events:night" of loop-entity is set:
+            delete loop-entity
+        else if {nightboss::entity::%{_eid}%} is set:
+            delete loop-entity
+        else if {nightboss::minions::%{_eid}%} is set:
+            delete loop-entity
+    delete boss bar with id "survival_events:boss1"
+    delete boss bar with id "survival_events:boss2"
+    delete {nightboss::entity::*}
+    delete {nightboss::minions::*}
+    delete {nightboss::dmg::*}
+    delete {nightboss::total-dmg::*}
+    delete {nightboss::names::*}
+    delete {nightboss::milestones::*}
+    delete {nightboss::slot::*}
+    delete {nightboss::pair::*}
+    delete {nightboss::title::*}
+    delete {nightboss::pair-name}
+    delete {nightboss::despawning}
+
+on load:
+    cleanupNightBoss()
+on unload:
+    set {nightboss::despawning} to true
+    loop all living entities in world("{@world}"):
+        set {_eid} to uuid of loop-entity
+        if text data tag "survival_events:night" of loop-entity is set:
+            delete loop-entity
+        else if {nightboss::entity::%{_eid}%} is set:
+            delete loop-entity
+        else if {nightboss::minions::%{_eid}%} is set:
+            delete loop-entity
+    delete boss bar with id "survival_events:boss1"
+    delete boss bar with id "survival_events:boss2"
+    delete {nightboss::entity::*}
+    delete {nightboss::minions::*}
+    delete {nightboss::dmg::*}
+    delete {nightboss::total-dmg::*}
+    delete {nightboss::names::*}
+    delete {nightboss::milestones::*}
+    delete {nightboss::slot::*}
+    delete {nightboss::pair::*}
+    delete {nightboss::title::*}
+    delete {nightboss::pair-name}
+    delete {nightboss::despawning}
+
+function nightbossPickName(pair: boolean) :: text:
+    if {_pair} is true:
+        set {_vpool::*} to "CẶP SONG SINH ÁC MA", "SONG SÁT HUYẾT NGUYỆT", "ĐÔI QUỶ VƯƠNG BÓNG TỐI", "SONG HUNG ĐỊA NGỤC" and "HẮC BẠCH TỬ THẦN"
+        return emPickVariant("boss_duo", {_vpool::*})
+    set {_vpool::*} to "CHÚA TỂ BÓNG ĐÊM", "BẠO CHÚA HƯ KHÔNG", "MA VƯƠNG TRĂNG TÀ", "KẺ GIEO RẮC ÁC MỘNG" and "TỬ THẦN HẮC ÁM"
+    return emPickVariant("boss_solo", {_vpool::*})
+
+function dropRandomAmount(loc: location, base: item, minAmt: number, maxAmt: number):
+    set {_amt} to random integer between {_minAmt} and {_maxAmt}
+    set {_drop} to {_base}
+    set item amount of {_drop} to {_amt}
+    drop {_drop} at {_loc}
+
+function giveDuoNightBossRareBonus() :: text:
+    set {_winnersSummary} to ""
+    set {_rareBonusChance} to 10
+    if weeklyIsActive(4) is true:
+        set {_rareBonusChance} to 20
+    loop {nightboss::total-dmg::*}:
+        if loop-value >= 100:
+            set {_p} to loop-index parsed as offline player
+            if {_p} is online:
+                chance of {_rareBonusChance}%:
+                    set {_roll} to random integer between 1 and 6
+                    if {_roll} is 1:
+                        set {_bonus} to 1 of netherite block
+                        set {_bname} to "&41 Khối Netherite"
+                    else if {_roll} is 2:
+                        set {_bonus} to 1 of heavy core
+                        set {_bname} to "&b1 Lõi Nặng"
+                    else if {_roll} is 3:
+                        set {_bonus} to 1 of trident
+                        set {_bname} to "&31 Đinh Ba"
+                    else if {_roll} is 4:
+                        set {_bonus} to 1 of elytra
+                        set {_bname} to "&d1 Elytra"
+                    else if {_roll} is 5:
+                        set {_bonus} to 1 of beacon
+                        set {_bname} to "&e1 Beacon"
+                    else:
+                        set {_bonus} to getQuangMinPrice("kimcuong", "thanthoai", 80000)
+                        set {_bname} to "%name of {_bonus}% &7(&a%getGiaBan({_bonus})%$&7)"
+                    if {_p}'s inventory can hold {_bonus}:
+                        give {_bonus} to {_p}
+                    else:
+                        drop {_bonus} at location of {_p}
+                        send "&e[Boss Đêm] Túi đồ đã đầy — báu vật rơi ngay dưới chân bạn!" to {_p}
+                    if {_winnersSummary} is "":
+                        set {_winnersSummary} to "&e%name of {_p}% &f(%{_bname}%&f)"
+                    else:
+                        set {_winnersSummary} to "%{_winnersSummary}%&7, &e%name of {_p}% &f(%{_bname}%&f)"
+                    broadcast "&d══════════════════════════════════════════════════"
+                    emBroadcast("&d&l★ KỲ TÍCH SONG SINH — NỔ BÁU VẬT HIẾM 10%%! ★")
+                    emBroadcast("&e%name of {_p}% &fvừa chinh phục Cặp Song Sinh và nhận thẳng vào túi: %{_bname}%&f!")
+                    broadcast "&d══════════════════════════════════════════════════"
+                    send "&6&l★ KỲ TÍCH! &eBạn nhận được báu vật hiếm 10%%: %{_bname}%&e!" to {_p}
+                    play sound "entity.firework_rocket.large_blast" with volume 1 and pitch 1.1 to all players
+                    play sound "entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
+    return {_winnersSummary}
+
+function nightbossFindSafeSpawnLoc(w: world, p: player) :: location:
+    loop 16 times:
+        set {_loc} to location of {_p}
+        add (random integer between -25 and 25) to x-coordinate of {_loc}
+        add (random integer between -25 and 25) to z-coordinate of {_loc}
+        set {_ground} to highest solid block at {_loc}
+        if y-coordinate of {_p} < (y-coordinate of {_ground}) - 12:
+            set {_px} to x-coordinate of {_loc}
+            set {_pz} to z-coordinate of {_loc}
+            set {_baseY} to round(y-coordinate of {_p})
+            loop integers from -6 to 8:
+                set {_ty} to {_baseY} + loop-value-2
+                set {_probe} to location at ({_px}, {_ty}, {_pz}) in {_w}
+                if block at {_probe} is solid:
+                    if block at {_probe} is not water or lava or magma block or cactus or powder snow:
+                        if block 1 above {_probe} is air:
+                            if block 2 above {_probe} is air:
+                                if block 3 above {_probe} is air:
+                                    return location 1 above {_probe}
+        else:
+            if {_ground} is not water or lava or magma block or cactus or powder snow:
+                set {_cand} to location 1 above {_ground}
+                if block at {_cand} is air:
+                    if block 1 above {_cand} is air:
+                        if block 2 above {_cand} is air:
+                            return {_cand}
+    set {_fallbackGround} to highest solid block at location of {_p}
+    if {_fallbackGround} is not water or lava or magma block or cactus or powder snow:
+        set {_cand} to location 1 above {_fallbackGround}
+        if block at {_cand} is air:
+            return {_cand}
+    return location of {_p}
+
+function spawnNightBoss(w: world, amount: number, pair: boolean):
+    if number of all players in {_w} is 0:
+        stop
+    cleanupNightBoss()
+    set {_p} to a random player out of all players in {_w}
+    set {_sharedPairName} to ""
+    if {_pair} is true:
+        set {_sharedPairName} to nightbossPickName(true)
+        set {nightboss::pair-name} to {_sharedPairName}
+    loop {_amount} times:
+        set {_slot} to loop-number
+        set {_loc} to nightbossFindSafeSpawnLoc({_w}, {_p})
+        if {_pair} is true:
+            set {_types::*} to zombie, wither skeleton and vindicator
+            set {_type} to random element out of {_types::*}
+            spawn {_type} at {_loc}
+            set {_hp} to {@boss-pair-hp}
+            set {_name} to {_sharedPairName}
+        else:
+            spawn a zombie at {_loc}
+            set {_hp} to {@boss-hp}
+            set {_name} to nightbossPickName(false)
+        set {_boss} to last spawned entity
+        if {_boss} is not set:
+            stop
+        set {_id} to uuid of {_boss}
+        set {nightboss::entity::%{_id}%} to {_boss}
+        set {em::boss-spawned} to true
+        set {nightboss::slot::%{_id}%} to {_slot}
+        set {nightboss::pair::%{_id}%} to {_pair}
+        set {nightboss::title::%{_id}%} to {_name}
+        set persistent data tag "survival_events:night" of {_boss} to "boss"
+        set display name of {_boss} to "&4&l☠ %{_name}% ☠"
+        set max health of {_boss} to {_hp}
+        set health of {_boss} to {_hp}
+        equip {_boss} with unbreakable netherite helmet
+        equip {_boss} with unbreakable netherite chestplate
+        equip {_boss} with unbreakable netherite leggings
+        equip {_boss} with unbreakable netherite boots
+        set tool of {_boss} to unbreakable netherite axe
+        execute console command "minecraft:attribute %{_id}% minecraft:scale base set {@boss-scale}"
+        execute console command "minecraft:attribute %{_id}% minecraft:attack_damage base set {@boss-dmg}"
+        execute console command "minecraft:attribute %{_id}% minecraft:movement_speed base set 0.22"
+        execute console command "minecraft:attribute %{_id}% minecraft:knockback_resistance base set 0.8"
+        if {_boss} is a zombie:
+            execute console command "minecraft:data merge entity %{_id}% {PersistenceRequired:1b,CanPickUpLoot:0b,InWaterTime:-1,DrownedConversionTime:-1}"
+        else:
+            execute console command "minecraft:data merge entity %{_id}% {PersistenceRequired:1b,CanPickUpLoot:0b}"
+        execute console command "minecraft:bossbar add survival_events:boss%{_slot}% {text:""☠ %{_name}% ☠"",color:""dark_red""}"
+        execute console command "minecraft:bossbar set survival_events:boss%{_slot}% color red"
+        execute console command "minecraft:bossbar set survival_events:boss%{_slot}% max %round({_hp})%"
+        execute console command "minecraft:bossbar set survival_events:boss%{_slot}% value %round({_hp})%"
+        execute console command "minecraft:bossbar set survival_events:boss%{_slot}% players @a"
+        strike lightning effect at {_loc}
+        play sound "entity.ender_dragon.growl" with volume 0.9 and pitch 0.7 to all players
+        emBroadcast("&4&l☠ %{_name}% &cđã giáng trần gần &e%{_p}%&c! X:%round(x-coordinate of {_loc})% Y:%round(y-coordinate of {_loc})% Z:%round(z-coordinate of {_loc})%")
+
+on damage with priority highest:
+    if {nightboss::entity::%uuid of victim%} is set:
+        if damage cause is fall or drowning or suffocation or fire or burning or lava or hot floor:
+            cancel event
+
+on damage with priority monitor:
+    if event is cancelled:
+        stop
+    set {_id} to uuid of victim
+    if {nightboss::entity::%{_id}%} is not set:
+        stop
+    set {_attacker} to attacker
+    if {_attacker} is a projectile:
+        set {_attacker} to shooter of {_attacker}
+    if {_attacker} is a player:
+        # Skript tính theo tim; lưu DMG theo HP vanilla, chặn overkill.
+        set {_dmg} to min(final damage, health of victim) * 2
+        add {_dmg} to {nightboss::dmg::%{_id}%::%uuid of {_attacker}%}
+        add {_dmg} to {nightboss::total-dmg::%uuid of {_attacker}%}
+        set {nightboss::names::%uuid of {_attacker}%} to name of {_attacker}
+        if y-coordinate of {_attacker} - y-coordinate of victim >= 3.5:
+            chance of 40%:
+                push {_attacker} downwards at speed 0.9
+                apply wither 1 to {_attacker} for 3 seconds
+                send "&cBoss gầm rú kéo bạn xuống mặt đất!" to {_attacker}
+                play sound "entity.ravager.roar" with volume 0.8 and pitch 0.9 to {_attacker}
+    set {_boss} to victim
+    wait 1 tick
+    if {_boss} is not alive:
+        stop
+    if {nightboss::despawning} is true:
+        stop
+    if {nightboss::entity::%{_id}%} is not set:
+        stop
+    set {_hp} to round(health of {_boss})
+    set {_max} to max health of {_boss}
+    set {_percent} to round({_hp} / {_max} * 100)
+    set {_slot} to {nightboss::slot::%{_id}%}
+    execute console command "minecraft:bossbar set survival_events:boss%{_slot}% value %{_hp}%"
+    execute console command "minecraft:bossbar set survival_events:boss%{_slot}% players @a"
+    set {_minions} to 0
+    if {_percent} <= 75:
+        if {nightboss::milestones::%{_id}%::75} is not set:
+            set {nightboss::milestones::%{_id}%::75} to true
+            apply speed 1 to {_boss} for 10 seconds
+            add 2 to {_minions}
+            emBroadcast("&cBoss còn 75%% máu — Triệu hồi Tay Sai Bóng Đêm!")
+    if {_percent} <= 50:
+        if {nightboss::milestones::%{_id}%::50} is not set:
+            set {nightboss::milestones::%{_id}%::50} to true
+            apply speed 2 to {_boss} for 15 seconds
+            apply strength 1 to {_boss} for 15 seconds
+            add 3 to {_minions}
+            loop all players in radius 7 around {_boss}:
+                if gamemode of loop-player is survival or adventure:
+                    push loop-player upwards at speed 0.7
+                    damage loop-player by 2 hearts
+            play sound "entity.generic.explode" with volume 1 and pitch 0.8 at location of {_boss}
+            emBroadcast("&cBoss cuồng nộ ở 50%% máu — Hất tung kẻ địch!")
+    if {_percent} <= 25:
+        if {nightboss::milestones::%{_id}%::25} is not set:
+            set {nightboss::milestones::%{_id}%::25} to true
+            apply resistance 1 to {_boss} for 12 seconds
+            add 3 to {_minions}
+            emBroadcast("&cBoss còn 25%% máu — Kích hoạt Giáp Bóng Tối!")
+    if {_percent} <= 10:
+        if {nightboss::milestones::%{_id}%::10} is not set:
+            set {nightboss::milestones::%{_id}%::10} to true
+            apply speed 2 to {_boss} for 20 seconds
+            emBroadcast("&4&lCẢNH BÁO! Boss chỉ còn 10%% máu!")
+    loop {_minions} times:
+        spawn a zombie at location of {_boss}
+        set {_minion} to last spawned entity
+        set display name of {_minion} to "&cTay Sai Bóng Đêm"
+        set {nightboss::minions::%uuid of {_minion}%} to {_minion}
+        set persistent data tag "survival_events:night" of {_minion} to "minion"
+
+on entity transform:
+    set {_id} to uuid of event-entity
+    set {_protect} to false
+    if {nightboss::entity::%{_id}%} is set:
+        set {_protect} to true
+    else if text data tag "survival_events:night" of event-entity is set:
+        set {_protect} to true
+    if {_protect} is true:
+        cancel event
+        if event-entity is a zombie:
+            execute console command "minecraft:data merge entity %{_id}% {InWaterTime:-1,DrownedConversionTime:-1}"
+            set {_ent} to event-entity
+            wait 1 tick
+            if {_ent} is alive:
+                execute console command "minecraft:data merge entity %{_id}% {InWaterTime:-1,DrownedConversionTime:-1}"
+
+on combust:
+    if text data tag "survival_events:night" of event-entity is set:
+        cancel event
+on vehicle enter:
+    if text data tag "survival_events:night" of event-entity is set:
+        cancel event
+
+on death:
+    set {_id} to uuid of victim
+    if text data tag "survival_events:night" of victim is "minion":
+        clear drops
+        delete {nightboss::minions::%{_id}%}
+    if {nightboss::entity::%{_id}%} is not set:
+        stop
+    clear drops
+    if {nightboss::despawning} is true:
+        stop
+    set {_slot} to {nightboss::slot::%{_id}%}
+    delete boss bar with id "survival_events:boss%{_slot}%"
+    set {_killer} to attacker
+    if {_killer} is a projectile:
+        set {_killer} to shooter of {_killer}
+    if {_killer} is a player:
+        add 20000 to balance of {_killer}
+        # Tổng điểm XP từ level 0 lên 60 = 8670, không cộng 60 level.
+        add 8670 to total experience of {_killer}
+        set {_killerName} to name of {_killer}
+        send "&a&l⚔ ĐÒN KẾT LIỄU! &eBạn hạ gục Boss Đêm và nhận &a+20.000$ &e+ &b8.670 XP&e!" to {_killer}
+        set {_seasonAwarded::%uuid of {_killer}%} to true
+    else:
+        set {_killerName} to "Môi trường"
+    set {_topDamage} to 0
+    set {_topName} to "Không có"
+    loop {nightboss::dmg::%{_id}%::*}:
+        if loop-value > {_topDamage}:
+            set {_topDamage} to loop-value
+            set {_topUUID} to loop-index
+            set {_topName} to {nightboss::names::%loop-index%}
+        if loop-value >= {@min-dmg-reward}:
+            set {_seasonAwarded::%loop-index%} to true
+            set {_p} to loop-index parsed as offline player
+            add 5000 to balance of {_p}
+            if {_p} is online:
+                send "&a&l✦ THƯỞNG THAM GIA! &7Bạn đã gây &f%round(loop-value)% DMG &7và nhận &e+5.000$&7!" to {_p}
+    if {season::theme} is 6:
+        loop {_seasonAwarded::*}:
+            set {_suuid} to loop-index
+            set {_son} to {_suuid} parsed as player
+            if {_son} is online:
+                if gamemode of {_son} is survival:
+                    seasonAddProgress({_son}, 50, true)
+                    send "&6&l[Mùa Đại Chiến] &a+50 điểm hạ gục Boss Đêm!" to {_son}
+            else:
+                seasonAddOfflineProgress({_suuid}, ({nightboss::names::%{_suuid}%} ? "Chiến binh"), 50)
+    if weeklyIsActive(4) is true:
+        loop {_seasonAwarded::*}:
+            set {_wuuid} to loop-index
+            weeklyAddOfflineContrib({_wuuid}, ({nightboss::names::%{_wuuid}%} ? "Chiến binh"), 20)
+    if {_topUUID} is set:
+        set {_top} to {_topUUID} parsed as offline player
+        add 30000 to balance of {_top}
+        if {_top} is online:
+            send "&6&l🏆 TOP SÁT THƯƠNG! &eBạn dẫn đầu (&f%round({_topDamage})% DMG&e) và nhận thêm &a+30.000$&e!" to {_top}
+
+    set {_isPair} to {nightboss::pair::%{_id}%} ? false
+    set {_aliveCount} to size of {nightboss::entity::*}
+    set {_bonusWinners} to ""
+    if {_isPair} is true:
+        # Thưởng từng con Duo + quay thưởng hiếm 10% khi hạ đủ cả 2 con.
+        drop 1 enchanted golden apple at location of victim
+        drop 1 totem of undying at location of victim
+        drop 1 netherite ingot at location of victim
+        set {_xpAmt} to random integer between 24 and 64
+        dropRandomAmount(location of victim, 1 of experience bottle, {_xpAmt}, {_xpAmt})
+        set {_embAmt} to random integer between 1 and 16
+        dropRandomAmount(location of victim, 1 of emerald block, {_embAmt}, {_embAmt})
+        set {_lootDesc} to "&e1 Táo Enchant&7, &a1 Totem&7, &51 Thỏi Netherite&7, &b%{_xpAmt}% Bình XP&7, &a%{_embAmt}% Khối Ngọc Lục Bảo"
+        if {_aliveCount} <= 1:
+            set {_bonusWinners} to giveDuoNightBossRareBonus()
+    else:
+        drop 1 enchanted golden apple at location of victim
+        drop 1 totem of undying at location of victim
+        set {_goldAmt} to random integer between 1 and 64
+        dropRandomAmount(location of victim, 1 of gold ingot, {_goldAmt}, {_goldAmt})
+        set {_xpAmt} to random integer between 1 and 24
+        dropRandomAmount(location of victim, 1 of experience bottle, {_xpAmt}, {_xpAmt})
+        set {_emAmt} to random integer between 1 and 64
+        dropRandomAmount(location of victim, 1 of emerald, {_emAmt}, {_emAmt})
+        set {_lootDesc} to "&e1 Táo Enchant&7, &a1 Totem&7, &6%{_goldAmt}% Thỏi Vàng&7, &b%{_xpAmt}% Bình XP&7, &a%{_emAmt}% Ngọc Lục Bảo"
+
+    strike lightning effect at location of victim
+    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
+    play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+
+    set {_bossTitle} to {nightboss::title::%{_id}%} ? "CHÚA TỂ BÓNG ĐÊM"
+    set {_pairTitle} to {nightboss::pair-name} ? {_bossTitle}
+    set {_vpool::*} to "KỲ TÍCH ĐÊM TRĂNG", "CHIẾN THẮNG VANG DỘI", "BÌNH MINH CHIẾN THẮNG", "CHIẾN CÔNG HIỂN HÁCH" and "HUYỀN THOẠI DIỆT BOSS"
+    set {_winHeadline} to emPickVariant("boss_win", {_vpool::*})
+    broadcast "&6══════════════════════════════════════════════════"
+    if {_isPair} is true:
+        if {_aliveCount} <= 1:
+            emBroadcast("&6&l★ %{_winHeadline}%! %{_pairTitle}% ĐÃ BỊ XÓA SỔ HOÀN TOÀN! ★")
+        else:
+            emBroadcast("&e&l⚔ ĐÃ HẠ 1/2 %{_pairTitle}%! &7(Còn &c1 Boss &7đang hoành hành!)")
+    else:
+        emBroadcast("&6&l★ %{_winHeadline}%! %{_bossTitle}% ĐÃ BỊ HẠ GỤC! ★")
+    emBroadcast("&fĐòn kết liễu: &a%{_killerName}% &8(&e+20.000$ + XP&8) &8| &fTop DMG: &6%{_topName}% &7(%round({_topDamage})% DMG, &a+30.000$&7)")
+    emBroadcast("&7Chiến lợi phẩm rơi tại chiến trường: %{_lootDesc}%")
+    delete {nightboss::entity::%{_id}%}
+    if {em::active} is "NEW_MOON":
+        if {em::boss-spawned} is true:
+            if size of {nightboss::entity::*} is 0:
+                set {em::boss-cleared} to true
+                emBroadcast("&aGiấc ngủ đã được mở khóa — Cư dân có thể nghỉ ngơi đến bình minh!")
+    broadcast "&6══════════════════════════════════════════════════"
+
+    if {_isPair} is true:
+        if {_aliveCount} <= 1:
+            if {_bonusWinners} is not "":
+                send title "&d&l★ KỲ TÍCH BÁU VẬT 10%% ★" with subtitle "%{_bonusWinners}%" to all players for 5 seconds
+            else:
+                send title "&6&l★ %{_winHeadline}% ★" with subtitle "&a%{_killerName}% &fvà đồng đội đã chinh phục &4%{_pairTitle}%!" to all players for 5 seconds
+        else:
+            send title "&e&l⚔ HẠ 1/2 BOSS ⚔" with subtitle "&a%{_killerName}% &fđã hạ 1 con — còn &c1 Boss&f!" to all players for 4 seconds
+    else:
+        send title "&6&l★ %{_winHeadline}% ★" with subtitle "&a%{_killerName}% &fđã hạ gục &c%{_bossTitle}%!" to all players for 5 seconds
+
+    if size of {nightboss::entity::*} is 0:
+        delete {nightboss::total-dmg::*}
+        delete {nightboss::pair-name}
+    delete {nightboss::dmg::%{_id}%::*}
+    delete {nightboss::slot::%{_id}%}
+    delete {nightboss::pair::%{_id}%}
+    delete {nightboss::title::%{_id}%}
+    delete {nightboss::milestones::%{_id}%::*}
+
+# Dọn boss/tay sai trong chunk nạp lại sau khi sự kiện kết thúc, hoặc đồng bộ bossbar nếu boss biến mất bất thường.
+every 5 seconds:
+    loop all living entities in world("{@world}"):
+        set {_tag} to text data tag "survival_events:night" of loop-entity
+        if {_tag} is set:
+            if {em::active} is not "NEW_MOON":
+                delete loop-entity
+            else if {_tag} is "boss":
+                if {nightboss::entity::%uuid of loop-entity%} is not set:
+                    delete loop-entity
+            else if {_tag} is "minion":
+                if {nightboss::minions::%uuid of loop-entity%} is not set:
+                    delete loop-entity
+
+    if {nightboss::despawning} is not true:
+        delete {_deadIds::*}
+        loop {nightboss::entity::*}:
+            set {_bent} to loop-value
+            if {_bent} is not alive:
+                add loop-index to {_deadIds::*}
+        loop {_deadIds::*}:
+            set {_bid} to loop-value
+            set {_bslot} to {nightboss::slot::%{_bid}%}
+            if {_bslot} is set:
+                delete boss bar with id "survival_events:boss%{_bslot}%"
+            delete {nightboss::entity::%{_bid}%}
+            delete {nightboss::dmg::%{_bid}%::*}
+            delete {nightboss::slot::%{_bid}%}
+            delete {nightboss::pair::%{_bid}%}
+            delete {nightboss::title::%{_bid}%}
+            delete {nightboss::milestones::%{_bid}%::*}
+        if {em::active} is "NEW_MOON":
+            if {em::boss-spawned} is true:
+                if size of {nightboss::entity::*} is 0:
+                    if {em::boss-cleared} is not true:
+                        set {em::boss-cleared} to true
+                        delete {nightboss::total-dmg::*}
+                        delete {nightboss::pair-name}
+
+on entity added to world:
+    set {_tag} to text data tag "survival_events:night" of event-entity
+    if {_tag} is set:
+        set {_loc} to location of event-entity
+        set {_entId} to uuid of event-entity
+        wait 1 tick
+        set {_remove} to false
+        if {em::active} is not "NEW_MOON":
+            set {_remove} to true
+        else if {_tag} is "boss":
+            if {nightboss::entity::%{_entId}%} is not set:
+                set {_remove} to true
+        else if {_tag} is "minion":
+            if {nightboss::minions::%{_entId}%} is not set:
+                set {_remove} to true
+        if {_remove} is true:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+
+command /nightboss <text>:
+    permission: nightboss.admin
+    trigger:
+        if arg-1 is "spawn":
+            if {em::active} is not "NEW_MOON":
+                send "&cDùng /eventmanager start newmoon trước."
+                stop
+            if size of {nightboss::entity::*} > 0:
+                send "&cBoss đang tồn tại."
+                stop
+            spawnNightBoss(world("{@world}"), 1, false)
+        else if arg-1 is "stop" or "kill":
+            cleanupNightBoss()
+            send "&aĐã dọn boss."

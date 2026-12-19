@@ -1,0 +1,2 @@
+# Sets the maximum batch size.
+max_batch_size: 20

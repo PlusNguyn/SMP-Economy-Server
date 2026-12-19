@@ -1,0 +1,34 @@
+# Default broadcast message
+default_message:
+  text:
+  - <gray>Player <gold>%player_display_name%</gold> won <white>%reward_name%</white> from <white>%crate_name%</white>!</gray>
+  sound: minecraft:block.note_block.bell;0.8;1.0
+  play_sound: true
+# Broadcast messages for specific rarities
+rarity_messages:
+  uncommon:
+    text:
+    - <gray>Player <green>%player_display_name%</green> got an uncommon <green>%reward_name%</green> from <gray>%crate_name%</gray>!</gray>
+    sound: minecraft:entity.experience_orb.pickup;0.8;1.0
+    play_sound: true
+  common:
+    text:
+    - <gray>Player <white>%player_display_name%</white> found <white>%reward_name%</white> in <gray>%crate_name%</gray>.</gray>
+    sound: minecraft:entity.item.pickup;0.8;1.0
+    play_sound: true
+  legendary:
+    text:
+    - <gold><white><sprite:"items":"item/yellow_bundle"></white><white><sprite:"items":"item/yellow_bundle"></white><white><sprite:"items":"item/yellow_bundle"></white> LEGENDARY DROP <white><sprite:"items":"item/yellow_bundle"></white><white><sprite:"items":"item/yellow_bundle"></white><white><sprite:"items":"item/yellow_bundle"></white></gold>
+    - <yellow>Player <white>%player_display_name%</white> has just obtained the legendary <gold>%reward_name%</gold> from <yellow>%crate_name%</yellow>!!!</yellow>
+    sound: minecraft:ui.toast.challenge_complete;0.8;1.0
+    play_sound: true
+  rare:
+    text:
+    - <gray>Player <aqua>%player_display_name%</aqua> unlocked a rare <blue>%reward_name%</blue> from <gray>%crate_name%</gray>!</gray>
+    sound: minecraft:block.note_block.chime;0.8;1.0
+    play_sound: true
+  epic:
+    text:
+    - <light_purple>Awesome! Player <gold>%player_display_name%</gold> just won the epic <pink>%reward_name%</pink> from <light_purple>%crate_name%</light_purple>!</light_purple>
+    sound: minecraft:entity.player.levelup;0.8;1.0
+    play_sound: true

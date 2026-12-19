@@ -1,0 +1,26 @@
+Hologram:
+  # Controls if crate holograms should pivot to face player when rendered.
+  # It can be FIXED (both vertical and horizontal angles are fixed), VERTICAL (faces player around vertical axis), HORIZONTAL (pivots around horizontal axis), and CENTER (pivots around center point).
+  # [Default is VERTICAL]
+  Billboard: VERTICAL
+  # Whether the text is displayed with shadow.
+  # [Default is true]
+  Shadow: true
+  # Whether the text be visible through blocks.
+  # [Default is false]
+  SeeThrough: false
+  # Sets hologram text scale.
+  # [Default is 0.8]
+  Scale: 0.8
+  # Maximum line width used to split lines.
+  # [Default is 200]
+  LineWidth: 200
+  # Alpha value of rendered text. Value ranges from 0 to 255. Values up to 3 are treated as fully opaque (255).
+  # The text rendering is discarded for values between 4 and 26. Defaults to -1, which represents 255 and is completely opaque.
+  # [Default is -1]
+  TextOpacity: -1
+  # The background color, arranged by [A,R,G,B]. Where: A = Alpha (opacity), R = Red, G = Green, B = Blue.
+  # [Default is 64,0,0,0]
+  BackgroundColor: 64,0,0,0
+  # Sets crate hologram visibility distance.
+  Visible-Distance: 10

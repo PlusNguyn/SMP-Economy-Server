@@ -1,0 +1,49 @@
+base:
+  weight: 1.0
+preview:
+  name: <lang:"block.minecraft.yellow_shulker_box">
+  lore: []
+  icon:
+    Data:
+      Value: '{count:1,id:"minecraft:yellow_shulker_box"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    129e4078-7f2c-46b1-93b0-135839e7e1c0:
+      Data:
+        Value: '{count:1,id:"minecraft:yellow_shulker_box"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: legendary

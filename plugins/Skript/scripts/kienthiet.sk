@@ -1,0 +1,113 @@
+# ==========================================
+# SỰ KIỆN NGÀY KIẾN THIẾT (BUILDERS' PEACE DAY)
+# Tầng 4.5 — Ban ngày (06:00 -> 18:00)
+# ==========================================
+
+options:
+    prefix: &a[Ngày Kiến Thiết]&r
+    world: world
+    surface-min-y: 55
+    surface-max-roof-depth: 12
+
+function cleanupBuildersDayState():
+    delete {kienthiet::active}
+    delete {kienthiet::event-name}
+
+on load:
+    cleanupBuildersDayState()
+
+on unload:
+    cleanupBuildersDayState()
+
+function startBuildersDayEvent():
+    cleanupBuildersDayState()
+    set {kienthiet::active} to true
+    set {_vpool::*} to "KHÚC CA KIẾN THIẾT", "NGÀY VÀNG XÂY DỰNG", "KỶ NGUYÊN THỢ CẢ", "NGÀY BÌNH YÊN KIẾN TẠO", "BÌNH MINH THỊNH VƯỢNG", "KỶ NGUYÊN XÂY DỰNG", "ĐẠI CÔNG TRÌNH", "BÌNH MINH KIẾN TẠO", "THỜI ĐẠI KIẾN TRÚC", "THÀNH PHỐ HUYỀN THOẠI", "NGÀY HỘI KIẾN TRÚC SƯ", "VƯƠNG QUỐC TRỖI DẬY", "ĐẾ CHẾ KHỞI NGUYÊN", "CÔNG CUỘC KHAI PHÁ" and "KIẾN TẠO DI SẢN"
+    set {_evName} to emPickVariant("builders", {_vpool::*})
+    set {kienthiet::event-name} to {_evName}
+    set {em::display-name} to {_evName}
+    broadcast "&a══════════════════════════════════════════════════"
+    emBroadcast("&a&l✦ %{_evName}% — NGÀY BÌNH YÊN XÂY DỰNG ✦")
+    emBroadcast("&fToàn thể cư dân được ban tặng Đào Nhanh I, Tăng Tốc I & giảm tiêu hao thể lực suốt ban ngày!")
+    emBroadcast("&eHãy tận dụng thời cơ để mở rộng lãnh địa và hoàn thiện công trình của bạn!")
+    broadcast "&a══════════════════════════════════════════════════"
+    send title "&a&l%{_evName}%" with subtitle "&fĐào Nhanh I, Tăng Tốc I & hồi thể lực suốt ban ngày!" to all players for 4 seconds
+    play sound "block.beacon.activate" with volume 0.9 and pitch 1.2 to all players
+
+function endBuildersDayEvent():
+    if {kienthiet::active} is true:
+        set {_evName} to {kienthiet::event-name} ? "Ngày Kiến Thiết"
+        emBroadcast("&7[%{_evName}%] Hoàng hôn buông xuống — Hiệu ứng hỗ trợ xây dựng đã khép lại.")
+        play sound "block.beacon.deactivate" with volume 0.7 and pitch 1 to all players
+    cleanupBuildersDayState()
+
+# Hồi phục thanh thức ăn định kỳ mỗi 30 giây
+every 30 seconds:
+    {em::active} is "BUILDERS_DAY"
+    {kienthiet::active} is true
+    loop all players:
+        if food level of loop-player < 10:
+            set food level of loop-player to min(10, (food level of loop-player) + 1)
+
+# Giảm 50% tỉ lệ quái vật xuất hiện tự nhiên trên mặt đất vào ban ngày (trong hang sâu giữ nguyên)
+on spawn:
+    if {em::active} is not "BUILDERS_DAY":
+        stop
+    if {kienthiet::active} is not true:
+        stop
+    if event-world is not world("{@world}"):
+        stop
+    if event-entity is not a monster:
+        stop
+    if spawn reason is not natural:
+        stop
+    set {_loc} to event-location
+    set {_sky} to sky light level at {_loc}
+    set {_surface-spawn} to false
+    if {_sky} > 0:
+        set {_surface-spawn} to true
+    else:
+        set {_top} to y-coordinate of highest solid block at {_loc}
+        set {_y} to y-coordinate of {_loc}
+        if {_top} is set:
+            if {_y} >= {@surface-min-y}:
+                if {_top} - {_y} <= {@surface-max-roof-depth}:
+                    set {_surface-spawn} to true
+    if {_surface-spawn} is true:
+        chance of 50%:
+            cancel event
+
+command /kienthiet [<text>]:
+    aliases: /buildersday
+    trigger:
+        set {_action} to arg-1 ? "info"
+        if {_action} is "info":
+            if {em::active} is "BUILDERS_DAY":
+                set {_evName} to {kienthiet::event-name} ? "Ngày Kiến Thiết"
+                send "{@prefix} &a%{_evName}% đang diễn ra đến 18:00! Hiệu ứng: Đào Nhanh I, Tăng Tốc I, hồi thức ăn mỗi 30s & giảm 50%% quái trên mặt đất."
+            else:
+                send "{@prefix} &7Hiện không phải Ngày Kiến Thiết."
+            stop
+        if {_action} is "start":
+            if sender does not have permission "kienthiet.admin":
+                if sender does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            if {em::active} is not "NONE":
+                send "{@prefix} &cĐang có sự kiện %{em::active}%. Dùng /eventmanager stop trước."
+                stop
+            emBegin("BUILDERS_DAY")
+            stop
+        if {_action} is "stop":
+            if sender does not have permission "kienthiet.admin":
+                if sender does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            if {em::active} is "BUILDERS_DAY":
+                emEnd()
+                send "{@prefix} &aĐã kết thúc Ngày Kiến Thiết."
+            else:
+                cleanupBuildersDayState()
+                send "{@prefix} &cHiện không có Ngày Kiến Thiết đang chạy."
+            stop
+        send "{@prefix} &eSử dụng: &a/kienthiet &7(xem trạng thái) | &e/kienthiet start &7| &c/kienthiet stop"

@@ -1,0 +1,22 @@
+command /rtp:
+    executable by: players
+    trigger:
+        execute player command "/Warp-RTP"
+command /wild:
+    executable by: players
+    cooldown: 30 seconds
+    cooldown message: &cBạn phải chờ %remaining time% trước khi dùng lại /wild!
+    trigger:
+        execute console command "/betterrtp player %player% world"
+command /nethertp:
+    executable by: players
+    cooldown: 30 seconds
+    cooldown message: &cBạn phải chờ %remaining time% trước khi dùng lại /nethertp!
+    trigger:
+        execute console command "/betterrtp player %player% world_nether"
+command /endtp:
+    executable by: players
+    cooldown: 30 seconds
+    cooldown message: &cBạn phải chờ %remaining time% trước khi dùng lại /endtp!
+    trigger:
+        execute console command "/betterrtp player %player% world_the_end"

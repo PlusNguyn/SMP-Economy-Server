@@ -1,0 +1,896 @@
+# ========================================================
+# 0. CẤU HÌNH TỈ LỆ & GIÁ BÁN TRỰC TIẾP (BÁM SÁT /SHOP)
+# ========================================================
+options:
+    # Tỉ lệ gốc (%) trước khi nhân hệ số Bội Thu (x1 / x2 / x3)
+    rate-ore-rare: 6
+    rate-ore-legendary: 1.5
+    rate-ore-mythic: 0.3        # Tỉ lệ gốc Thần Thoại (giảm 5x so với Huyền Thoại; miễn nhiễm Gia Tài & May Mắn)
+    rate-crop-big: 8
+    rate-crop-mutant: 1.5
+    bonemeal-block-seconds: 20
+
+    # Giá Quặng (đã chỉnh lại đúng thứ tự: Debris > Kim Cương > Emerald > Vàng)
+    gia_debris_hiem: 5000          # Nổ x16 -> 80.000
+    gia_debris_huyenthoai: 15000   # Nổ x16 -> 240.000
+    gia_debris_thanthoai: 62500    # Nổ x16 -> 1.000.000 (bằng đúng đỉnh con cá!)
+
+    gia_kimcuong_hiem: 4000        # Nổ x16 -> 64.000
+    gia_kimcuong_huyenthoai: 12000 # Nổ x16 -> 192.000
+    gia_kimcuong_thanthoai: 50000  # Nổ x16 -> 800.000
+
+    gia_emerald_hiem: 3000         # Nổ x16 -> 48.000
+    gia_emerald_huyenthoai: 9000   # Nổ x16 -> 144.000
+    gia_emerald_thanthoai: 40000   # Nổ x16 -> 640.000
+
+    gia_vang_hiem: 1000            # Nổ x16 -> 16.000
+    gia_vang_huyenthoai: 3000      # Nổ x16 -> 48.000
+    gia_vang_thanthoai: 10500      # Nổ x16 -> 168.000
+
+    # Giá Nông Sản (giữ an toàn chống lạm phát, nhưng nhích nhẹ để bõ công gặt tay)
+    gia_bingo_khonglo: 180
+    gia_bingo_biendi: 650
+    gia_duahau_khonglo: 180
+    gia_duahau_biendi: 650
+    gia_cuden_khonglo: 120
+    gia_cuden_biendi: 450
+    gia_luami_khonglo: 120
+    gia_luami_biendi: 450
+    gia_carot_khonglo: 80
+    gia_carot_biendi: 300
+    gia_khoaitay_khonglo: 80
+    gia_khoaitay_biendi: 300
+
+    max-random-price: 200000 # Đảm bảo biến này KHÔNG ghi đè trần giá khi nổ rèn x16
+
+
+    gui-title: &a&l✦ BỘI THU & ĐỒ PHẨM CHẤT ✦
+    max-random-price: 100000
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    delete {em::bonemeal::*}
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    delete {em::bonemeal::*}
+
+# ========================================================
+# 1. HÀM TẠO VẬT PHẨM PHÂN MÀU & GIÁ NGẪU NHIÊN THEO PHẨM CHẤT
+# ========================================================
+function getQualityBaseText(loai: text) :: text:
+    if {_loai} is "debris":
+        return "Mảnh Cổ Vật"
+    if {_loai} is "kimcuong":
+        return "Kim Cương"
+    if {_loai} is "emerald":
+        return "Ngọc Lục Bảo"
+    if {_loai} is "vang":
+        return "Vàng"
+    if {_loai} is "luami":
+        return "Lúa Mì"
+    if {_loai} is "carot":
+        return "Cà Rốt"
+    if {_loai} is "khoaitay":
+        return "Khoai Tây"
+    if {_loai} is "cuden":
+        return "Củ Dền"
+    if {_loai} is "bingo":
+        return "Bí Ngô"
+    if {_loai} is "duahau":
+        return "Dưa Hấu"
+    return ""
+
+function getQualityPlainName(loai: text, pham: text) :: text:
+    set {_ten} to getQualityBaseText({_loai})
+    if {_ten} is "":
+        return ""
+    if {_pham} is "thanthoai":
+        return "%{_ten}% [Thần Thoại]"
+    if {_pham} is "huyenthoai":
+        return "%{_ten}% [Huyền Thoại]"
+    if {_pham} is "hiem":
+        return "%{_ten}% [Hiếm]"
+    if {_pham} is "biendi":
+        return "%{_ten}% [Biến Dị]"
+    if {_pham} is "khonglo":
+        return "%{_ten}% [Khổng Lồ]"
+    return ""
+
+function getQualityDisplayName(loai: text, pham: text) :: text:
+    set {_ten} to getQualityBaseText({_loai})
+    if {_ten} is "":
+        return ""
+
+    if {_pham} is "thanthoai":
+        return "<#FF4D6D>&l%{_ten}% <#FF0000>&l[<#FF4500>&lT<#FF9900>&lh<#FFEE00>&lầ<#55FF00>&ln <#00FF88>&lT<#00FFFF>&lh<#0099FF>&lo<#7733FF>&lạ<#CC00FF>&li<#FF0099>&l]"
+    if {_pham} is "huyenthoai":
+        return "&6&l%{_ten}% &e&l[Huyền Thoại]"
+    if {_pham} is "hiem":
+        return "&b%{_ten}% &3[Hiếm]"
+    if {_pham} is "biendi":
+        return "&d&l%{_ten}% &5&l[Biến Dị]"
+    if {_pham} is "khonglo":
+        return "&a&l%{_ten}% &2[Khổng Lồ]"
+    return ""
+
+function getGiaMaxByKey(loai: text, pham: text) :: number:
+    set {_cap} to {@max-random-price}
+    if {_loai} is "debris":
+        if {_pham} is "hiem":
+            return min({_cap}, {@gia_debris_huyenthoai} - 1)
+        if {_pham} is "huyenthoai":
+            return min({_cap}, {@gia_debris_thanthoai} - 1)
+        if {_pham} is "thanthoai":
+            return {_cap}
+    else if {_loai} is "kimcuong":
+        if {_pham} is "hiem":
+            return min({_cap}, {@gia_kimcuong_huyenthoai} - 1)
+        if {_pham} is "huyenthoai":
+            return min({_cap}, {@gia_kimcuong_thanthoai} - 1)
+        if {_pham} is "thanthoai":
+            return {_cap}
+    else if {_loai} is "emerald":
+        if {_pham} is "hiem":
+            return min({_cap}, {@gia_emerald_huyenthoai} - 1)
+        if {_pham} is "huyenthoai":
+            return min({_cap}, {@gia_emerald_thanthoai} - 1)
+        if {_pham} is "thanthoai":
+            return {_cap}
+    else if {_loai} is "vang":
+        if {_pham} is "hiem":
+            return min({_cap}, {@gia_vang_huyenthoai} - 1)
+        if {_pham} is "huyenthoai":
+            return min({_cap}, {@gia_vang_thanthoai} - 1)
+        if {_pham} is "thanthoai":
+            return {_cap}
+    else if {_loai} is "bingo":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_bingo_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    else if {_loai} is "duahau":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_duahau_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    else if {_loai} is "cuden":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_cuden_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    else if {_loai} is "luami":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_luami_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    else if {_loai} is "carot":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_carot_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    else if {_loai} is "khoaitay":
+        if {_pham} is "khonglo":
+            return min({_cap}, {@gia_khoaitay_biendi} - 1)
+        if {_pham} is "biendi":
+            return {_cap}
+    return 0
+
+function rollGiaPhamChatMin(loai: text, pham: text, floorMin: number) :: number:
+    set {_base} to getGiaByKey({_loai}, {_pham})
+    set {_max} to getGiaMaxByKey({_loai}, {_pham})
+    if {_base} <= 0:
+        return 0
+    set {_min} to max({_base}, {_floorMin})
+    if {_max} <= {_min}:
+        return {_max}
+    # Phân bố lệch phải mạnh (u^10): giữ phần lớn rơi quanh mốc tối thiểu, càng cao càng hiếm, không vượt phẩm trên & trần 100k.
+    set {_u} to random number between 0 and 1
+    set {_ratio} to {_max} / {_min}
+    set {_rolled} to round({_min} * ({_ratio} ^ ({_u} ^ 10)))
+    return min({_max}, max({_min}, {_rolled}))
+
+function rollGiaPhamChat(loai: text, pham: text) :: number:
+    return rollGiaPhamChatMin({_loai}, {_pham}, 0)
+
+function buildQuangItem(loai: text, pham: text, gia: number) :: item:
+    if {_loai} is "debris":
+        set {_base} to 1 of ancient debris
+    else if {_loai} is "kimcuong":
+        set {_base} to 1 of diamond
+    else if {_loai} is "emerald":
+        set {_base} to 1 of emerald
+    else if {_loai} is "vang":
+        set {_base} to 1 of gold ingot
+    else:
+        return air
+
+    if {_pham} is "thanthoai":
+        set {_phamLabel} to "<#FF4500>&lT<#FF9900>&lh<#FFEE00>&lầ<#55FF00>&ln <#00FF88>&lT<#00FFFF>&lh<#0099FF>&lo<#7733FF>&lạ<#CC00FF>&li"
+    else if {_pham} is "huyenthoai":
+        set {_phamLabel} to "&6Huyền Thoại"
+    else if {_pham} is "hiem":
+        set {_phamLabel} to "&bHiếm"
+    else:
+        return air
+
+    set {_tenHienThi} to getQualityDisplayName({_loai}, {_pham})
+    set name of {_base} to {_tenHienThi}
+    set lore of {_base} to "&7Phẩm chất: %{_phamLabel}%", "&7Giá trị bán: &a%{_gia}%$" and "&8Dùng /banpc để bán trực tiếp"
+    set persistent data tag "survival_events:quality" of {_base} to "%{_loai}%:%{_pham}%"
+    set number data tag "survival_events:quality-price" of {_base} to {_gia}
+    return {_base}
+
+function getQuang(loai: text, pham: text) :: item:
+    return buildQuangItem({_loai}, {_pham}, rollGiaPhamChat({_loai}, {_pham}))
+
+function getQuangMinPrice(loai: text, pham: text, floorMin: number) :: item:
+    return buildQuangItem({_loai}, {_pham}, rollGiaPhamChatMin({_loai}, {_pham}, {_floorMin}))
+
+function getNongSan(loai: text, pham: text) :: item:
+    if {_loai} is "luami":
+        set {_base} to 1 of wheat
+    else if {_loai} is "carot":
+        set {_base} to 1 of carrot
+    else if {_loai} is "khoaitay":
+        set {_base} to 1 of potato
+    else if {_loai} is "cuden":
+        set {_base} to 1 of beetroot
+    else if {_loai} is "bingo":
+        set {_base} to 1 of pumpkin
+    else if {_loai} is "duahau":
+        set {_base} to 1 of melon
+    else:
+        return air
+
+    if {_pham} is "biendi":
+        set {_phamLabel} to "&dBiến Dị"
+    else if {_pham} is "khonglo":
+        set {_phamLabel} to "&aKhổng Lồ"
+    else:
+        return air
+
+    set {_tenHienThi} to getQualityDisplayName({_loai}, {_pham})
+    set {_gia} to rollGiaPhamChat({_loai}, {_pham})
+    set name of {_base} to {_tenHienThi}
+    set lore of {_base} to "&7Phẩm chất: %{_phamLabel}%", "&7Giá trị bán: &a%{_gia}%$" and "&8Dùng /banpc để bán trực tiếp"
+    set persistent data tag "survival_events:quality" of {_base} to "%{_loai}%:%{_pham}%"
+    set number data tag "survival_events:quality-price" of {_base} to {_gia}
+    return {_base}
+
+# ========================================================
+# 2. HÀM TRA CỨU GIÁ BÁN VẬT PHẨM PHẨM CHẤT
+# ========================================================
+function getGiaByKey(loai: text, pham: text) :: number:
+    if {_loai} is "debris":
+        if {_pham} is "thanthoai":
+            return {@gia_debris_thanthoai}
+        if {_pham} is "huyenthoai":
+            return {@gia_debris_huyenthoai}
+        if {_pham} is "hiem":
+            return {@gia_debris_hiem}
+    else if {_loai} is "kimcuong":
+        if {_pham} is "thanthoai":
+            return {@gia_kimcuong_thanthoai}
+        if {_pham} is "huyenthoai":
+            return {@gia_kimcuong_huyenthoai}
+        if {_pham} is "hiem":
+            return {@gia_kimcuong_hiem}
+    else if {_loai} is "emerald":
+        if {_pham} is "thanthoai":
+            return {@gia_emerald_thanthoai}
+        if {_pham} is "huyenthoai":
+            return {@gia_emerald_huyenthoai}
+        if {_pham} is "hiem":
+            return {@gia_emerald_hiem}
+    else if {_loai} is "vang":
+        if {_pham} is "thanthoai":
+            return {@gia_vang_thanthoai}
+        if {_pham} is "huyenthoai":
+            return {@gia_vang_huyenthoai}
+        if {_pham} is "hiem":
+            return {@gia_vang_hiem}
+    else if {_loai} is "bingo":
+        if {_pham} is "biendi":
+            return {@gia_bingo_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_bingo_khonglo}
+    else if {_loai} is "duahau":
+        if {_pham} is "biendi":
+            return {@gia_duahau_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_duahau_khonglo}
+    else if {_loai} is "cuden":
+        if {_pham} is "biendi":
+            return {@gia_cuden_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_cuden_khonglo}
+    else if {_loai} is "luami":
+        if {_pham} is "biendi":
+            return {@gia_luami_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_luami_khonglo}
+    else if {_loai} is "carot":
+        if {_pham} is "biendi":
+            return {@gia_carot_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_carot_khonglo}
+    else if {_loai} is "khoaitay":
+        if {_pham} is "biendi":
+            return {@gia_khoaitay_biendi}
+        if {_pham} is "khonglo":
+            return {@gia_khoaitay_khonglo}
+    return 0
+
+function getGiaBan(i: item) :: number:
+    set {_tag} to text data tag "survival_events:quality" of {_i}
+    if {_tag} is not set:
+        # Hỗ trợ đồ phẩm chất cũ đã có trước khi thêm PDC nhận diện.
+        if lore of {_i} is not set:
+            return 0
+        if "%lore of {_i}%" does not contain "Phẩm chất:":
+            return 0
+        set {_tenCu} to uncolored name of {_i}
+        if {_i} is ancient debris:
+            if {_tenCu} is "Mảnh Cổ Vật [Hiếm]":
+                return getGiaByKey("debris", "hiem")
+            if {_tenCu} is "Mảnh Cổ Vật [Huyền Thoại]":
+                return getGiaByKey("debris", "huyenthoai")
+            if {_tenCu} is "Mảnh Cổ Vật [Thần Thoại]":
+                return getGiaByKey("debris", "thanthoai")
+        if {_i} is diamond:
+            if {_tenCu} is "Kim Cương [Hiếm]":
+                return getGiaByKey("kimcuong", "hiem")
+            if {_tenCu} is "Kim Cương [Huyền Thoại]":
+                return getGiaByKey("kimcuong", "huyenthoai")
+            if {_tenCu} is "Kim Cương [Thần Thoại]":
+                return getGiaByKey("kimcuong", "thanthoai")
+        if {_i} is emerald:
+            if {_tenCu} is "Ngọc Lục Bảo [Hiếm]":
+                return getGiaByKey("emerald", "hiem")
+            if {_tenCu} is "Ngọc Lục Bảo [Huyền Thoại]":
+                return getGiaByKey("emerald", "huyenthoai")
+            if {_tenCu} is "Ngọc Lục Bảo [Thần Thoại]":
+                return getGiaByKey("emerald", "thanthoai")
+        if {_i} is gold ingot:
+            if {_tenCu} is "Vàng [Hiếm]":
+                return getGiaByKey("vang", "hiem")
+            if {_tenCu} is "Vàng [Huyền Thoại]":
+                return getGiaByKey("vang", "huyenthoai")
+            if {_tenCu} is "Vàng [Thần Thoại]":
+                return getGiaByKey("vang", "thanthoai")
+        if {_i} is wheat:
+            if {_tenCu} is "Lúa Mì [Khổng Lồ]":
+                return getGiaByKey("luami", "khonglo")
+            if {_tenCu} is "Lúa Mì [Biến Dị]":
+                return getGiaByKey("luami", "biendi")
+        if {_i} is carrot:
+            if {_tenCu} is "Cà Rốt [Khổng Lồ]":
+                return getGiaByKey("carot", "khonglo")
+            if {_tenCu} is "Cà Rốt [Biến Dị]":
+                return getGiaByKey("carot", "biendi")
+        if {_i} is potato:
+            if {_tenCu} is "Khoai Tây [Khổng Lồ]":
+                return getGiaByKey("khoaitay", "khonglo")
+            if {_tenCu} is "Khoai Tây [Biến Dị]":
+                return getGiaByKey("khoaitay", "biendi")
+        if {_i} is beetroot:
+            if {_tenCu} is "Củ Dền [Khổng Lồ]":
+                return getGiaByKey("cuden", "khonglo")
+            if {_tenCu} is "Củ Dền [Biến Dị]":
+                return getGiaByKey("cuden", "biendi")
+        if {_i} is pumpkin:
+            if {_tenCu} is "Bí Ngô [Khổng Lồ]":
+                return getGiaByKey("bingo", "khonglo")
+            if {_tenCu} is "Bí Ngô [Biến Dị]":
+                return getGiaByKey("bingo", "biendi")
+        if {_i} is melon:
+            if {_tenCu} is "Dưa Hấu [Khổng Lồ]":
+                return getGiaByKey("duahau", "khonglo")
+            if {_tenCu} is "Dưa Hấu [Biến Dị]":
+                return getGiaByKey("duahau", "biendi")
+        return 0
+
+    set {_parts::*} to {_tag} split at ":"
+    set {_loai} to {_parts::1}
+    set {_pham} to {_parts::2}
+    set {_min} to getGiaByKey({_loai}, {_pham})
+    set {_max} to getGiaMaxByKey({_loai}, {_pham})
+    if {_min} <= 0:
+        return 0
+    if {_loai} is "debris":
+        if {_i} is not ancient debris:
+            return 0
+    else if {_loai} is "kimcuong":
+        if {_i} is not diamond:
+            return 0
+    else if {_loai} is "emerald":
+        if {_i} is not emerald:
+            return 0
+    else if {_loai} is "vang":
+        if {_i} is not gold ingot:
+            return 0
+    else if {_loai} is "luami":
+        if {_i} is not wheat:
+            return 0
+    else if {_loai} is "carot":
+        if {_i} is not carrot:
+            return 0
+    else if {_loai} is "khoaitay":
+        if {_i} is not potato:
+            return 0
+    else if {_loai} is "cuden":
+        if {_i} is not beetroot:
+            return 0
+    else if {_loai} is "bingo":
+        if {_i} is not pumpkin:
+            return 0
+    else if {_loai} is "duahau":
+        if {_i} is not melon:
+            return 0
+    else:
+        return 0
+    if uncolored name of {_i} is not getQualityPlainName({_loai}, {_pham}):
+        return 0
+
+    set {_rolled} to number data tag "survival_events:quality-price" of {_i}
+    if {_rolled} is set:
+        return floor(min({_max}, max({_min}, {_rolled})))
+    return {_min}
+
+function phamchatExtractTier(it: item) :: text:
+    set {_tag} to text data tag "survival_events:quality" of {_it}
+    if {_tag} is set:
+        set {_parts::*} to {_tag} split at ":"
+        if size of {_parts::*} >= 2:
+            return {_parts::2}
+    set {_u} to uncolored name of {_it}
+    if {_u} contains "[Thần Thoại]":
+        return "thanthoai"
+    if {_u} contains "[Huyền Thoại]":
+        return "huyenthoai"
+    if {_u} contains "[Biến Dị]":
+        return "biendi"
+    if {_u} contains "[Hiếm]":
+        return "hiem"
+    if {_u} contains "[Khổng Lồ]":
+        return "khonglo"
+    return ""
+
+function phamchatCalcSellSeasonPts(it: item, amt: number) :: number:
+    if {season::theme} is not 7:
+        return 0
+    set {_scored} to text data tag "survival_events:s7-scored" of {_it}
+    if {_scored} is "skip":
+        return 0
+    if {_scored} is "%{season::id}%":
+        return 0
+    set {_tier} to phamchatExtractTier({_it})
+    return seasonQualityTierPoints({_tier}) * {_amt}
+
+function phamchatScoreFoundItem(p: player, it: item, pham: text) :: item:
+    if gamemode of {_p} is survival:
+        if {season::theme} is 7:
+            set persistent data tag "survival_events:s7-scored" of {_it} to "%{season::id}%"
+            seasonScoreQualityProgress({_p}, {_pham}, 1)
+        if weeklyIsActive(4) is true:
+            if {_pham} is "thanthoai":
+                weeklyAddContrib({_p}, 30)
+            else if {_pham} is "huyenthoai" or "biendi":
+                weeklyAddContrib({_p}, 15)
+            else:
+                weeklyAddContrib({_p}, 5)
+    return {_it}
+
+# ========================================================
+# 3. LỆNH BÁN TRỰC TIẾP VẬT PHẨM PHẨM CHẤT
+# ========================================================
+command /banphamchat [<text>]:
+    aliases: /banpc, /sellpc
+    executable by: players
+    trigger:
+        if arg-1 is "tay" or "hand":
+            set {_item} to player's tool
+            set {_gia} to getGiaBan({_item})
+            if {_gia} <= 0:
+                send "&cVật phẩm trên tay không phải đồ phẩm chất!"
+                stop
+            set {_soluong} to item amount of {_item}
+            set {_s7Pts} to phamchatCalcSellSeasonPts({_item}, {_soluong})
+            set {_tongTien} to {_gia} * {_soluong}
+            set {_crownNote} to ""
+            if text data tag "survival_events:vip_item" of helmet of player is "merchant_crown":
+                set {_crownBonus} to round({_tongTien} * 0.15)
+                if {_crownBonus} > 0:
+                    add {_crownBonus} to {_tongTien}
+                    set {_crownNote} to " &6(+15%% Mũ Chiêu Tài)"
+            set player's tool to air
+            add {_tongTien} to player's balance
+            send "&aĐã bán &e%{_soluong}%x %name of {_item}% &anhận được &6$%{_tongTien}%&a!%{_crownNote}%"
+            play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.2 to player
+            if {_s7Pts} > 0:
+                seasonAddProgress(player, {_s7Pts}, true)
+            stop
+
+        set {_tongTien} to 0
+        set {_tongSoLuong} to 0
+        set {_s7Pts} to 0
+        loop integers from 0 to 35:
+            set {_slot} to loop-value
+            set {_item} to slot {_slot} of player's inventory
+            set {_gia} to getGiaBan({_item})
+            if {_gia} > 0:
+                set {_sl} to item amount of {_item}
+                add phamchatCalcSellSeasonPts({_item}, {_sl}) to {_s7Pts}
+                add ({_gia} * {_sl}) to {_tongTien}
+                add {_sl} to {_tongSoLuong}
+                set slot {_slot} of player's inventory to air
+
+        if {_tongSoLuong} <= 0:
+            send "&cBạn không có vật phẩm phẩm chất nào trong túi đồ để bán!"
+            stop
+
+        set {_crownNote} to ""
+        if text data tag "survival_events:vip_item" of helmet of player is "merchant_crown":
+            set {_crownBonus} to round({_tongTien} * 0.15)
+            if {_crownBonus} > 0:
+                add {_crownBonus} to {_tongTien}
+                set {_crownNote} to " &6(+15%% Mũ Chiêu Tài)"
+
+        add {_tongTien} to player's balance
+        send "&aĐã bán &e%{_tongSoLuong}% &avật phẩm phẩm chất, nhận tổng cộng &6$%{_tongTien}%&a!%{_crownNote}%"
+        play sound "entity.player.levelup" with volume 0.8 and pitch 1.4 to player
+        if {_s7Pts} > 0:
+            seasonAddProgress(player, {_s7Pts}, true)
+
+# ========================================================
+# 4. RƠI & TRAO AN TOÀN ĐỒ PHẨM CHẤT (ĐỒNG BỘ BỘI THU x2/x3)
+# ========================================================
+function giveOrDropQualityItem(p: player, loc: location, item: item):
+    if {_p}'s inventory can hold {_item}:
+        give {_item} to {_p}
+    else:
+        drop {_item} at {_loc}
+
+function dropQuang(p: player, loc: location, loai: text):
+    set {_boithu} to {boithu::heso} ? 1
+    set {_wMult} to weeklyRareMultiplier()
+    set {_luck} to min(5, max(0, {tiemnang::stat::%uuid of {_p}%::luck} ? 0))
+    set {_heso} to {_boithu} * (1 + ({_luck} * 0.06)) * {_wMult}
+    # Thần Thoại miễn nhiễm Gia Tài & May Mắn, tối đa 1 viên mỗi quặng
+    set {_mocThanThoai} to {@rate-ore-mythic} * {_boithu} * {_wMult}
+    set {_mocHuyenThoai} to {_mocThanThoai} + ({@rate-ore-legendary} * {_heso})
+    set {_mocHiem} to {_mocHuyenThoai} + ({@rate-ore-rare} * {_heso})
+
+    set {_r} to random number between 0 and 100
+    if {_r} <= {_mocThanThoai}:
+        set {_item} to getQuang({_loai}, "thanthoai")
+        set item amount of {_item} to 1
+        set {_item} to phamchatScoreFoundItem({_p}, {_item}, "thanthoai")
+        set {_gia} to getGiaBan({_item})
+        broadcast "&c══════════════════════════════════════════════════"
+        broadcast "&4&l★ KỲ TÍCH KHAI MỎ! &e%{_p}% &fvừa đào được %name of {_item}% &7(Giá &a%{_gia}%$&7)!"
+        broadcast "&c══════════════════════════════════════════════════"
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
+        play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+        if cuocDoiStartItem({_p}, {_item}, "%name of {_item}%", {_gia}) is false:
+            giveOrDropQualityItem({_p}, {_loc}, {_item})
+            send title "&4&l★ KỲ TÍCH KHAI MỎ ★" with subtitle "&e%{_p}% &fđào được %name of {_item}%!" to all players for 4 seconds
+            send action bar "&c&l★ Bạn vừa đào được %name of {_item}%!" to {_p}
+        else:
+            loop all players:
+                if loop-player is not {_p}:
+                    send title "&4&l★ KỲ TÍCH KHAI MỎ ★" with subtitle "&e%{_p}% &fđào được %name of {_item}%!" to loop-player for 4 seconds
+    else if {_r} <= {_mocHuyenThoai}:
+        set {_item} to getQuang({_loai}, "huyenthoai")
+        set {_item} to phamchatScoreFoundItem({_p}, {_item}, "huyenthoai")
+        set {_gia} to getGiaBan({_item})
+        if cuocDoiStartItem({_p}, {_item}, "%name of {_item}%", {_gia}) is false:
+            giveOrDropQualityItem({_p}, {_loc}, {_item})
+            send action bar "&6&l★ Bạn vừa đào được %name of {_item}%!" to {_p}
+            play sound "entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
+    else if {_r} <= {_mocHiem}:
+        set {_item} to getQuang({_loai}, "hiem")
+        set {_item} to phamchatScoreFoundItem({_p}, {_item}, "hiem")
+        set {_gia} to getGiaBan({_item})
+        set {_sentToForge} to false
+        if {_loai} is "kimcuong" or "vang":
+            set {_sentToForge} to cuocDoiStartItem({_p}, {_item}, "%name of {_item}%", {_gia})
+        if {_sentToForge} is false:
+            giveOrDropQualityItem({_p}, {_loc}, {_item})
+            send action bar "&b✦ Bạn đào được %name of {_item}% &7(&a%{_gia}%$&7)!" to {_p}
+            play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.5 to {_p}
+
+function dropNongSan(p: player, loc: location, loai: text):
+    set {_luck} to min(5, max(0, {tiemnang::stat::%uuid of {_p}%::luck} ? 0))
+    set {_heso} to ({boithu::heso} ? 1) * (1 + ({_luck} * 0.06)) * weeklyRareMultiplier()
+    if text data tag "survival_events:vip_item" of {_p}'s tool is "farm_scythe":
+        set {_heso} to {_heso} * 1.15
+    set {_mocBienDi} to {@rate-crop-mutant} * {_heso}
+    set {_mocKhongLo} to {_mocBienDi} + ({@rate-crop-big} * {_heso})
+
+    set {_r} to random number between 0 and 100
+    if {_r} <= {_mocBienDi}:
+        set {_item} to getNongSan({_loai}, "biendi")
+        set {_item} to phamchatScoreFoundItem({_p}, {_item}, "biendi")
+        giveOrDropQualityItem({_p}, {_loc}, {_item})
+        send action bar "&d&l★ Bạn vừa thu hoạch được %name of {_item}%!" to {_p}
+        play sound "entity.player.levelup" with volume 1 and pitch 1.5 to {_p}
+    else if {_r} <= {_mocKhongLo}:
+        set {_item} to getNongSan({_loai}, "khonglo")
+        set {_item} to phamchatScoreFoundItem({_p}, {_item}, "khonglo")
+        set {_gia} to getGiaBan({_item})
+        giveOrDropQualityItem({_p}, {_loc}, {_item})
+        send action bar "&a✦ Bạn thu hoạch được %name of {_item}% &7(&a%{_gia}%$&7)!" to {_p}
+        play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.5 to {_p}
+
+# ========================================================
+# 5. CHỐNG ĐẶT LẠI, SPAM BỘT XƯƠNG & BẢO VỆ ĐỒ PHẨM CHẤT
+# ========================================================
+# Chỉ đánh dấu các quặng thật + bí ngô + dưa hấu (bỏ stone/deepslate tránh phình dữ liệu).
+on place:
+    if text data tag "survival_events:quality" of player's tool is set:
+        cancel event
+        send "&cKhông thể đặt vật phẩm phẩm chất xuống đất! Hãy dùng /banpc để bán."
+        stop
+    if text data tag "survival_events:quality" of player's off hand tool is set:
+        cancel event
+        send "&cKhông thể đặt vật phẩm phẩm chất xuống đất! Hãy dùng /banpc để bán."
+        stop
+
+on place with priority monitor:
+    if event is cancelled:
+        stop
+    if event-block is coal ore or deepslate coal ore or iron ore or deepslate iron ore or copper ore or deepslate copper ore or gold ore or deepslate gold ore or redstone ore or deepslate redstone ore or lapis ore or deepslate lapis ore or diamond ore or deepslate diamond ore or emerald ore or deepslate emerald ore or nether quartz ore or nether gold ore or ancient debris or pumpkin or melon:
+        set {em::placed::%location of event-block%} to true
+
+on right click on farmland:
+    if text data tag "survival_events:quality" of player's tool is set:
+        cancel event
+        send "&cBạn không thể trồng nông sản có phẩm chất xuống đất!"
+        stop
+    if text data tag "survival_events:quality" of player's off hand tool is set:
+        cancel event
+        send "&cBạn không thể trồng nông sản có phẩm chất xuống đất!"
+
+on consume:
+    if text data tag "survival_events:quality" of event-item is set:
+        cancel event
+        send "&cKhông thể ăn nông sản phẩm chất! Hãy dùng /banpc để bán lấy tiền."
+
+on craft:
+    loop items in event-inventory:
+        if text data tag "survival_events:quality" of loop-item is set:
+            cancel event
+            send "&cKhông thể dùng vật phẩm phẩm chất để chế tạo! Hãy dùng /banpc để bán." to player
+            stop
+
+on inventory click:
+    if type of player's current inventory is merchant inventory:
+        if text data tag "survival_events:quality" of event-item is set:
+            cancel event
+            send "&cKhông thể dùng vật phẩm phẩm chất để trao đổi dân làng! Hãy dùng /banpc." to player
+            stop
+        if text data tag "survival_events:quality" of cursor slot of player is set:
+            cancel event
+            send "&cKhông thể dùng vật phẩm phẩm chất để trao đổi dân làng! Hãy dùng /banpc." to player
+            stop
+
+on right click with bone meal:
+    if clicked block is wheat or carrots or potatoes or beetroots:
+        set {em::bonemeal::%location of clicked block%} to now
+
+on dispense of bone meal:
+    loop blocks in radius 2 around event-block:
+        if loop-block is wheat or carrots or potatoes or beetroots:
+            set {em::bonemeal::%location of loop-block%} to now
+
+on break with priority monitor:
+    if event is cancelled:
+        stop
+    set {_loc} to location of event-block
+    if {em::placed::%{_loc}%} is true:
+        wait 1 tick
+        delete {em::placed::%{_loc}%}
+        stop
+    set {_bmSkip} to false
+    if {em::bonemeal::%{_loc}%} is set:
+        if difference between now and {em::bonemeal::%{_loc}%} < {@bonemeal-block-seconds} seconds:
+            set {_bmSkip} to true
+        delete {em::bonemeal::%{_loc}%}
+    if {_bmSkip} is true:
+        stop
+    if player's gamemode is not survival:
+        stop
+    if player's tool is enchanted with silk touch:
+        stop
+    if size of drops of event-block using player's tool is 0:
+        stop
+
+    if {vq::harvest-sec::%uuid of player%} is set:
+        set {_extra} to false
+        if event-block is coal ore or deepslate coal ore or iron ore or deepslate iron ore or copper ore or deepslate copper ore or gold ore or deepslate gold ore or redstone ore or deepslate redstone ore or lapis ore or deepslate lapis ore or diamond ore or deepslate diamond ore or emerald ore or deepslate emerald ore or nether quartz ore or nether gold ore or ancient debris or pumpkin or melon:
+            set {_extra} to true
+        else if event-block is wheat or carrots or potatoes:
+            if "%block data of event-block%" contains "age=7":
+                set {_extra} to true
+        else if event-block is beetroots or nether wart:
+            if "%block data of event-block%" contains "age=3":
+                set {_extra} to true
+        if {_extra} is true:
+            chance of 50%:
+                loop drops of event-block using player's tool:
+                    drop loop-value at {_loc}
+    if event-block is ancient debris:
+        dropQuang(player, {_loc}, "debris")
+    else if event-block is diamond ore or deepslate diamond ore:
+        dropQuang(player, {_loc}, "kimcuong")
+    else if event-block is emerald ore or deepslate emerald ore:
+        dropQuang(player, {_loc}, "emerald")
+    else if event-block is gold ore or deepslate gold ore or nether gold ore:
+        dropQuang(player, {_loc}, "vang")
+    else if event-block is pumpkin:
+        dropNongSan(player, {_loc}, "bingo")
+    else if event-block is melon:
+        dropNongSan(player, {_loc}, "duahau")
+    else if event-block is wheat or carrots or potatoes:
+        if "%block data of event-block%" contains "age=7":
+            if event-block is wheat:
+                dropNongSan(player, {_loc}, "luami")
+            else if event-block is carrots:
+                dropNongSan(player, {_loc}, "carot")
+            else:
+                dropNongSan(player, {_loc}, "khoaitay")
+    else if event-block is beetroots:
+        if "%block data of event-block%" contains "age=3":
+            dropNongSan(player, {_loc}, "cuden")
+
+on explode:
+    loop exploded blocks:
+        set {_eloc} to location of loop-block
+        if {em::placed::%{_eloc}%} is set:
+            delete {em::placed::%{_eloc}%}
+        if {em::bonemeal::%{_eloc}%} is set:
+            delete {em::bonemeal::%{_eloc}%}
+
+# Không cho piston chuyển quặng đã đánh dấu sang tọa độ khác.
+on piston extend:
+    loop moved blocks:
+        if {em::placed::%location of loop-block%} is true:
+            cancel event
+            stop
+on piston retract:
+    loop moved blocks:
+        if {em::placed::%location of loop-block%} is true:
+            cancel event
+            stop
+
+# ========================================================
+# 6. GIAO DIỆN BẢNG GIÁ PHẨM CHẤT & BỘI THU (/PHAMCHAT)
+# ========================================================
+function openPhamChatGUI(p: player):
+    set {_gui} to chest inventory with 4 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 35:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_luck} to min(5, max(0, {tiemnang::stat::%uuid of {_p}%::luck} ? 0))
+    set {_luckMult} to 1 + ({_luck} * 0.06)
+    set {_heso} to ({boithu::heso} ? 1) * weeklyRareMultiplier()
+    set {_totalHeso} to {_heso} * {_luckMult}
+    set {_oreRare} to round({@rate-ore-rare} * {_totalHeso} * 100) / 100
+    set {_oreLeg} to round({@rate-ore-legendary} * {_totalHeso} * 100) / 100
+    set {_oreMyth} to round({@rate-ore-mythic} * {_heso} * 100) / 100
+    set {_cropBig} to round({@rate-crop-big} * {_totalHeso} * 100) / 100
+    set {_cropMut} to round({@rate-crop-mutant} * {_totalHeso} * 100) / 100
+
+    set {_status} to 1 of wheat
+    set name of {_status} to "&e&l✦ TRẠNG THÁI BỘI THU ✦"
+    if {em::active} is "HARVEST":
+        set lore of {_status} to "&7Ngày Mùa Bội Thu: &aĐANG MỞ (x%{boithu::heso} ? 1% đến 18:00)", "&7Quặng Hiếm / H.Thoại / T.Thoại: &b%{_oreRare}%%% &7/ &6%{_oreLeg}%%% &7/ &c%{_oreMyth}%%%" and "&7Nông Sản Khổng Lồ / Biến Dị: &a%{_cropBig}%%% &7/ &d%{_cropMut}%%%"
+    else:
+        set lore of {_status} to "&7Trạng thái: &fNgày thường (x1)", "&7Lịch Bội Thu: &ePha 2 (50%% ra Bội Thu)", "&7Quặng Hiếm / H.Thoại / T.Thoại: &b%{_oreRare}%%% &7/ &6%{_oreLeg}%%% &7/ &c%{_oreMyth}%%%" and "&7Nông Sản Khổng Lồ / Biến Dị: &a%{_cropBig}%%% &7/ &d%{_cropMut}%%%"
+    if weeklyIsActive(4) is true:
+        add "&b✦ Tuần Lễ Vận May: &a+25%% tỉ lệ rơi đồ hiếm (x1.25)" to lore of {_status}
+    if {_luck} > 0:
+        add "&7May mắn (/tiemnang): &d+%{_luck}% &8(x%{_luckMult}% &7— không áp dụng Thần Thoại&8)" to lore of {_status}
+    set slot 2 of {_gui} to {_status}
+
+    set slot 4 of {_gui} to 1 of book named "&b&lĐiều Kiện & Bảo Vệ Phẩm Chất" with lore "&7• Chế độ Sinh Tồn, không dùng &eSilk Touch", "&7• Chỉ tính quặng tự nhiên & cây chín tối đa", "&7• Quặng &cThần Thoại&7: tối đa 1 viên/quặng, miễn nhiễm Gia Tài/May Mắn", "&7• Giá mỗi món ngẫu nhiên (&f≥ giá gốc, &c< phẩm trên, trần 100.000$&7)", "&7• Tự chặn ăn, đặt đất, chế tạo & trade dân làng" and "&7• Chặn spam Bột Xương (tay & dispenser, {@bonemeal-block-seconds}s)"
+
+    set {_tongTien} to 0
+    set {_tongSL} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        set {_gia} to getGiaBan({_it})
+        if {_gia} > 0:
+            set {_sl} to item amount of {_it}
+            add ({_gia} * {_sl}) to {_tongTien}
+            add {_sl} to {_tongSL}
+
+    set {_sell} to 1 of emerald
+    set name of {_sell} to "&a&l✦ BÁN ĐỒ PHẨM CHẤT ✦"
+    if {_tongSL} > 0:
+        set lore of {_sell} to "&7Trong túi đang có: &e%{_tongSL}% món", "&7Tổng tiền nhận được: &a&l%{_tongTien}%$", "" and "&a▶ Click để bán tất cả (/banpc)!"
+    else:
+        set lore of {_sell} to "&7Túi đồ chưa có quặng/nông sản", "&7phẩm chất nào để bán.", "" and "&8Hãy đào quặng hoặc thu hoạch nông sản!"
+    set slot 6 of {_gui} to {_sell}
+
+    # Hàng 2: 4 loại Quặng (Slot 10, 12, 14, 16)
+    set slot 10 of {_gui} to 1 of ancient debris named "&4Mảnh Cổ Vật (Debris)" with lore "&3• Hiếm: &a2.500$ - 6.499$", "&6• Huyền Thoại: &a6.500$ - 32.499$" and "<#FF4500>• <#FF9900>T<#FFEE00>h<#55FF00>ầ<#00FF88>n <#00FFFF>T<#0099FF>h<#7733FF>o<#CC00FF>ạ<#FF0099>i&7: &a32.500$ - 100.000$"
+    set slot 12 of {_gui} to 1 of diamond named "&bKim Cương" with lore "&3• Hiếm: &a1.500$ - 3.999$", "&6• Huyền Thoại: &a4.000$ - 19.999$" and "<#FF4500>• <#FF9900>T<#FFEE00>h<#55FF00>ầ<#00FF88>n <#00FFFF>T<#0099FF>h<#7733FF>o<#CC00FF>ạ<#FF0099>i&7: &a20.000$ - 100.000$"
+    set slot 14 of {_gui} to 1 of emerald named "&aNgọc Lục Bảo" with lore "&3• Hiếm: &a400$ - 1.199$", "&6• Huyền Thoại: &a1.200$ - 5.999$" and "<#FF4500>• <#FF9900>T<#FFEE00>h<#55FF00>ầ<#00FF88>n <#00FFFF>T<#0099FF>h<#7733FF>o<#CC00FF>ạ<#FF0099>i&7: &a6.000$ - 100.000$"
+    set slot 16 of {_gui} to 1 of gold ingot named "&6Vàng" with lore "&3• Hiếm: &a200$ - 599$", "&6• Huyền Thoại: &a600$ - 2.999$" and "<#FF4500>• <#FF9900>T<#FFEE00>h<#55FF00>ầ<#00FF88>n <#00FFFF>T<#0099FF>h<#7733FF>o<#CC00FF>ạ<#FF0099>i&7: &a3.000$ - 100.000$"
+
+    # Hàng 3: 6 loại Nông Sản (Slot 19, 20, 21 | 23, 24, 25)
+    set slot 19 of {_gui} to 1 of pumpkin named "&6Bí Ngô" with lore "&a• Khổng Lồ: &a120$ - 449$" and "&d• Biến Dị: &a450$ - 100.000$"
+    set slot 20 of {_gui} to 1 of melon named "&aDưa Hấu" with lore "&a• Khổng Lồ: &a120$ - 449$" and "&d• Biến Dị: &a450$ - 100.000$"
+    set slot 21 of {_gui} to 1 of beetroot named "&cCủ Dền" with lore "&a• Khổng Lồ: &a80$ - 299$" and "&d• Biến Dị: &a300$ - 100.000$"
+    set slot 23 of {_gui} to 1 of wheat named "&eLúa Mì" with lore "&a• Khổng Lồ: &a80$ - 299$" and "&d• Biến Dị: &a300$ - 100.000$"
+    set slot 24 of {_gui} to 1 of carrot named "&6Cà Rốt" with lore "&a• Khổng Lồ: &a50$ - 199$" and "&d• Biến Dị: &a200$ - 100.000$"
+    set slot 25 of {_gui} to 1 of potato named "&eKhoai Tây" with lore "&a• Khổng Lồ: &a50$ - 199$" and "&d• Biến Dị: &a200$ - 100.000$"
+
+    set slot 27 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 31 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật giá & túi đồ"
+    set slot 35 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 6:
+            make player execute command "/banpc"
+            openPhamChatGUI(player)
+        else if {_s} is 27:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 31:
+            openPhamChatGUI(player)
+        else if {_s} is 35:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+command /phamchat:
+    executable by: players
+    trigger:
+        openPhamChatGUI(player)
+
+# ========================================================
+# 7. LỆNH ADMIN LẤY MẪU TEST
+# ========================================================
+function phamchatGiveTestSample(p: player, it: item):
+    set persistent data tag "survival_events:s7-scored" of {_it} to "skip"
+    give {_it} to {_p}
+
+command /laybo [<text>]:
+    permission: admin.vatpham
+    executable by: players
+    trigger:
+        if arg-1 is not set:
+            send "&eCách dùng: &f/laybo <debris|kimcuong|emerald|vang|bingo|duahau|cuden|luami|carot|khoaitay>"
+            stop
+        if arg-1 is "debris" or "kimcuong" or "emerald" or "vang":
+            phamchatGiveTestSample(player, getQuang(arg-1, "hiem"))
+            phamchatGiveTestSample(player, getQuang(arg-1, "huyenthoai"))
+            phamchatGiveTestSample(player, getQuang(arg-1, "thanthoai"))
+            send "&aĐã nhận 3 phẩm chất (Hiếm, Huyền Thoại & Thần Thoại) của &e%arg-1%&a!"
+        else if arg-1 is "luami" or "carot" or "khoaitay" or "cuden" or "bingo" or "duahau":
+            phamchatGiveTestSample(player, getNongSan(arg-1, "khonglo"))
+            phamchatGiveTestSample(player, getNongSan(arg-1, "biendi"))
+            send "&aĐã nhận 2 phẩm chất (Khổng Lồ & Biến Dị) của &e%arg-1%&a!"
+        else:
+            send "&cSai mã! Chỉ dùng: debris, kimcuong, emerald, vang, bingo, duahau, cuden, luami, carot, khoaitay."

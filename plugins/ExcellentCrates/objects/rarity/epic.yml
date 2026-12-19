@@ -1,0 +1,8 @@
+base:
+  name: '<light_purple>Sử thi</light_purple>'
+  weight: 3.0
+  color:
+    red: 128
+    green: 0
+    blue: 128
+    alpha: 255

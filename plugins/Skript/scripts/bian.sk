@@ -1,0 +1,231 @@
+# Hai vật phẩm đặc biệt, một trang bị hiếm và bảy gói tiếp tế mỗi mùa.
+options:
+    mystery-title: &5&l✦ &d&lCỬA HÀNG BÍ ẨN &5&l✦
+    mystery-prefix: &5[Chợ Bí Ẩn]&r
+
+function mysteryStock(key: text, it: item, price: number):
+    set {mystery::goods::%{_key}%} to {_it}
+    set {mystery::price::%{_key}%} to {_price}
+
+# Khi nâng cấp giữa mùa, ưu tiên giữ các món đã có trên quầy.
+function mysteryEnsureSeason():
+    if {season::id} is not set:
+        stop
+    if {mystery::season} is {season::id}:
+        if {mystery::layout} is 2:
+            if size of {mystery::slots::*} is 10:
+                stop
+        set {_previous::*} to {mystery::slots::*}
+    set {_special::*} to vqSpecialIds()
+    set {_rare::*} to "mace", "trident" and "elytra"
+    set {_goods::*} to indices of {mystery::goods::*}
+    remove {_rare::*} from {_goods::*}
+    if size of {_goods::*} < 7:
+        stop
+    loop 11 and 15:
+        set {_key} to {_previous::%loop-value%}
+        if {_key} is not set:
+            set {_key} to random element out of {_special::*}
+        else if {_special::*} does not contain {_key}:
+            set {_key} to random element out of {_special::*}
+        set {_slots::%loop-value%} to {_key}
+        remove {_key} from {_special::*}
+    loop {_previous::*}:
+        if {_rare::*} contains loop-value:
+            if {_slots::13} is not set:
+                set {_slots::13} to loop-value
+        else if {_goods::*} contains loop-value:
+            add loop-value to {_keep::*}
+            remove loop-value from {_goods::*}
+    if {_slots::13} is not set:
+        set {_slots::13} to random element out of {_rare::*}
+    loop integers from 1 to 7:
+        set {_slot} to 27 + loop-value
+        if {_keep::%loop-value%} is set:
+            set {_key} to {_keep::%loop-value%}
+        else:
+            set {_key} to random element out of {_goods::*}
+            remove {_key} from {_goods::*}
+        set {_slots::%{_slot}%} to {_key}
+    if size of {_slots::*} is not 10:
+        stop
+    if {mystery::season} is not {season::id}:
+        delete {mystery::bought::*}
+    delete {mystery::slots::*}
+    loop {_slots::*}:
+        set {mystery::slots::%loop-index%} to loop-value
+    set {mystery::layout} to 2
+    set {mystery::season} to {season::id}
+    loop all players:
+        if name of loop-player's current inventory is "{@mystery-title}":
+            close inventory of loop-player
+    broadcast "{@mystery-prefix} &dMùa #%{season::id}% &8◆ &6%vqCharmName({_slots::11})% &7và &6%vqCharmName({_slots::15})% &7đang bán tại &e/bian&7."
+
+function mysteryLimit(key: text) :: number:
+    if {_key} is "rockets":
+        return 3
+    if {_key} is "apples":
+        return 2
+    if {_key} is "xp" or "mace" or "elytra" or "trident":
+        return 1
+    if {mystery::goods::%{_key}%} is not set:
+        return 1
+    return 0
+
+on load:
+    delete {mystery::goods::*}
+    delete {mystery::price::*}
+    set {mystery::price::guardian} to 45000
+    set {mystery::price::regular} to 15000
+    set {mystery::price::golden} to 60000
+    set {mystery::price::insurance} to 25000
+    set {mystery::price::smith} to 18000
+    set {mystery::price::silence} to 12000
+    set {mystery::price::bait} to 35000
+    set {mystery::price::harvest} to 30000
+    set {mystery::price::crate} to 10000
+    set {mystery::price::home_rod} to 20000
+    set {mystery::price::reflect_shield} to 55000
+    set {mystery::price::cheat} to 50000
+    set {mystery::price::pet_tp} to 20000
+    mysteryStock("totem", 1 of totem of undying, 15000)
+    mysteryStock("ingot", 1 of netherite ingot, 15000)
+    mysteryStock("apple", 1 of enchanted golden apple, 42000)
+    mysteryStock("elytra", 1 of elytra, 85000)
+    mysteryStock("trident", 1 of trident, 21000)
+    mysteryStock("beacon", 1 of beacon, 38000)
+    mysteryStock("shells", 2 of shulker shell, 13000)
+    mysteryStock("conduit", 1 of conduit, 21000)
+    mysteryStock("xp", 64 of experience bottle, 18000)
+    mysteryStock("diamond", 1 of diamond block, 15000)
+    mysteryStock("apples", 64 of golden apple, 80000)
+    mysteryStock("rockets", 64 of firework rocket, 2600)
+    mysteryStock("sponge", 8 of sponge, 10000)
+    mysteryStock("echo", 8 of echo shard, 5200)
+    mysteryStock("star", 1 of nether star, 29000)
+    mysteryStock("mace", 1 of mace, 80000)
+    mysteryStock("lanterns", 32 of sea lantern, 8500)
+    wait 1 tick
+    mysteryEnsureSeason()
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@mystery-title}":
+            close inventory of loop-player
+
+function mysteryItem(key: text) :: item:
+    if {mystery::goods::%{_key}%} is set:
+        return {mystery::goods::%{_key}%}
+    return vqBuildCharmItem({_key})
+
+function mysteryRender(p: player, gui: inventory):
+    set {_uuid} to uuid of {_p}
+    set {_dark} to 1 of black stained glass pane named " "
+    set {_violet} to 1 of purple stained glass pane named " "
+    set {_glint} to 1 of magenta stained glass pane named " "
+    loop integers from 0 to 44:
+        set slot loop-value of {_gui} to {_dark}
+    loop 0, 1, 7, 8, 9, 17, 18, 26, 27, 35, 37 and 43:
+        set slot loop-value of {_gui} to {_violet}
+    loop 3, 5, 20, 24, 38 and 42:
+        set slot loop-value of {_gui} to {_glint}
+    set slot 4 of {_gui} to 1 of ender chest named "&d&l✦  Phiên chợ mùa #%{season::id}%  ✦" with lore "&7Hai vật phẩm đặc biệt và một trang bị hiếm.", "&7Mỗi người mua mỗi món ở hàng trên một lần." and "&dHàng và hạn mức đổi vào đầu mùa sau."
+    set slot 22 of {_gui} to 1 of amethyst cluster named "&d&l✧  Quầy tiếp tế  ✧" with lore "&7Giá niêm yết cho cả gói." and "&7Rê chuột lên món để xem số lượt còn lại."
+    loop {mystery::slots::*}:
+        set {_slot} to loop-index parsed as integer
+        set {_key} to loop-value
+        set {_it} to mysteryItem({_key})
+        set {_price} to {mystery::price::%{_key}%}
+        set {_limit} to mysteryLimit({_key})
+        set {_left} to {_limit} - ({mystery::bought::%{_uuid}%::%{_key}%} ? 0)
+        if {_slot} is 13:
+            add "&6✦ Trang bị hiếm duy nhất của mùa" to lore of {_it}
+        else if {_slot} is 11 or 15:
+            add "&d✦ Vật phẩm đặc biệt" to lore of {_it}
+        else:
+            add "&b✧ Gói %item amount of {_it}% vật phẩm" to lore of {_it}
+        add "&7Giá  &6%xosoFormatNumber({_price})%$" to lore of {_it}
+        if {_limit} > 0:
+            add "&7Còn  &f%{_left}%/%{_limit}% lượt &7trong mùa" to lore of {_it}
+        if {_limit} > 0 and {_left} <= 0:
+            add "&c✖ Đã mua hết lượt" to lore of {_it}
+        else if balance of {_p} < {_price}:
+            add "&cChưa đủ tiền" to lore of {_it}
+        else:
+            add "&a▸ Nhấp trái để mua" to lore of {_it}
+        set persistent data tag "survival_events:offer" of {_it} to "%{season::id}%:%{_key}%:%{_price}%"
+        set slot {_slot} of {_gui} to {_it}
+    set slot 36 of {_gui} to 1 of arrow named "&d◀  Sự kiện"
+    set slot 40 of {_gui} to 1 of gold ingot named "&6&lVí của bạn  &e%xosoFormatNumber(balance of {_p})%$"
+    set slot 44 of {_gui} to 1 of barrier named "&cĐóng"
+
+function openMysteryShop(p: player):
+    mysteryEnsureSeason()
+    if size of {mystery::slots::*} is not 10:
+        send "{@mystery-prefix} &eĐang chờ mùa giải bắt đầu." to {_p}
+        stop
+    set {_gui} to chest inventory with 5 rows named "{@mystery-title}"
+    mysteryRender({_p}, {_gui})
+    open {_gui} to {_p}
+
+command /bian:
+    aliases: /cuahangbian, /shopbian, /mysteryshop
+    executable by: players
+    trigger:
+        openMysteryShop(player)
+
+on inventory drag:
+    if name of player's current inventory is "{@mystery-title}":
+        cancel event
+
+on inventory click:
+    if name of player's current inventory is not "{@mystery-title}":
+        stop
+    cancel event
+    if clicked inventory is not set:
+        stop
+    if clicked inventory is player's inventory:
+        stop
+    if click type is not left mouse button:
+        stop
+    set {_slot} to index of event-slot
+    if {_slot} is 36 or 44:
+        close inventory of player
+        if {_slot} is 36:
+            wait 1 tick
+            make player execute command "/sukien"
+        stop
+    set {_key} to {mystery::slots::%{_slot}%}
+    if {_key} is not set:
+        stop
+    set {_price} to {mystery::price::%{_key}%}
+    if {_price} is not set:
+        stop
+    if text data tag "survival_events:offer" of event-slot is not "%{season::id}%:%{_key}%:%{_price}%":
+        close inventory of player
+        send "{@mystery-prefix} &eHàng đã đổi, hãy mở lại /bian."
+        stop
+    set {_limit} to mysteryLimit({_key})
+    set {_uuid} to uuid of player
+    if {_limit} > 0:
+        if ({mystery::bought::%{_uuid}%::%{_key}%} ? 0) >= {_limit}:
+            send "{@mystery-prefix} &cBạn đã mua hết lượt của món này trong mùa."
+            stop
+    set {_it} to mysteryItem({_key})
+    if player's inventory cannot hold {_it}:
+        send "{@mystery-prefix} &cTúi đồ không đủ chỗ cho gói này."
+        stop
+    if balance of player < {_price}:
+        send "{@mystery-prefix} &cBạn cần %xosoFormatNumber({_price})%$ để mua."
+        stop
+    set {_before} to balance of player
+    subtract {_price} from balance of player
+    if balance of player > {_before} - {_price} + 0.01:
+        send "{@mystery-prefix} &cThanh toán chưa thành công."
+        stop
+    if {_limit} > 0:
+        add 1 to {mystery::bought::%{_uuid}%::%{_key}%}
+    give {_it} to player
+    mysteryRender(player, player's current inventory)
+    send "{@mystery-prefix} &aĐã mua %{_it}% &7với giá &e%xosoFormatNumber({_price})%$."
+    play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.3 to player

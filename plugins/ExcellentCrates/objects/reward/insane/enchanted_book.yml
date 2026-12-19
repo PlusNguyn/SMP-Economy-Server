@@ -1,0 +1,49 @@
+base:
+  weight: 1.0
+preview:
+  name: <lang:"item.minecraft.enchanted_book">
+  lore: []
+  icon:
+    Data:
+      Value: '{components:{"minecraft:stored_enchantments":{"minecraft:wind_burst":1}},count:1,id:"minecraft:enchanted_book"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    5b2c891c-74f1-409a-aa91-6df4e0fa1f9a:
+      Data:
+        Value: '{components:{"minecraft:stored_enchantments":{"minecraft:wind_burst":1}},count:1,id:"minecraft:enchanted_book"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: rare

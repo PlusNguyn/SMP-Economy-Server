@@ -1,0 +1,9 @@
+# Cache time-to-live in minutes.
+# [Default: 60 minutes]
+cache_time_to_live: 60
+# Database table name for reward limits.
+# [Default: reward_limits]
+table_name: reward_limits
+# Data save interval in seconds.
+# [Default: 15 s]
+data_save_interval: 15

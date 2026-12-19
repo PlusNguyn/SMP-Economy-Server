@@ -1,0 +1,93 @@
+base:
+  permission_required: false
+display:
+  name: '&a<b>HÒM VOTE</b>'
+  lore: []
+item:
+  item:
+    Data:
+      Value: '{count:1,id:"minecraft:chest"}'
+      DataVersion: 5023
+    Provider: vanilla
+  item_stackable: true
+  use_display: true
+opening:
+  enabled: false
+  opening_commands: []
+hologram:
+  enabled: true
+  text:
+  - '%crate_name%'
+  - ''
+  - '%crate_description%'
+  - ''
+  - '<white>Nhấp trái</white><gray> để xem phần thưởng trong hòm</gray>'
+  - '<white>Nhấp phải</white><gray> để mở hòm</gray>'
+  offset:
+    x: 0.0
+    y: 0.7
+    z: 0.0
+cooldowns:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+animation:
+  enabled: true
+  profile: simple_roll:default
+effect:
+  enabled: false
+  profile: helix:default
+key_requirements:
+  enabled: true
+  keys:
+    vote:
+      amount: 1
+preview:
+  enabled: true
+  config: inventory:default
+rewards:
+  required_rewards: 1
+  reward_list:
+    8c95f5a5-24dc-4e29-bc2a-4f3f57dd1ff9:
+      reward_id: shield
+    c83692e3-a0e2-47dc-a7d2-3a677aed4c8b:
+      reward_id: golden_apple
+    5bae9ec1-2af9-4360-9015-0a6a48d00ff9:
+      reward_id: trident
+    0af05796-74a0-4239-8cdd-2e630f8b79e2:
+      reward_id: crossbow
+    0b1b6ee9-6f94-47fe-9c51-a172b816a460:
+      reward_id: cobweb
+    7157677c-d89b-4daf-bcdb-99f4255d2e25:
+      reward_id: mace
+    6fbd4d09-491d-44d5-9d34-0e66f4aa49a6:
+      reward_id: diamond_sword
+    62b192f9-1fdd-41bf-a6d7-77f8bc896499:
+      reward_id: tipped_arrow
+    6f5047ec-bca1-4ada-9329-9a39d421ddb8:
+      reward_id: diamond_leggings
+    81122c7c-4bf9-4f9c-b364-173845939796:
+      reward_id: diamond_spear
+    2728d816-3010-418f-a2bf-6a4405acda6e:
+      reward_id: villager_spawn_egg
+    dbce9267-495e-4458-8b1e-7b29fbcf5fef:
+      reward_id: diamond_helmet
+    52cfd6b6-297a-4f85-abc8-b574c8a74e77:
+      reward_id: ender_pearl
+    f73b527a-e5a2-4209-a1ae-c069ff727dad:
+      reward_id: diamond_axe
+    fd77cbbc-edc5-4b0a-b58f-7288209acac8:
+      reward_id: diamond_chestplate
+    21eaac11-500c-4361-8d82-4bb64b18760b:
+      reward_id: diamond_boots
+selective_rewards:
+  enabled: false
+blocks:
+  positions:
+    minecraft:spawn:
+    - -10.0,122.0,8.0,0.0,0.0

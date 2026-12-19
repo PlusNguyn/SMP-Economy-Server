@@ -1,0 +1,433 @@
+# ========================================================
+# 1. Phẩm cá và giá bán
+# ========================================================
+options:
+    gui-title: &b&l✦ HỘI CÂU CÁ & CHỢ CÁ ✦
+
+on load:
+    delete {cauca::auto-cd::*}
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+
+on unload:
+    delete {cauca::auto-cd::*}
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+
+function fishHasVipRod(p: player) :: boolean:
+    if text data tag "survival_events:vip_item" of {_p}'s tool is "fish_rod":
+        return true
+    if text data tag "survival_events:vip_item" of {_p}'s off hand tool is "fish_rod":
+        return true
+    return false
+
+function fishRateMultiplier(p: player) :: number:
+    set {_luck} to min(5, max(0, {tiemnang::stat::%uuid of {_p}%::luck} ? 0))
+    set {_mult} to ({cauca::heso} ? 1) * (1 + ({_luck} * 0.06)) * weeklyRareMultiplier()
+    if fishHasVipRod({_p}) is true:
+        set {_mult} to {_mult} * 1.25
+    if {vq::bait-sec::%uuid of {_p}%} is set:
+        set {_mult} to {_mult} * 2
+    return min(99.5 / 14.5, {_mult})
+
+# Bốn giải đầu của /xoso. Chỉ nhân ba phẩm dưới Thủy Thần.
+function fishTierForRoll(roll: number, mult: number) :: text:
+    if {_roll} <= 5000:
+        return "thuythan"
+    if {_roll} <= 5000 + round(20000 * {_mult}):
+        return "thuyquai"
+    if {_roll} <= 5000 + round(60000 * {_mult}):
+        return "khonglo"
+    if {_roll} <= 5000 + round(145000 * {_mult}):
+        return "dotbien"
+    return "normal"
+
+function taoCa(loai: text, pham: text, kg: number) :: item:
+    if {_loai} is "catuyet":
+        set {_ca} to 1 of cod
+        set {_ten} to "Cá Tuyết"
+    else if {_loai} is "cahoi":
+        set {_ca} to 1 of salmon
+        set {_ten} to "Cá Hồi"
+    else if {_loai} is "canhietdoi":
+        set {_ca} to 1 of tropical fish
+        set {_ten} to "Cá Nhiệt Đới"
+    else:
+        set {_ca} to 1 of pufferfish
+        set {_ten} to "Cá Nóc"
+
+    if {_pham} is "thuythan":
+        set {_gia} to min(1000000, round({_kg} * 1000))
+        set {_tag} to "&6&l★ Thủy Thần ★"
+    else if {_pham} is "thuyquai":
+        set {_gia} to round({_kg} * 120)
+        set {_tag} to "&d&l☠ Thủy Quái"
+    else if {_pham} is "khonglo":
+        set {_gia} to round({_kg} * 40)
+        set {_tag} to "&a&lKhổng Lồ"
+    else if {_pham} is "dotbien":
+        set {_gia} to round({_kg} * 30)
+        set {_tag} to "&b&lĐột Biến"
+    else:
+        return air
+    set name of {_ca} to "&f%{_ten}% &8[%{_tag}%&8]"
+    set lore of {_ca} to "&7Phẩm chất: %{_tag}%", "&7Cân nặng: &e%{_kg}% kg", "&7Giá trị: &a%{_gia}%$" and "&8Dùng /banca để bán lấy tiền"
+    set persistent data tag "survival_events:fish-price" of {_ca} to {_gia}
+    set persistent data tag "survival_events:fish-tier" of {_ca} to {_pham}
+    return {_ca}
+
+function fishRollBaseFish() :: item:
+    set {_r} to random integer between 1 and 100
+    if {_r} <= 60:
+        return 1 of cod
+    if {_r} <= 85:
+        return 1 of salmon
+    if {_r} <= 98:
+        return 1 of pufferfish
+    return 1 of tropical fish
+
+function fishProcessCatch(p: player, item: item, isAuto: boolean) :: item:
+    if {_item} is cod:
+        set {_loai} to "catuyet"
+        set {_tenHienThi} to "Cá Tuyết"
+    else if {_item} is salmon:
+        set {_loai} to "cahoi"
+        set {_tenHienThi} to "Cá Hồi"
+    else if {_item} is tropical fish:
+        set {_loai} to "canhietdoi"
+        set {_tenHienThi} to "Cá Nhiệt Đới"
+    else if {_item} is pufferfish:
+        set {_loai} to "canoc"
+        set {_tenHienThi} to "Cá Nóc"
+    else:
+        return air
+    set {_hasVipRod} to fishHasVipRod({_p})
+    if {_hasVipRod} is true:
+        add 300 to {_p}'s balance
+        if {_isAuto} is true:
+            send action bar "&3&l🎣 Cần Câu Hải Vương (Tự kéo): &a+300$" to {_p}
+        else:
+            send action bar "&3&l🎣 Cần Câu Hải Vương: &a+300$" to {_p}
+    if {vq::bait-sec::%uuid of {_p}%} is set:
+        set {_extra} to random integer between 1 and 100
+        if {_extra} <= 5:
+            set {_bonus} to 1 of enchanted book
+            set {_books::*} to mending 1, fortune 3, unbreaking 3 and protection 4
+            set {_enchant} to a random element out of {_books::*}
+            add {_enchant} to stored enchantments of {_bonus}
+        else if {_extra} <= 10:
+            set {_treasure::*} to 1 of nautilus shell, 1 of diamond and 1 of golden apple
+            set {_bonus} to a random element out of {_treasure::*}
+        if {_bonus} is set:
+            vqGiveItemSafe({_p}, {_bonus}, "Kho báu câu cá")
+            send "&b[Mồi Câu] &aBạn câu thêm được %{_bonus}%!" to {_p}
+    set {_roll} to random integer between 1 and 1000000
+    set {_pham} to fishTierForRoll({_roll}, fishRateMultiplier({_p}))
+    if {_pham} is "thuythan":
+        # 1/100 cá Thủy Thần đạt 1.000 kg trước thưởng cần.
+        set {_size} to random integer between 1 and 100
+        set {_kg} to 150 + 850 * (({_size} / 100) ^ 5)
+    else if {_pham} is "thuyquai":
+        set {_kg} to random number between 30 and 100
+    else if {_pham} is "khonglo":
+        set {_kg} to random number between 8 and 25
+    else if {_pham} is "dotbien":
+        set {_kg} to random number between 2 and 6
+    else:
+        if {_isAuto} is true:
+            if {season::theme} is 4:
+                seasonAddProgress({_p}, 1, true)
+            if {weekly::theme} is 2:
+                weeklyAddContrib({_p}, 2)
+        return {_item}
+    if {_hasVipRod} is true:
+        set {_kg} to {_kg} * 1.2
+    set {_kg} to min(1000, round({_kg} * 10) / 10)
+    set {_fish} to taoCa({_loai}, {_pham}, {_kg})
+    if {season::theme} is 7:
+        set persistent data tag "survival_events:s7-scored" of {_fish} to "%{season::id}%"
+        seasonScoreQualityProgress({_p}, {_pham}, 1)
+    if weeklyIsActive(4) is true:
+        if {_pham} is "thuythan":
+            weeklyAddContrib({_p}, 30)
+        else if {_pham} is "thuyquai":
+            weeklyAddContrib({_p}, 20)
+        else:
+            weeklyAddContrib({_p}, 5)
+    if {_isAuto} is true:
+        if {season::theme} is 4:
+            seasonAddProgress({_p}, 3, true)
+        if {weekly::theme} is 2:
+            weeklyAddContrib({_p}, 6)
+    if {_pham} is "thuythan" or "thuyquai":
+        set {_fishPrice} to getFishSellPrice({_fish})
+        broadcast "&b══════════════════════════════════════════════════"
+        broadcast "&b&l★ KỲ TÍCH NGƯ PHỦ! &e%{_p}% &fvừa kéo lên %name of {_fish}% &fnặng &6%{_kg}% kg &7(Giá &a%{_fishPrice}%$&7)!"
+        broadcast "&b══════════════════════════════════════════════════"
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
+        play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+        play sound "entity.ender_dragon.growl" with volume 0.5 and pitch 1.3 to {_p}
+    else:
+        send action bar "&a✦ %name of {_fish}% &e%{_kg}% kg &7• &a%getFishSellPrice({_fish})%$" to {_p}
+        play sound "entity.player.levelup" with volume 0.8 and pitch 1.4 to {_p}
+    if {_kg} > ({kylucca::kg} ? 0):
+        set {kylucca::kg} to {_kg}
+        set {kylucca::nguoichoi} to name of {_p}
+        set {kylucca::tenca} to {_tenHienThi}
+        broadcast "&6&l★ KỶ LỤC CÂU CÁ MỚI! &e%{_p}% &fvừa lập kỷ lục server với &b%{_tenHienThi}% &6%{_kg}% kg!"
+        play sound "entity.player.levelup" with volume 0.9 and pitch 1.3 to all players
+    if {_pham} is "thuythan":
+        send title "&6&l★ THỦY THẦN GIÁNG THẾ ★" with subtitle "&e%{_p}% &fđã câu được &b%{_tenHienThi}% &6%{_kg}% kg &a(%{_fishPrice}%$)" to all players for 4 seconds
+    else if {_pham} is "thuyquai":
+        send title "&b&l★ CÁ THỦY QUÁI ★" with subtitle "&e%{_p}% &fcâu được &b%{_tenHienThi}% &6%{_kg}% kg!" to all players for 4 seconds
+    return {_fish}
+
+# Dùng sự kiện câu thật: không nâng cấp cá do ném/nhặt lại.
+on fish catch with priority highest:
+    if event is cancelled:
+        stop
+    if player's gamemode is not survival:
+        stop
+    set {_entity} to event-entity
+    set {_item} to item of {_entity}
+    set {_caught} to fishProcessCatch(player, {_item}, false)
+    if number data tag "survival_events:fish-price" of {_caught} is set:
+        set item of {_entity} to {_caught}
+
+# Tự động kéo cần khi cá cắn với Cần Câu Hải Vương [VIP].
+on fish bite:
+    if event is cancelled:
+        stop
+    if player's gamemode is not survival:
+        stop
+    set {_isMainHand} to false
+    if text data tag "survival_events:vip_item" of player's tool is "fish_rod":
+        set {_isMainHand} to true
+        set {_rod} to player's tool
+    else if text data tag "survival_events:vip_item" of player's off hand tool is "fish_rod":
+        set {_rod} to player's off hand tool
+    else:
+        stop
+    set {_maxDmg} to max durability of {_rod}
+    set {_curDmg} to damage value of {_rod}
+    if {_maxDmg} > 0:
+        if ({_maxDmg} - {_curDmg}) <= 1:
+            send action bar "&c&lCần Câu Hải Vương sắp hỏng! &7Dùng &e/suado &7để tiếp tục tự kéo." to player
+            stop
+    set {_hook} to fishing hook
+    if {_hook} is not set:
+        stop
+    set {_uuid} to uuid of player
+    if {cauca::auto-cd::%{_uuid}%} is set:
+        if difference between now and {cauca::auto-cd::%{_uuid}%} < 10 ticks:
+            stop
+    set {cauca::auto-cd::%{_uuid}%} to now
+    cancel event
+    delete {_hook}
+    if {_isMainHand} is true:
+        make player swing their main hand
+    else:
+        make player swing their offhand
+    play sound "entity.fishing_bobber.retrieve" with volume 1 and pitch 1 to player
+    play sound "entity.fishing_bobber.splash" with volume 0.7 and pitch 1.1 to player
+    set {_baseFish} to fishRollBaseFish()
+    set {_caught} to fishProcessCatch(player, {_baseFish}, true)
+    if player's inventory can hold {_caught}:
+        give {_caught} to player
+    else if number data tag "survival_events:fish-price" of {_caught} is set:
+        vqGiveItemSafe(player, {_caught}, "Cá quý tự kéo")
+    else:
+        drop {_caught} at location of player
+    set {_xpAmt} to random integer between 1 and 6
+    if {_xpAmt} is 1:
+        drop 1 xp at location of player
+    else if {_xpAmt} is 2:
+        drop 2 xp at location of player
+    else if {_xpAmt} is 3:
+        drop 3 xp at location of player
+    else if {_xpAmt} is 4:
+        drop 4 xp at location of player
+    else if {_xpAmt} is 5:
+        drop 5 xp at location of player
+    else:
+        drop 6 xp at location of player
+    if {_maxDmg} > 0:
+        set {_unb} to level of unbreaking of {_rod}
+        if {_unb} is not set:
+            set {_unb} to 0
+        if random integer between 1 and ({_unb} + 1) is 1:
+            set {_newDmg} to {_curDmg} + 1
+            if {_isMainHand} is true:
+                set damage value of player's tool to {_newDmg}
+            else:
+                set damage value of player's off hand tool to {_newDmg}
+
+# ========================================================
+# 3. GIAO DIỆN CHỢ CÁ, LỆNH BÁN CÁ & XEM KỶ LỤC
+# ========================================================
+function getFishSellPrice(item: item) :: number:
+    if {_item} is not cod or salmon or tropical fish or pufferfish:
+        return 0
+    if text data tag "survival_events:escrow" of {_item} is set:
+        return 0
+    set {_gia} to number data tag "survival_events:fish-price" of {_item}
+    if {_gia} is not set:
+        if lore of {_item} is set:
+            if uncolored line 4 of lore of {_item} is "Dùng /banca để bán lấy tiền":
+                set {_legacy-line} to uncolored line 3 of lore of {_item}
+                replace all "Giá trị: " with "" in {_legacy-line}
+                replace all "$" with "" in {_legacy-line}
+                set {_gia} to {_legacy-line} parsed as number
+    return {_gia} ? 0
+
+function fishPriceForPlayer(p: player, it: item) :: number:
+    set {_price} to getFishSellPrice({_it})
+    if text data tag "survival_events:vip_item" of helmet of {_p} is "merchant_crown":
+        add round({_price} * 0.15) to {_price}
+    return min(1000000, {_price})
+
+function openCauCaGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_totalHeso} to fishRateMultiplier({_p})
+    set {_info} to 1 of fishing rod
+    set name of {_info} to "&b&l✦ TỈ LỆ KHI CÂU TRÚNG CÁ ✦"
+    set lore of {_info} to "&7Hệ số hiện tại: &ax%{_totalHeso}% &7(gồm các thưởng đang dùng)"
+    if {em::active} is "FISHING":
+        add "&bHội Câu Cá đang mở đến 18:00 • May Mắn II" to lore of {_info}
+    if fishHasVipRod({_p}) is true:
+        add "&3Hải Vương: Tự kéo khi cá cắn, +20%% kg (tối đa 1.000 kg), +300$/cá" to lore of {_info}
+    if {vq::bait-sec::%uuid of {_p}%} is set:
+        add "&bMồi Câu x2: còn %{vq::bait-sec::%uuid of {_p}%}%s (tổng tỉ lệ tối đa 100%%)" to lore of {_info}
+    add "&6Thủy Thần: 0,5%% cố định" to lore of {_info}
+    add "&dThủy Quái: %round(2 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
+    add "&aKhổng Lồ: %round(4 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
+    add "&bĐột Biến: %round(8.5 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
+    set slot 2 of {_gui} to {_info}
+
+    set {_rec} to 1 of nether star
+    set name of {_rec} to "&6&l★ KỶ LỤC CÂU CÁ SERVER ★"
+    if {kylucca::kg} is set:
+        if {kylucca::kg} > 0:
+            set lore of {_rec} to "&7Người giữ kỷ lục: &e%{kylucca::nguoichoi}%", "&7Loài cá: &b%{kylucca::tenca}%" and "&7Cân nặng: &a&l%{kylucca::kg}% kg"
+        else:
+            set lore of {_rec} to "&7Chưa có ai lập kỷ lục câu cá."
+    else:
+        set lore of {_rec} to "&7Chưa có ai lập kỷ lục câu cá."
+    set slot 4 of {_gui} to {_rec}
+
+    set {_tongtien} to 0
+    set {_tongca} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        set {_gia} to fishPriceForPlayer({_p}, {_it})
+        if {_gia} > 0:
+            set {_sl} to item amount of {_it}
+            add {_gia} * {_sl} to {_tongtien}
+            add {_sl} to {_tongca}
+
+    set {_sell} to 1 of emerald
+    set name of {_sell} to "&a&l✦ BÁN TẤT CẢ CÁ QUÝ ✦"
+    if {_tongca} > 0:
+        set lore of {_sell} to "&7Cá quý trong túi: &e%{_tongca}% con", "&7Tổng tiền nhận được: &a&l%{_tongtien}%$", "" and "&a▶ Click để bán ngay (/banca)!"
+    else:
+        set lore of {_sell} to "&7Bạn chưa có cá quý", "&7trong túi đồ để bán.", "" and "&8Hãy câu cá để săn cá quý!"
+    set slot 6 of {_gui} to {_sell}
+
+    set slot 10 of {_gui} to 1 of cod named "&b&lĐột Biến" with lore "&7Cân nặng gốc: 2–6 kg" and "&a30$/kg • 60–180$"
+    set slot 12 of {_gui} to 1 of salmon named "&a&lKhổng Lồ" with lore "&7Cân nặng gốc: 8–25 kg" and "&a40$/kg • 320–1.000$"
+    set slot 14 of {_gui} to 1 of pufferfish named "&d&lThủy Quái" with lore "&7Cân nặng gốc: 30–100 kg" and "&a120$/kg • 3.600–12.000$"
+    set slot 16 of {_gui} to 1 of tropical fish named "&6&l★ Thủy Thần ★" with lore "&7Cân nặng: 150–1.000 kg", "&a1.000$/kg • 150.000–1.000.000$" and "&7Giá bán tối đa kể cả Mũ Chiêu Tài: 1.000.000$"
+
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật lại túi cá & kỷ lục"
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 6:
+            make player execute command "/banca"
+            openCauCaGUI(player)
+        else if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            openCauCaGUI(player)
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+function caucaCalcSellSeasonPts(it: item, amt: number) :: number:
+    if {season::theme} is not 7:
+        return 0
+    set {_scored} to text data tag "survival_events:s7-scored" of {_it}
+    if {_scored} is "skip":
+        return 0
+    if {_scored} is "%{season::id}%":
+        return 0
+    set {_tier} to text data tag "survival_events:fish-tier" of {_it}
+    if {_tier} is not set:
+        if getFishSellPrice({_it}) >= 3600:
+            set {_tier} to "thuyquai"
+        else:
+            set {_tier} to "khonglo"
+    return seasonQualityTierPoints({_tier}) * {_amt}
+
+command /banca:
+    executable by: players
+    trigger:
+        set {_tongtien} to 0
+        set {_tongca} to 0
+        set {_s7Pts} to 0
+        loop integers from 0 to 35:
+            set {_slot} to loop-value
+            set {_item} to slot {_slot} of player's inventory
+            set {_gia} to fishPriceForPlayer(player, {_item})
+            if {_gia} > 0:
+                set {_sl} to item amount of {_item}
+                add caucaCalcSellSeasonPts({_item}, {_sl}) to {_s7Pts}
+                add {_gia} * {_sl} to {_tongtien}
+                add {_sl} to {_tongca}
+                set slot {_slot} of player's inventory to air
+        if {_tongca} > 0:
+            set {_crownNote} to ""
+            if text data tag "survival_events:vip_item" of helmet of player is "merchant_crown":
+                set {_crownNote} to " &6(Mũ Chiêu Tài +15%%, tối đa 1.000.000$/con)"
+            add {_tongtien} to player's balance
+            send "&a&l[Chợ Cá] &fĐã bán &e%{_tongca}% con cá &fvà nhận được &a&l%{_tongtien}%$&f!%{_crownNote}%"
+            play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.2 to player
+            if {_s7Pts} > 0:
+                seasonAddProgress(player, {_s7Pts}, true)
+        else:
+            send "&c[Chợ Cá] Bạn không có cá quý nào để bán!"
+
+command /kylucca:
+    aliases: /cauca, /choica
+    trigger:
+        if sender is a player:
+            openCauCaGUI(player)
+            stop
+        if {kylucca::kg} is set:
+            if {kylucca::kg} > 0:
+                send "&6&l★ KỶ LỤC CÂU CÁ SERVER ★"
+                send "&7Người giữ kỷ lục: &e%{kylucca::nguoichoi}%"
+                send "&7Loài cá: &b%{kylucca::tenca}% &7- Nặng: &a&l%{kylucca::kg}% kg"
+                stop
+        send "&7Chưa có ai lập kỷ lục câu cá trên server."

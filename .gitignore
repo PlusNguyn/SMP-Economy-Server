@@ -1,0 +1,95 @@
+# === World data (too large for Git & runtime state) ===
+/world/
+/world_nether/
+/world_the_end/
+/spawn/
+/arena/
+
+# === Server binaries & auto-downloaded runtime files ===
+/server.jar
+/libraries/
+/versions/
+/cache/
+/.cache/
+/.paper/
+/plugins.zip
+
+# === Logs & crash reports ===
+/logs/
+/crash-reports/
+*.log
+*.log.gz
+*.lck
+*.backup
+plugins/BetterRTP/log.txt
+plugins/EconomyShopGUI/transaction-log.txt
+
+# === Server runtime / sensitive files ===
+/server.properties
+/usercache.json
+/banned-ips.json
+/banned-players.json
+/ops.json
+/whitelist.json
+
+# === Telemetry, profiler & auto-downloaded plugin libraries ===
+plugins/bStats/
+plugins/FancyAnalytics/
+plugins/faststats/
+plugins/spark/
+plugins/LuckPerms/libs/
+plugins/AxAPI/libraries/
+plugins/RoseGarden/tmp/
+plugins/ProtocolLib/lastupdate
+
+# === Plugin caches, backups, temp & old config files ===
+plugins/**/cache/
+plugins/**/.cache/
+plugins/**/.meta/
+plugins/**/backups/
+plugins/**/logs/
+plugins/**/sessions/
+plugins/**/.archive-unpack/
+plugins/**/tmp/
+plugins/**/*.old.*
+plugins/**/*_old.yml
+plugins/Essentials/items.json
+plugins/Chunky/tasks/
+plugins/FancyNpcs/.data/
+plugins/FancyNpcs/skins/
+
+# === Player data & auth/runtime databases ===
+plugins/AuthMe/authme.db
+plugins/Essentials/userdata/
+plugins/Essentials/usermap.bin
+plugins/Essentials/uuids.bin
+plugins/AuraSkills/userdata/
+plugins/AuraSkills/regiondata/
+plugins/DailyRewards/userdata/
+plugins/GriefPreventionData/ClaimData/
+plugins/GriefPreventionData/PlayerData/
+plugins/AdvancedPortals/playerData/
+plugins/SkinsRestorer/cooldowns/
+plugins/SkinsRestorer/players/
+plugins/SkinsRestorer/skins/
+plugins/EconomyShopGUI/transactions/
+plugins/Skript/variables.csv
+plugins/TAB/playerdata.yml
+plugins/TAB/skincache.yml
+plugins/AxTrade/toggled.yml
+plugins/nightcore/userdata.yml
+
+# Ignore runtime SQLite/H2 databases, except LuckPerms ranks/permissions DB
+*.db
+*.mv.db
+*.trace.db
+*.sqlite
+*.sqlite.db
+!plugins/LuckPerms/luckperms-h2-v2.mv.db
+
+# === OS / IDE files ===
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

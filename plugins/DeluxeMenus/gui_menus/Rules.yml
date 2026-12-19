@@ -1,0 +1,167 @@
+menu_title: '&8Nội quy'
+open_command:
+- rules
+- aturan
+size: 45
+items:
+  '1':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-44
+  'close':
+    material: BARRIER
+    display_name: '&c&l❌ &cĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slot: 40
+  'goback':
+    material: ARROW
+    display_name: '&#00FF00&l⤊ &#00FF00Quay lại'
+    click_commands:
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+    - "[player] menu"
+    slot: 36    
+    
+  'chat-rules':
+    material: WRITABLE_BOOK
+    slot: 1
+    display_name: '&#00FF00&l| &#00FF00Quy định trò chuyện'
+  'global-rules':
+    material: FLOWER_BANNER_PATTERN
+    slot: 4
+    display_name: '&#00FF00&l| &#00FF00Quy định chung'
+  'global-severe':
+    material: BOOK
+    slot: 7
+    display_name: '&#00FF00&l| &#00FF00Nội quy máy chủ'
+
+  'chat-rules-1':
+    material: WRITABLE_BOOK
+    slot: 9
+    display_name: '&#00FF00&lQUY ĐỊNH CHAT &8| &f1.0'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fKhông quấy rối người chơi hoặc ban quản trị.'
+    - ' &#00FF00| &7- &fÁp dụng cho mọi kênh, bao gồm /message.'
+  'chat-rules-2':
+    material: WRITABLE_BOOK
+    slot: 10
+    display_name: '&#00FF00&lQUY ĐỊNH CHAT &8| &f1.1'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNghiêm cấm spam.'
+    - ' &#00FF00| &7- &fBao gồm lặp tin nhắn hoặc viết hoa quá mức.'
+  'chat-rules-3':
+    material: WRITABLE_BOOK
+    slot: 18
+    display_name: '&#00FF00&lQUY ĐỊNH CHAT &8| &f1.2'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fGiữ nội dung trò chuyện lành mạnh.'
+    - ' &#00FF00| &7- &fCấm nội dung và chủ đề người lớn.'
+  'chat-rules-4':
+    material: WRITABLE_BOOK
+    slot: 19
+    display_name: '&#00FF00&lQUY ĐỊNH CHAT &8| &f1.3'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fCấm nội dung xúc phạm và kích động thù ghét.'
+    - ' &#00FF00| &7- &fKhông gây tranh cãi độc hại về chính trị, tôn giáo.'
+
+  'global-rules-1':
+    material: FLOWER_BANNER_PATTERN
+    slot: 12
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.1'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fCấm xây công trình phản cảm hoặc tục tĩu.'
+    - ' &#00FF00| &7- &fÁp dụng cho cả biển báo và sách đã viết.'
+  'global-rules-2':
+    material: FLOWER_BANNER_PATTERN
+    slot: 13
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.2'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fSkin Minecraft phải phù hợp.'
+    - ' &#00FF00| &7- &fCấm skin tục tĩu, người lớn hoặc khiêu dâm.'
+  'global-rules-3':
+    material: FLOWER_BANNER_PATTERN
+    slot: 14
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.3'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNghiêm cấm mạo danh ban quản trị.'
+    - ' &#00FF00| &7- &fKhông tự ý đóng vai quản trị trong chat.'
+  'global-rules-4':
+    material: FLOWER_BANNER_PATTERN
+    slot: 21
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.4'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fLợi dụng lỗi trò chơi là hành vi vi phạm.'
+    - ' &#00FF00| &7- &fBáo lỗi hoặc cách lợi dụng lỗi qua Discord.'
+  'global-rules-5':
+    material: FLOWER_BANNER_PATTERN
+    slot: 22
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.5'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fCấm máy gây lag và công trình quá tải hệ thống.'
+    - ' &#00FF00| &7- &fKhông cố ý làm giảm hiệu năng máy chủ.'
+  'global-rules-6':
+    material: FLOWER_BANNER_PATTERN
+    slot: 23
+    display_name: '&#00FF00&lQUY ĐỊNH CHUNG &8| &f2.6'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fLách luật sẽ bị xử phạt.'
+    - ' &#00FF00| &7- &fHành vi gây hại vẫn có thể bị xử lý dù chưa liệt kê.'
+
+  'severe-rules-1':
+    material: BOOK
+    slot: 16
+    display_name: '&#00FF00&lNỘI QUY MÁY CHỦ &8| &f3.1'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNghiêm cấm trốn tránh hình phạt.'
+    - ' &#00FF00| &7- &fNé cấm hoặc né mute sẽ bị phạt nặng hơn.'
+  'severe-rules-2':
+    material: BOOK
+    slot: 17
+    display_name: '&#00FF00&lNỘI QUY MÁY CHỦ &8| &f3.2'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fCấm client hack và mod gian lận.'
+    - ' &#00FF00| &7- &fKhông dùng bản chỉnh sửa để tạo lợi thế bất công.'
+  'severe-rules-3':
+    material: BOOK
+    slot: 25
+    display_name: '&#00FF00&lNỘI QUY MÁY CHỦ &8| &f3.3'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNghiêm cấm hoàn tiền trái quy định của cửa hàng.'
+    - ' &#00FF00| &7- &fVi phạm sẽ bị cấm vĩnh viễn trên hệ thống.'
+  'severe-rules-4':
+    material: BOOK
+    slot: 26
+    display_name: '&#00FF00&lNỘI QUY MÁY CHỦ &8| &f3.4'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fCấm công khai thông tin cá nhân để gây hại.'
+    - ' &#00FF00| &7- &fKhông tiết lộ dữ liệu hoặc tài khoản riêng tư.'

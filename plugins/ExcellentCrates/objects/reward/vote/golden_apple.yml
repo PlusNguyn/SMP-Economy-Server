@@ -1,0 +1,49 @@
+base:
+  weight: 10.0
+preview:
+  name: <lang:"item.minecraft.golden_apple">
+  lore: []
+  icon:
+    Data:
+      Value: '{count:16,id:"minecraft:golden_apple"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    a3521027-cf9b-4124-a7c9-99047c92aeb8:
+      Data:
+        Value: '{count:16,id:"minecraft:golden_apple"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: common

@@ -1,0 +1,7 @@
+base-settings:
+  name: Pulsar (Default)
+  particle:
+    name: flame
+  max_frames: 38
+  tick_interval: 2
+  pause_ticks: 10

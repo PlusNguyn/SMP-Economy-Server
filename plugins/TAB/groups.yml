@@ -1,0 +1,5 @@
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%"
+  tagprefix: "%luckperms-prefix%"
+  tagsuffix: " &8[&a%vault_eco_balance_formatted%$&8]"
+  tabsuffix: " &8[&a%vault_eco_balance_formatted%$&8]"

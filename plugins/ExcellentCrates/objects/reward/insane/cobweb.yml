@@ -1,0 +1,49 @@
+base:
+  weight: 50.0
+preview:
+  name: <lang:"block.minecraft.cobweb">
+  lore: []
+  icon:
+    Data:
+      Value: '{count:64,id:"minecraft:cobweb"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    0810c3fd-9a4a-45e1-b6e7-8f51015f97e8:
+      Data:
+        Value: '{count:64,id:"minecraft:cobweb"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: common

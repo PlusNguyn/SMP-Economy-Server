@@ -1,0 +1,15 @@
+base:
+  virtual: false
+display:
+  name: '&f&lCHÌA KHÓA HÒM WILD'
+  lore:
+  - '&7Dùng tại &f/spawn &7để'
+  - '&7nhận phần thưởng'
+item:
+  item:
+    Data:
+      Value: '{count:1,id:"minecraft:white_candle"}'
+      DataVersion: 5023
+    Provider: vanilla
+  stackable: true
+  inherit_display_settings: true

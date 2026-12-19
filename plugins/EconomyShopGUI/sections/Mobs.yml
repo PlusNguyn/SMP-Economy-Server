@@ -1,0 +1,21 @@
+enable: true
+slot: 13
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: ROTTEN_FLESH
+  displayname: '&a&l☠ Mobs Category'
+  name: '&8Sinh vật'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem các vật phẩm rơi từ sinh vật.'
+    - ' &a| &7- &fTìm nguyên liệu đặc biệt từ quái vật.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

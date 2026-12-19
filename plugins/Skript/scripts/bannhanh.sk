@@ -1,0 +1,320 @@
+# ==========================================
+# BÁN NHANH TỰ ĐỘNG (/bannhanh)
+# Thuê theo ngày game (20.000$/ngày), tự gia hạn khi sang ngày mới (qua {em::day})
+# ==========================================
+
+options:
+    prefix: &a[Bán Nhanh]&r
+    gui-title: &2&l✦ BÁN NHANH TỰ ĐỘNG ✦
+    rent-price: 20000
+
+function bhKeys() :: texts:
+    return "cobblestone", "stone", "deepslate", "diorite", "andesite", "granite", "tuff", "netherrack", "dirt", "gravel", "coal", "raw_copper", "raw_iron", "raw_gold", "lapis", "redstone" and "quartz"
+
+function bhKey(it: item) :: text:
+    if {_it} is cobblestone:
+        return "cobblestone"
+    if {_it} is stone:
+        return "stone"
+    if {_it} is deepslate or cobbled deepslate:
+        return "deepslate"
+    if {_it} is diorite:
+        return "diorite"
+    if {_it} is andesite:
+        return "andesite"
+    if {_it} is granite:
+        return "granite"
+    if {_it} is tuff:
+        return "tuff"
+    if {_it} is netherrack:
+        return "netherrack"
+    if {_it} is dirt:
+        return "dirt"
+    if {_it} is gravel:
+        return "gravel"
+    if {_it} is coal:
+        return "coal"
+    if {_it} is raw copper:
+        return "raw_copper"
+    if {_it} is raw iron:
+        return "raw_iron"
+    if {_it} is raw gold:
+        return "raw_gold"
+    if {_it} is lapis lazuli:
+        return "lapis"
+    if {_it} is redstone:
+        return "redstone"
+    if {_it} is quartz:
+        return "quartz"
+    return ""
+
+function bhPrice(key: text) :: number:
+    if {_key} is "cobblestone" or "stone" or "deepslate" or "diorite" or "andesite" or "granite" or "tuff" or "netherrack" or "dirt":
+        return 0.5
+    if {_key} is "gravel":
+        return 1
+    if {_key} is "raw_copper":
+        return 3
+    if {_key} is "coal" or "redstone":
+        return 5
+    if {_key} is "lapis":
+        return 6.25
+    if {_key} is "quartz":
+        return 7.5
+    if {_key} is "raw_iron":
+        return 8.75
+    if {_key} is "raw_gold":
+        return 15
+    return 0
+
+function bhName(key: text) :: text:
+    if {_key} is "cobblestone":
+        return "Đá Cuội"
+    if {_key} is "stone":
+        return "Đá"
+    if {_key} is "deepslate":
+        return "Đá Sâu"
+    if {_key} is "diorite":
+        return "Đá Diorite"
+    if {_key} is "andesite":
+        return "Đá Andesite"
+    if {_key} is "granite":
+        return "Đá Granite"
+    if {_key} is "tuff":
+        return "Đá Tuff"
+    if {_key} is "netherrack":
+        return "Đá Netherrack"
+    if {_key} is "dirt":
+        return "Đất"
+    if {_key} is "gravel":
+        return "Sỏi"
+    if {_key} is "coal":
+        return "Than"
+    if {_key} is "raw_copper":
+        return "Quặng Đồng Thô"
+    if {_key} is "raw_iron":
+        return "Quặng Sắt Thô"
+    if {_key} is "raw_gold":
+        return "Quặng Vàng Thô"
+    if {_key} is "lapis":
+        return "Lapis Lazuli"
+    if {_key} is "redstone":
+        return "Redstone"
+    return "Thạch Anh Nether"
+
+function bhItem(key: text) :: item:
+    if {_key} is "cobblestone":
+        return 1 of cobblestone
+    if {_key} is "stone":
+        return 1 of stone
+    if {_key} is "deepslate":
+        return 1 of deepslate
+    if {_key} is "diorite":
+        return 1 of diorite
+    if {_key} is "andesite":
+        return 1 of andesite
+    if {_key} is "granite":
+        return 1 of granite
+    if {_key} is "tuff":
+        return 1 of tuff
+    if {_key} is "netherrack":
+        return 1 of netherrack
+    if {_key} is "dirt":
+        return 1 of dirt
+    if {_key} is "gravel":
+        return 1 of gravel
+    if {_key} is "coal":
+        return 1 of coal
+    if {_key} is "raw_copper":
+        return 1 of raw copper
+    if {_key} is "raw_iron":
+        return 1 of raw iron
+    if {_key} is "raw_gold":
+        return 1 of raw gold
+    if {_key} is "lapis":
+        return 1 of lapis lazuli
+    if {_key} is "redstone":
+        return 1 of redstone
+    return 1 of quartz
+
+function bhBuildButton(key: text, off: boolean) :: item:
+    set {_it} to bhItem({_key})
+    delete {_lore::*}
+    add "&7Giá bán: &a%bhPrice({_key})%$&7/viên" to {_lore::*}
+    if {_off} is true:
+        set name of {_it} to "&c✖ %bhName({_key})%"
+        add "&7Trạng thái: &cĐang tắt &8(không bán)" to {_lore::*}
+    else:
+        set name of {_it} to "&a✔ %bhName({_key})%"
+        add "&7Trạng thái: &aĐang bật &8(tự động bán)" to {_lore::*}
+    add "" to {_lore::*}
+    add "&e▶ Click để bật/tắt vật phẩm này" to {_lore::*}
+    set lore of {_it} to {_lore::*}
+    return {_it}
+
+function bhRenderGUI(p: player, gui: inventory):
+    set {_uuid} to uuid of {_p}
+    set {_bg} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 35:
+        set slot loop-value of {_gui} to {_bg}
+    set {_info} to 1 of clock
+    set name of {_info} to "&a&l✦ BÁN NHANH TỰ ĐỘNG ✦"
+    if {bannhanh::active::%{_uuid}%} is true:
+        set {_state} to "&aĐang bật &7(đã trả đến hết ngày game &e%{bannhanh::day::%{_uuid}%}%&7)"
+    else:
+        set {_state} to "&cĐang tắt"
+    set lore of {_info} to "&7Tự động bán các vật phẩm đã chọn ngay khi nhặt vào túi.", "&7Phí thuê: &e%xosoFormatNumber({@rent-price})%$ &7/ 1 ngày game (tự gia hạn khi sang ngày).", "&7Bật/tắt nhanh: &a/bannhanh on &7| &c/bannhanh off", "" and "&7Trạng thái: %{_state}%"
+    set slot 4 of {_gui} to {_info}
+    set {_slot} to 10
+    set {_keys::*} to bhKeys()
+    loop {_keys::*}:
+        if {_slot} is 17:
+            set {_slot} to 19
+        else if {_slot} is 26:
+            set {_slot} to 28
+        set {_off} to false
+        if {bannhanh::off::%{_uuid}%::%loop-value%} is true:
+            set {_off} to true
+        set slot {_slot} of {_gui} to bhBuildButton(loop-value, {_off})
+        add 1 to {_slot}
+    set slot 35 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+function bhOpenGUI(p: player):
+    set {_gui} to chest inventory with 4 rows named "{@gui-title}"
+    bhRenderGUI({_p}, {_gui})
+    open {_gui} to {_p}
+
+function bhSellMarked(p: player):
+    if {_p} is not online:
+        stop
+    set {_uuid} to uuid of {_p}
+    if {bannhanh::active::%{_uuid}%} is not true:
+        stop
+    set {_total} to 0
+    set {_cnt} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        set {_key} to bhKey({_it})
+        if {_key} is not "":
+            if {bannhanh::off::%{_uuid}%::%{_key}%} is not true:
+                if text data tag "survival_events:trash" of {_it} is not set:
+                    set {_amt} to item amount of {_it}
+                    add (bhPrice({_key}) * {_amt}) to {_total}
+                    add {_amt} to {_cnt}
+                    set slot loop-value of {_p}'s inventory to air
+    if {_cnt} > 0:
+        add {_total} to balance of {_p}
+        send action bar "&a[Bán Nhanh] &7Đã bán &e%{_cnt}% món &7→ &a+%{_total}%$" to {_p}
+        play sound "entity.experience_orb.pickup" with volume 0.4 and pitch 1.5 to {_p}
+
+command /bannhanh [<text>]:
+    aliases: /autosell
+    executable by: players
+    trigger:
+        if arg-1 is not set:
+            bhOpenGUI(player)
+            stop
+        if arg-1 is "on" or "bat":
+            set {_uuid} to uuid of player
+            if {bannhanh::active::%{_uuid}%} is true:
+                send "{@prefix} &eBán Nhanh Tự Động đã bật sẵn rồi." to player
+                stop
+            set {_today} to {em::day} ? 0
+            if ({bannhanh::day::%{_uuid}%} ? -1) >= {_today}:
+                set {bannhanh::active::%{_uuid}%} to true
+                send "{@prefix} &aĐã bật lại Bán Nhanh Tự Động (ngày hôm nay đã trả phí)." to player
+                stop
+            if balance of player < {@rent-price}:
+                send "{@prefix} &cKhông đủ tiền! Cần &e%xosoFormatNumber({@rent-price})%$ &cđể thuê 1 ngày." to player
+                stop
+            subtract {@rent-price} from balance of player
+            set {bannhanh::day::%{_uuid}%} to {_today}
+            set {bannhanh::active::%{_uuid}%} to true
+            send "{@prefix} &aĐã bật &e&lBÁN NHANH TỰ ĐỘNG&a! Phí &e%xosoFormatNumber({@rent-price})%$&a/ngày game — sẽ tự gia hạn khi sang ngày mới." to player
+            play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.3 to player
+            stop
+        if arg-1 is "off" or "tat":
+            set {_uuid} to uuid of player
+            if {bannhanh::active::%{_uuid}%} is not true:
+                send "{@prefix} &7Bán Nhanh Tự Động hiện đang tắt." to player
+                stop
+            delete {bannhanh::active::%{_uuid}%}
+            send "{@prefix} &cĐã tắt Bán Nhanh Tự Động." to player
+            stop
+        send "{@prefix} &eSử dụng: &a/bannhanh &7(mở giao diện chọn vật phẩm) | &a/bannhanh on &7| &a/bannhanh off"
+
+on pick up:
+    set {_uuid} to uuid of player
+    if {bannhanh::active::%{_uuid}%} is not true:
+        stop
+    set {_key} to bhKey(event-item)
+    if {_key} is "":
+        stop
+    if {bannhanh::off::%{_uuid}%::%{_key}%} is true:
+        stop
+    # shortcut: chỉ bán món đã vào túi; món kẹt dưới đất khi túi đầy sẽ bán khi có ô trống, nâng cấp nếu cần xóa cả item entity
+    set {_p} to player
+    wait 1 tick
+    bhSellMarked({_p})
+
+on inventory click:
+    if name of player's current inventory is not "{@gui-title}":
+        stop
+    cancel event
+    if clicked inventory is not set:
+        stop
+    if clicked inventory is player's inventory:
+        stop
+    set {_s} to index of event-slot
+    if {_s} is 35:
+        close inventory of player
+        stop
+    set {_idx} to 0
+    if {_s} >= 10:
+        if {_s} <= 16:
+            set {_idx} to {_s} - 9
+    if {_idx} is 0:
+        if {_s} >= 19:
+            if {_s} <= 25:
+                set {_idx} to {_s} - 11
+    if {_idx} is 0:
+        if {_s} >= 28:
+            if {_s} <= 30:
+                set {_idx} to {_s} - 13
+    if {_idx} <= 0:
+        stop
+    set {_keys::*} to bhKeys()
+    if {_idx} > size of {_keys::*}:
+        stop
+    set {_key} to {_keys::%{_idx}%}
+    set {_uuid} to uuid of player
+    if {bannhanh::off::%{_uuid}%::%{_key}%} is true:
+        delete {bannhanh::off::%{_uuid}%::%{_key}%}
+        play sound "ui.button.click" with volume 0.7 and pitch 1.2 to player
+    else:
+        set {bannhanh::off::%{_uuid}%::%{_key}%} to true
+        play sound "ui.button.click" with volume 0.7 and pitch 0.8 to player
+    bhRenderGUI(player, player's current inventory)
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+every 2 seconds:
+    set {_today} to {em::day} ? 0
+    loop all players:
+        set {_uuid} to uuid of loop-player
+        if {bannhanh::active::%{_uuid}%} is true:
+            if ({bannhanh::day::%{_uuid}%} ? -1) < {_today}:
+                if balance of loop-player >= {@rent-price}:
+                    subtract {@rent-price} from balance of loop-player
+                    set {bannhanh::day::%{_uuid}%} to {_today}
+                    send "{@prefix} &aĐã tự động gia hạn thêm 1 ngày (&e%xosoFormatNumber({@rent-price})%$&a)." to loop-player
+                else:
+                    delete {bannhanh::active::%{_uuid}%}
+                    send "{@prefix} &cKhông đủ &e%xosoFormatNumber({@rent-price})%$ &cđể gia hạn — Bán Nhanh Tự Động đã tạm ngắt!" to loop-player
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player

@@ -1,0 +1,7 @@
+base-settings:
+  name: Beacon (Default)
+  particle:
+    name: flame
+  max_frames: 40
+  tick_interval: 3
+  pause_ticks: 10

@@ -1,0 +1,21 @@
+enable: true
+slot: 12
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: GOLDEN_HOE
+  displayname: '&a&l🚜 Danh mục nông nghiệp'
+  name: '&8Nông nghiệp'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem hạt giống và công cụ nông nghiệp.'
+    - ' &a| &7- &fTìm nguyên liệu để trồng trọt.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

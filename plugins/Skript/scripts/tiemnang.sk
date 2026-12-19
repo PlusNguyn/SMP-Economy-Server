@@ -1,0 +1,778 @@
+# ==========================================
+# THỨC TỈNH TIỀM NĂNG (/tiemnang)
+# Nâng cấp chỉ số vĩnh viễn bằng tiền mặt (Vault)
+# Tương thích: Paper 26.3, Skript 2.17.2+, Vault + EssentialsX
+# ==========================================
+
+options:
+    prefix: &8[&6&lTIỀM NĂNG&8] &r
+    gui-title: &6&l✦ THỨC TỈNH TIỀM NĂNG ✦
+
+    base-cost: 1000000          # Giá khởi điểm lượt đầu tiên: 1.000.000$
+    cost-mult: 1.05             # Tăng 5% sau mỗi lần nâng cấp thành công
+    reset-fee: 5000000          # Phí Tái Tạo Tiềm Năng: 5.000.000$
+    refund-rate: 0.7            # Hoàn trả 70% tổng số tiền đã đầu tư
+    reset-confirm-seconds: 10   # Thời gian giữ trạng thái xác nhận Reset
+    shard-max-ratio: 0.6        # Mảnh Tiềm Năng chỉ dùng được khi chỉ số còn dưới 60% trần
+
+    crit-damage-mult: 1.75      # Đòn chí mạng gây 175% sát thương
+    luck-bonus-per-point: 0.06  # +6% tỉ lệ cá quý & đồ phẩm chất mỗi +1.0 Luck (tối đa +30%)
+
+    # Giới hạn trần (Hard Cap) của 6 chỉ số
+    cap-atk: 20.0
+    cap-crit: 50.0
+    cap-hp: 40.0
+    cap-armor: 16.0
+    cap-speed: 30.0
+    cap-luck: 5.0
+
+    # Bước nhảy cơ bản (x1) của 6 chỉ số
+    step-atk: 0.6
+    step-crit: 1.0
+    step-hp: 1.0
+    step-armor: 0.4
+    step-speed: 1.0
+    step-luck: 0.2
+
+# ==========================================
+# 1. HÀM ĐỊNH DẠNG SỐ & TRA CỨU CẤU HÌNH CHỈ SỐ
+# ==========================================
+function tiemnangRound1(n: number) :: number:
+    return round({_n} * 10) / 10
+
+function tiemnangFormatDec(n: number) :: text:
+    set {_t} to round({_n} * 10)
+    set {_sign} to ""
+    if {_t} < 0:
+        set {_sign} to "-"
+        set {_t} to abs({_t})
+    set {_whole} to floor({_t} / 10)
+    set {_dec} to mod({_t}, 10)
+    return "%{_sign}%%{_whole}%.%{_dec}%"
+
+function tiemnangFormatMoney(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+function tiemnangFormatMilli(milli: number) :: text:
+    set {_m} to round(max(0, {_milli}))
+    set {_whole} to floor({_m} / 1000)
+    set {_rem} to mod({_m}, 1000)
+    if {_rem} < 10:
+        set {_remTxt} to "00%{_rem}%"
+    else if {_rem} < 100:
+        set {_remTxt} to "0%{_rem}%"
+    else:
+        set {_remTxt} to "%{_rem}%"
+    return "%{_whole}%.%{_remTxt}%"
+
+function tiemnangStatStep(key: text) :: number:
+    if {_key} is "atk":
+        return {@step-atk}
+    if {_key} is "crit":
+        return {@step-crit}
+    if {_key} is "hp":
+        return {@step-hp}
+    if {_key} is "armor":
+        return {@step-armor}
+    if {_key} is "speed":
+        return {@step-speed}
+    if {_key} is "luck":
+        return {@step-luck}
+    return 0
+
+function tiemnangStatCap(key: text) :: number:
+    if {_key} is "atk":
+        return {@cap-atk}
+    if {_key} is "crit":
+        return {@cap-crit}
+    if {_key} is "hp":
+        return {@cap-hp}
+    if {_key} is "armor":
+        return {@cap-armor}
+    if {_key} is "speed":
+        return {@cap-speed}
+    if {_key} is "luck":
+        return {@cap-luck}
+    return 0
+
+function tiemnangStatName(key: text) :: text:
+    if {_key} is "atk":
+        return "Tấn Công (ATK)"
+    if {_key} is "crit":
+        return "Chí Mạng (Crit)"
+    if {_key} is "hp":
+        return "Máu Tối Đa (HP)"
+    if {_key} is "armor":
+        return "Giáp (Armor)"
+    if {_key} is "speed":
+        return "Tốc Độ (Speed)"
+    if {_key} is "luck":
+        return "May Mắn (Luck)"
+    return "Không xác định"
+
+function tiemnangStatUnit(key: text) :: text:
+    if {_key} is "crit" or "speed":
+        return "%%"
+    if {_key} is "hp":
+        return " HP"
+    return ""
+
+function tiemnangGetStat(uuid: text, key: text) :: number:
+    set {_val} to {tiemnang::stat::%{_uuid}%::%{_key}%} ? 0
+    return min(tiemnangStatCap({_key}), tiemnangRound1(max(0, {_val})))
+
+function tiemnangGetNextCost(uuid: text) :: number:
+    set {_count} to {tiemnang::count::%{_uuid}%} ? 0
+    return round({@base-cost} * ({@cost-mult} ^ {_count}))
+
+function tiemnangGetLuckMultiplier(p: player) :: number:
+    set {_luck} to tiemnangGetStat(uuid of {_p}, "luck")
+    return 1 + ({_luck} * {@luck-bonus-per-point})
+
+# ==========================================
+# 2. ĐỒNG BỘ THUỘC TÍNH VĨNH VIỄN LÊN NHÂN VẬT
+# ==========================================
+function tiemnangApplyAttrModifier(uuid: text, key: text, attr: text, modId: text, valText: text, op: text, active: boolean):
+    if {_active} is true:
+        if {tiemnang::applied::%{_uuid}%::%{_key}%} is true:
+            execute console command "minecraft:attribute %{_uuid}% %{_attr}% modifier remove %{_modId}%"
+        execute console command "minecraft:attribute %{_uuid}% %{_attr}% modifier add %{_modId}% %{_valText}% %{_op}%"
+        set {tiemnang::applied::%{_uuid}%::%{_key}%} to true
+    else if {tiemnang::applied::%{_uuid}%::%{_key}%} is true:
+        execute console command "minecraft:attribute %{_uuid}% %{_attr}% modifier remove %{_modId}%"
+        delete {tiemnang::applied::%{_uuid}%::%{_key}%}
+
+function tiemnangSyncAttributes(p: player):
+    if {_p} is not online:
+        stop
+    set {_uuid} to uuid of {_p}
+
+    set {_atk} to tiemnangGetStat({_uuid}, "atk")
+    set {_hp} to tiemnangGetStat({_uuid}, "hp")
+    set {_armor} to tiemnangGetStat({_uuid}, "armor")
+    set {_speed} to tiemnangGetStat({_uuid}, "speed")
+    set {_luck} to tiemnangGetStat({_uuid}, "luck")
+
+    if {_atk} > 0:
+        tiemnangApplyAttrModifier({_uuid}, "atk", "minecraft:attack_damage", "tiemnang:atk", tiemnangFormatDec({_atk}), "add_value", true)
+    else:
+        tiemnangApplyAttrModifier({_uuid}, "atk", "minecraft:attack_damage", "tiemnang:atk", "0", "add_value", false)
+
+    if {_hp} > 0:
+        tiemnangApplyAttrModifier({_uuid}, "hp", "minecraft:max_health", "tiemnang:hp", tiemnangFormatDec({_hp}), "add_value", true)
+    else:
+        tiemnangApplyAttrModifier({_uuid}, "hp", "minecraft:max_health", "tiemnang:hp", "0", "add_value", false)
+        if health of {_p} > max health of {_p}:
+            set health of {_p} to max health of {_p}
+
+    if {_armor} > 0:
+        tiemnangApplyAttrModifier({_uuid}, "armor", "minecraft:armor", "tiemnang:armor", tiemnangFormatDec({_armor}), "add_value", true)
+    else:
+        tiemnangApplyAttrModifier({_uuid}, "armor", "minecraft:armor", "tiemnang:armor", "0", "add_value", false)
+
+    if {_speed} > 0:
+        # Chuyển % sang hệ số nhân add_multiplied_base dạng 3 chữ số thập phân (vd: 1.5% -> 0.015)
+        set {_speedMilli} to round({_speed} * 10)
+        tiemnangApplyAttrModifier({_uuid}, "speed", "minecraft:movement_speed", "tiemnang:speed", tiemnangFormatMilli({_speedMilli}), "add_multiplied_base", true)
+    else:
+        tiemnangApplyAttrModifier({_uuid}, "speed", "minecraft:movement_speed", "tiemnang:speed", "0", "add_multiplied_base", false)
+
+    if {_luck} > 0:
+        tiemnangApplyAttrModifier({_uuid}, "luck", "minecraft:luck", "tiemnang:luck", tiemnangFormatDec({_luck}), "add_value", true)
+    else:
+        tiemnangApplyAttrModifier({_uuid}, "luck", "minecraft:luck", "tiemnang:luck", "0", "add_value", false)
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+        tiemnangSyncAttributes(loop-player)
+    delete {tiemnang::reset-confirm::*}
+    delete {tiemnang::pending-crit::*}
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    delete {tiemnang::reset-confirm::*}
+    delete {tiemnang::pending-crit::*}
+
+on join:
+    set {_p} to player
+    wait 2 ticks
+    if {_p} is online:
+        tiemnangSyncAttributes({_p})
+
+on respawn:
+    set {_p} to player
+    wait 1 tick
+    if {_p} is online:
+        tiemnangSyncAttributes({_p})
+        if tiemnangGetStat(uuid of {_p}, "hp") > 0:
+            set health of {_p} to max health of {_p}
+
+on quit:
+    set {_uuid} to uuid of player
+    delete {tiemnang::reset-confirm::%{_uuid}%}
+    delete {tiemnang::pending-crit::%{_uuid}%}
+
+# ==========================================
+# 3. CƠ CHẾ SÁT THƯƠNG TẦM XA (ATK) & CHÍ MẠNG (175%)
+# ==========================================
+on player shoot bow:
+    set number data tag "tiemnang:force" of event-entity to projectile force
+
+on damage with priority high:
+    if victim is not a living entity:
+        stop
+    if damage <= 0:
+        stop
+    if damage cause is thorns:
+        stop
+
+    set {_isRanged} to false
+    set {_p} to attacker
+    if {_p} is a projectile:
+        if damage cause is projectile:
+            set {_p} to shooter of {_p}
+            set {_isRanged} to true
+        else:
+            stop
+    else if damage cause is projectile:
+        set {_isRanged} to true
+
+    if {_p} is not a player:
+        stop
+    if {_p} is victim:
+        stop
+
+    set {_uuid} to uuid of {_p}
+    # Đòn đánh tầm xa (cung / nỏ / đinh ba) được cộng thêm ATK theo lực kéo cung (0..1)
+    if {_isRanged} is true:
+        set {_atk} to tiemnangGetStat({_uuid}, "atk")
+        if {_atk} > 0:
+            set {_force} to 1
+            if attacker is a projectile:
+                set {_tagForce} to number data tag "tiemnang:force" of attacker
+                if {_tagForce} is set:
+                    set {_force} to min(1, max(0, {_tagForce}))
+            add (({_atk} / 2) * {_force}) to damage
+
+    set {_crit} to tiemnangGetStat({_uuid}, "crit")
+    if {_crit} > 0:
+        set {_r} to random number between 0 and 100
+        if {_r} <= {_crit}:
+            set damage to damage * {@crit-damage-mult}
+            set {tiemnang::pending-crit::%uuid of victim%} to {_p}
+
+on damage with priority monitor:
+    set {_vid} to uuid of victim
+    set {_p} to {tiemnang::pending-crit::%{_vid}%}
+    if {_p} is not set:
+        stop
+    delete {tiemnang::pending-crit::%{_vid}%}
+    if event is cancelled:
+        stop
+    if final damage <= 0:
+        stop
+    if {_p} is online:
+        play sound "entity.player.attack.crit" with volume 0.9 and pitch 1.25 to {_p}
+        send action bar "&c&l💥 CHÍ MẠNG! &7(175%% Sát Thương)" to {_p}
+
+# ==========================================
+# 4. LOGIC THỨC TỈNH TIỀM NĂNG & TÁI TẠO (RESET)
+# ==========================================
+function tiemnangAvailableStats(uuid: text) :: texts:
+    set {_keys::*} to "atk", "crit", "hp", "armor", "speed" and "luck"
+    loop {_keys::*}:
+        set {_k} to loop-value
+        if tiemnangGetStat({_uuid}, {_k}) < tiemnangStatCap({_k}):
+            add {_k} to {_avail::*}
+    return {_avail::*}
+
+function tiemnangProgressBar(cur: number, cap: number) :: text:
+    if {_cap} <= 0:
+        return "&8[&a■■■■■■■■■■&8]"
+    set {_ratio} to min(1, max(0, {_cur} / {_cap}))
+    set {_filled} to round({_ratio} * 10)
+    set {_bar} to "&8[&a"
+    loop {_filled} times:
+        set {_bar} to "%{_bar}%■"
+    set {_empty} to 10 - {_filled}
+    if {_empty} > 0:
+        set {_bar} to "%{_bar}%&7"
+        loop {_empty} times:
+            set {_bar} to "%{_bar}%□"
+    return "%{_bar}%&8]"
+
+function tiemnangBuildShardItem(amount: number) :: item:
+    set {_it} to ({_amount} of amethyst shard)
+    set name of {_it} to "&d&l✦ MẢNH NÂNG CẤP TIỀM NĂNG"
+    set lore of {_it} to "&7Hiệu lực: &aThức tỉnh ngẫu nhiên 1 chỉ số Tiềm Năng", "&7Hoàn toàn &emiễn phí &7& không làm tăng chi phí lượt sau!", "&7Chỉ dùng được khi chỉ số còn &edưới %round({@shard-max-ratio} * 100)%%% trần", "" and "&e▶ Nhấp chuột phải để sử dụng!"
+    set persistent data tag "survival_events:tiemnang_shard" of {_it} to "1"
+    return {_it}
+
+function tiemnangExecuteAwaken(p: player, isFreeShard: boolean) :: boolean:
+    set {_uuid} to uuid of {_p}
+    delete {tiemnang::reset-confirm::%{_uuid}%}
+
+    set {_avail::*} to tiemnangAvailableStats({_uuid})
+    if {_isFreeShard} is true:
+        # Mảnh chỉ đưa chỉ số tới ngưỡng, phần trên ngưỡng phải trả tiền
+        loop {_avail::*}:
+            if tiemnangGetStat({_uuid}, loop-value) >= tiemnangStatCap(loop-value) * {@shard-max-ratio}:
+                remove loop-value from {_avail::*}
+    if size of {_avail::*} is 0:
+        if size of tiemnangAvailableStats({_uuid}) > 0:
+            send "{@prefix}&dMảnh Tiềm Năng chỉ dùng được khi chỉ số còn dưới &e%round({@shard-max-ratio} * 100)%%% trần&d — phần còn lại phải trả tiền. &7(Mảnh không bị tiêu)" to {_p}
+        else:
+            send "{@prefix}&aBạn đã thức tỉnh tối đa toàn bộ 6 chỉ số Tiềm Năng!" to {_p}
+        play sound "block.note_block.bass" with volume 0.8 and pitch 1.0 to {_p}
+        return false
+
+    if {_isFreeShard} is not true:
+        set {_cost} to tiemnangGetNextCost({_uuid})
+        if balance of {_p} < {_cost}:
+            send "{@prefix}&cKhông đủ tiền! Cần &e%tiemnangFormatMoney({_cost})%$ &c(hiện có &f%tiemnangFormatMoney(balance of {_p})%$&c)." to {_p}
+            play sound "block.note_block.bass" with volume 0.9 and pitch 0.7 to {_p}
+            return false
+
+        # Trừ tiền trước khi quay thưởng
+        subtract {_cost} from balance of {_p}
+        add 1 to {tiemnang::count::%{_uuid}%}
+        add {_cost} to {tiemnang::invested::%{_uuid}%}
+        set {_costSuffix} to "&7Chi phí: &e-%tiemnangFormatMoney({_cost})%$"
+    else:
+        set {_costSuffix} to "&d(Mảnh Tiềm Năng — Miễn phí)"
+
+    # Chọn ngẫu nhiên 1 chỉ số chưa chạm trần
+    set {_stat} to a random element out of {_avail::*}
+    set {_cur} to tiemnangGetStat({_uuid}, {_stat})
+    set {_cap} to tiemnangStatCap({_stat})
+    set {_baseStep} to tiemnangStatStep({_stat})
+
+    # Phân tầng phẩm chất lượt quay: 8% x2 | 22% x1.5 | 70% x1
+    set {_roll} to random number between 0 and 100
+    if {_roll} <= 8:
+        set {_tier} to 3
+        set {_mult} to 2
+        set {_tierName} to "&6&lBẬC THĂNG HOA (x2)"
+    else if {_roll} <= 30:
+        set {_tier} to 2
+        set {_mult} to 1.5
+        set {_tierName} to "&b&lBẬC TINH LUYỆN (x1.5)"
+    else:
+        set {_tier} to 1
+        set {_mult} to 1
+        set {_tierName} to "&fBậc Khởi Nguyên (x1)"
+
+    set {_rawGain} to tiemnangRound1({_baseStep} * {_mult})
+    set {_newVal} to min({_cap}, tiemnangRound1({_cur} + {_rawGain}))
+    set {_actualGain} to tiemnangRound1({_newVal} - {_cur})
+    set {tiemnang::stat::%{_uuid}%::%{_stat}%} to {_newVal}
+
+    tiemnangSyncAttributes({_p})
+
+    set {_sName} to tiemnangStatName({_stat})
+    set {_unit} to tiemnangStatUnit({_stat})
+    set {_gainTxt} to "+%tiemnangFormatDec({_actualGain})%%{_unit}%"
+    set {_newTxt} to "%tiemnangFormatDec({_newVal})%%{_unit}%"
+    set {_capTxt} to "%tiemnangFormatDec({_cap})%%{_unit}%"
+    set {_cappedNote} to ""
+    if {_newVal} >= {_cap}:
+        set {_cappedNote} to " &d&l[ĐẠT TRẦN!]"
+
+    if {_tier} is 3:
+        launch ball large colored yellow, orange and red fading to white at location of {_p} with duration 0
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}
+        broadcast "{@prefix}&6&l★ THĂNG HOA (x2)! &e%{_p}% &fvừa thức tỉnh được &a%{_gainTxt}% %{_sName}% &8(&e%{_newTxt}%&7/&f%{_capTxt}%&8)%{_cappedNote}%&f!"
+        send action bar "&6&l★ THĂNG HOA (x2)! &a%{_gainTxt}% %{_sName}%" to {_p}
+    else if {_tier} is 2:
+        play sound "entity.player.levelup" with volume 1 and pitch 1.45 to {_p}
+        send "{@prefix}&fBạn quay trúng %{_tierName}%&f: &a%{_gainTxt}% %{_sName}% &8(&e%{_newTxt}%&7/&f%{_capTxt}%&8)%{_cappedNote}% &8| %{_costSuffix}%" to {_p}
+        send action bar "&b&l✦ TINH LUYỆN (x1.5): &a%{_gainTxt}% %{_sName}%" to {_p}
+    else:
+        play sound "entity.experience_orb.pickup" with volume 0.9 and pitch 1.25 to {_p}
+        send "{@prefix}&fBạn nhận được %{_tierName}%&f: &a%{_gainTxt}% %{_sName}% &8(&e%{_newTxt}%&7/&f%{_capTxt}%&8)%{_cappedNote}% &8| %{_costSuffix}%" to {_p}
+        send action bar "&f✦ Khởi Nguyên (x1): &a%{_gainTxt}% %{_sName}%" to {_p}
+    return true
+
+function tiemnangRollAwaken(p: player):
+    tiemnangExecuteAwaken({_p}, false)
+
+on right click:
+    set {_useMain} to false
+    if text data tag "survival_events:tiemnang_shard" of player's tool is set:
+        set {_useMain} to true
+    else if text data tag "survival_events:tiemnang_shard" of player's off hand tool is not set:
+        stop
+    cancel event
+    if tiemnangExecuteAwaken(player, true) is true:
+        if {_useMain} is true:
+            if item amount of player's tool > 1:
+                set item amount of player's tool to (item amount of player's tool) - 1
+            else:
+                set player's tool to air
+        else:
+            if item amount of player's off hand tool > 1:
+                set item amount of player's off hand tool to (item amount of player's off hand tool) - 1
+            else:
+                set player's off hand tool to air
+
+on craft:
+    loop items in event-inventory:
+        if text data tag "survival_events:tiemnang_shard" of loop-item is set:
+            cancel event
+            stop
+
+function tiemnangResetStats(p: player):
+    set {_uuid} to uuid of {_p}
+    set {_invested} to {tiemnang::invested::%{_uuid}%} ? 0
+    set {_count} to {tiemnang::count::%{_uuid}%} ? 0
+    if {_count} <= 0:
+        if {_invested} <= 0:
+            delete {tiemnang::reset-confirm::%{_uuid}%}
+            send "{@prefix}&cBạn chưa thức tỉnh chỉ số Tiềm Năng nào để tái tạo!" to {_p}
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.9 to {_p}
+            stop
+
+    # Yêu cầu bấm xác nhận 2 lần trong vòng 10 giây
+    set {_confirmed} to false
+    if {tiemnang::reset-confirm::%{_uuid}%} is set:
+        if difference between now and {tiemnang::reset-confirm::%{_uuid}%} <= {@reset-confirm-seconds} seconds:
+            set {_confirmed} to true
+
+    if {_confirmed} is not true:
+        set {tiemnang::reset-confirm::%{_uuid}%} to now
+        set {_refundPreview} to round({_invested} * {@refund-rate})
+        send "{@prefix}&eBấm nút &cTái Tạo Tiềm Năng &emột lần nữa trong &c{@reset-confirm-seconds}s &eđể xác nhận!" to {_p}
+        send "{@prefix}&7Phí: &c%tiemnangFormatMoney({@reset-fee})%$ &8| &7Hoàn trả (70%%): &a+%tiemnangFormatMoney({_refundPreview})%$" to {_p}
+        play sound "block.note_block.pling" with volume 0.9 and pitch 0.8 to {_p}
+        stop
+
+    delete {tiemnang::reset-confirm::%{_uuid}%}
+    set {_refund} to round({_invested} * {@refund-rate})
+    if (balance of {_p} + {_refund}) < {@reset-fee}:
+        send "{@prefix}&cBạn cần &e%tiemnangFormatMoney({@reset-fee})%$ &cđể trả phí Tái Tạo Tiềm Năng (số dư + hoàn trả không đủ)!" to {_p}
+        play sound "block.note_block.bass" with volume 0.9 and pitch 0.7 to {_p}
+        stop
+
+    set {_net} to {_refund} - {@reset-fee}
+    if {_net} >= 0:
+        add {_net} to balance of {_p}
+    else:
+        subtract abs({_net}) from balance of {_p}
+
+    delete {tiemnang::stat::%{_uuid}%::*}
+    delete {tiemnang::count::%{_uuid}%}
+    delete {tiemnang::invested::%{_uuid}%}
+
+    tiemnangSyncAttributes({_p})
+
+    play sound "entity.generic.extinguish_fire" with volume 0.8 and pitch 1.1 to {_p}
+    send "{@prefix}&aĐã Tái Tạo toàn bộ Tiềm Năng về mức gốc! &8(&c-%tiemnangFormatMoney({@reset-fee})%$ phí &8| &a+%tiemnangFormatMoney({_refund})%$ hoàn trả 70%%&8)" to {_p}
+
+# ==========================================
+# 5. GIAO DIỆN RƯƠNG 3 HÀNG (/TIEMNANG)
+# ==========================================
+function tiemnangBuildStatItem(uuid: text, key: text) :: item:
+    set {_cur} to tiemnangGetStat({_uuid}, {_key})
+    set {_cap} to tiemnangStatCap({_key})
+    set {_step} to tiemnangStatStep({_key})
+    set {_unit} to tiemnangStatUnit({_key})
+    set {_pct} to min(100, round(({_cur} / {_cap}) * 1000) / 10)
+    set {_bar} to tiemnangProgressBar({_cur}, {_cap})
+
+    set {_s1} to tiemnangFormatDec({_step})
+    set {_s15} to tiemnangFormatDec(tiemnangRound1({_step} * 1.5))
+    set {_s2} to tiemnangFormatDec(tiemnangRound1({_step} * 2))
+
+    if {_key} is "atk":
+        set {_item} to 1 of netherite sword
+        set {_title} to "&c&l⚔ Tấn Công (ATK)"
+        set {_prefix} to "+"
+        set {_effectDesc} to "Cộng trực tiếp sát thương gốc vào mọi đòn đánh"
+    else if {_key} is "crit":
+        set {_item} to 1 of blaze powder
+        set {_title} to "&6&l💥 Chí Mạng (Crit)"
+        set {_prefix} to ""
+        set {_effectDesc} to "Tỷ lệ nổ đòn đánh gây 175%% sát thương"
+    else if {_key} is "hp":
+        set {_item} to 1 of golden apple
+        set {_title} to "&4&l❤ Máu Tối Đa (HP)"
+        set {_prefix} to "+"
+        set {_effectDesc} to "Tăng tối đa +40 máu gốc (+20 tim)"
+    else if {_key} is "armor":
+        set {_item} to 1 of netherite chestplate
+        set {_title} to "&b&l🛡 Giáp (Armor)"
+        set {_prefix} to "+"
+        set {_effectDesc} to "Tăng khả năng giảm sát thương vật lý nhận vào"
+    else if {_key} is "speed":
+        set {_item} to 1 of feather
+        set {_title} to "&e&l⚡ Tốc Độ (Speed)"
+        set {_prefix} to "+"
+        set {_effectDesc} to "Tăng tốc độ di chuyển cơ bản mà vẫn dễ kiểm soát"
+    else:
+        set {_item} to 1 of emerald
+        set {_title} to "&a&l🍀 May Mắn (Luck)"
+        set {_prefix} to "+"
+        set {_effectDesc} to "Tăng may mắn khi câu cá, mở rương và rơi đồ"
+
+    if {_cur} >= {_cap}:
+        set name of {_item} to "%{_title}% &a&l✔"
+    else:
+        set name of {_item} to {_title}
+
+    set {_curTxt} to "%{_prefix}%%tiemnangFormatDec({_cur})%%{_unit}%"
+    set {_capTxt} to "%{_prefix}%%tiemnangFormatDec({_cap})%%{_unit}%"
+    set {_pctTxt} to tiemnangFormatDec({_pct})
+
+    delete {_lore::*}
+    add "&7Hiện tại: &e%{_curTxt}% &7/ &f%{_capTxt}% &8(&a%{_pctTxt}%%%&8)" to {_lore::*}
+    add {_bar} to {_lore::*}
+    add "" to {_lore::*}
+    add "&7Bước nhảy mỗi lượt:" to {_lore::*}
+    add "  &f• Bậc Khởi Nguyên (x1): &a+%{_s1}%%{_unit}%" to {_lore::*}
+    add "  &b• Bậc Tinh Luyện (x1.5): &a+%{_s15}%%{_unit}%" to {_lore::*}
+    add "  &6• Bậc Thăng Hoa (x2): &a+%{_s2}%%{_unit}%" to {_lore::*}
+    add "" to {_lore::*}
+    add "&7Tác dụng: &f%{_effectDesc}%" to {_lore::*}
+    if {_cur} >= {_cap}:
+        add "&a✔ Đã chạm giới hạn trần (loại khỏi vòng quay)" to {_lore::*}
+    else:
+        add "&e✦ Có thể quay trúng khi Thức Tỉnh" to {_lore::*}
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+function tiemnangRenderGUI(p: player, gui: inventory):
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_uuid} to uuid of {_p}
+    set {_count} to {tiemnang::count::%{_uuid}%} ? 0
+    set {_invested} to {tiemnang::invested::%{_uuid}%} ? 0
+    set {_cost} to tiemnangGetNextCost({_uuid})
+    set {_bal} to balance of {_p}
+    set {_avail::*} to tiemnangAvailableStats({_uuid})
+    set {_availCount} to size of {_avail::*}
+    set {_maxedCount} to 6 - {_availCount}
+
+    # Slot 4: Hồ sơ tổng quan
+    set {_overview} to 1 of nether star
+    set name of {_overview} to "&6&l✦ HỒ SƠ TIỀM NĂNG: &e%name of {_p}% &6&l✦"
+    set lore of {_overview} to "&7Số lần đã thức tỉnh: &e%{_count}% lần", "&7Tổng tiền đã đầu tư: &a%tiemnangFormatMoney({_invested})%$", "&7Số dư hiện tại: &a%tiemnangFormatMoney({_bal})%$", "&7Chỉ số đạt giới hạn trần: &b%{_maxedCount}%/6" and "&8Chỉ số vĩnh viễn không mất khi chết hay đổi giáp!"
+    set slot 4 of {_gui} to {_overview}
+
+    # Hàng 2 (6 ô trung tâm: 10, 11, 12 | 13 phân cách | 14, 15, 16)
+    set slot 10 of {_gui} to tiemnangBuildStatItem({_uuid}, "atk")
+    set slot 11 of {_gui} to tiemnangBuildStatItem({_uuid}, "crit")
+    set slot 12 of {_gui} to tiemnangBuildStatItem({_uuid}, "hp")
+    set slot 13 of {_gui} to 1 of yellow stained glass pane named "&e&l✦ 6 Chỉ Số Gốc ✦" with lore "&7Bên trái: &cTấn Công, Chí Mạng, Máu", "&7Bên phải: &bGiáp, Tốc Độ, May Mắn" and "&8Tự động loại bỏ chỉ số đã chạm trần"
+    set slot 14 of {_gui} to tiemnangBuildStatItem({_uuid}, "armor")
+    set slot 15 of {_gui} to tiemnangBuildStatItem({_uuid}, "speed")
+    set slot 16 of {_gui} to tiemnangBuildStatItem({_uuid}, "luck")
+
+    # Hàng 3: Điều hướng, Kích hoạt Thức Tỉnh, Tái Tạo (Reset)
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+
+    set {_guide} to 1 of book
+    set name of {_guide} to "&b&l✦ CƠ CHẾ & TỶ LỆ HỆ SỐ ✦"
+    set lore of {_guide} to "&a• Không có lượt trượt (Zero Miss):", "&7  Luôn cộng vào 1 chỉ số chưa đạt trần", "", "&7Phân tầng phẩm chất mỗi lượt:", "&f  • 70%% Bậc Khởi Nguyên (x1)", "&b  • 22%% Bậc Tinh Luyện (x1.5) &8(Âm thanh)", "&6  •  8%% Bậc Thăng Hoa (x2) &8(Pháo hoa + Chat)", "" and "&7Chi phí tăng &e+5%% &7mỗi lượt (từ &a1.000.000$&7)"
+    set slot 20 of {_gui} to {_guide}
+
+    # Slot 22: Nút Kích Hoạt Thức Tỉnh
+    if {_availCount} <= 0:
+        set {_awaken} to 1 of lime dye
+        set name of {_awaken} to "&a&l✔ ĐÃ THỨC TỈNH TỐI ĐA (6/6)"
+        set lore of {_awaken} to "&7Toàn bộ 6 chỉ số Tiềm Năng của bạn", "&7đã đạt giới hạn trần tối đa!", "" and "&8(Có thể dùng Tái Tạo nếu muốn hoàn lại 70%%)"
+    else:
+        if {_bal} >= {_cost}:
+            set {_awaken} to 1 of beacon
+            set {_costColor} to "&a"
+            set {_cta} to "&a&l▶ CLICK ĐỂ KÍCH HOẠT THỨC TỈNH!"
+        else:
+            set {_awaken} to 1 of gold block
+            set {_costColor} to "&c"
+            set {_cta} to "&c✖ Bạn chưa đủ tiền cho lượt tiếp theo!"
+        set name of {_awaken} to "&e&l✦ KÍCH HOẠT THỨC TỈNH TIỀM NĂNG ✦"
+        set lore of {_awaken} to "&7Chi phí lượt tiếp theo: %{_costColor}%%tiemnangFormatMoney({_cost})%$", "&7Số dư hiện tại: &f%tiemnangFormatMoney({_bal})%$", "&7Chỉ số còn trống: &b%{_availCount}%/6 &8(Không trượt)", "", "&7Tỷ lệ xuất hiện bậc:", "&f  • 70%% x1 &7| &b22%% x1.5 &7| &68%% x2", "" and {_cta}
+    set slot 22 of {_gui} to {_awaken}
+
+    # Slot 24: Nút Tái Tạo Tiềm Năng (Reset)
+    set {_refund} to round({_invested} * {@refund-rate})
+    set {_awaitConfirm} to false
+    if {tiemnang::reset-confirm::%{_uuid}%} is set:
+        if difference between now and {tiemnang::reset-confirm::%{_uuid}%} <= {@reset-confirm-seconds} seconds:
+            set {_awaitConfirm} to true
+
+    if {_awaitConfirm} is true:
+        set {_resetBtn} to 1 of redstone block
+        set name of {_resetBtn} to "&c&l⚠ XÁC NHẬN TÁI TẠO TIỀM NĂNG ⚠"
+        set lore of {_resetBtn} to "&cBấm lần nữa để đặt lại toàn bộ chỉ số!", "&7• Phí tái tạo: &c-%tiemnangFormatMoney({@reset-fee})%$", "&7• Hoàn trả 70%% đã đầu tư: &a+%tiemnangFormatMoney({_refund})%$", "&7• Số lần nâng sẽ reset về &e0", "" and "&c&l▶ CLICK LẦN NỮA ĐỂ XÁC NHẬN!"
+    else:
+        set {_resetBtn} to 1 of cauldron
+        set name of {_resetBtn} to "&c&l♻ Tái Tạo Tiềm Năng (Reset)"
+        if {_count} <= 0:
+            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7và hoàn trả &a70%% &7tổng tiền đã đầu tư.", "&7Phí cố định: &e%tiemnangFormatMoney({@reset-fee})%$", "" and "&8Bạn chưa nâng cấp chỉ số nào."
+        else:
+            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7để tối ưu hóa lại lộ trình nâng cấp.", "", "&7Tổng đã đầu tư: &e%tiemnangFormatMoney({_invested})%$", "&7Hoàn trả (70%%): &a+%tiemnangFormatMoney({_refund})%$", "&7Phí tái tạo: &c-%tiemnangFormatMoney({@reset-fee})%$", "" and "&e▶ Click để yêu cầu xác nhận!"
+    set slot 24 of {_gui} to {_resetBtn}
+
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+function openTiemNangGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    tiemnangRenderGUI({_p}, {_gui})
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 18:
+            delete {tiemnang::reset-confirm::%uuid of player%}
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            tiemnangRollAwaken(player)
+            if name of player's current inventory is "{@gui-title}":
+                tiemnangRenderGUI(player, player's current inventory)
+        else if {_s} is 24:
+            tiemnangResetStats(player)
+            if name of player's current inventory is "{@gui-title}":
+                tiemnangRenderGUI(player, player's current inventory)
+        else if {_s} is 26:
+            delete {tiemnang::reset-confirm::%uuid of player%}
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+on inventory close:
+    if name of player's current inventory is "{@gui-title}":
+        set {_p} to player
+        wait 1 tick
+        if {_p} is online:
+            if name of {_p}'s current inventory is not "{@gui-title}":
+                delete {tiemnang::reset-confirm::%uuid of {_p}%}
+
+# ==========================================
+# 6. LỆNH NGƯỜI CHƠI & QUẢN TRỊ (/TIEMNANG)
+# ==========================================
+command /tiemnang [<text>] [<text>] [<text>] [<text>]:
+    aliases: /tn, /potential
+    trigger:
+        if arg-1 is not set:
+            if sender is a player:
+                openTiemNangGUI(player)
+            else:
+                send "{@prefix}&eSử dụng từ console: /tiemnang info|reset|set <người_chơi> ..."
+            stop
+
+        if sender does not have permission "tiemnang.admin":
+            if sender does not have permission "eventmanager.admin":
+                send "{@prefix}&cBạn không có quyền quản trị!"
+                stop
+
+        if arg-1 is "info":
+            set {_target} to arg-2 parsed as offline player
+            if {_target} is not set:
+                send "{@prefix}&e/tiemnang info <người_chơi>"
+                stop
+            if {_target} is not online:
+                if {_target} has not played on this server before:
+                    send "{@prefix}&cNgười chơi &e%arg-2% &chưa từng tham gia máy chủ."
+                    stop
+            set {_uuid} to uuid of {_target}
+            set {_cnt} to {tiemnang::count::%{_uuid}%} ? 0
+            set {_inv} to {tiemnang::invested::%{_uuid}%} ? 0
+            set {_nextCost} to tiemnangGetNextCost({_uuid})
+            set {_atkTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "atk"))
+            set {_critTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "crit"))
+            set {_hpTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "hp"))
+            set {_armorTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "armor"))
+            set {_speedTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "speed"))
+            set {_luckTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "luck"))
+            send "&6--- Tiềm Năng: &e%name of {_target}% &6---"
+            send "&7Lượt nâng: &e%{_cnt}% &8| &7Đã đầu tư: &a%tiemnangFormatMoney({_inv})%$ &8| &7Lượt kế: &e%tiemnangFormatMoney({_nextCost})%$"
+            send "&7ATK: &c+%{_atkTxt}%/%tiemnangFormatDec({@cap-atk})% &8| &7Crit: &6%{_critTxt}%/%tiemnangFormatDec({@cap-crit})%%%"
+            send "&7HP: &4+%{_hpTxt}%/%tiemnangFormatDec({@cap-hp})% &8| &7Armor: &b+%{_armorTxt}%/%tiemnangFormatDec({@cap-armor})%"
+            send "&7Speed: &e+%{_speedTxt}%/%tiemnangFormatDec({@cap-speed})%%% &8| &7Luck: &a+%{_luckTxt}%/%tiemnangFormatDec({@cap-luck})%"
+            stop
+
+        if arg-1 is "reset":
+            set {_target} to arg-2 parsed as offline player
+            if {_target} is not set:
+                send "{@prefix}&e/tiemnang reset <người_chơi>"
+                stop
+            if {_target} is not online:
+                if {_target} has not played on this server before:
+                    send "{@prefix}&cNgười chơi &e%arg-2% &chưa từng tham gia máy chủ."
+                    stop
+            set {_uuid} to uuid of {_target}
+            delete {tiemnang::stat::%{_uuid}%::*}
+            delete {tiemnang::count::%{_uuid}%}
+            delete {tiemnang::invested::%{_uuid}%}
+            delete {tiemnang::reset-confirm::%{_uuid}%}
+            set {_onlineTarget} to arg-2 parsed as player
+            if {_onlineTarget} is online:
+                tiemnangSyncAttributes({_onlineTarget})
+                if name of {_onlineTarget}'s current inventory is "{@gui-title}":
+                    tiemnangRenderGUI({_onlineTarget}, {_onlineTarget}'s current inventory)
+            send "{@prefix}&aĐã đặt lại toàn bộ Tiềm Năng của &e%name of {_target}%&a."
+            stop
+
+        if arg-1 is "set":
+            set {_target} to arg-2 parsed as offline player
+            set {_stat} to arg-3
+            set {_val} to arg-4 parsed as number
+            if {_target} is not set:
+                send "{@prefix}&e/tiemnang set <người_chơi> <atk|crit|hp|armor|speed|luck> <giá_trị>"
+                stop
+            if {_target} is not online:
+                if {_target} has not played on this server before:
+                    send "{@prefix}&cNgười chơi &e%arg-2% &chưa từng tham gia máy chủ."
+                    stop
+            if {_stat} is not "atk" or "crit" or "hp" or "armor" or "speed" or "luck":
+                send "{@prefix}&cChỉ số hợp lệ: atk, crit, hp, armor, speed, luck."
+                stop
+            if {_val} is not set:
+                send "{@prefix}&cGiá trị phải là số."
+                stop
+            set {_cap} to tiemnangStatCap({_stat})
+            set {_clamped} to min({_cap}, tiemnangRound1(max(0, {_val})))
+            set {_uuid} to uuid of {_target}
+            set {tiemnang::stat::%{_uuid}%::%{_stat}%} to {_clamped}
+            set {_onlineTarget} to arg-2 parsed as player
+            if {_onlineTarget} is online:
+                tiemnangSyncAttributes({_onlineTarget})
+                if name of {_onlineTarget}'s current inventory is "{@gui-title}":
+                    tiemnangRenderGUI({_onlineTarget}, {_onlineTarget}'s current inventory)
+            send "{@prefix}&aĐã đặt &e%tiemnangStatName({_stat})% &acủa &e%name of {_target}% &athành &f%tiemnangFormatDec({_clamped})%&a."
+            stop
+
+        send "{@prefix}&e/tiemnang &7(mở menu) | &e/tiemnang info <player> | reset <player> | set <player> <chỉ_số> <số>"

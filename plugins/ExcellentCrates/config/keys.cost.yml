@@ -1,0 +1,11 @@
+display:
+  category:
+    # Set the icon for the category.
+    icon:
+      Material: minecraft:trial_key
+      Lore: []
+    # Set the name for the category.
+    name: Keys
+    # Set the description for the category.
+    description:
+    - Open crate using keys

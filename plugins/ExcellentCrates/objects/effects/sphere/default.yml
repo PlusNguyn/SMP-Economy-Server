@@ -1,0 +1,7 @@
+base-settings:
+  name: Sphere (Default)
+  particle:
+    name: flame
+  max_frames: 8
+  tick_interval: 1
+  pause_ticks: 10

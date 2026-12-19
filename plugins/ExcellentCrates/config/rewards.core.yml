@@ -1,0 +1,9 @@
+features:
+  broadcast-enabled: true
+  commands-enabled: true
+  items-enabled: true
+  cooldowns-enabled: true
+  limits-enabled: true
+  selection-enabled: true
+command_aliases: cratereward,craterewards,creward,casereward
+data_save_interval: 5

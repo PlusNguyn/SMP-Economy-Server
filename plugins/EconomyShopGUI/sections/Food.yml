@@ -1,0 +1,21 @@
+enable: true
+slot: 17
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: GOLDEN_APPLE
+  displayname: '&a&l🍉 Danh mục thức ăn'
+  name: '&8Thức ăn'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem các loại thực phẩm.'
+    - ' &a| &7- &fTìm món ăn và thực phẩm đã chế biến.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

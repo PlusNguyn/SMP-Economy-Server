@@ -1,0 +1,340 @@
+npcs:
+  1b1b4a2d-8da2-4e24-91ac-7537cc29752b:
+    name: auctionhouse
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: spawn
+      x: 3.5
+      y: 121.0
+      z: -13.5
+      yaw: 89.7665
+      pitch: 0.2998538
+    showInTab: false
+    spawnEntity: true
+    collidable: false
+    glowing: false
+    glowingColor: aqua
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      identifier: https://www.minecraftskins.com/uploads/skins/2021/02/04/auction-house-16634674.png?v960
+      variant: SLIM
+      mirrorSkin: false
+    attributes:
+      shaking: 'false'
+      pose: standing
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: auctionhouse
+  1c55ce9a-2ebf-41c0-b2bd-b99e8262f1a1:
+    name: shop
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: WANDERING_TRADER
+    location:
+      world: spawn
+      x: -2.5
+      y: 121.0
+      z: -13.5
+      yaw: -90.44375
+      pitch: 1.0499309
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: shop
+  9bef5941-c539-405e-910f-52cb5c700721:
+    name: jobs
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: spawn
+      x: 4.5
+      y: 121.0
+      z: 14.5
+      yaw: 89.589745
+      pitch: 0.600009
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      identifier: https://www.minecraftskins.com/uploads/skins/2026/07/09/ricardo-martinez-24183404.png?v960
+      variant: AUTO
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: jobs browse
+  cd702e9e-13ba-481a-8381-e55ac4489b2a:
+    name: guide
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: BEE
+    location:
+      world: spawn
+      x: -2.5
+      y: 122.0
+      z: 3.5
+      yaw: -132.70189
+      pitch: 5.699986
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: guide
+  a73c793c-85a3-4473-8e5a-9be6a17d09c3:
+    name: arena
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: IRON_GOLEM
+    location:
+      world: spawn
+      x: 14.5
+      y: 121.0
+      z: -3.5
+      yaw: -0.11470421
+      pitch: 0.1499687
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 0.8
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: warp arena
+  f1eb9703-4eb8-457e-b8c6-1a07ec8d8393:
+    name: ranks
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: PLAYER
+    location:
+      world: spawn
+      x: -3.5
+      y: 121.0
+      z: 14.5
+      yaw: -90.11241
+      pitch: -0.60003096
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: true
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: ranks
+  4da5ade6-90bd-4e1f-ba44-872cd37ffd3a:
+    name: warps
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: ENDERMAN
+    location:
+      world: spawn
+      x: 14.471454293862736
+      y: 121.0
+      z: 4.570344620598997
+      yaw: 179.61621
+      pitch: -2.0999606
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 0.8
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: warps
+  66c65a07-219c-40ae-85c0-176a5aed4517:
+    name: keyshop
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: ALLAY
+    location:
+      world: spawn
+      x: -14.52273878385967
+      y: 122.0
+      z: 7.548279914267988
+      yaw: -143.03394
+      pitch: 3.7500224
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: keys
+  72ad73a2-a547-4cf1-bce9-e86f8f2e7cdc:
+    name: rules
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: VEX
+    location:
+      world: spawn
+      x: -2.5
+      y: 122.0
+      z: -2.5
+      yaw: -47.442993
+      pitch: 90.0
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: rules
+  7d0c0d1f-0e11-48ce-aa79-e6f5b74dea7e:
+    name: skills
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: ALLAY
+    location:
+      world: spawn
+      x: 3.440478066624763
+      y: 122.0
+      z: -2.288579926204319
+      yaw: 46.02154
+      pitch: 3.2735937
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: false
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    attributes: {}
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: skills
+  b13ca8a5-48ce-483f-922b-9d40a100aca5:
+    name: dailyrewards
+    creator: 1f94f176-d12e-4907-86fb-439e3fb36d02
+    displayName: <empty>
+    type: AXOLOTL
+    location:
+      world: spawn
+      x: 3.358161163030797
+      y: 122.0
+      z: 3.5061610006844313
+      yaw: 147.42108
+      pitch: 9.449912
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: -1
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: false
+    attributes: {}
+    actions:
+      ANY_CLICK:
+        '1':
+          action: player_command
+          value: dailyrewards

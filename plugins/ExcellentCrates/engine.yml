@@ -1,0 +1,13 @@
+Plugin:
+  # Localized plugin name. It's used in messages and with internal placeholders.
+  Name: see-config-folder
+  # Plugin prefix. Used in messages.
+  Prefix: <red><b>CRATES</b> <dark_gray><b>|</b> <gray><message>
+  # Command names that will be registered as main plugin commands.
+  # Do not leave this empty. Split multiple names with a comma.
+  Command_Aliases: see-config-folder
+  # Sets the plugin language.
+  # Basically it tells the plugin to use certain messages config from the '/lang/' sub-folder.
+  # If specified language is not available, default one (English) will be used instead.
+  # [Default is System Locale]
+  Language: en

@@ -1,0 +1,205 @@
+# ==========================================
+# BẢNG SCOREBOARD BÊN PHẢI (SkBee FastBoard)
+# Đồng bộ trực tiếp Mùa Giải, Sự Kiện & Tiến Độ Cày Cuốc
+# Không hiện domain | Bật/tắt cá nhân bằng /sb (hoặc /scoreboard)
+# Yêu cầu: Paper 26.3, Skript 2.17.2+, SkBee (FastBoard + Statistic), Vault
+# Lưu ý: Tắt mục scoreboard trong plugins/TAB/config.yml để tránh xung đột.
+# ==========================================
+
+options:
+    prefix: &6[Scoreboard]&r
+    sb-title: &6&l✦ Máy chủ SMP ✦
+    sb-divider: &8------------------
+    sb-show-kd: false           # Đổi thành true nếu muốn hiện thêm dòng K/D
+    sb-default-rank: &fMEM
+    sb-refresh-seconds: 2
+
+function sbFormatCompact(n: number) :: text:
+    if {_n} < 0:
+        set {_n} to 0
+    if {_n} >= 1000000000:
+        set {_t} to round({_n} / 100000000)
+        if mod({_t}, 10) is 0:
+            set {_v} to floor({_t} / 10)
+            return "%{_v}%B"
+        set {_v} to {_t} / 10
+        return "%{_v}%B"
+    if {_n} >= 1000000:
+        set {_t} to round({_n} / 100000)
+        if mod({_t}, 10) is 0:
+            set {_v} to floor({_t} / 10)
+            return "%{_v}%M"
+        set {_v} to {_t} / 10
+        return "%{_v}%M"
+    if {_n} >= 1000:
+        set {_t} to round({_n} / 100)
+        if mod({_t}, 10) is 0:
+            set {_v} to floor({_t} / 10)
+            return "%{_v}%K"
+        set {_v} to {_t} / 10
+        return "%{_v}%K"
+    set {_v} to floor({_n})
+    return "%{_v}%"
+
+function sbRankText(p: player) :: text:
+    set {_g} to group of {_p}
+    if {_g} is not set:
+        return "{@sb-default-rank}"
+    if {_g} is "":
+        return "{@sb-default-rank}"
+    set {_lower} to {_g} in lower case
+    if {_lower} is "default":
+        return "{@sb-default-rank}"
+    set {_upper} to {_g} in upper case
+    return "&e%{_upper}%"
+
+function sbPlaytimeText(p: player) :: text:
+    set {_ticks} to play_one_minute stat of {_p}
+    if {_ticks} is not set:
+        set {_ticks} to 0
+    set {_hours} to floor({_ticks} / 72000)
+    return "%{_hours}%h"
+
+function sbSeasonCycleText() :: text:
+    set {_id} to {season::id} ? 1
+    set {_day} to {em::day} ? 0
+    if {_day} < 0:
+        set {_day} to 0
+    set {_d} to mod(floor({_day}), 8) + 1
+    return "&6#%{_id}% &8(&f%{_d}%/8&8)"
+
+function sbMilestoneLine(p: player) :: text:
+    set {_uuid} to uuid of {_p}
+    set {_t} to {season::theme} ? 1
+    set {_cur} to floor({season::progress::%{_uuid}%} ? 0)
+    set {_next} to 0
+    loop integers from 1 to 4:
+        if seasonHasReached({_p}, loop-value) is false:
+            set {_next} to loop-value
+            stop loop
+    if {_next} is 0:
+        return "&7Mốc: &b&lXong 4/4"
+    set {_goal} to seasonTarget({_t}, {_next})
+    set {_tag} to "&6Đ"
+    if {_next} is 2:
+        set {_tag} to "&fB"
+    else if {_next} is 3:
+        set {_tag} to "&eV"
+    else if {_next} is 4:
+        set {_tag} to "&bKC"
+    if {_t} is 5:
+        set {_ch} to {season::chests::%{_uuid}%} ? 0
+        set {_chGoal} to seasonChestTarget({_next})
+        if {_cur} >= {_goal}:
+            return "&7Mốc: &a%{_ch}%&7/&f%{_chGoal}% rương %{_tag}%"
+    return "&7Mốc: &e%sbFormatCompact({_cur})%&7/&f%sbFormatCompact({_goal})% %{_tag}%"
+
+function sbEventLine() :: text:
+    if {thantai::active} is true:
+        return "&6&lThần Tài"
+    if {em::active} is "NEW_MOON":
+        if emNightBossAlive() is true:
+            return "&4&lBoss Đêm"
+    if {supply::active} is true:
+        return "&e&lHòm Thính"
+    if {em::active} is "NEW_MOON":
+        if {em::moon-mode} is "HORROR":
+            return "&5&lKinh Hoàng"
+        return "&c&lTrăng Máu"
+    if {em::active} is "FULL_MOON":
+        return "&bNguyệt Thần"
+    if {em::active} is "HARVEST":
+        return "&aBội Thu"
+    if {em::active} is "FISHING":
+        return "&3Hội Câu Cá"
+    if {em::active} is "BOUNTY":
+        return "&6Truy Nã"
+    if {em::active} is "BUILDERS_DAY":
+        return "&eKiến Thiết"
+    if {em::active} is "RANDOM_EFFECT":
+        return "&dMay Rủi"
+    return "&fBình thường"
+
+function sbUpdate(p: player):
+    if {_p} is not online:
+        stop
+    set {_uuid} to uuid of {_p}
+    if {sb::hidden::%{_uuid}%} is true:
+        stop
+    set {_bal} to balance of {_p}
+    if {_bal} is not set:
+        set {_bal} to 0
+    set {_l} to 1
+    set title of {_p}'s fastboard to "{@sb-title}"
+    set line {_l} of {_p}'s fastboard to "{@sb-divider}"
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&7Rank: %sbRankText({_p})%"
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&7Tiền: &a%sbFormatCompact({_bal})%"
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&7Giờ chơi: &f%sbPlaytimeText({_p})%"
+    add 1 to {_l}
+    set {_showKd} to {@sb-show-kd}
+    if {_showKd} is true:
+        set {_k} to player_kills stat of {_p}
+        if {_k} is not set:
+            set {_k} to 0
+        set {_d} to deaths stat of {_p}
+        if {_d} is not set:
+            set {_d} to 0
+        set line {_l} of {_p}'s fastboard to "&7K/D: &f%{_k}% &8/ &c%{_d}%"
+        add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to ""
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&7Mùa: %sbSeasonCycleText()%"
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to sbMilestoneLine({_p})
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&7Sự kiện: %sbEventLine()%"
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "{@sb-divider}"
+    add 1 to {_l}
+    loop integers from {_l} to 15:
+        if line loop-value of {_p}'s fastboard is set:
+            delete line loop-value of {_p}'s fastboard
+
+command /scoreboard:
+    aliases: /sb
+    executable by: players
+    trigger:
+        set {_uuid} to uuid of player
+        if {sb::hidden::%{_uuid}%} is true:
+            delete {sb::hidden::%{_uuid}%}
+            sbUpdate(player)
+            send "{@prefix} &aĐã bật bảng Scoreboard." to player
+        else:
+            set {sb::hidden::%{_uuid}%} to true
+            clear player's fastboard
+            send "{@prefix} &cĐã tắt bảng Scoreboard." to player
+
+on join:
+    wait 5 ticks
+    if player is online:
+        set {_uuid} to uuid of player
+        if {sb::hidden::%{_uuid}%} is not true:
+            sbUpdate(player)
+
+on quit:
+    clear player's fastboard
+
+on load:
+    wait 1 tick
+    loop all players:
+        set {_uuid} to uuid of loop-player
+        if {sb::hidden::%{_uuid}%} is true:
+            clear loop-player's fastboard
+        else:
+            sbUpdate(loop-player)
+
+on unload:
+    loop all players:
+        clear loop-player's fastboard
+
+every {@sb-refresh-seconds} seconds:
+    loop all players:
+        sbUpdate(loop-player)

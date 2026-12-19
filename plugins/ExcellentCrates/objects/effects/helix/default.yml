@@ -1,0 +1,7 @@
+base-settings:
+  name: Helix (Default)
+  particle:
+    name: flame
+  max_frames: 24
+  tick_interval: 1
+  pause_ticks: 10

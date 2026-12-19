@@ -1,0 +1,7 @@
+blocks-enabled: true
+holograms-enabled: true
+cooldowns-enabled: true
+history-enabled: true
+batch-enabled: true
+command_aliases: crate,crates,case,cases
+data_save_interval: 5

@@ -1,0 +1,53 @@
+# Hệ số chỉ do EventManager cấp; không có lịch tự chạy độc lập.
+function batTaiNguyen(loai: text, heso: number):
+    set {boithu::heso} to 1
+    set {cauca::heso} to 1
+    if {_loai} is "HARVEST":
+        set {boithu::heso} to {_heso}
+        set {_vpool::*} to "NGÀY MÙA BỘI THU", "LỘC TRỜI BAN PHÁT", "KHO BÁU LÒNG ĐẤT", "CƠN MƯA KHOÁNG SẢN", "MÙA THU HOẠCH RỰC RỠ", "MÙA VÀNG THỊNH THẾ", "ĐẠI TIỆC TÀI NGUYÊN", "CƠN MƯA KHO BÁU", "PHƯỚC LỘC ĐẤT TRỜI", "THỜI ĐẠI HOÀNG KIM", "KHOÁNG MẠCH TRỖI DẬY", "THIÊN ĐƯỜNG KHAI THÁC", "VẬN HỘI BỘI THU", "ĐẠI MẠCH NGUYÊN SINH" and "KỶ NGUYÊN THỊNH VƯỢNG"
+        set {_name} to emPickVariant("harvest", {_vpool::*})
+    else:
+        set {cauca::heso} to {_heso}
+        set {_vpool::*} to "NGÀY HỘI CÂU CÁ", "ĐẠI HỘI NGƯ PHỦ", "MÙA THỦY QUÁI DẬY SÓNG", "BIỂN CẢ BAN LỘC", "SÓNG BẠC CÁ VÀNG", "ĐẠI HỘI NGƯ VƯƠNG", "LỄ HỘI THỦY THẦN", "CUỘC SĂN DƯỚI ĐÁY BIỂN", "HẢI VỰC BÍ ẨN", "TRIỆU HỒI NGƯ THẦN", "NGÀY HỘI SÓNG XANH", "KHO BÁU ĐẠI DƯƠNG", "THỦY GIỚI THỊNH HỘI", "HUYỀN THOẠI NGƯ PHỦ" and "ĐẠI CHIẾN CẦN CÂU"
+        set {_name} to emPickVariant("fishing", {_vpool::*})
+    set {boithu::event-name} to {_name}
+    set {em::display-name} to {_name}
+    set {_vpool::*} to "THIÊN THỜI ĐỊA LỢI", "PHÚC LỘC ĐẦY TRÀN", "HÀO QUANG TÀI NGUYÊN", "THỜI CƠ VÀNG" and "MÙA VÀNG THỊNH VƯỢNG"
+    set {_banner} to emPickVariant("resource_banner", {_vpool::*})
+    broadcast "&6══════════════════════════════════════════════════"
+    emBroadcast("&e&l★ %{_banner}% — %{_name}% x%{_heso}%! ★")
+    if {_loai} is "FISHING":
+        set {_bonus} to "&bĐột Biến, Khổng Lồ, Thủy Quái x%{_heso}% &7• &6Thủy Thần 0,5%% cố định"
+    else:
+        set {_bonus} to "&aTỉ lệ quặng và nông sản phẩm chất tăng x%{_heso}%"
+    emBroadcast("%{_bonus}% &7(đến 18:00)")
+    broadcast "&6══════════════════════════════════════════════════"
+    send title "&6&l%{_name}% x%{_heso}%" with subtitle "%{_bonus}%" to all players for 4 seconds
+    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
+
+function tatTaiNguyen():
+    set {_evName} to {boithu::event-name} ? "Sự Kiện Tài Nguyên"
+    delete {boithu::event-name}
+    set {boithu::heso} to 1
+    set {cauca::heso} to 1
+    emBroadcast("&7[%{_evName}%] Hoàng hôn buông xuống — Ánh hào quang dần tắt, tỉ lệ rơi đồ hiếm trở về bình thường.")
+    play sound "block.beacon.deactivate" with volume 0.7 and pitch 1 to all players
+
+command /boithu:
+    trigger:
+        if sender is a player:
+            make player execute command "/phamchat"
+            stop
+        if {em::active} is "HARVEST":
+            set {_evName} to {boithu::event-name} ? "Bội Thu"
+            send "&6[%{_evName}%] &aĐang tăng x%{boithu::heso}% tỉ lệ đồ phẩm chất đến 18:00!"
+        else if {em::active} is "FISHING":
+            set {_evName} to {boithu::event-name} ? "Câu Cá"
+            send "&b[%{_evName}%] &aĐang tăng x%{cauca::heso}% tỉ lệ Đột Biến, Khổng Lồ và Thủy Quái đến 18:00. Thủy Thần cố định 0,5%%."
+        else:
+            send "&7Hiện không có sự kiện tài nguyên. Tỉ lệ cơ bản vẫn hoạt động."
+
+on unload:
+    delete {boithu::event-name}
+    set {boithu::heso} to 1
+    set {cauca::heso} to 1

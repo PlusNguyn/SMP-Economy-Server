@@ -1,0 +1,119 @@
+base:
+  permission_required: false
+display:
+  name: '&4<b>HÒM INSANE</b>'
+  lore: []
+item:
+  item:
+    Data:
+      Value: '{count:1,id:"minecraft:chest"}'
+      DataVersion: 5023
+    Provider: vanilla
+  item_stackable: true
+  use_display: true
+opening:
+  enabled: true
+  opening_commands: []
+hologram:
+  enabled: true
+  text:
+  - '%crate_name%'
+  - ''
+  - '%crate_description%'
+  - ''
+  - '<yellow>Nhấp trái</yellow><gray> để xem phần thưởng trong hòm</gray>'
+  - '<yellow>Nhấp phải</yellow><gray> để mở hòm</gray>'
+  offset:
+    x: 0.0
+    y: 0.7
+    z: 0.0
+cooldowns:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+animation:
+  enabled: true
+  profile: simple_roll:default
+effect:
+  enabled: false
+  profile: vortex:default
+key_requirements:
+  enabled: true
+  keys:
+    insane:
+      amount: 1
+preview:
+  enabled: true
+  config: inventory:default
+rewards:
+  required_rewards: 1
+  reward_list:
+    e9d07bca-dbd0-4e38-b561-32354b8eeada:
+      reward_id: shield
+    4e4a206a-4557-4942-b264-a48f8d6907b7:
+      reward_id: netherite_upgrade_smithing_template
+    f97d8619-a3d9-4f21-909d-8a233095f398:
+      reward_id: netherite_ingot
+    fa6b123b-30e0-49a1-a3d4-746820766129:
+      reward_id: crossbow
+    a90c4817-5086-4f9a-b67e-cd5b7419aab2:
+      reward_id: mace
+    d33e8eb4-d85a-40ec-8f13-8a8c48cbfda2:
+      reward_id: wither_skeleton_skull
+    4825d450-6a21-4a0f-855b-f06716e52519:
+      reward_id: orange_shulker_box
+    5cb2079d-b291-4f5f-998a-e0b21dfd636f:
+      reward_id: tipped_arrow
+    f8898556-70e1-4dbf-bbb1-6fc40d8b4c22:
+      reward_id: diamond_leggings
+    3aebc4c5-79a2-421b-9902-0a55b93ce632:
+      reward_id: diamond_spear
+    02a25ef5-987d-4fea-ac08-93f0eb0276b7:
+      reward_id: diamond_helmet
+    9641c191-65a9-48f6-a8b8-097ef92021f4:
+      reward_id: ender_pearl
+    035924f3-d216-418b-a648-6aa9ef0d0050:
+      reward_id: firework_rocket
+    01a29f79-8c0e-487f-ab41-a51db34f880d:
+      reward_id: diamond_axe
+    9c1b31ba-7b56-4ba9-9b36-73a75f81b171:
+      reward_id: diamond_chestplate
+    5eec187c-6c73-4da9-bc89-246561cae937:
+      reward_id: diamond_boots
+    f6a1ca13-ac82-465c-8f63-9bbe47aec85f:
+      reward_id: yellow_shulker_box
+    331a42c3-4f15-423b-bfe2-987d721068e9:
+      reward_id: enchanted_book
+    8020a83a-1e49-4473-bdb4-f854b09febde:
+      reward_id: golden_apple
+    da9c946c-453b-4412-8b53-cb7b2832df7f:
+      reward_id: trident
+    5f024e32-11cb-4d92-bb3c-b6374844f0bd:
+      reward_id: cobweb
+    87fc0e8f-e272-4c4d-a7e0-afe759d44889:
+      reward_id: ender_chest
+    1e877541-59c6-4559-9a36-5a6032f71689:
+      reward_id: golden_carrot
+    9a72343e-eada-4692-ad29-e2fd02eb486e:
+      reward_id: diamond_sword
+    43070dba-242d-451d-b106-aecb57a97a74:
+      reward_id: enchanted_golden_apple
+    95a4b2d0-cb03-4e7d-a745-0b0f0c3e3ed4:
+      reward_id: elytra
+    0bb5d760-a88a-4271-ac47-e831cd1c9f1c:
+      reward_id: villager_spawn_egg
+    03157422-e76c-4bc0-a082-9d3be29b7b40:
+      reward_id: music_disc_bounce
+    40867904-3567-4bbc-ba90-be49d52b1fe2:
+      reward_id: light_blue_shulker_box
+selective_rewards:
+  enabled: false
+blocks:
+  positions:
+    minecraft:spawn:
+    - -9.0,122.0,5.0,0.0,0.0

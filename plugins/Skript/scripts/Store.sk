@@ -1,0 +1,10 @@
+options:
+	prefix: &a&lCỬA HÀNG &8&l|
+	SoundD: BLOCK_NOTE_BLOCK_PLING
+	SoundD-Volume: 1
+	SoundD-Pitch: 2
+
+command /store:
+	trigger:
+		send "{@prefix} &7Ghé thăm cửa hàng! <tooltip:&6Nhấp để mở &aStore><link:https://Store.YourNetwork.com>&etại đây." to player
+		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

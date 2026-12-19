@@ -1,0 +1,21 @@
+enable: true
+slot: 16
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: NAUTILUS_SHELL
+  displayname: '&a&l📦 Danh mục khác'
+  name: '&8Vật phẩm khác'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem vật phẩm và nguyên liệu khác.'
+    - ' &a| &7- &fTìm vật liệu, thuốc và các món đồ đặc biệt.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

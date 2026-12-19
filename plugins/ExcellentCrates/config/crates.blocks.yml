@@ -1,0 +1,16 @@
+disabled_providers: []
+interaction:
+  click_actions:
+    LEFT: preview_crate
+    SNEAK_LEFT: preview_crate
+    SNEAK_RIGHT: open_crate
+    RIGHT: open_crate
+block_item:
+  name: <gold>Crate Block</gold> <gray>-</gray> <white>%name%</white>
+  lore:
+  - '%lore%'
+  - <dark_gray><st>--------------------</st></dark_gray>
+  - <gray>Place this block at any location</gray>
+  - <gray>to create a <gold>usable</gold> crate block.</gray>
+  - ''
+  - '<gray>Crate: </gray>%crate_name%'

@@ -1,0 +1,7 @@
+base-settings:
+  name: Spiral (Default)
+  particle:
+    name: flame
+  max_frames: 50
+  tick_interval: 1
+  pause_ticks: 10

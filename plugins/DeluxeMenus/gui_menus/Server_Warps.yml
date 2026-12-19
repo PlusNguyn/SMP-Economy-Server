@@ -1,0 +1,86 @@
+menu_title: '&8Địa điểm máy chủ'
+size: 27
+open_command:
+- 'Warp-Server'
+items:
+  'background_body':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-26
+
+  'close':
+    material: BARRIER
+    display_name: '&c&l❌ &cĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slot: 22
+
+  'goback':
+    material: ARROW
+    display_name: '&a&l⤊ &aQuay lại'
+    click_commands:
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    - '[player] warps'
+    slot: 18    
+
+  'warp_spawn':
+    material: GRASS_BLOCK
+    slot: 10
+    display_name: '&aSpawn'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &7Khu vực yên bình để người chơi'
+    - ' &7nghỉ ngơi, trò chuyện và gặp gỡ nhau.'
+    - ''
+    - '&a&l| &aNhấp để dịch chuyển'
+    click_commands:
+    - '[close]'
+    - '[player] warp spawn'
+
+  'warp_crate':
+    material: CHEST
+    slot: 12
+    display_name: '&aHòm thưởng'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &7Dùng chìa khóa hòm tại đây để nhận'
+    - ' &7các phần thưởng đặc biệt.'
+    - ''
+    - '&a&l| &aNhấp để dịch chuyển'
+    click_commands:
+    - '[close]'
+    - '[player] warp crates'
+
+  'warp_shop':
+    material: EMERALD
+    slot: 14
+    display_name: '&aCửa hàng'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &7Mua bán vật phẩm để kiếm'
+    - ' &7thu nhập tại &a/shop&7.'
+    - ''
+    - '&a&l| &aNhấp để dịch chuyển'
+    click_commands:
+    - '[close]'
+    - '[player] warp shop'
+
+  'warp_auctions':
+    material: GOLD_INGOT
+    slot: 16
+    display_name: '&aĐấu giá'
+    lore:
+    - ''
+    - '&aMô tả'
+    - ' &7Rao bán và trả giá vật phẩm tại chợ đấu giá.'
+    - ' &7Dùng &a/ah sell &e<price> &7để bán trang bị.'
+    - ''
+    - '&a&l| &aNhấp để dịch chuyển'
+    click_commands:
+    - '[close]'
+    - '[player] warp auctions'

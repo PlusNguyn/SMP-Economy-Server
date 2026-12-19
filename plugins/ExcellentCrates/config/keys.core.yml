@@ -1,0 +1,8 @@
+# The command aliases for key commands.
+command_aliases: cratekey,cratekeys,ckey,casekey,casekeys
+# The interval in seconds at which key data is saved.
+data_save_interval: 5
+# The name of the table used for storing key data.
+table_name: key_storage
+# The time-to-live in minutes for the data cache.
+data_cache_ttl: 15

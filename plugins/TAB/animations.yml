@@ -1,0 +1,52 @@
+
+1:
+  change-interval: 10000
+  texts:
+  - '&#7289da[DISCORD] &7[CHÀO MỪNG] [CỬA HÀNG] [BÌNH CHỌN]'
+  - '&7[DISCORD] &#ffbb00[CHÀO MỪNG]&7 [CỬA HÀNG] [BÌNH CHỌN]'
+  - '&7[DISCORD] [CHÀO MỪNG] &#ff9900[CỬA HÀNG]&7 [BÌNH CHỌN]'
+  - '&7[DISCORD] [CHÀO MỪNG] [CỬA HÀNG] &#ffff00[BÌNH CHỌN]'
+2:
+  change-interval: 10000
+  texts:
+  - '&fTHAM GIA DISCORD CHÍNH THỨC ĐỂ NHẬN TIN MỚI,'
+  - '&fCHÀO MỪNG BẠN ĐẾN VỚI YOURNETWORK,'
+  - '&fMỞ KHÓA LỆNH, ĐẶC QUYỀN VÀ ĐỒ TRANG TRÍ'
+  - '&fNHẬN QUÀ MIỄN PHÍ KHI ỦNG HỘ YOURNETWORK'
+3:
+  change-interval: 10000
+  texts:
+  - '&fQUÀ TẶNG, THÔNG BÁO VÀ NHIỀU ĐIỀU KHÁC!'
+  - '&fBẠN ĐANG CHƠI TRÊN MÁY CHỦ YOURNETWORK!'
+  - '&fBẰNG CÁCH MUA CẤP BẬC VÀ ĐIỂM TẠI CỬA HÀNG!'
+  - '&fᴛʜʀᴏᴜɢʜ ᴠᴏᴛɪɴɢ ꜰᴏʀ ᴛʜᴇ ꜱᴇʀᴠᴇʀ ᴜꜱɪɴɢ /ᴠᴏᴛᴇ!'
+4:
+  change-interval: 10000
+  texts:
+  - '&#7289daᴅɪꜱᴄᴏʀᴅ.ɢɢ/ʏᴏᴜʀɴᴇᴛᴡᴏʀᴋ'
+  - '&#ffbb00ʏᴏᴜʀɴᴇᴛᴡᴏʀᴋ'
+  - '&#ff9900ꜱᴛᴏʀᴇ.ʏᴏᴜʀɴᴇᴛᴡᴏʀᴋ.ɴᴇᴛ'
+  - '&#ffff00/BÌNH CHỌN'
+5:
+  change-interval: 500
+  texts:
+  - '&8&m-------------------'
+  - '&7&m-&8&m------------------'
+  - '&7&m--&8&m-----------------'
+  - '&7&m---&8&m----------------'
+  - '&7&m----&8&m---------------'
+  - '&7&m-----&8&m--------------'
+  - '&7&m------&8&m-------------'
+  - '&7&m-------&8&m------------'
+  - '&7&m--------&8&m-----------'
+  - '&7&m---------&8&m----------'
+  - '&7&m----------&8&m---------'
+  - '&7&m-----------&8&m--------'
+  - '&7&m------------&8&m-------'
+  - '&7&m-------------&8&m------'
+  - '&7&m--------------&8&m-----'
+  - '&7&m---------------&8&m----'
+  - '&7&m----------------&8&m---'
+  - '&7&m-----------------&8&m--'
+  - '&7&m------------------&8&m-'
+  - '&7&m-------------------&8&m'

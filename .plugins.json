@@ -1,0 +1,67 @@
+{
+  "plugins": [
+    {
+      "provider": "modrinth",
+      "plugin_id": "TsLS8Py5",
+      "plugin_name": "SkinsRestorer",
+      "version_id": "kDI5xf0m",
+      "version_name": "15.12.7",
+      "file": "SkinsRestorer.jar",
+      "installed_at": "2026-12-12T16:13:23.902305822+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "fALzjamp",
+      "plugin_name": "Chunky",
+      "version_id": "IGu4woND",
+      "version_name": "1.5.120",
+      "file": "Chunky-Paper-1.5.120.jar",
+      "installed_at": "2026-12-12T16:13:53.259806307+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "uVhukxY9",
+      "plugin_name": "BetonQuest",
+      "version_id": "GevYWxIb",
+      "version_name": "3.3.0",
+      "file": "BetonQuest-3.3.0.jar",
+      "installed_at": "2026-12-12T16:41:40.313240264+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "a0tlbHZO",
+      "plugin_name": "SkBee",
+      "version_id": "FUHfTDWo",
+      "version_name": "3.26.0",
+      "file": "SkBee-3.26.0.jar",
+      "installed_at": "2026-12-13T00:37:00.344565400+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "a0tlbHZO",
+      "plugin_name": "SkBee",
+      "version_id": "FUHfTDWo",
+      "version_name": "3.26.0",
+      "file": "SkBee-3.26.0.jar",
+      "installed_at": "2026-12-13T03:33:44.792480112+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "nfGCP9fk",
+      "plugin_name": "NBT-API",
+      "version_id": "YbFHnngu",
+      "version_name": "2.16.2",
+      "file": "item-nbt-api-plugin-2.16.2.jar",
+      "installed_at": "2026-12-13T16:21:35.743006452+00:00"
+    },
+    {
+      "provider": "modrinth",
+      "plugin_id": "gG7VFbG0",
+      "plugin_name": "TAB",
+      "version_id": "OhuNIUO2",
+      "version_name": "6.3.0",
+      "file": "TAB_v6.3.0.jar",
+      "installed_at": "2026-12-19T12:42:53.587931454+00:00"
+    }
+  ]
+}

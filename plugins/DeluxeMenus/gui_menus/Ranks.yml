@@ -1,0 +1,194 @@
+menu_title: '&8Cửa hàng cấp bậc'
+open_command: ranks
+register_command: true
+size: 27
+items:
+  'background_body':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-26
+  'close':
+    material: BARRIER
+    display_name: '&a&l❌ &aĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_CHEST_CLOSE'
+    slot: 22
+  has_vip:
+    material: copper_ingot
+    slot: 10
+    priority: 1
+    enchantments:
+    - DURABILITY;1 
+    item_flags:
+    - HIDE_ENCHANTS
+    view_requirement:
+      requirements:
+        has_rank:
+          type: 'has permission'
+          permission: 'group.vip'
+    display_name: '&#FFAA00&lVIP &fCấp bậc'
+    lore:
+    - ''
+    - '&#FFAA00Mô tả'
+    - ' &#FFAA00| &7Đặt tối đa &f3 nhà'
+    - ' &#FFAA00| &7Tạo &f15 cửa hàng rương'
+    - ' &#FFAA00| &7Rao bán &f3 vật phẩm &7on AH'
+    - ''
+    - '&#FFAA00Thông tin'
+    - ' &#FFAA00| &7Giá: &a$500'
+    - ' &#FFAA00| &7Trạng thái: &aᴘᴜʀᴄʜᴀsᴇᴅ'
+    - ' &#FFAA00| &7Quyền dùng: &f/tpahere&7, &f/back&7, &f/craft'
+    - ''
+  does_not_have_vip:
+    material: copper_ingot
+    slot: 10
+    priority: 2
+    display_name: '&#FFAA00&lVIP &fCấp bậc'
+    lore:
+    - ''
+    - '&#FFAA00Mô tả'
+    - ' &#FFAA00| &7Đặt tối đa &f3 nhà'
+    - ' &#FFAA00| &7Tạo &f15 cửa hàng rương'
+    - ' &#FFAA00| &7Rao bán &f3 vật phẩm &7on AH'
+    - ''
+    - '&#FFAA00Thông tin'
+    - ' &#FFAA00| &7Giá: &a$500'
+    - ' &#FFAA00| &7Trạng thái: &cCHƯA THAM GIA'
+    - ' &#FFAA00| &7Quyền dùng: &f/tpahere&7, &f/back&7, &f/craft'
+    - ''
+    - '&#FFAA00&l| &aNHẤP ĐỂ MUA'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 500
+          deny_commands:
+          - '[message] &cBạn không đủ tiền!'
+          - '[sound] BLOCK_NOTE_BLOCK_BASS'
+          - '[close]'
+    click_commands:
+    - '[takemoney] 500'
+    - '[console] lp user %player_name% parent set vip'
+    - '[message] &6&k] &aBạn đã mua &#FFAA00&lVIP &athành công! Chúc mừng bạn! &6&k]'
+    - '[close]'
+    - '[sound] ENTITY_PLAYER_LEVEL_UP'
+  has_mvp:
+    material: gold_ingot
+    slot: 13
+    priority: 1
+    enchantments:
+    - DURABILITY;1 
+    item_flags:
+    - HIDE_ENCHANTS
+    view_requirement:
+      requirements:
+        has_rank:
+          type: 'has permission'
+          permission: 'group.mvp'
+    display_name: '&#FFDD00&lMVP &fCấp bậc'
+    lore:
+    - ''
+    - '&#FFDD00Mô tả'
+    - ' &#FFDD00| &7Đặt tối đa &f5 nhà'
+    - ' &#FFDD00| &7Tạo &f25 cửa hàng rương'
+    - ' &#FFDD00| &7Rao bán &f5 vật phẩm &7on AH'
+    - ''
+    - '&#FFDD00Thông tin'
+    - ' &#FFDD00| &7Giá: &a$1,500'
+    - ' &#FFDD00| &7Trạng thái: &aᴘᴜʀᴄʜᴀsᴇᴅ'
+    - ' &#FFDD00| &7Quyền dùng: &f/smite&7, &f/anvil&7, &f/carttable'
+    - ''
+  does_not_have_mvp:
+    material: gold_ingot
+    slot: 13
+    priority: 2
+    display_name: '&#FFDD00&lMVP &fCấp bậc'
+    lore:
+    - ''
+    - '&#FFDD00Mô tả'
+    - ' &#FFDD00| &7Đặt tối đa &f5 nhà'
+    - ' &#FFDD00| &7Tạo &f25 cửa hàng rương'
+    - ' &#FFDD00| &7Rao bán &f5 vật phẩm &7on AH'
+    - ''
+    - '&#FFDD00Thông tin'
+    - ' &#FFDD00| &7Giá: &a$1,500'
+    - ' &#FFDD00| &7Trạng thái: &cCHƯA THAM GIA'
+    - ' &#FFDD00| &7Quyền dùng: &f/smite&7, &f/anvil&7, &f/carttable'
+    - ''
+    - '&#FFDD00&l| &aNHẤP ĐỂ MUA'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 1500
+          deny_commands:
+          - '[message] &cBạn không đủ tiền!'
+          - '[sound] BLOCK_NOTE_BLOCK_BASS'
+          - '[close]'
+    click_commands:
+    - '[takemoney] 1500'
+    - '[console] lp user %player_name% parent set mvp'
+    - '[message] &6&k] &aBạn đã mua &#FFDD00&lMVP &athành công! Chúc mừng bạn! &6&k]'
+    - '[close]'
+    - '[sound] ENTITY_PLAYER_LEVEL_UP'
+  has_elite:
+    material: emerald
+    slot: 16
+    priority: 1
+    enchantments:
+    - DURABILITY;1 
+    item_flags:
+    - HIDE_ENCHANTS
+    view_requirement:
+      requirements:
+        has_rank:
+          type: 'has permission'
+          permission: 'group.elite'
+    display_name: '&#55FF55&lELITE &fCấp bậc'
+    lore:
+    - ''
+    - '&#55FF55Mô tả'
+    - ' &#55FF55| &7Đặt tối đa &f8 nhà'
+    - ' &#55FF55| &7Tạo &f40 cửa hàng rương'
+    - ' &#55FF55| &7Rao bán &f10 vật phẩm &7on AH'
+    - ''
+    - '&#55FF55Thông tin'
+    - ' &#55FF55| &7Giá: &a$5,000'
+    - ' &#55FF55| &7Trạng thái: &aᴘᴜʀᴄʜᴀsᴇᴅ'
+    - ' &#55FF55| &7Quyền dùng: &f/god&7, &f/nick&7, &f/tpaall'
+    - ''
+  does_not_have_elite:
+    material: emerald
+    slot: 16
+    priority: 2
+    display_name: '&#55FF55&lELITE &fCấp bậc'
+    lore:
+    - ''
+    - '&#55FF55Mô tả'
+    - ' &#55FF55| &7Đặt tối đa &f8 nhà'
+    - ' &#55FF55| &7Tạo &f40 cửa hàng rương'
+    - ' &#55FF55| &7Rao bán &f10 vật phẩm &7on AH'
+    - ''
+    - '&#55FF55Thông tin'
+    - ' &#55FF55| &7Giá: &a$5,000'
+    - ' &#55FF55| &7Trạng thái: &cCHƯA THAM GIA'
+    - ' &#55FF55| &7Quyền dùng: &f/god&7, &f/nick&7, &f/tpaall'
+    - ''
+    - '&#55FF55&l| &aNHẤP ĐỂ MUA'
+    click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 5000
+          deny_commands:
+          - '[message] &cBạn không đủ tiền!'
+          - '[sound] BLOCK_NOTE_BLOCK_BASS'
+          - '[close]'
+    click_commands:
+    - '[takemoney] 5000'
+    - '[console] lp user %player_name% parent set elite'
+    - '[message] &6&k] &aBạn đã mua &#55FF55&lELITE &athành công! Chúc mừng bạn! &6&k]'
+    - '[close]'
+    - '[sound] ENTITY_PLAYER_LEVEL_UP'

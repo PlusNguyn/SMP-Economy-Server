@@ -1,0 +1,208 @@
+menu_title: '&8Chìa khóa hòm'
+open_command:
+  - keys
+size: 45
+register_command: true
+items:
+  'BG':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-44
+
+  'close':
+    material: BARRIER
+    display_name: '&c&l❌ &cĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slot: 40
+
+
+  'points-balance':
+    material: SUNFLOWER
+    slot: 4
+    display_name: '&c&lĐiểm của bạn'
+    lore:
+    - ''
+    - '&cSố dư'
+    - ' &c| &7Điểm: &b%playerpoints_points% ⛁'
+    - ''
+    - '&cThông tin'
+    - ' &c| &7- &fDùng điểm để mua chìa khóa hòm.'
+    - ' &c| &7- &fDùng chìa khóa để mở hòm tại /spawn.'
+
+  # ---------------- SINGLE KEYS ----------------
+
+  'vote_key':
+    material: LIME_CANDLE
+    slot: 11
+    display_name: '&e&lChìa khóa hòm Vote'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận chìa khóa để mở &eHòm Vote&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &e40 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 40'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 40'
+    - '[console] cratekey give %player_name% vote 1'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'
+
+  'wild_key':
+    material: WHITE_CANDLE
+    slot: 13
+    display_name: '&f&lChìa khóa hòm Wild'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận chìa khóa để mở &fHòm Wild&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &f100 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 100'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 100'
+    - '[console] cratekey give %player_name% wild 1'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'
+
+  'insane_key':
+    material: RED_CANDLE
+    slot: 15
+    display_name: '&6&lChìa khóa hòm Insane'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận chìa khóa để mở &6Hòm Insane&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &6200 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 200'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 200'
+    - '[console] cratekey give %player_name% insane 1'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'
+
+  # ---------------- 12x BUNDLES ----------------
+
+  'vote_key_bundle':
+    material: LIME_CANDLE
+    amount: 12
+    slot: 20
+    display_name: '&e&l12x Chìa khóa hòm Vote'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận 12 chìa khóa để mở &ecác hòm Vote&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &e400 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 400'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 400'
+    - '[console] cratekey give %player_name% vote 12'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'
+
+  'wild_key_bundle':
+    material: WHITE_CANDLE
+    amount: 12
+    slot: 22
+    display_name: '&f&l12x Chìa khóa hòm Wild'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận 12 chìa khóa để mở &fcác hòm Wild&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &f1,000 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 1000'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 1000'
+    - '[console] cratekey give %player_name% wild 12'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'
+
+  'insane_key_bundle':
+    material: RED_CANDLE
+    amount: 12
+    slot: 24
+    display_name: '&6&l12x Chìa khóa hòm Insane'
+    lore:
+    - ''
+    - '&cMô tả'
+    - ' &c| &7- &fNhận 12 chìa khóa để mở &6các hòm Insane&f.'
+    - ' &c| &7- &fNhấp trái vào hòm tại /spawn để xem phần thưởng.'
+    - ''
+    - '&cGiá'
+    - ' &c| &7- &62,000 Điểm'
+    - ''
+    - '&c&l| &aNHẤP TRÁI ĐỂ MUA'
+    click_requirement:
+      requirements:
+        POINTS:
+          type: 'javascript'
+          expression: '%playerpoints_points% >= 2000'
+      deny_commands:
+      - '[sound] ENTITY_VILLAGER_NO'
+      - '[message] &c&l✖ &7Bạn không đủ điểm để mua!'
+    click_commands:
+    - '[console] points take %player_name% 2000'
+    - '[console] cratekey give %player_name% insane 12'
+    - '[sound] ENTITY_PLAYER_LEVELUP'
+    - '[close]'

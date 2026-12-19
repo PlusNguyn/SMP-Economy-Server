@@ -1,0 +1,1029 @@
+# ==========================================
+# HỆ THỐNG SỰ KIỆN TUẦN (WEEKLY EVENTS)
+# Chu kỳ: Đồng bộ trực tiếp với {em::day} (cycle = floor(day / 8))
+# Xoay vòng 6 chủ đề Buff Toàn Server + Đua Top Đóng Góp Tuần (tách biệt với 3 mốc Mùa Giải)
+# Yêu cầu Skript 2.17.2+, Paper 26.3, Vault
+# ==========================================
+
+options:
+    prefix: &b[Sự Kiện Tuần]&r
+    em-world: world
+    gui-title: &b&l✦ SỰ KIỆN TUẦN & ĐUA TOP ✦
+    max-move-step: 160
+    travel-step-blocks: 25
+    top1-money: 35000
+    top2-money: 20000
+    top3-money: 10000
+
+# ==========================================
+# 1. THÔNG TIN 6 SỰ KIỆN TUẦN & HỆ SỐ BUFF
+# ==========================================
+function weeklyThemeName(t: number) :: text:
+    if {_t} is 1:
+        return "Tuần Lễ Rèn Đúc"
+    if {_t} is 2:
+        return "Tuần Lễ Hưng Thịnh"
+    if {_t} is 3:
+        return "Tuần Lễ Săn Đêm"
+    if {_t} is 4:
+        return "Tuần Lễ Vận May"
+    if {_t} is 5:
+        return "Tuần Lễ Thám Hiểm & Kiến Thiết"
+    return "Tuần Lễ Thu Hoạch"
+
+function weeklyThemeAlias(t: number) :: text:
+    if {_t} is 1:
+        set {_vpool::*} to "Tuần Lễ Hỏa Lò", "Tuần Lễ Thợ Rèn", "Tuần Lễ Kim Khí", "Đại Hội Rèn Đúc", "Tuần Lễ Tinh Luyện", "Tuần Lễ Luyện Kim", "Tuần Lễ Bách Luyện", "Tuần Lễ Hỏa Nguyên", "Tuần Lễ Nghệ Nhân" and "Tuần Lễ Thiết Giáp"
+        return emPickVariant("weekly_alias_1", {_vpool::*})
+    if {_t} is 2:
+        set {_vpool::*} to "Tuần Lễ Phồn Vinh", "Tuần Lễ Thịnh Thế", "Tuần Lễ Kinh Nghiệm", "Tuần Lễ Tiến Hóa", "Tuần Lễ Khai Sáng", "Tuần Lễ Trưởng Thành", "Tuần Lễ Thần Tốc", "Tuần Lễ Phát Triển", "Tuần Lễ Thăng Hoa" and "Tuần Lễ Vàng Son"
+        return emPickVariant("weekly_alias_2", {_vpool::*})
+    if {_t} is 3:
+        set {_vpool::*} to "Tuần Lễ Huyết Chiến", "Tuần Lễ Thợ Săn", "Tuần Lễ Bóng Tối", "Tuần Lễ Diệt Quỷ", "Tuần Lễ Cuồng Sát", "Tuần Lễ Ác Mộng", "Tuần Lễ Sát Thủ", "Tuần Lễ Chiến Binh", "Tuần Lễ Dạ Hành" and "Tuần Lễ Tử Chiến"
+        return emPickVariant("weekly_alias_3", {_vpool::*})
+    if {_t} is 4:
+        set {_vpool::*} to "Tuần Lễ Thần Tài", "Tuần Lễ Phúc Lộc", "Tuần Lễ Định Mệnh", "Tuần Lễ Hoàng Kim", "Tuần Lễ Thiên Vận", "Tuần Lễ Cơ Hội Vàng", "Tuần Lễ Đại Phúc", "Tuần Lễ May Mắn", "Tuần Lễ Tài Lộc" and "Tuần Lễ Kỳ Tích"
+        return emPickVariant("weekly_alias_4", {_vpool::*})
+    if {_t} is 5:
+        set {_vpool::*} to "Tuần Lễ Khai Phá", "Tuần Lễ Chinh Phục", "Tuần Lễ Kiến Tạo", "Tuần Lễ Viễn Chinh", "Tuần Lễ Khai Nguyên", "Tuần Lễ Xây Dựng", "Tuần Lễ Khám Phá", "Tuần Lễ Tiên Phong", "Tuần Lễ Khai Hoang" and "Tuần Lễ Kiến Trúc"
+        return emPickVariant("weekly_alias_5", {_vpool::*})
+    set {_vpool::*} to "Tuần Lễ Mùa Vàng", "Tuần Lễ Bội Thu", "Tuần Lễ Sinh Sôi", "Tuần Lễ Nông Trang", "Tuần Lễ Phồn Thực", "Tuần Lễ Mùa Gặt", "Tuần Lễ Đất Mẹ", "Tuần Lễ Sung Túc", "Tuần Lễ Thiên Nhiên" and "Tuần Lễ Trù Phú"
+    return emPickVariant("weekly_alias_6", {_vpool::*})
+
+function weeklyCurrentThemeName() :: text:
+    if {weekly::alias} is set:
+        if {weekly::alias} is not "<none>":
+            return {weekly::alias}
+    return weeklyThemeName({weekly::theme} ? 1)
+
+function weeklyThemeEnName(t: number) :: text:
+    if {_t} is 1:
+        return "Blacksmith Week"
+    if {_t} is 2:
+        return "Prosperity Week"
+    if {_t} is 3:
+        return "Night Hunter Week"
+    if {_t} is 4:
+        return "Fortune Week"
+    if {_t} is 5:
+        return "Pioneer Week"
+    return "Harvest Week"
+
+function weeklyThemeSubtitle(t: number) :: text:
+    if {_t} is 1:
+        set {_vpool::*} to "Ngọn Lửa Lò Rèn", "Búa Thần Đoạt Mệnh", "Kỹ Nghệ Chế Tác", "Tinh Luyện Trang Bị" and "Đế Chế Thợ Rèn"
+        return emPickVariant("weekly_sub_1", {_vpool::*})
+    if {_t} is 2:
+        set {_vpool::*} to "Kỷ Nguyên Tri Thức", "Mưa Kinh Nghiệm", "Phồn Vinh Thịnh Vượng", "Tinh Hoa Hội Tụ" and "Bội Tăng Năng Lượng"
+        return emPickVariant("weekly_sub_2", {_vpool::*})
+    if {_t} is 3:
+        set {_vpool::*} to "Săn Lùng Bóng Tối", "Ánh Bạc Diệt Ma", "Đêm Dài Nhuốm Máu", "Thợ Săn Âm Giới" and "Kiếm Sĩ Trăng Non"
+        return emPickVariant("weekly_sub_3", {_vpool::*})
+    if {_t} is 4:
+        set {_vpool::*} to "Thần Tài Gõ Cửa", "Nhân Phẩm Bùng Nổ", "Vận Đỏ Toàn Server", "Lộc Trời Ban Phát" and "Cơn Lốc May Mắn"
+        return emPickVariant("weekly_sub_4", {_vpool::*})
+    if {_t} is 5:
+        set {_vpool::*} to "Bước Chân Tiên Phong", "Con Đường Tơ Lụa", "Dựng Xây Tân Thế Giới", "Bền Bỉ Vạn Dặm" and "Khai Phá Đất Mới"
+        return emPickVariant("weekly_sub_5", {_vpool::*})
+    set {_vpool::*} to "Mùa Màng Bội Thu", "Nông Trang Sinh Sôi", "Chồi Non Vươn Mình", "Phúc Lộc Điền Viên" and "Đàn Thú Đông Đúc"
+    return emPickVariant("weekly_sub_6", {_vpool::*})
+
+function weeklyThemeBuffLine1(t: number) :: text:
+    if {_t} is 1:
+        return "Giảm 50%% cấp độ XP khi dùng Đe (Anvil)"
+    if {_t} is 2:
+        return "Cộng thêm +20%% XP kinh nghiệm rơi ra từ mọi nguồn"
+    if {_t} is 3:
+        return "Tăng +25%% sát thương lên quái ban đêm & tại Nether/The End"
+    if {_t} is 4:
+        return "x1.25 tỉ lệ đồ Phẩm Chất và cá quý (trừ Thủy Thần) + Luck I"
+    if {_t} is 5:
+        return "Giảm 50%% sát thương rơi (Fall Damage) & tăng hồi thể lực"
+    return "Cây trồng lớn nhanh hơn (~+50%% tốc độ tăng trưởng)"
+
+function weeklyThemeBuffLine2(t: number) :: text:
+    if {_t} is 1:
+        return "Nhận thêm +50%% XP khi nung quặng / nấu ăn trong lò"
+    if {_t} is 2:
+        return "Áp dụng cho đào mỏ, đánh quái, câu cá, nhân giống & mọi XP orb"
+    if {_t} is 3:
+        return "Quái vật tự nhiên rơi thêm Tiền Vault & Kinh Nghiệm khi bị hạ"
+    if {_t} is 4:
+        return "Giảm 20%% thời gian chờ Sự Kiện May Rủi & tăng tỉ lệ sự kiện thưởng"
+    if {_t} is 5:
+        return "Chạy nhanh hơn (Tốc Độ II) khi bước trên đường mòn & khối đường"
+    return "Nhân giống động vật nhận x2 XP & giảm 50%% thời gian hồi sinh sản"
+
+function weeklyThemeContribHint(t: number) :: text:
+    if {_t} is 1:
+        return "Ghép/sửa Đe (+15đ) & nung đồ trong lò (+1đ/món)"
+    if {_t} is 2:
+        return "Đào quặng (+2đ), hạ quái (+2đ), câu cá (+2/+6đ) & nhân giống (+5đ)"
+    if {_t} is 3:
+        return "Hạ quái ban đêm/Nether/End (+2đ), ban ngày (+1đ) & Boss Đêm (+25đ)"
+    if {_t} is 4:
+        return "Săn đồ hiếm/cá quý (+5..+30đ), mở Hòm Thính (+20đ), quay /vongquay & Lò Rèn (/ren)"
+    if {_t} is 5:
+        return "Di chuyển (+1đ/25m), đặt block kiến trúc (+1đ) & mở rương tự nhiên/Hòm Thính (+25đ)"
+    return "Thu hoạch nông sản chín hoàn toàn (+1đ) & nhân giống động vật (+5đ)"
+
+function weeklyThemeIcon(t: number) :: item:
+    if {_t} is 1:
+        return 1 of anvil
+    if {_t} is 2:
+        return 1 of experience bottle
+    if {_t} is 3:
+        return 1 of netherite sword
+    if {_t} is 4:
+        return 1 of rabbit foot
+    if {_t} is 5:
+        return 1 of leather boots
+    return 1 of golden carrot
+
+function weeklyIsActive(t: number) :: boolean:
+    if ({weekly::theme} ? 1) is {_t}:
+        return true
+    return false
+
+function weeklyRareMultiplier() :: number:
+    if ({weekly::theme} ? 1) is 4:
+        return 1.25
+    return 1
+
+function weeklyCuocDoiChanceBonus() :: number:
+    if ({weekly::theme} ? 1) is 4:
+        return 5
+    return 0
+
+function weeklyRandomIntervalSeconds() :: number:
+    if ({weekly::theme} ? 1) is 4:
+        return 5760
+    return 7200
+
+function weeklyRemainingText() :: text:
+    set {_day} to max(0, {em::day} ? 0)
+    set {_pha} to mod({_day}, 8)
+    set {_w} to world("{@em-world}")
+    set {_hoursLeftToday} to 24
+    if {_w} is set:
+        set {_time} to time in {_w}
+        set {_clock::*} to "%{_time}%" split at ":"
+        set {_h} to {_clock::1} parsed as number
+        set {_m} to {_clock::2} parsed as number
+        if {_h} is set:
+            if {_h} >= 6:
+                set {_hoursLeftToday} to 30 - ({_h} + ({_m} ? 0) / 60)
+            else:
+                set {_hoursLeftToday} to 6 - ({_h} + ({_m} ? 0) / 60)
+    set {_totalHours} to max(0, (7 - {_pha}) * 24 + {_hoursLeftToday})
+    set {_days} to floor({_totalHours} / 24)
+    set {_hours} to floor(mod({_totalHours}, 24))
+    set {_realMins} to round({_totalHours} * 20 / 24)
+    return "%{_days}% ngày %{_hours}% giờ (~%{_realMins}%p thực)"
+
+# ==========================================
+# 2. ĐUA TOP ĐÓNG GÓP TUẦN & CHUYỂN CHU KỲ 8 NGÀY
+# ==========================================
+function weeklyAddContrib(p: player, amount: number):
+    if {_amount} <= 0:
+        stop
+    set {_uuid} to uuid of {_p}
+    set {weekly::names::%{_uuid}%} to name of {_p}
+    add {_amount} to {weekly::contrib::%{_uuid}%}
+
+function weeklyAddOfflineContrib(uuid: text, pname: text, amount: number):
+    if {_amount} <= 0:
+        stop
+    set {_on} to {_uuid} parsed as player
+    if {_on} is online:
+        weeklyAddContrib({_on}, {_amount})
+        stop
+    if {_pname} is set:
+        set {weekly::names::%{_uuid}%} to {_pname}
+    add {_amount} to {weekly::contrib::%{_uuid}%}
+
+function weeklyGetTopUUIDs(limit: number) :: texts:
+    delete {_top::*}
+    delete {_picked::*}
+    loop {_limit} times:
+        set {_bestVal} to 0
+        delete {_bestUUID}
+        loop {weekly::contrib::*}:
+            if {_picked::%loop-index%} is not true:
+                set {_val} to floor(loop-value-2)
+                if {_val} > {_bestVal}:
+                    set {_bestVal} to {_val}
+                    set {_bestUUID} to loop-index
+        if {_bestUUID} is set:
+            set {_picked::%{_bestUUID}%} to true
+            add {_bestUUID} to {_top::*}
+    return {_top::*}
+
+function weeklyTopMoney(rank: number) :: number:
+    if {_rank} is 1:
+        return {@top1-money}
+    if {_rank} is 2:
+        return {@top2-money}
+    return {@top3-money}
+
+function weeklyTopRankLabel(rank: number) :: text:
+    if {_rank} is 1:
+        return "&6&l👑 TOP 1 TUẦN"
+    if {_rank} is 2:
+        return "&b&l🥈 TOP 2 TUẦN"
+    return "&e&l🥉 TOP 3 TUẦN"
+
+function weeklyTopRewardSummary(rank: number) :: text:
+    set {_m} to weeklyTopMoney({_rank})
+    if {_rank} is 1:
+        return "%{_m}%$ + 1x Vé Quay /vongquay + 1x Mảnh Tiềm Năng + 1x Táo Vàng Phù Phép"
+    if {_rank} is 2:
+        return "%{_m}%$ + 1x Vé Quay /vongquay + 24x Bình XP"
+    return "%{_m}%$ + 16x Bình XP + 4x Táo Vàng"
+
+function weeklyGiveItemSafe(p: player, it: item):
+    if {_p}'s inventory can hold {_it}:
+        give {_it} to {_p}
+    else:
+        add {_it} to {weekly::top-pending-items::%uuid of {_p}%::*}
+
+function weeklyDeliverPending(p: player):
+    set {_uuid} to uuid of {_p}
+    if amount of {weekly::top-pending-msg::%{_uuid}%::*} > 0:
+        loop {weekly::top-pending-msg::%{_uuid}%::*}:
+            send "{@prefix} %loop-value%" to {_p}
+        delete {weekly::top-pending-msg::%{_uuid}%::*}
+    if amount of {weekly::top-pending-items::%{_uuid}%::*} <= 0:
+        stop
+    set {_queue::*} to {weekly::top-pending-items::%{_uuid}%::*}
+    delete {weekly::top-pending-items::%{_uuid}%::*}
+    set {_given} to 0
+    set {_kept} to 0
+    loop {_queue::*}:
+        if {_p}'s inventory can hold loop-value:
+            give loop-value to {_p}
+            add 1 to {_given}
+        else:
+            add loop-value to {weekly::top-pending-items::%{_uuid}%::*}
+            add 1 to {_kept}
+    if {_kept} > 0:
+        send "{@prefix} &eTúi đồ không đủ chỗ — còn &c%{_kept}% &ephần quà Top Tuần chờ nhận. Dọn túi rồi dùng &a/sukientuan nhan&e." to {_p}
+    if {_given} > 0:
+        send "{@prefix} &aĐã trao &e%{_given}% &aphần quà Top Đóng Góp Tuần vào túi đồ của bạn!" to {_p}
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}
+
+function weeklyAwardTopWinners(oldId: number, oldTheme: number):
+    set {_topUUIDs::*} to weeklyGetTopUUIDs(3)
+    if size of {_topUUIDs::*} <= 0:
+        stop
+    set {_wName} to {weekly::alias} ? weeklyThemeName({_oldTheme})
+    broadcast "&b══════════════════════════════════════════════════"
+    broadcast "{@prefix} &e&l★ TỔNG KẾT TOP ĐÓNG GÓP TUẦN #%{_oldId}% &7(%{_wName}%) &e&l★"
+    set {_rank} to 0
+    loop {_topUUIDs::*}:
+        add 1 to {_rank}
+        set {_uuid} to loop-value
+        set {_score} to floor({weekly::contrib::%{_uuid}%} ? 0)
+        set {_offP} to {_uuid} parsed as offline player
+        set {_pname} to {weekly::names::%{_uuid}%} ? (name of {_offP} ? "Người chơi")
+        set {_money} to weeklyTopMoney({_rank})
+        add {_money} to balance of {_offP}
+
+        set {_rankLabel} to weeklyTopRankLabel({_rank})
+        if {_rank} is 1:
+            set {weekly::last-title::%{_uuid}%} to "&b&l✦ Ngôi Sao Tuần #%{_oldId}%"
+        else if {_rank} is 2:
+            set {weekly::last-title::%{_uuid}%} to "&3&l✦ Hạng 2 Tuần #%{_oldId}%"
+        else:
+            set {weekly::last-title::%{_uuid}%} to "&e&l✦ Hạng 3 Tuần #%{_oldId}%"
+
+        delete {_items::*}
+        if {_rank} is 1:
+            add vqBuildFreeTicket(1) to {_items::*}
+            add tiemnangBuildShardItem(1) to {_items::*}
+            add 1 of enchanted golden apple to {_items::*}
+        else if {_rank} is 2:
+            add vqBuildFreeTicket(1) to {_items::*}
+            add 24 of experience bottle to {_items::*}
+        else:
+            add 16 of experience bottle to {_items::*}
+            add 4 of golden apple to {_items::*}
+
+        broadcast "%{_rankLabel}%&f: &a%{_pname}% &8(&e%{_score}% điểm&8) &7— Thưởng: &6%weeklyTopRewardSummary({_rank})%"
+        set {_onlineP} to {_uuid} parsed as player
+        if {_onlineP} is online:
+            loop {_items::*}:
+                weeklyGiveItemSafe({_onlineP}, loop-value-2)
+            send "{@prefix} &aChúc mừng bạn đạt %{_rankLabel}% &acủa Tuần #%{_oldId}% &f(%{weekly::last-title::%{_uuid}%}%&f)!" to {_onlineP}
+            send "{@prefix} &ePhần thưởng: &f%weeklyTopRewardSummary({_rank})%" to {_onlineP}
+            play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.15 to {_onlineP}
+            if amount of {weekly::top-pending-items::%{_uuid}%::*} > 0:
+                weeklyDeliverPending({_onlineP})
+        else:
+            add "&aChúc mừng bạn đạt %{_rankLabel}% &acủa Tuần #%{_oldId}% &f(%{weekly::last-title::%{_uuid}%}%&f) với &e%{_score}% điểm&a! Tiền &6+%{_money}%$ &ađã cộng thẳng, quà vật phẩm đã được trao:" to {weekly::top-pending-msg::%{_uuid}%::*}
+            loop {_items::*}:
+                add loop-value-2 to {weekly::top-pending-items::%{_uuid}%::*}
+    broadcast "&b══════════════════════════════════════════════════"
+
+function weeklyClearCycleData():
+    delete {weekly::contrib::*}
+    delete {weekly::names::*}
+    delete {weekly::build-locs::*}
+    delete {weekly::looted-loc::*}
+    delete {weekly::travel-rem::*}
+    delete {weekly::last-loc::*}
+    delete {weekly::last-world::*}
+    delete {weekly::furnace-mark::*}
+
+function weeklyStartNewCycle(cycle: number):
+    set {_prevTheme} to {weekly::theme} ? 1
+    if {weekly::id} is set:
+        weeklyAwardTopWinners({weekly::id}, {_prevTheme})
+
+    weeklyClearCycleData()
+
+    set {weekly::cycle} to {_cycle}
+    set {weekly::id} to {_cycle} + 1
+    set {weekly::theme} to mod({_cycle}, 6) + 1
+    set {weekly::subtitle} to weeklyThemeSubtitle({weekly::theme})
+    set {weekly::alias} to weeklyThemeAlias({weekly::theme})
+    set {em::random-interval} to weeklyRandomIntervalSeconds()
+
+    set {_name} to {weekly::alias}
+    set {_sub} to {weekly::subtitle}
+    set {_b1} to weeklyThemeBuffLine1({weekly::theme})
+    set {_b2} to weeklyThemeBuffLine2({weekly::theme})
+
+    set {_lines::*} to "&b══════════════════════════════════════════════════", "{@prefix} &e&lSỰ KIỆN TUẦN #%{weekly::id}% ĐÃ BẮT ĐẦU: &b&l%{_name}% &7(%{_sub}%)", "{@prefix} &a• Buff 1: &f%{_b1}%", "{@prefix} &a• Buff 2: &f%{_b2}%", "{@prefix} &7Mở &a/sukientuan &7hoặc &a/sukien &7để xem Buff & BXH Đóng Góp Tuần!" and "&b══════════════════════════════════════════════════"
+    emAnnounceBlock({_lines::*}, "&b&lSỰ KIỆN TUẦN #%{weekly::id}%", "&e%{_name}% &7— %{_sub}%", "ui.toast.challenge_complete")
+
+# ==========================================
+# 3. HÀM HỖ TRỢ BUFF & ĐÓNG GÓP
+# ==========================================
+function weeklyBoostXpAmount(xpAmt: number, pct: number) :: number:
+    if {_xpAmt} <= 0:
+        return 0
+    set {_exact} to {_xpAmt} * {_pct}
+    set {_whole} to floor({_exact})
+    set {_fracPct} to ({_exact} - {_whole}) * 100
+    if {_fracPct} > 0:
+        chance of {_fracPct}%:
+            add 1 to {_whole}
+    return {_whole}
+
+function weeklyTrackAnvil(p: player):
+    if {weekly::theme} is not 1:
+        stop
+    if gamemode of {_p} is not survival:
+        stop
+    weeklyAddContrib({_p}, 15)
+
+function weeklyIsNightOrAltWorld(w: world) :: boolean:
+    if environment of {_w} is nether or the end:
+        return true
+    if name of {_w} is "{@em-world}":
+        if {em::active} is "NEW_MOON":
+            return true
+        set {_time} to time in {_w}
+        if {_time} is not between 6:00 and 17:59:
+            return true
+    return false
+
+function weeklyIsPathBlock(b: block) :: boolean:
+    if {_b} is air:
+        return false
+    if {_b} is dirt path or cobblestone or mossy cobblestone or smooth stone or packed mud or gravel:
+        return true
+    set {_bt} to "%type of {_b}%"
+    if {_bt} contains "brick" or "polished" or "plank":
+        return true
+    return false
+
+function weeklyIsPioneerBuildBlock(b: block) :: boolean:
+    set {_bt} to "%type of {_b}%"
+    if {_bt} contains "infested":
+        return false
+    if {_bt} contains "powder":
+        return false
+    if {_bt} starts with "stripped ":
+        return true
+    if {_bt} contains "brick" or "plank" or "concrete" or "stained glass" or "glazed terracotta" or "lantern" or "quartz" or "prismarine" or "purpur" or "copper bulb" or "copper grate" or "cut copper" or "smooth stone" or "chiseled" or "bookshelf" or "end rod" or "glowstone" or "scaffolding":
+        return true
+    return false
+
+# ==========================================
+# 4. VÒNG ĐỜI & 6 BUFF TOÀN SERVER
+# ==========================================
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    delete {weekly::last-loc::*}
+    delete {weekly::last-world::*}
+    delete {weekly::furnace-mark::*}
+    set {_day} to max(0, {em::day} ? 0)
+    set {_cycle} to floor({_day} / 8)
+    if {weekly::cycle} is not set:
+        set {weekly::cycle} to {_cycle}
+        set {weekly::id} to {_cycle} + 1
+        set {weekly::theme} to mod({_cycle}, 6) + 1
+    else if {weekly::cycle} is not {_cycle}:
+        weeklyStartNewCycle({_cycle})
+    if {weekly::id} is not set:
+        set {weekly::id} to ({weekly::cycle} ? 0) + 1
+    if {weekly::theme} is not set:
+        set {weekly::theme} to mod({weekly::cycle} ? 0, 6) + 1
+    if {weekly::subtitle} is not set:
+        set {weekly::subtitle} to weeklyThemeSubtitle({weekly::theme})
+    else if {weekly::subtitle} is "<none>":
+        set {weekly::subtitle} to weeklyThemeSubtitle({weekly::theme})
+    if {weekly::alias} is not set:
+        set {weekly::alias} to weeklyThemeAlias({weekly::theme})
+    else if {weekly::alias} is "<none>":
+        set {weekly::alias} to weeklyThemeAlias({weekly::theme})
+    set {em::random-interval} to weeklyRandomIntervalSeconds()
+    loop all players:
+        set {weekly::names::%uuid of loop-player%} to name of loop-player
+        weeklyDeliverPending(loop-player)
+    send "&a[Sự Kiện Tuần] Đã nạp Tuần #%{weekly::id}%: %weeklyCurrentThemeName()%." to console
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    delete {weekly::last-loc::*}
+    delete {weekly::last-world::*}
+    delete {weekly::furnace-mark::*}
+
+on join:
+    set {weekly::names::%uuid of player%} to name of player
+    weeklyDeliverPending(player)
+
+on teleport:
+    delete {weekly::last-loc::%uuid of player%}
+    delete {weekly::last-world::%uuid of player%}
+
+on respawn:
+    delete {weekly::last-loc::%uuid of player%}
+    delete {weekly::last-world::%uuid of player%}
+
+on quit:
+    delete {weekly::last-loc::%uuid of player%}
+    delete {weekly::last-world::%uuid of player%}
+    delete {weekly::furnace-mark::%uuid of player%}
+
+every 2 seconds:
+    set {_day} to max(0, {em::day} ? 0)
+    set {_cycle} to floor({_day} / 8)
+    if {weekly::cycle} is not {_cycle}:
+        weeklyStartNewCycle({_cycle})
+
+    set {em::random-interval} to weeklyRandomIntervalSeconds()
+
+    set {_t} to {weekly::theme} ? 1
+    if {_t} is 4:
+        # Tuần Lễ Vận May: Luck I toàn server (ambient để không xung đột Vòng Xoáy May Rủi)
+        if {em::active} is not "FISHING":
+            if {em::active} is not "RANDOM_EFFECT":
+                loop all players:
+                    if gamemode of loop-player is survival:
+                        apply ambient potion effect of luck of tier 1 for 5 seconds to loop-player
+    else if {_t} is 5:
+        # Tuần Lễ Thám Hiểm & Kiến Thiết: hồi thể lực + theo dõi di chuyển đóng góp tuần
+        loop all players:
+            set {_p} to loop-player
+            set {_uuid} to uuid of {_p}
+            if gamemode of {_p} is not survival:
+                delete {weekly::last-loc::%{_uuid}%}
+                delete {weekly::last-world::%{_uuid}%}
+                continue
+            set {weekly::names::%{_uuid}%} to name of {_p}
+            if exhaustion of {_p} > 0.5:
+                set exhaustion of {_p} to (exhaustion of {_p}) * 0.5
+            if food level of {_p} < 20:
+                if saturation of {_p} < 4:
+                    add 1 to saturation of {_p}
+            if vehicle of {_p} is set:
+                delete {weekly::last-loc::%{_uuid}%}
+                delete {weekly::last-world::%{_uuid}%}
+                continue
+            set {_curLoc} to location of {_p}
+            set {_curWorld} to name of world of {_p}
+            if {weekly::last-world::%{_uuid}%} is not {_curWorld}:
+                set {weekly::last-world::%{_uuid}%} to {_curWorld}
+                set {weekly::last-loc::%{_uuid}%} to {_curLoc}
+                continue
+            if {weekly::last-loc::%{_uuid}%} is set:
+                set {_d} to distance between {weekly::last-loc::%{_uuid}%} and {_curLoc}
+                if {_d} >= 1:
+                    if {_d} <= {@max-move-step}:
+                        set {_acc} to ({weekly::travel-rem::%{_uuid}%} ? 0) + {_d}
+                        if {_acc} >= {@travel-step-blocks}:
+                            set {_pts} to floor({_acc} / {@travel-step-blocks})
+                            set {_acc} to mod({_acc}, {@travel-step-blocks})
+                            weeklyAddContrib({_p}, {_pts})
+                        set {weekly::travel-rem::%{_uuid}%} to {_acc}
+            set {weekly::last-loc::%{_uuid}%} to {_curLoc}
+
+every 10 ticks:
+    if {weekly::theme} is not 5:
+        stop
+    loop all players:
+        if gamemode of loop-player is not survival:
+            continue
+        if vehicle of loop-player is set:
+            continue
+        if weeklyIsPathBlock(block below loop-player) is true:
+            apply ambient potion effect of speed of tier 2 for 2 seconds to loop-player
+
+# --- Tuần 1 (Rèn Đúc): Giảm 50% XP Đe + đánh dấu XP Lò nung (+50% XP) ---
+on anvil prepare:
+    if player is not set:
+        stop
+    if {weekly::theme} is not 1:
+        stop
+    set {_uuid} to uuid of player
+    if {vq::charm-smith::%{_uuid}%} is true:
+        stop
+    set {_inv} to event-inventory
+    if slot 0 of {_inv} is air:
+        stop
+    set {_origCost} to repair cost of {_inv}
+    if {_origCost} < 2:
+        stop
+    set {_newCost} to max(1, round({_origCost} * 0.5))
+    set {_maxCap} to max repair cost of {_inv}
+    if {_maxCap} < 80:
+        if {_origCost} <= 78:
+            set max repair cost of {_inv} to 80
+    set repair cost of {_inv} to {_newCost}
+    set {_s0} to slot 0 of {_inv}
+    set {_s1} to slot 1 of {_inv}
+    wait 1 tick
+    if {weekly::theme} is not 1:
+        stop
+    if {vq::charm-smith::%{_uuid}%} is true:
+        stop
+    if viewers of {_inv} is set:
+        if slot 0 of {_inv} is {_s0}:
+            if slot 1 of {_inv} is {_s1}:
+                set repair cost of {_inv} to {_newCost}
+
+on furnace extract:
+    if {weekly::theme} is not 1:
+        stop
+    if player's gamemode is not survival:
+        stop
+    set {weekly::furnace-mark::%uuid of player%} to now
+    set {_amt} to item amount of extracted item
+    if {_amt} > 0:
+        weeklyAddContrib(player, {_amt})
+
+on inventory click with priority monitor:
+    if event is cancelled:
+        stop
+    if {weekly::theme} is not 1:
+        stop
+    if clicked inventory is not set:
+        stop
+    if type of clicked inventory is not anvil inventory:
+        stop
+    if index of event-slot is not 2:
+        stop
+    if player's gamemode is not survival:
+        stop
+    if slot 0 of clicked inventory is air:
+        stop
+    if slot 1 of clicked inventory is air:
+        stop
+    if slot 2 of clicked inventory is air:
+        stop
+    if player's level < repair cost of clicked inventory:
+        stop
+    set {_inv} to clicked inventory
+    set {_before0} to slot 0 of {_inv}
+    set {_p} to player
+    wait 1 tick
+    if slot 2 of {_inv} is air:
+        weeklyTrackAnvil({_p})
+    else if slot 0 of {_inv} is not {_before0}:
+        weeklyTrackAnvil({_p})
+
+# --- Tuần 1 (+50% XP Lò nung) & Tuần 2 (+20% XP mọi nguồn) ---
+on experience increase with priority high:
+    set {_t} to {weekly::theme}
+    if {_t} is not 1:
+        if {_t} is not 2:
+            stop
+    set {_xpTxt} to "%the experience%"
+    replace all " xp" with "" in {_xpTxt}
+    set {_xpAmt} to ({_xpTxt} parsed as number) ? 0
+    if {_xpAmt} <= 0:
+        stop
+    if {_t} is 1:
+        set {_uuid} to uuid of player
+        if {weekly::furnace-mark::%{_uuid}%} is set:
+            if difference between now and {weekly::furnace-mark::%{_uuid}%} <= 2 seconds:
+                set {_bonus} to weeklyBoostXpAmount({_xpAmt}, 0.50)
+                if {_bonus} > 0:
+                    add {_bonus} to the experience
+        stop
+    # Tuần 2 (Hưng Thịnh): +20% XP từ mọi nguồn
+    set {_bonus} to weeklyBoostXpAmount({_xpAmt}, 0.20)
+    if {_bonus} > 0:
+        add {_bonus} to the experience
+
+# --- Tuần 3 (+25% Sát thương ban đêm/Nether/End) & Tuần 5 (-50% Fall Damage) ---
+on damage:
+    if event is cancelled:
+        stop
+    set {_t} to {weekly::theme}
+    if {_t} is 5:
+        if victim is a player:
+            if gamemode of victim is survival:
+                if damage cause is fall:
+                    set damage to damage * 0.5
+        stop
+    if {_t} is not 3:
+        stop
+    if victim is not a monster:
+        stop
+    if text data tag "survival_events:thantai" of victim is set:
+        stop
+    set {_att} to attacker
+    if {_att} is a projectile:
+        set {_att} to shooter of {_att}
+    if {_att} is not a player:
+        stop
+    if gamemode of {_att} is not survival:
+        stop
+    if weeklyIsNightOrAltWorld(world of victim) is true:
+        set damage to damage * 1.25
+
+# --- Tuần 3 (Quái rơi thêm tiền/XP) & Tuần 2 (Đóng góp đánh quái) ---
+on death:
+    set {_t} to {weekly::theme}
+    if {_t} is not 2:
+        if {_t} is not 3:
+            stop
+    if victim is not a monster:
+        stop
+    if text data tag "survival_events:thantai" of victim is set:
+        stop
+    if text data tag "survival_events:spawner" of victim is set:
+        stop
+    set {_killer} to attacker
+    if {_killer} is a projectile:
+        set {_killer} to shooter of {_killer}
+    if {_killer} is not a player:
+        stop
+    if {_killer} is victim:
+        stop
+    if gamemode of {_killer} is not survival:
+        stop
+
+    if {_t} is 2:
+        if {nightboss::entity::%uuid of victim%} is not set:
+            weeklyAddContrib({_killer}, 2)
+        stop
+
+    # Tuần 3 (Săn Đêm): rơi thêm tiền + XP & cộng điểm Tuần
+    if weeklyIsNightOrAltWorld(world of victim) is true:
+        add 20 to balance of {_killer}
+        drop 4 xp at location of victim
+        if {nightboss::entity::%uuid of victim%} is set:
+            weeklyAddContrib({_killer}, 25)
+        else:
+            weeklyAddContrib({_killer}, 2)
+    else:
+        add 10 to balance of {_killer}
+        drop 2 xp at location of victim
+        weeklyAddContrib({_killer}, 1)
+
+# --- Tuần 2 (Đóng góp đào quặng) & Tuần 6 (Đóng góp thu hoạch) ---
+on break with priority monitor:
+    if event is cancelled:
+        stop
+    if player's gamemode is not survival:
+        stop
+    set {_t} to {weekly::theme}
+    if {_t} is not 2:
+        if {_t} is not 6:
+            stop
+    set {_loc} to location of event-block
+    if {em::placed::%{_loc}%} is true:
+        stop
+    if size of drops of event-block using player's tool is 0:
+        stop
+    if {_t} is 2:
+        if player's tool is enchanted with silk touch:
+            stop
+        if event-block is coal ore or deepslate coal ore or iron ore or deepslate iron ore or copper ore or deepslate copper ore or gold ore or deepslate gold ore or redstone ore or deepslate redstone ore or lapis ore or deepslate lapis ore or diamond ore or deepslate diamond ore or emerald ore or deepslate emerald ore or nether quartz ore or nether gold ore or ancient debris:
+            weeklyAddContrib(player, 2)
+        stop
+    if event-block is wheat or carrots or potatoes:
+        if "%block data of event-block%" contains "age=7":
+            weeklyAddContrib(player, 1)
+    else if event-block is beetroots:
+        if "%block data of event-block%" contains "age=3":
+            weeklyAddContrib(player, 1)
+    else if event-block is pumpkin or melon:
+        if event-block is melon:
+            if player's tool is enchanted with silk touch:
+                stop
+        weeklyAddContrib(player, 1)
+
+# --- Tuần 5 (Pioneer): Đặt block kiến trúc đóng góp tuần ---
+on place with priority monitor:
+    if event is cancelled:
+        stop
+    if {weekly::theme} is not 5:
+        stop
+    if player's gamemode is not survival:
+        stop
+    if weeklyIsPioneerBuildBlock(event-block) is not true:
+        stop
+    set {_loc} to location of event-block
+    if {weekly::build-locs::%{_loc}%} is true:
+        stop
+    set {weekly::build-locs::%{_loc}%} to true
+    weeklyAddContrib(player, 1)
+
+# --- Tuần 2 (Đóng góp câu cá) ---
+on fish catch with priority monitor:
+    if event is cancelled:
+        stop
+    if {weekly::theme} is not 2:
+        stop
+    if player's gamemode is not survival:
+        stop
+    set {_item} to item of event-entity
+    if {_item} is cod or salmon or tropical fish or pufferfish:
+        if number data tag "survival_events:fish-price" of {_item} is set:
+            weeklyAddContrib(player, 6)
+        else:
+            weeklyAddContrib(player, 2)
+
+# --- Tuần 6 (Thu Hoạch): Cây lớn nhanh hơn ---
+on grow with priority monitor:
+    if event is cancelled:
+        stop
+    if {weekly::theme} is not 6:
+        stop
+    if event-block is wheat or carrots or potatoes or beetroots or nether wart or cocoa or pumpkin stem or melon stem or sweet berry bush:
+        if age of event-block < max age of event-block:
+            chance of 50%:
+                add 1 to age of event-block
+
+# --- Tuần 6 (Nhân giống x2 XP + giảm 50% hồi sinh sản) & Tuần 2 (Đóng góp nhân giống) ---
+on entity breed with priority monitor:
+    if event is cancelled:
+        stop
+    set {_t} to {weekly::theme}
+    if {_t} is 2:
+        if breeder is a player:
+            set {_bp} to breeder
+            if gamemode of {_bp} is survival:
+                weeklyAddContrib({_bp}, 5)
+        stop
+    if {_t} is not 6:
+        stop
+    set {_xpTxt} to "%the experience%"
+    replace all " xp" with "" in {_xpTxt}
+    set {_xpAmt} to ({_xpTxt} parsed as number) ? 0
+    if {_xpAmt} > 0:
+        add {_xpAmt} to the experience
+    if breeder is a player:
+        set {_bp} to breeder
+        if gamemode of {_bp} is survival:
+            weeklyAddContrib({_bp}, 5)
+    set {_mom} to breeding mother
+    set {_dad} to breeding father
+    wait 1 tick
+    if {_mom} is alive:
+        if age of {_mom} > 3000:
+            set age of {_mom} to 3000
+    if {_dad} is alive:
+        if age of {_dad} > 3000:
+            set age of {_dad} to 3000
+
+# ==========================================
+# 5. GIAO DIỆN /SUKIENTUAN & QUẢN TRỊ
+# ==========================================
+function weeklyBuildCenterSlot(p: player) :: item:
+    set {_t} to {weekly::theme} ? 1
+    set {_uuid} to uuid of {_p}
+    set {_score} to floor({weekly::contrib::%{_uuid}%} ? 0)
+    set {_item} to weeklyThemeIcon({_t})
+    set name of {_item} to "&b&lTuần #%{weekly::id}%: &e%weeklyCurrentThemeName()% &7(%weeklyThemeEnName({_t})%)"
+    delete {_lore::*}
+    add "&8%{weekly::subtitle}%" to {_lore::*}
+    if {weekly::last-title::%{_uuid}%} is set:
+        add "&7Danh hiệu Tuần gần nhất: %{weekly::last-title::%{_uuid}%}%" to {_lore::*}
+    add "" to {_lore::*}
+    add "&a&l★ Buff Toàn Server đang bật:" to {_lore::*}
+    add "  &f• %weeklyThemeBuffLine1({_t})%" to {_lore::*}
+    add "  &f• %weeklyThemeBuffLine2({_t})%" to {_lore::*}
+    add "" to {_lore::*}
+    add "&e&l★ Đua Top Đóng Góp Tuần:" to {_lore::*}
+    add "  &7Cách ghi điểm: &f%weeklyThemeContribHint({_t})%" to {_lore::*}
+    add "  &7Điểm của bạn: &a%{_score}% điểm" to {_lore::*}
+    add "  &7Thời gian còn lại: &f%weeklyRemainingText()% &8(Hết Pha 7)" to {_lore::*}
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+function weeklyBuildSukienShortcut(p: player) :: item:
+    set {_t} to {weekly::theme} ? 1
+    set {_uuid} to uuid of {_p}
+    set {_score} to floor({weekly::contrib::%{_uuid}%} ? 0)
+    set {_item} to weeklyThemeIcon({_t})
+    set name of {_item} to "&b&lSự Kiện Tuần #%{weekly::id}%: &e%weeklyCurrentThemeName()%"
+    delete {_lore::*}
+    add "&8%{weekly::subtitle}%" to {_lore::*}
+    add "&a• %weeklyThemeBuffLine1({_t})%" to {_lore::*}
+    add "&a• %weeklyThemeBuffLine2({_t})%" to {_lore::*}
+    add "" to {_lore::*}
+    add "&7Điểm đóng góp tuần của bạn: &b%{_score}%đ" to {_lore::*}
+    add "&7Còn lại: &f%weeklyRemainingText()%" to {_lore::*}
+    if amount of {weekly::top-pending-items::%{_uuid}%::*} > 0:
+        add "&d&l✦ Bạn có quà Top Tuần chờ nhận!" to {_lore::*}
+    add "" to {_lore::*}
+    add "&b▶ Click để xem Buff & BXH /sukientuan!" to {_lore::*}
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+function weeklyBuildLeaderboardItem(p: player) :: item:
+    set {_uuid} to uuid of {_p}
+    set {_item} to 1 of golden apple
+    set name of {_item} to "&6&l🏆 BXH ĐÓNG GÓP TUẦN #%{weekly::id}%"
+    delete {_lore::*}
+    add "&7Trao thưởng cuối Pha 7 mỗi chu kỳ 8 ngày:" to {_lore::*}
+    add "&6• Top 1: &f%weeklyTopRewardSummary(1)%" to {_lore::*}
+    add "&b• Top 2: &f%weeklyTopRewardSummary(2)%" to {_lore::*}
+    add "&e• Top 3: &f%weeklyTopRewardSummary(3)%" to {_lore::*}
+    add "" to {_lore::*}
+    set {_topUUIDs::*} to weeklyGetTopUUIDs(5)
+    if size of {_topUUIDs::*} <= 0:
+        add "&8• Chưa có ai ghi điểm đóng góp trong tuần này" to {_lore::*}
+    else:
+        set {_rk} to 0
+        loop {_topUUIDs::*}:
+            add 1 to {_rk}
+            set {_tuuid} to loop-value
+            set {_tname} to {weekly::names::%{_tuuid}%} ? (name of ({_tuuid} parsed as offline player) ? "Ẩn danh")
+            set {_tscore} to floor({weekly::contrib::%{_tuuid}%} ? 0)
+            if {_rk} is 1:
+                add "&6#1 %{_tname}% &7— &e%{_tscore}%đ" to {_lore::*}
+            else if {_rk} is 2:
+                add "&b#2 %{_tname}% &7— &e%{_tscore}%đ" to {_lore::*}
+            else if {_rk} is 3:
+                add "&e#3 %{_tname}% &7— &e%{_tscore}%đ" to {_lore::*}
+            else:
+                add "&7#%{_rk}% %{_tname}% — &f%{_tscore}%đ" to {_lore::*}
+    if amount of {weekly::top-pending-items::%{_uuid}%::*} > 0:
+        add "" to {_lore::*}
+        add "&d&l▶ Bạn có quà Top Tuần chờ nhận — Click để nhận!" to {_lore::*}
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+function openWeeklyGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_activeTheme} to {weekly::theme} ? 1
+    set slot 4 of {_gui} to weeklyBuildCenterSlot({_p})
+
+    # Hàng 2 (Slot 10, 11, 12 | 14, 15, 16): Liệt kê cả 6 Sự Kiện Tuần xoay vòng
+    set {_slots::*} to 10, 11, 12, 14, 15 and 16
+    loop integers from 1 to 6:
+        set {_idx} to loop-value
+        set {_card} to weeklyThemeIcon({_idx})
+        delete {_cLore::*}
+        add "&7(%weeklyThemeEnName({_idx})%)" to {_cLore::*}
+        add "&a• %weeklyThemeBuffLine1({_idx})%" to {_cLore::*}
+        add "&a• %weeklyThemeBuffLine2({_idx})%" to {_cLore::*}
+        add "&8Đóng góp: %weeklyThemeContribHint({_idx})%" to {_cLore::*}
+        add "" to {_cLore::*}
+        if {_idx} is {_activeTheme}:
+            set name of {_card} to "&a&l▶ %{_idx}%. %weeklyThemeName({_idx})% (ĐANG BẬT)"
+            add "&a&l✔ ĐANG KÍCH HOẠT TOÀN SERVER!" to {_cLore::*}
+        else:
+            set name of {_card} to "&e%{_idx}%. %weeklyThemeName({_idx})%"
+            add "&7Trạng thái: &8Đang chờ đến lượt" to {_cLore::*}
+        set lore of {_card} to {_cLore::*}
+        set slot {_slots::%{_idx}%} of {_gui} to {_card}
+
+    set slot 13 of {_gui} to 1 of clock named "&b&lChu Kỳ Xoay 6 Tuần" with lore "&7Chu kỳ đồng bộ với {em::day}", "&7Mỗi tuần kéo dài 8 ngày Minecraft" and "&8Tự động tổng kết Top & chuyển tuần mới"
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to weeklyBuildLeaderboardItem({_p})
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            if amount of {weekly::top-pending-items::%uuid of player%::*} > 0:
+                weeklyDeliverPending(player)
+                openWeeklyGUI(player)
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+command /sukientuan [<text>] [<text>] [<text>]:
+    aliases: /tuankle, /suktuan, /weekly, /weeklyevent
+    trigger:
+        if arg-1 is not set:
+            if sender is a player:
+                openWeeklyGUI(player)
+            else:
+                set {_t} to {weekly::theme} ? 1
+                send "{@prefix} Tuần #%{weekly::id}%: %weeklyCurrentThemeName()% (%weeklyThemeEnName({_t})%)"
+            stop
+        if arg-1 is "top":
+            set {_t} to {weekly::theme} ? 1
+            send "&b&l🏆 BXH ĐÓNG GÓP TUẦN #%{weekly::id}% &7(%weeklyCurrentThemeName()%)"
+            set {_topUUIDs::*} to weeklyGetTopUUIDs(5)
+            if size of {_topUUIDs::*} <= 0:
+                send "&7Chưa có ai ghi điểm đóng góp trong tuần này."
+                stop
+            set {_rk} to 0
+            loop {_topUUIDs::*}:
+                add 1 to {_rk}
+                set {_tuuid} to loop-value
+                set {_tname} to {weekly::names::%{_tuuid}%} ? (name of ({_tuuid} parsed as offline player) ? "Ẩn danh")
+                set {_tscore} to floor({weekly::contrib::%{_tuuid}%} ? 0)
+                send "  &e#%{_rk}% &f%{_tname}% &7— &b%{_tscore}% điểm"
+            stop
+        if arg-1 is "nhan" or "claim":
+            if sender is a player:
+                if amount of {weekly::top-pending-items::%uuid of player%::*} <= 0:
+                    send "{@prefix} &7Bạn không có quà Top Tuần nào đang chờ nhận."
+                else:
+                    weeklyDeliverPending(player)
+            stop
+        if sender does not have permission "sukientuan.admin":
+            if sender does not have permission "eventmanager.admin":
+                send "{@prefix} &cBạn không có quyền quản trị Sự Kiện Tuần!"
+                stop
+        if arg-1 is "info" or "status":
+            set {_t} to {weekly::theme} ? 1
+            send "&b--- Sự Kiện Tuần #%{weekly::id}% ---"
+            send "&eChủ đề: &f%{_t}% - %weeklyThemeName({_t})% &7(%weeklyCurrentThemeName()%) &7(%weeklyThemeEnName({_t})%)"
+            send "&eBuff 1: &f%weeklyThemeBuffLine1({_t})%"
+            send "&eBuff 2: &f%weeklyThemeBuffLine2({_t})%"
+            send "&eCòn lại: &f%weeklyRemainingText()%"
+            stop
+        if arg-1 is "set":
+            set {_num} to arg-2 parsed as number
+            if {_num} is not set:
+                send "&e/sukientuan set <1..6> &7(1: Rèn Đúc, 2: Hưng Thịnh, 3: Săn Đêm, 4: Vận May, 5: Thám Hiểm, 6: Thu Hoạch)"
+                stop
+            if mod({_num}, 1) is not 0:
+                send "&cChỉ nhận số nguyên từ 1 đến 6."
+                stop
+            if {_num} < 1:
+                send "&cChỉ nhận từ 1 đến 6."
+                stop
+            if {_num} > 6:
+                send "&cChỉ nhận từ 1 đến 6."
+                stop
+            weeklyClearCycleData()
+            set {weekly::theme} to {_num}
+            set {weekly::subtitle} to weeklyThemeSubtitle({_num})
+            set {weekly::alias} to weeklyThemeAlias({_num})
+            set {em::random-interval} to weeklyRandomIntervalSeconds()
+            send "{@prefix} &aĐã đổi Sự Kiện Tuần #%{weekly::id}% sang &b%{weekly::alias}% &7(%weeklyThemeName({_num})%)&a."
+            stop
+        if arg-1 is "reset":
+            weeklyClearCycleData()
+            send "{@prefix} &aĐã đặt lại điểm đóng góp Top Tuần hiện tại."
+            stop
+        if arg-1 is "add":
+            set {_target} to arg-2 parsed as player
+            set {_amt} to arg-3 parsed as number
+            if {_target} is not set:
+                send "&e/sukientuan add <người chơi> <số>"
+                stop
+            if {_amt} is not set:
+                send "&e/sukientuan add <người chơi> <số>"
+                stop
+            weeklyAddContrib({_target}, {_amt})
+            send "{@prefix} &aĐã cộng &e+%{_amt}% &ađóng góp tuần cho &e%{_target}%&a."
+            stop
+        send "&e/sukientuan top | nhan | info | set <1..6> | reset | add <player> <số>"

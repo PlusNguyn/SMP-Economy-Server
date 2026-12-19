@@ -1,0 +1,738 @@
+# ==========================================
+# SỰ KIỆN HÒM THÍNH TIẾP TẾ (SUPPLY DROP)
+# ==========================================
+
+options:
+    prefix: &8[&e&lHÒM THÍNH&8] &r
+    world: world                # Tên thế giới sinh tồn của bạn
+    duration-minutes: 30        # Tự thu hồi hòm còn sót sau 30 phút
+    countdown-seconds: 60       # Đếm ngược trước khi rơi (60 giây)
+    drop-count: 3               # Số lượng hòm rơi mỗi lần
+    unlock-seconds: 10          # Thời gian mở khóa rương (10 giây)
+    min-coord: -2500            # Tọa độ X/Z nhỏ nhất
+    max-coord: 2500             # Tọa độ X/Z lớn nhất
+    gui-title: &e&l✦ HÒM THÍNH TIẾP TẾ ✦
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    cleanupSupplyDrops()
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    add 1 to {supply::round}
+    loop {supply::chests::*}:
+        set {_loc} to loop-value
+        if text data tag "survival_events:supply" of block at {_loc} is set:
+            clear inventory of block at {_loc}
+            set block at {_loc} to air
+    delete {supply::active}
+    delete {supply::started_at}
+    delete {supply::chests::*}
+    delete {supply::tier::*}
+    delete {supply::name::*}
+    delete {supply::opening::*}
+    delete {supply::locked_by::*}
+    delete {supply::unlocked::*}
+    delete {supply::viewer::*}
+    delete {supply::event-name}
+
+# Hàm dọn dẹp toàn bộ hòm thính hiện có (KHÔNG xóa {supply::last_run})
+function cleanupSupplyDrops():
+    add 1 to {supply::round}
+    loop {supply::chests::*}:
+        set {_loc} to loop-value
+        if text data tag "survival_events:supply" of block at {_loc} is set:
+            clear inventory of block at {_loc}
+            set block at {_loc} to air
+    delete {supply::active}
+    delete {supply::started_at}
+    delete {supply::chests::*}
+    delete {supply::tier::*}
+    delete {supply::name::*}
+    delete {supply::opening::*}
+    delete {supply::locked_by::*}
+    delete {supply::unlocked::*}
+    delete {supply::viewer::*}
+    delete {supply::event-name}
+
+# 2. ĐẾM NGƯỢC & THẢ HÒM THÍNH
+function startSupplyDropEvent(w: world):
+    cleanupSupplyDrops()
+    set {supply::active} to true
+    set {_round} to {supply::round}
+    set {_vpool::*} to "HÒM THÍNH TIẾP TẾ", "KHÔNG VẬN KHO BÁU", "CHIẾN DỊCH THẢ DÙ", "TIẾP VIỆN TỪ BẦU TRỜI", "MƯA QUÀ TIẾP TẾ", "THIÊN THẠCH GIÁNG TRẦN", "KHO BÁU TỪ THIÊN KHÔNG", "TIẾP TẾ HUYỀN BÍ", "MƯA QUÀ TRỜI BAN", "HÒM BÁU THIÊN GIỚI", "VẬN MAY GIÁNG LÂM", "CUỘC ĐUA KHO BÁU", "CƠN MƯA TÀI LỘC", "THÍNH RƠI ĐẠI CHIẾN" and "CHIẾN DỊCH TIẾP VIỆN"
+    set {_evName} to emPickVariant("supply", {_vpool::*})
+    set {supply::event-name} to {_evName}
+    set {em::display-name} to {_evName}
+
+    play sound "entity.ender_dragon.growl" with volume 0.8 and pitch 1.2 to all players
+    broadcast "&e══════════════════════════════════════════════════"
+    broadcast "&e&l✈ SỰ KIỆN %{_evName}% ✈"
+    broadcast "&7Máy bay tiếp tế sẽ thả &e{@drop-count} Hòm Thính &7sau &c{@countdown-seconds} giây&7!"
+    broadcast "&7Khi mở khóa, hãy ở trong phạm vi &e4,5 khối&7. Nhận sát thương từ người chơi khác sẽ ngắt mở khóa."
+    broadcast "&e══════════════════════════════════════════════════"
+    send title "&e&l✈ %{_evName}% ✈" with subtitle "&7{@drop-count} hòm sẽ thả sau &c{@countdown-seconds} giây &7(/homthinh)" to all players for 4 seconds
+
+    set {_sec} to {@countdown-seconds}
+    while {_sec} > 0:
+        if {_round} is not {supply::round}:
+            stop
+        if {supply::active} is not true:
+            stop
+        if {_sec} is 30 or 10:
+            broadcast "{@prefix}&7Hòm thính sẽ rơi xuống sau &e%{_sec}% giây&7!"
+        if {_sec} <= 5:
+            send action bar "&e&l✈ Hòm thính rơi sau: &c&l%{_sec}%s" to all players
+            play sound "block.note_block.hat" with volume 1 and pitch 1.5 to all players
+        wait 1 second
+        subtract 1 from {_sec}
+
+    if {supply::active} is not true:
+        stop
+
+    if {_round} is not {supply::round}:
+        stop
+    set {supply::started_at} to now
+
+    set {_vpool::*} to "BÁO ĐỘNG ĐỎ — KHÔNG VẬN THẢ", "TÍN HIỆU TIẾP TẾ — ĐÃ THẢ", "KHO BÁU TRÊN TRỜI — ĐÃ RƠI", "ĐỢT THẢ DÙ KHẨN — ĐÃ HẠ CÁNH" and "CHIẾN DỊCH TIẾP TẾ — ĐÃ RƠI"
+    set {_dropBanner} to emPickVariant("supply_drop", {_vpool::*})
+    broadcast "&c══════════════════════════════════════════════════"
+
+    loop {@drop-count} times:
+        set {_id} to loop-number
+        set {_loc} to findSafeDropLocation({_w})
+        if {_round} is not {supply::round}:
+            stop
+        if {_loc} is not set:
+            broadcast "{@prefix}&cKhông tìm được vị trí an toàn cho hòm #%{_id}%."
+            continue
+        set {supply::chests::%{_id}%} to {_loc}
+
+        # Xếp hạng độ hiếm của hòm (1: Thường, 2: Hiếm, 3: Huyền Thoại)
+        set {_tier} to random integer between 1 and 3
+        if weeklyIsActive(4) is true:
+            if {_tier} is 1:
+                chance of 40%:
+                    set {_tier} to random integer between 2 and 3
+        set {supply::tier::%{_id}%} to {_tier}
+        if {_tier} is 1:
+            set {_tier_name} to "&a[Hòm Tiếp Tế]"
+        else if {_tier} is 2:
+            set {_tier_name} to "&b[Hòm Quân Nhu]"
+        else:
+            set {_tier_name} to "&6&l[Hòm Kho Báu]"
+        set {supply::name::%{_id}%} to {_tier_name}
+
+        set block at {_loc} to chest
+        set persistent data tag "survival_events:supply" of block at {_loc} to "%{_round}%:%{_id}%"
+        wait 5 ticks
+        if {_round} is not {supply::round}:
+            stop
+        fillSupplyChest({_id}, {_loc}, {_tier})
+        strike lightning effect at {_loc}
+
+        set {_x} to round(x-coordinate of {_loc})
+        set {_y} to round(y-coordinate of {_loc})
+        set {_z} to round(z-coordinate of {_loc})
+        broadcast "&7Hòm #%{_id}% %{_tier_name}%&7: &eX: %{_x}%, Y: %{_y}%, Z: %{_z}%"
+
+    set {_count} to size of {supply::chests::*}
+    if {_count} is 0:
+        cleanupSupplyDrops()
+        broadcast "{@prefix}&cĐợt tiếp tế kết thúc vì không có vị trí thả hòm an toàn."
+        stop
+    broadcast "&c&l✈ %{_dropBanner}% %{_count}% HÒM TIẾP TẾ! ✈"
+    broadcast "&7Gõ &a/homthinh &7để xem lại tọa độ các hòm còn đồ! (Tự thu hồi sau &e{@duration-minutes} phút&7)"
+    broadcast "&c══════════════════════════════════════════════════"
+    send title "&c&l✈ %{_evName}% ĐÃ RƠI ✈" with subtitle "&eGõ &a/homthinh &eđể xem tọa độ ngay!" to all players for 4 seconds
+    play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 to all players
+
+# Tìm vị trí an toàn trên mặt đất (tránh nước/dung nham/khối nguy hiểm/công trình)
+function findSafeDropLocation(w: world) :: location:
+    loop 64 times:
+        set {_rx} to random integer between {@min-coord} and {@max-coord}
+        set {_rz} to random integer between {@min-coord} and {@max-coord}
+        set {_check} to location at ({_rx}, 100, {_rz}) in {_w}
+        set {_ground} to highest solid block at {_check}
+        if {_ground} is water or lava or ice or packed ice or blue ice or magma block or cactus or powder snow or chest or trapped chest or barrel:
+            continue
+        if {_ground} is oak leaves or spruce leaves or birch leaves or jungle leaves or acacia leaves or dark oak leaves or mangrove leaves or cherry leaves or azalea leaves or flowering azalea leaves:
+            continue
+        if {_ground} is oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or obsidian:
+            continue
+        if {em::placed::%location of {_ground}%} is true:
+            continue
+        set {_loc} to location of {_ground}
+        add 1 to y-coordinate of {_loc}
+        if block at {_loc} is not air:
+            continue
+        set {_above} to {_loc}
+        add 1 to y-coordinate of {_above}
+        if block at {_above} is not air:
+            continue
+        set {_safe} to true
+        loop blocks in radius 4 around {_loc}:
+            if loop-block is chest or trapped chest or barrel or furnace or blast furnace or smoker or hopper or dispenser or dropper or crafting table or enchanting table or anvil or beacon:
+                set {_safe} to false
+                exit loop
+            if loop-block is water or lava or cactus or oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or iron bars or torch or wall torch or lantern or soul lantern or rail or powered rail or detector rail or activator rail or white bed or red bed or blue bed or green bed or yellow bed or black bed or shulker box:
+                set {_safe} to false
+                exit loop
+        if {_safe} is not true:
+            continue
+        loop {supply::chests::*}:
+            if distance between {_loc} and loop-value-2 is less than 10:
+                set {_safe} to false
+        if {_safe} is true:
+            return {_loc}
+    # Không fallback ghi đè địa hình/rương của người chơi.
+
+# Nạp vật phẩm vào rương (giữ nguyên phẩm hiếm, giảm số lượng tránh lạm phát, không trùng slot)
+function supplyXpBottles(count: number) :: item:
+    set {_it} to 1 of experience bottle named "&aChai kinh nghiệm tiếp tế"
+    set lore of {_it} to "&7Chuột phải để nhận trực tiếp 3–11 điểm XP."
+    set persistent data tag "survival_events:supply_xp" of {_it} to "1"
+    set item amount of {_it} to {_count}
+    return {_it}
+
+on right click with experience bottle:
+    if text data tag "survival_events:supply_xp" of event-item is not "1":
+        stop
+    cancel event
+    set {_one} to 1 of event-item
+    if player's inventory does not contain {_one}:
+        stop
+    remove {_one} from player's inventory
+    set {_xp} to 3 + (random integer between 0 and 4) + (random integer between 0 and 4)
+    execute console command "minecraft:experience add %name of player% %{_xp}% points"
+    play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.2 to player
+    send action bar "&a+%{_xp}% XP" to player
+
+function fillSupplyChest(id: integer, loc: location, tier: integer):
+    clear inventory of block at {_loc}
+
+    if {_tier} is 1:
+        add 2 diamonds to {_pool::*}
+        add 8 iron ingots to {_pool::*}
+        add 8 gold ingots to {_pool::*}
+        add 1 golden apple to {_pool::*}
+        add supplyXpBottles(8) to {_pool::*}
+        add 12 cooked beef to {_pool::*}
+        add 2 emeralds to {_pool::*}
+        add 1 diamond pickaxe to {_pool::*}
+        set {_rolls} to 3
+    else if {_tier} is 2:
+        add 4 diamonds to {_pool::*}
+        add 2 emeralds to {_pool::*}
+        add 1 netherite scrap to {_pool::*}
+        add 2 golden apples to {_pool::*}
+        add supplyXpBottles(16) to {_pool::*}
+        add 1 diamond sword to {_pool::*}
+        add 1 diamond chestplate to {_pool::*}
+        add 12 obsidian to {_pool::*}
+        set {_book} to enchanted book
+        set {_level} to random integer between 1 and 2
+        if {_level} is 1:
+            add sharpness 1 to stored enchantments of {_book}
+        else:
+            add sharpness 2 to stored enchantments of {_book}
+        add {_book} to {_pool::*}
+        set {_rolls} to 3
+    else:
+        add 8 diamonds to {_pool::*}
+        add 1 netherite ingot to {_pool::*}
+        add 1 enchanted golden apple to {_pool::*}
+        add 1 totem of undying to {_pool::*}
+        add supplyXpBottles(24) to {_pool::*}
+        add 1 netherite sword to {_pool::*}
+        add 1 netherite pickaxe to {_pool::*}
+        add 1 beacon to {_pool::*}
+        set {_rolls} to 4
+
+    loop integers from 0 to 26:
+        add loop-value to {_slots::*}
+
+    set {_poolSize} to size of {_pool::*}
+    set {_rolls} to min({_rolls}, {_poolSize})
+    loop {_rolls} times:
+        set {_pick} to random integer between 1 and {_poolSize}
+        while {_picked::%{_pick}%} is true:
+            set {_pick} to random integer between 1 and {_poolSize}
+        set {_picked::%{_pick}%} to true
+        set {_item} to {_pool::%{_pick}%}
+        set {_slot} to a random element out of {_slots::*}
+        remove {_slot} from {_slots::*}
+        set slot {_slot} of inventory of block at {_loc} to {_item}
+
+# 3. ĐỊNH VỊ HÒM THÍNH & TỰ THU HỒI KHI HẾT GIỜ
+every 10 seconds:
+    {supply::active} is true
+    {supply::started_at} is set
+
+    if amount of {supply::chests::*} is 0:
+        cleanupSupplyDrops()
+        broadcast "{@prefix}&aTất cả Hòm Thính đợt này đã có chủ! Hẹn gặp lại ở đợt tiếp theo."
+        stop
+
+    if difference between now and {supply::started_at} >= {@duration-minutes} minutes:
+        cleanupSupplyDrops()
+        broadcast "{@prefix}&eĐã hết thời gian! Các Hòm Thính còn lại đã được thu hồi."
+        stop
+
+    loop {supply::chests::*}:
+        set {_loc} to loop-value
+        if chunk at {_loc} is loaded:
+            if block at {_loc} is not chest:
+                delete {supply::chests::%loop-index%}
+                delete {supply::tier::%loop-index%}
+                delete {supply::name::%loop-index%}
+                delete {supply::locked_by::%loop-index%}
+                delete {supply::unlocked::%loop-index%}
+                delete {supply::viewer::%loop-index%::*}
+            else:
+                strike lightning effect at {_loc}
+
+function getSupplyCoreScore(it: item) :: number:
+    if {_it} is air:
+        return 0
+    if {_it} is beacon or totem of undying or enchanted golden apple:
+        return 100
+    if {_it} is netherite sword or netherite pickaxe or netherite ingot:
+        return 90
+    if {_it} is netherite scrap or enchanted book:
+        return 80
+    if {_it} is diamond sword or diamond pickaxe or diamond chestplate:
+        return 70
+    if {_it} is diamond or emerald:
+        return 50
+    if {_it} is golden apple:
+        return 40
+    return 10
+
+function getSupplyCoreCashValue(it: item) :: number:
+    if {_it} is beacon or totem of undying or enchanted golden apple:
+        return 15000
+    if {_it} is netherite sword or netherite pickaxe or netherite ingot:
+        return 12000
+    if {_it} is netherite scrap or enchanted book:
+        return 8000
+    if {_it} is diamond sword or diamond pickaxe or diamond chestplate:
+        return 6000
+    if {_it} is diamond or emerald:
+        return 1000
+    if {_it} is golden apple:
+        return 800
+    return 200
+
+function getSupplyCoreName(it: item) :: text:
+    if name of {_it} is set:
+        return name of {_it}
+    return "%type of {_it}%"
+
+# 4. BẢO VỆ HÒM, MỞ KHÓA 10 GIÂY & TỰ BIẾN MẤT KHI LẤY HẾT ĐỒ
+on break:
+    loop {supply::chests::*}:
+        if location of event-block is loop-value:
+            cancel event
+            send "{@prefix}&cKhông thể đập vỡ Hòm Thính! Hãy chuột phải để mở khóa."
+            stop
+
+on place:
+    loop {supply::chests::*}:
+        if distance between event-block and loop-value <= 3:
+            cancel event
+            send "{@prefix}&cKhông thể đặt khối quá sát Hòm Thính!"
+            stop
+
+on explode:
+    loop {supply::chests::*}:
+        set {_protected-loc} to loop-value
+        loop exploded blocks:
+            set {_exploded} to loop-block
+            if location of {_exploded} is {_protected-loc}:
+                remove {_exploded} from exploded blocks
+
+on right click on chest:
+    loop {supply::chests::*}:
+        if location of event-block is loop-value:
+            set {_id} to loop-index
+            set {_loc} to loop-value
+            set {_round} to {supply::round}
+
+            # Nếu hòm đã mở khóa -> ghi nhận người đang xem rương và cho mở lấy đồ bình thường
+            if {supply::unlocked::%{_id}%} is true:
+                set {supply::viewer::%{_id}%::%uuid of player%} to true
+                stop
+
+            cancel event
+
+            if {supply::opening::%uuid of player%} is true:
+                send "{@prefix}&cBạn đang trong quá trình mở một hòm khác!"
+                stop
+            if {supply::locked_by::%{_id}%} is set:
+                send "{@prefix}&cHòm này đang được mở bởi &e%{supply::locked_by::%{_id}%}%&c!"
+                stop
+
+            set {supply::opening::%uuid of player%} to true
+            set {supply::locked_by::%{_id}%} to name of player
+            set {_tier} to {supply::tier::%{_id}%}
+            set {_tier_name} to {supply::name::%{_id}%}
+
+            broadcast "{@prefix}&e%player% &7đang tiến hành mở khóa %{_tier_name}% &7(Hòm #%{_id}%)!"
+
+            set {_t} to {@unlock-seconds}
+            while {_t} > 0:
+                if {_round} is not {supply::round}:
+                    stop
+                if {supply::active} is not true:
+                    delete {supply::opening::%uuid of player%}
+                    delete {supply::locked_by::%{_id}%}
+                    stop
+                if player is not online:
+                    delete {supply::opening::%uuid of player%}
+                    delete {supply::locked_by::%{_id}%}
+                    stop
+                if player is not alive:
+                    delete {supply::opening::%uuid of player%}
+                    delete {supply::locked_by::%{_id}%}
+                    stop
+                if {supply::opening::%uuid of player%} is not true:
+                    delete {supply::locked_by::%{_id}%}
+                    stop
+                if distance between player and {_loc} > 4.5:
+                    delete {supply::opening::%uuid of player%}
+                    delete {supply::locked_by::%{_id}%}
+                    send "{@prefix}&cBạn đã đi quá xa hòm thính! Hủy mở khóa."
+                    stop
+                if block at {_loc} is not chest:
+                    delete {supply::opening::%uuid of player%}
+                    delete {supply::locked_by::%{_id}%}
+                    stop
+
+                send title "&e&lĐANG MỞ KHÓA..." with subtitle "&7Còn lại &c%{_t}% giây &7(Cách hòm tối đa 4,5 khối)" to player for 1.1 seconds
+                play sound "block.chest.locked" with volume 0.8 and pitch 1.2 to player
+                wait 1 second
+                subtract 1 from {_t}
+
+            # Kiểm tra lại sau lần wait cuối, tránh trả thưởng khi vừa bị ngắt.
+            if {_round} is not {supply::round}:
+                stop
+            if {supply::opening::%uuid of player%} is not true:
+                delete {supply::locked_by::%{_id}%}
+                stop
+            if player is not online:
+                delete {supply::opening::%uuid of player%}
+                delete {supply::locked_by::%{_id}%}
+                stop
+            if distance between player and {_loc} > 4.5:
+                delete {supply::opening::%uuid of player%}
+                delete {supply::locked_by::%{_id}%}
+                stop
+            # Hoàn tất mở khóa -> Mở rương cho người chơi lấy đồ & cộng tiền thưởng
+            delete {supply::opening::%uuid of player%}
+            delete {supply::locked_by::%{_id}%}
+            if block at {_loc} is chest:
+                set {supply::unlocked::%{_id}%} to true
+                if {season::theme} is 5:
+                    add 1 to {season::chests::%uuid of player%}
+                    send "&6&l[Mùa Thám Hiểm] &a+1 Hòm Thính mở khóa! &7(Tổng rương: &e%{season::chests::%uuid of player%}%&7)" to player
+                    seasonCheckMilestones(player)
+                else if {season::theme} is 7:
+                    if player's gamemode is survival:
+                        seasonAddProgress(player, 30, true)
+                        send "&6&l[Mùa Thương Nhân] &a+30 điểm mở khóa Hòm Thính!" to player
+                if player's gamemode is survival:
+                    if weeklyIsActive(4) is true:
+                        weeklyAddContrib(player, 20)
+                    else if weeklyIsActive(5) is true:
+                        weeklyAddContrib(player, 25)
+
+                set {_money} to 1500
+                if {_tier} is 2:
+                    set {_money} to 3000
+                else if {_tier} is 3:
+                    set {_money} to 6000
+                add {_money} to balance of player
+
+                play sound "entity.player.levelup" with volume 1 and pitch 1 to player
+                send title "&a&lMỞ KHÓA THÀNH CÔNG!" with subtitle "&7Nhận &e+%{_money}%$ &7— Hãy lấy đồ trong rương!" to player for 3 seconds
+                if {_tier} is 3:
+                    broadcast "&6══════════════════════════════════════════════════"
+                    broadcast "{@prefix}&6&l★ ĐOẠT KHO BÁU! &e%player% &fđã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &fvà nhận &e%{_money}%$&f!"
+                    broadcast "&6══════════════════════════════════════════════════"
+                    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
+                    play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+                else:
+                    broadcast "{@prefix}&e%player% &ađã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &avà nhận &e%{_money}%$&a!"
+
+                set {_bestScore} to 0
+                delete {_bestSlot}
+                delete {_bestItem}
+                loop integers from 0 to 26:
+                    set {_cand} to slot loop-value-2 of inventory of block at {_loc}
+                    set {_sc} to getSupplyCoreScore({_cand})
+                    if {_sc} > {_bestScore}:
+                        set {_bestScore} to {_sc}
+                        set {_bestSlot} to loop-value-2
+                        set {_bestItem} to {_cand}
+                if {_bestScore} >= 40:
+                    if cuocDoiStartItem(player, {_bestItem}, getSupplyCoreName({_bestItem}), getSupplyCoreCashValue({_bestItem})) is true:
+                        set slot {_bestSlot} of inventory of block at {_loc} to air
+
+                set {supply::viewer::%{_id}%::%uuid of player%} to true
+                open inventory of block at {_loc} to player
+            stop
+
+# Kiểm tra từng ô trong rương thật sau khi giao dịch đã hoàn tất.
+function checkSupplyChestEmpty(id: text):
+    if {supply::unlocked::%{_id}%} is not true:
+        stop
+    set {_loc} to {supply::chests::%{_id}%}
+    if {_loc} is not set:
+        stop
+    if block at {_loc} is chest:
+        if text data tag "survival_events:supply" of block at {_loc} is not "%{supply::round}%:%{_id}%":
+            stop
+        set {_inv} to inventory of block at {_loc}
+        loop integers from 0 to 26:
+            if slot loop-value of {_inv} is set:
+                if slot loop-value of {_inv} is not air:
+                    stop
+        delete {supply::unlocked::%{_id}%}
+        set {_viewers::*} to viewers of {_inv}
+        loop {_viewers::*}:
+            close inventory of loop-value
+        set block at {_loc} to air
+        play sound "block.chest.close" with volume 1 and pitch 1 at {_loc}
+        broadcast "{@prefix}&7Hòm Thính &e#%{_id}% &7đã được lấy sạch đồ và biến mất!"
+    delete {supply::chests::%{_id}%}
+    delete {supply::tier::%{_id}%}
+    delete {supply::name::%{_id}%}
+    delete {supply::locked_by::%{_id}%}
+    delete {supply::unlocked::%{_id}%}
+    delete {supply::viewer::%{_id}%::*}
+    if size of {supply::chests::*} is 0:
+        cleanupSupplyDrops()
+        broadcast "{@prefix}&aĐợt Hòm Thính đã kết thúc!"
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            if {supply::active} is true:
+                openSupplyDropGUI(loop-player)
+            else:
+                close inventory of loop-player
+
+# Dự phòng cho shift-click, kéo đồ, đóng nhanh hoặc người chơi thoát.
+every 1 second:
+    if {supply::active} is true:
+        loop {supply::unlocked::*}:
+            set {_loc} to {supply::chests::%loop-index%}
+            if {_loc} is set:
+                if chunk at {_loc} is loaded:
+                    checkSupplyChestEmpty(loop-index)
+
+on inventory click:
+    loop {supply::unlocked::*}:
+        if {supply::viewer::%loop-index%::%uuid of player%} is true:
+            set {_id} to loop-index
+            set {_round} to {supply::round}
+            wait 1 tick
+            if {_round} is {supply::round}:
+                checkSupplyChestEmpty({_id})
+            stop
+
+on inventory close:
+    loop {supply::unlocked::*}:
+        if {supply::viewer::%loop-index%::%uuid of player%} is true:
+            delete {supply::viewer::%loop-index%::%uuid of player%}
+            set {_id} to loop-index
+            set {_round} to {supply::round}
+            wait 1 tick
+            if {_round} is {supply::round}:
+                checkSupplyChestEmpty({_id})
+            stop
+# Khóa hopper/hopper minecart hút hoặc đẩy đồ xuyên cơ chế mở hòm.
+on inventory item move:
+    loop {supply::chests::*}:
+        if location of event-block is loop-value:
+            cancel event
+            stop
+        if location of future event-block is loop-value:
+            cancel event
+            stop
+        if event-inventory is inventory of block at loop-value:
+            cancel event
+            stop
+
+on damage of player with priority monitor:
+    if event is cancelled:
+        stop
+    if final damage <= 0:
+        stop
+    set {_a} to attacker
+    if {_a} is a projectile:
+        set {_a} to shooter of {_a}
+    if {_a} is a player:
+        if {supply::opening::%uuid of victim%} is true:
+            delete {supply::opening::%uuid of victim%}
+            send "{@prefix}&cBạn bị tấn công! Quá trình mở khóa bị gián đoạn!" to victim
+
+on death of player:
+    delete {supply::opening::%uuid of victim%}
+    loop {supply::unlocked::*}:
+        delete {supply::viewer::%loop-index%::%uuid of victim%}
+on quit:
+    delete {supply::opening::%uuid of player%}
+    loop {supply::unlocked::*}:
+        delete {supply::viewer::%loop-index%::%uuid of player%}
+
+# 5. GIAO DIỆN GUI, XEM TỌA ĐỘ & QUẢN LÝ SỰ KIỆN
+function openSupplyDropGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_status} to 1 of clock
+    set name of {_status} to "&e&l✦ TRẠNG THÁI HÒM THÍNH ✦"
+    if {supply::active} is true:
+        if {supply::started_at} is set:
+            set {_elapsed} to difference between now and {supply::started_at}
+            set lore of {_status} to "&7Trạng thái: &aĐã thả xuống bản đồ!", "&7Đã trôi qua: &f%{_elapsed}% &8/ {@duration-minutes} phút" and "&7Số hòm còn lại: &e%amount of {supply::chests::*}%/{@drop-count}"
+        else:
+            set lore of {_status} to "&7Trạng thái: &eMáy bay đang tiếp cận (đếm ngược)!" and "&7Chuẩn bị thả &e{@drop-count} hòm"
+    else:
+        set lore of {_status} to "&7Trạng thái: &8Chưa có hòm thính", "&7Lịch tự động: &ePha 7 (06:00)" and "&7Tồn tại tối đa: &f{@duration-minutes} phút thực"
+    set slot 2 of {_gui} to {_status}
+
+    set slot 4 of {_gui} to 1 of iron sword named "&c&lLuật Chiến Trường PvP" with lore "&7• PvP tùy theo quy định khu vực", "&7• Thời gian mở khóa: &e{@unlock-seconds} giây &7(trong phạm vi 4,5 khối)", "&7• Sát thương từ người chơi khác sẽ ngắt mở khóa!" and "&7• Không thể đập vỡ hòm hoặc đặt block sát hòm"
+    set slot 6 of {_gui} to 1 of gold ingot named "&6&l3 Hạng Hòm & Tiền Thưởng" with lore "&a• [Hòm Tiếp Tế]: &e+1.500$ + 3 món đồ", "&b• [Hòm Quân Nhu]: &e+3.000$ + 3 món đồ", "&6• [Hòm Kho Báu]: &e+6.000$ + 4 món cực hiếm" and "&7Một món đủ điều kiện có thể chuyển vào /ren."
+
+    # 3 Hòm Thính tại Slot 11, 13, 15
+    loop integers from 1 to 3:
+        set {_id} to "%loop-value%"
+        set {_slotIdx} to 9 + loop-value * 2
+        if {supply::active} is true:
+            set {_loc} to {supply::chests::%{_id}%}
+            if {_loc} is set:
+                set {_tier} to {supply::tier::%{_id}%} ? 1
+                set {_tname} to {supply::name::%{_id}%} ? "&a[Hòm Tiếp Tế]"
+                if {supply::unlocked::%{_id}%} is true:
+                    set {_box} to 1 of lime stained glass
+                    set {_st} to "&aĐã mở khóa (còn đồ bên trong)"
+                else if {supply::locked_by::%{_id}%} is set:
+                    set {_box} to 1 of orange stained glass
+                    set {_st} to "&cĐang mở bởi %{supply::locked_by::%{_id}%}%"
+                else if {_tier} is 3:
+                    set {_box} to 1 of ender chest
+                    set {_st} to "&eChưa mở khóa"
+                else:
+                    set {_box} to 1 of chest
+                    set {_st} to "&eChưa mở khóa"
+                set {_x} to round(x-coordinate of {_loc})
+                set {_y} to round(y-coordinate of {_loc})
+                set {_z} to round(z-coordinate of {_loc})
+                set {_distText} to "Khác thế giới"
+                if world of {_p} is world of {_loc}:
+                    set {_dist} to round(distance between location of {_p} and {_loc})
+                    set {_distText} to "%{_dist}% block"
+                set name of {_box} to "&e&lHòm #%{_id}% &r%{_tname}%"
+                set lore of {_box} to "&7Tọa độ: &aX: %{_x}%, Y: %{_y}%, Z: %{_z}%", "&7Khoảng cách: &b%{_distText}%" and "&7Trạng thái: %{_st}%"
+                set slot {_slotIdx} of {_gui} to {_box}
+            else:
+                set slot {_slotIdx} of {_gui} to 1 of gray dye named "&7Hòm #%{_id}%: &8Đã có chủ / Chưa rơi"
+        else:
+            set slot {_slotIdx} of {_gui} to 1 of gray dye named "&7Hòm #%{_id}%: &8Đang chờ Pha 7" with lore "&7Rơi vào 06:00 của Pha 7"
+
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới Tọa Độ" with lore "&7Cập nhật khoảng cách & trạng thái hòm"
+    if {_p} has permission "supplydrop.admin":
+        if {supply::active} is true:
+            set slot 24 of {_gui} to 1 of redstone block named "&c&l[Admin] Thu Hồi Hòm" with lore "&7Dọn sạch hòm và kết thúc sự kiện"
+        else:
+            set slot 24 of {_gui} to 1 of lime wool named "&a&l[Admin] Thả Hòm Ngay" with lore "&7Bắt đầu thả 3 Hòm Thính"
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            openSupplyDropGUI(player)
+        else if {_s} is 24:
+            if player has permission "supplydrop.admin":
+                close inventory of player
+                if {supply::active} is true:
+                    if {em::active} is "SUPPLY":
+                        emEnd()
+                    else:
+                        cleanupSupplyDrops()
+                    send "{@prefix}&aĐã thu hồi toàn bộ hòm thính và kết thúc sự kiện." to player
+                else if {em::active} is "NONE":
+                    emBegin("SUPPLY")
+                else:
+                    send "&cĐang có sự kiện %{em::active}%." to player
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+command /homthinh [<text>]:
+    aliases: /supplydrop, /airdrop
+    trigger:
+        if arg-1 is not set:
+            if sender is a player:
+                openSupplyDropGUI(player)
+                stop
+            if {supply::active} is not true:
+                send "{@prefix}&7Hiện tại không có hòm thính nào trên bản đồ."
+                stop
+            if amount of {supply::chests::*} is 0:
+                send "{@prefix}&7Đang chờ máy bay thả hòm."
+                stop
+            send "&8&m----------------------------------------"
+            send "&e&l✈ DANH SÁCH HÒM THÍNH HIỆN CÓ ✈"
+            loop {supply::chests::*}:
+                set {_id} to loop-index
+                set {_loc} to loop-value
+                set {_name} to {supply::name::%{_id}%}
+                if {supply::unlocked::%{_id}%} is true:
+                    set {_status} to "&a(Đã mở khóa)"
+                else:
+                    set {_status} to "&e(Chưa mở)"
+                send "&7Hòm #%{_id}% %{_name}% %{_status}%&7: &aX: %round(x-coordinate of {_loc})%, Y: %round(y-coordinate of {_loc})%, Z: %round(z-coordinate of {_loc})%"
+            send "&8&m----------------------------------------"
+        else if arg-1 is "start":
+            if sender does not have permission "supplydrop.admin":
+                send "{@prefix}&cBạn không có quyền sử dụng lệnh này!"
+                stop
+            if {em::active} is not "NONE":
+                send "&cĐang có sự kiện %{em::active}%."
+                stop
+            emBegin("SUPPLY")
+        else if arg-1 is "stop":
+            if sender does not have permission "supplydrop.admin":
+                send "{@prefix}&cBạn không có quyền sử dụng lệnh này!"
+                stop
+            if {em::active} is "SUPPLY":
+                emEnd()
+            else:
+                cleanupSupplyDrops()
+            send "{@prefix}&aĐã thu hồi toàn bộ hòm thính và kết thúc sự kiện."
+        else:
+            send "{@prefix}&eSử dụng: &a/homthinh &7(mở menu) | &e/homthinh start &7| &c/homthinh stop"

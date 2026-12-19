@@ -1,0 +1,118 @@
+# DOCUMENTATION: https://docs.artillex-studios.com/axtrade.html
+
+player-help:
+- ' '
+- '&a&lTrade &7»'
+- ' &7- &f/axtrade <player> &7| &aGửi yêu cầu trao đổi'
+- ' &7- &f/axtrade accept <player> &7| &aChấp nhận yêu cầu trao đổi'
+- ' &7- &f/axtrade deny <player> &7| &aTừ chối yêu cầu trao đổi'
+- ' '
+
+admin-help:
+- ' '
+- '&a&lTrade &7»'
+- ' &7- &f/axtrade <player> &7| &aGửi yêu cầu trao đổi'
+- ' &7- &f/axtrade accept <player> &7| &aChấp nhận yêu cầu trao đổi'
+- ' &7- &f/axtrade deny <player> &7| &aTừ chối yêu cầu trao đổi'
+- ' &7- &f/axtrade reload &7| &aTải lại plugin'
+- ' &7- &f/axtrade force <player> &7| &aBuộc bắt đầu trao đổi'
+- ' '
+
+reload:
+  success: '&#33FF33Đã tải lại plugin!'
+  failed: '&#FF3333Không thể tải lại plugin! Có lỗi trong file &f%file%&#FF3333 , hãy xem console hoặc kiểm tra cú pháp YAML để sửa lỗi!'
+
+trade:
+  started: '&#CCFFEEBạn đã bắt đầu trao đổi với &a%player%&#CCFFEE!'
+  completed: '&#CCFFEECuộc trao đổi của bạn với &a%player% &#CCFFEEđã hoàn tất!'
+  aborted: '&#CCFFEECuộc trao đổi của bạn với &a%player% &#CCFFEEđã bị hủy!'
+  blacklisted-item: '&#CCFFEEVật phẩm này bị cấm trao đổi!'
+  inventory-full: '&#CCFFEEKhông thể thêm vật phẩm vì túi đồ của đối phương đã đầy.'
+  preview-info: '&#CCFFEEĐây là giao diện xem thử cấu hình. Các nút có thể không hoạt động hoặc báo lỗi.'
+
+toggle:
+  enabled: '&#CCFFEEBạn đã bật nhận yêu cầu trao đổi!'
+  disabled: '&#CCFFEEBạn đã tắt nhận yêu cầu trao đổi!'
+
+# summary after a successful trade
+summary:
+  get:
+    item: '&#00FF00&l+ &#00FF00%amount%x %item%'
+    currency: '&#00FF00&l+ &#00FF00%amount% %currency%'
+  give:
+    item: '&#FF0000&l- &#FF0000%amount%x %item%'
+    currency: '&#FF0000&l- &#FF0000%amount% %currency%'
+
+currency-editor:
+  success: '&#CCFFEEĐã đổi giá trị!'
+  failed: '&#CCFFEEGiá trị không hợp lệ!'
+  not-enough: '&#CCFFEEBạn không có đủ loại tiền này!'
+
+request:
+  sent-sender: '&#CCFFEEBạn đã gửi yêu cầu trao đổi đến &a%player%&#CCFFEE!'
+  sent-receiver:
+    info: '&#CCFFEEBạn nhận được yêu cầu trao đổi từ &a%player%&#CCFFEE!'
+    accept:
+      message: '&#00FF00/trade accept %player%'
+      hover: '&#00FF00Nhấp vào đây để &nchấp nhận&#00FF00 yêu cầu trao đổi!'
+    deny:
+      message: '&#FF0000/trade deny %player%'
+      hover: '&#FF0000Nhấp vào đây để &ntừ chối&#FF0000 yêu cầu trao đổi!'
+  no-request: '&#CCFFEEBạn không có yêu cầu trao đổi đang chờ từ &a%player%&#CCFFEE!'
+  deny-sender: '&#CCFFEEYêu cầu trao đổi của bạn đã bị từ chối bởi &a%player%&#CCFFEE!'
+  deny-receiver: '&#CCFFEEĐã từ chối yêu cầu trao đổi của &a%player%&#CCFFEE!'
+  cant-trade-self: '&#CCFFEEBạn không thể gửi yêu cầu trao đổi cho chính mình!'
+  already-in-trade: '&#CCFFEENgười chơi này đang trao đổi với người khác!'
+  already-sent: '&#CCFFEEBạn vừa gửi yêu cầu trao đổi đến &a%player% &#CCFFEErồi!'
+  too-far: '&#CCFFEEBạn ở quá xa &a%player% &#CCFFEEđể gửi yêu cầu trao đổi!'
+  not-accepting: '&#CCFFEENgười chơi này không nhận yêu cầu trao đổi!'
+  disallowed-gamemode: '&#CCFFEEBạn hoặc đối phương đang ở chế độ chơi không cho phép trao đổi!'
+  same-ip: '&#CCFFEEBạn không thể trao đổi với tài khoản cùng địa chỉ IP!'
+  below-required-amount: '&#CCFFEEBạn phải trao đổi ít nhất &f%amount% %currency%&#CCFFEE!'
+  blacklisted-world: '&#CCFFEETrao đổi bị tắt trong thế giới này!'
+  expired: '&#CCFFEEYêu cầu trao đổi của bạn đến &a%player% &#CCFFEEđã hết hạn!'
+  disabled-trading: '&#CCFFEEBạn đã tắt trao đổi! Dùng &a/trade toggle &#CCFFEEđể bật.'
+
+# this must be 4 lines
+# note: currently the first line must be left empty
+currency-editor-sign:
+- ''
+- '-----------'
+- 'Nhập giá trị mới'
+- 'vào dòng đầu tiên'
+
+# list of sounds: https://www.digminecraft.com/lists/sound_list_pc.php
+# set to "" to disable
+sounds:
+  # trade sounds
+  started: entity.player.levelup
+  completed: entity.player.levelup
+  aborted: block.anvil.destroy
+  # trade requests
+  deny: block.anvil.land
+  requested: entity.experience_bottle.throw
+  # gui sounds
+  accept: ui.button.click
+  countdown: ui.button.click
+  cancel: ui.button.click
+
+# can be used in the gui title as %own-status% and %partner-status%
+placeholders:
+  ready: 'Sẵn sàng'
+  waiting: 'Đang chờ'
+
+commands:
+  invalid-value: '&#FF0000Tham số không hợp lệ: &#BB0000%value%'
+  invalid-command: '&#FF0000Lệnh hoặc lệnh con không hợp lệ!'
+  missing-argument: '&#FF0000Thiếu tham số! Hãy nhập giá trị cho &#BB0000%value%&#FF0000.'
+  no-permission: '&#FF0000Bạn không có quyền dùng lệnh này!'
+  out-of-range: '&#FF0000Giá trị &#BB0000%number% &#FF0000phải nằm trong khoảng &#BB0000%min% &#FF0000và &#BB0000%max%&#FF0000!'
+  player-only: '&#FF0000Chỉ người chơi mới dùng được lệnh này!'
+  invalid-player: '&#FF0000Người chơi &#BB0000%player% &#FF0000không được tìm thấy!'
+  invalid-selector: '&#FF0000Bạn không thể dùng bộ chọn này trong lệnh!'
+
+update-notifier: '&#AAFFCCĐã có phiên bản plugin mới! &#DDDDDD(&#FFFFFFhiện tại: &#FF0000%current% &#DDDDDD| &#FFFFFFmới nhất: &#00FF00%latest%&#DDDDDD)'
+safety: '&#FF0000Tính năng đã tắt vì lý do an toàn. Vui lòng liên hệ quản trị viên để cập nhật plugin.'
+
+# do not change this
+version: '9'

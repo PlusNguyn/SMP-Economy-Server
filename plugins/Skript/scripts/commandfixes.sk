@@ -1,0 +1,16 @@
+command /help:
+    executable by: players
+    trigger:
+        make player execute command "/guide"
+command /shop:
+    executable by: players
+    trigger:
+        make player execute command "/economyshopgui:shop"                   
+command /dailyrewards:
+    executable by: players
+    trigger:
+        make player execute command "/dailyrewards:rewards"          
+command /daily:
+    executable by: players
+    trigger:
+        make player execute command "/dailyrewards:rewards"

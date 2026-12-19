@@ -1,0 +1,104 @@
+pages:
+  page1:
+    gui-rows: 4
+    items:
+      '1':
+        material: AMETHYST_BLOCK
+        buy: 40
+        sell: 6
+      '2':
+        material: AMETHYST_SHARD
+        buy: 10
+        sell: 1.5
+      '3':
+        material: ANCIENT_DEBRIS
+        buy: 3500
+        sell: 500
+      '4':
+        material: COAL
+        buy: 30
+        sell: 5
+      '5':
+        material: COAL_BLOCK
+        buy: 270
+        sell: 45
+      '6':
+        material: COPPER_BLOCK
+        buy: 216
+        sell: 36
+      '7':
+        material: COPPER_INGOT
+        buy: 24
+        sell: 4
+      '8':
+        material: COPPER_ORE
+        buy: 100
+        sell: -1
+      '9':
+        material: DIAMOND
+        buy: 2000
+        sell: 250
+      '10':
+        material: DIAMOND_BLOCK
+        buy: 18000
+        sell: 2250
+      '11':
+        material: EMERALD
+        buy: 250
+        sell: 25
+      '12':
+        material: EMERALD_BLOCK
+        buy: 2250
+        sell: 225
+      '13':
+        material: GOLD_BLOCK
+        buy: 1080
+        sell: 180
+      '14':
+        material: GOLD_INGOT
+        buy: 120
+        sell: 20
+      '15':
+        material: IRON_BLOCK
+        buy: 720
+        sell: 112.5
+      '16':
+        material: IRON_INGOT
+        buy: 80
+        sell: 12.5
+      '17':
+        material: LAPIS_BLOCK
+        buy: 360
+        sell: 56.25
+      '18':
+        material: LAPIS_LAZULI
+        buy: 40
+        sell: 6.25
+      '19':
+        material: NETHERITE_BLOCK
+        buy: 162000
+        sell: 22500
+      '20':
+        material: NETHERITE_INGOT
+        buy: 18000
+        sell: 2500
+      '21':
+        material: QUARTZ
+        buy: 50
+        sell: 7.5
+      '22':
+        material: QUARTZ_BLOCK
+        buy: 200
+        sell: 30
+      '23':
+        material: REDSTONE
+        buy: 30
+        sell: 5
+      '24':
+        material: REDSTONE_BLOCK
+        buy: 270
+        sell: 45
+      '25':
+        material: BUDDING_AMETHYST
+        buy: 8000
+        sell: -1

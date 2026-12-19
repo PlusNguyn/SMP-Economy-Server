@@ -1,0 +1,74 @@
+Settings:
+  name: Inventory (Default)
+  reward:
+    hide_unavailable: false
+    name: '%reward_name%'
+    lore:
+      components:
+        limit:
+          condition: '%reward_has_limit_marker%'
+          format: '<br><white><sprite:"items":"item/chest_minecart"></white> <gray>Còn lại: <white>%reward_limit_remaining%</white>/<white>%reward_limit_capacity%</white></gray>'
+          fallback: ''
+        description:
+          condition: '%reward_description%'
+          format: <br>{value}
+          fallback: ''
+        expected_cooldown:
+          condition: '%reward_has_expected_cooldown_marker%'
+          format: <white><sprite:"items":"item/clock_12"></white> <gray>Thời gian chờ tiếp theo:</gray> <white>%reward_expected_cooldown%</white>
+          fallback: ''
+        active_cooldown:
+          condition: '%reward_has_active_cooldown_marker%'
+          format: <white><sprite:"items":"item/clock_12"></white> <red>Đang chờ:</red> <white>%reward_active_cooldown%</white>
+          fallback: ''
+        rarity:
+          condition: '%reward_has_rarity_marker%'
+          format: '<dark_gray>»</dark_gray> <gray>Độ hiếm: </gray><white>%reward_rarity%</white>'
+          fallback: ''
+      groups:
+        cooldowns:
+          components:
+          - active_cooldown
+          - expected_cooldown
+          delimiter: <br>
+          format: <br>{value}
+      text:
+      - '%rarity%'
+      - '<dark_gray>»</dark_gray> <gray>Tỉ lệ nhận: </gray><white>%reward_roll_chance%%</white>'
+      - '%description%'
+      - '%cooldowns%'
+      - '%limit%'
+    slots: 10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34
+  inventory:
+    title: '%crate_name%'
+    type: minecraft:generic_9x6
+    items:
+      background_pane_gray:
+        icon:
+          Material: minecraft:gray_stained_glass_pane
+          Lore: []
+          Hide_Components: true
+          Hide_Tooltip: true
+        slots: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44
+      background_pane_black:
+        icon:
+          Material: minecraft:black_stained_glass_pane
+          Lore: []
+          Hide_Components: true
+          Hide_Tooltip: true
+        slots: 45,46,47,48,49,50,51,52,53
+    buttons:
+      next_page:
+        icon:
+          Material: minecraft:arrow
+          Display_Name: <aqua>Trang sau →</aqua>
+          Lore: []
+          Hide_Components: true
+        slots: '53'
+      previous_page:
+        icon:
+          Material: minecraft:arrow
+          Display_Name: <aqua>← Previous Page</aqua>
+          Lore: []
+          Hide_Components: true
+        slots: '45'

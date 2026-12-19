@@ -1,0 +1,144 @@
+pages:
+  page1:
+    gui-rows: 5
+    items:
+      '1':
+        material: CAULDRON
+        buy: 600
+        sell: 85
+      '2':
+        material: DAYLIGHT_DETECTOR
+        buy: 250
+        sell: 35
+      '3':
+        material: DISPENSER
+        buy: 120
+        sell: 18
+      '4':
+        material: DROPPER
+        buy: 80
+        sell: 12
+      '5':
+        material: HOPPER
+        buy: 500
+        sell: 75
+      '6':
+        material: IRON_DOOR
+        buy: 180
+        sell: 25
+      '7':
+        material: JUKEBOX
+        buy: 2200
+        sell: 275
+      '8':
+        material: LEVER
+        buy: 10
+        sell: 1.5
+      '9':
+        material: LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '10':
+        material: NOTE_BLOCK
+        buy: 90
+        sell: 13.5
+      '11':
+        material: OBSERVER
+        buy: 150
+        sell: 22.5
+      '12':
+        material: REDSTONE_LAMP
+        buy: 320
+        sell: 45
+      '13':
+        material: REDSTONE_TORCH
+        buy: 45
+        sell: 7.5
+      '14':
+        material: RESPAWN_ANCHOR
+        buy: 2000
+        sell: 260
+      '15':
+        material: TARGET
+        buy: 240
+        sell: 35
+      '16':
+        material: TRIPWIRE_HOOK
+        buy: 60
+        sell: 9
+      '17':
+        material: COMPARATOR
+        buy: 180
+        sell: 25
+      '18':
+        material: REPEATER
+        buy: 120
+        sell: 18
+      '19':
+        material: CHERRY_BUTTON
+        buy: 6
+        sell: 0.75
+      '20':
+        material: OAK_BUTTON
+        buy: 6
+        sell: 0.75
+      '21':
+        material: STONE_BUTTON
+        buy: 6
+        sell: 0.75
+      '22':
+        material: PISTON
+        buy: 160
+        sell: 25
+      '23':
+        material: STICKY_PISTON
+        buy: 190
+        sell: 30
+      '24':
+        material: CHERRY_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '25':
+        material: OAK_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '26':
+        material: STONE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '27':
+        material: LIGHT_WEIGHTED_PRESSURE_PLATE
+        buy: 240
+        sell: 35
+      '28':
+        material: HEAVY_WEIGHTED_PRESSURE_PLATE
+        buy: 160
+        sell: 22
+      '29':
+        material: CALIBRATED_SCULK_SENSOR
+        buy: 300
+        sell: 40
+      '30':
+        material: SCULK_SENSOR
+        buy: 450
+        sell: 65
+      '31':
+        material: CHERRY_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '32':
+        material: OAK_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '33':
+        material: IRON_TRAPDOOR
+        buy: 340
+        sell: 50
+      '34':
+        material: CRAFTER
+        buy: 350
+        sell: 50
+      '35':
+        material: COPPER_BULB
+        buy: 180
+        sell: 25

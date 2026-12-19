@@ -1,0 +1,49 @@
+base:
+  weight: 20.0
+preview:
+  name: <lang:"item.minecraft.tipped_arrow">
+  lore: []
+  icon:
+    Data:
+      Value: '{components:{"minecraft:potion_contents":{potion:"minecraft:strong_harming"}},count:8,id:"minecraft:tipped_arrow"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    39f3d8fb-1fb2-4557-a712-67228563bd59:
+      Data:
+        Value: '{components:{"minecraft:potion_contents":{potion:"minecraft:strong_harming"}},count:8,id:"minecraft:tipped_arrow"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: common

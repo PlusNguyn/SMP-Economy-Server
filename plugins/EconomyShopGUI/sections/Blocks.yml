@@ -1,0 +1,21 @@
+enable: true
+slot: 11
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: BRICK
+  displayname: '&a&l📖 Danh mục khối'
+  name: '&8Khối xây dựng'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem các khối xây dựng.'
+    - ' &a| &7- &fTìm vật liệu xây dựng và tài nguyên địa hình.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

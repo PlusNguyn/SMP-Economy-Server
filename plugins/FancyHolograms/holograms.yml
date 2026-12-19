@@ -1,0 +1,391 @@
+version: 2 # DO NOT CHANGE
+holograms:
+  auction:
+    type: TEXT
+    location:
+      world: spawn
+      x: 3.5
+      y: 123.12000274658203
+      z: -13.5
+      yaw: 89.7665
+      pitch: 0.2998538
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lCHỢ ĐẤU GIÁ'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: auctionhouse
+  auction_item2:
+    type: ITEM
+    location:
+      world: spawn
+      x: 5.572721481323242
+      y: 122.5
+      z: -13.525053024291992
+      yaw: -90.0
+      pitch: 20.0
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    billboard: fixed
+    item:
+      ==: org.bukkit.inventory.ItemStack
+      DataVersion: 5023
+      id: minecraft:enchanted_golden_apple
+      count: 1
+      schema_version: 1
+  auction_item3:
+    type: ITEM
+    location:
+      world: spawn
+      x: 5.455603122711182
+      y: 122.5
+      z: -11.418212890625
+      yaw: -90.272804
+      pitch: 20.0
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    billboard: fixed
+    item:
+      ==: org.bukkit.inventory.ItemStack
+      DataVersion: 5023
+      id: minecraft:netherite_chestplate
+      count: 1
+      schema_version: 1
+  auction_item1:
+    type: ITEM
+    location:
+      world: spawn
+      x: 5.494086265563965
+      y: 122.5
+      z: -15.514880180358887
+      yaw: -87.12301
+      pitch: 20.0
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    billboard: fixed
+    item:
+      ==: org.bukkit.inventory.ItemStack
+      DataVersion: 5023
+      id: minecraft:diamond_pickaxe
+      count: 1
+      schema_version: 1
+  shop:
+    type: TEXT
+    location:
+      world: spawn
+      x: -2.5
+      y: 123.12000274658203
+      z: -13.5
+      yaw: -90.44375
+      pitch: 1.0499309
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lCỬA HÀNG MÁY CHỦ'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: shop
+  jobs:
+    type: TEXT
+    location:
+      world: spawn
+      x: 4.5
+      y: 123.12000274658203
+      z: 14.5
+      yaw: 89.589745
+      pitch: 0.600009
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lNGHỀ NGHIỆP'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: jobs
+  ranks:
+    type: TEXT
+    location:
+      world: spawn
+      x: -3.5
+      y: 123.12000274658203
+      z: 14.5
+      yaw: -90.11241
+      pitch: -0.60003096
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lCẤP BẬC'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: ranks
+  guide:
+    type: TEXT
+    location:
+      world: spawn
+      x: -2.5
+      y: 122.80000305175781
+      z: 3.5
+      yaw: -132.70189
+      pitch: 5.699986
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lHƯỚNG DẪN'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: guide
+  arena:
+    type: TEXT
+    location:
+      world: spawn
+      x: 14.5
+      y: 123.23600006103516
+      z: -3.5
+      yaw: -0.11470421
+      pitch: 0.1499687
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 0.8
+    scale_y: 0.8
+    scale_z: 0.8
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lĐẤU TRƯỜNG PVP'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: arena
+  keyshop:
+    type: TEXT
+    location:
+      world: spawn
+      x: -14.522738456726074
+      y: 122.86000061035156
+      z: 7.548279762268066
+      yaw: -143.03394
+      pitch: 3.7500224
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lCỬA HÀNG CHÌA KHÓA'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: keyshop
+  warps:
+    type: TEXT
+    location:
+      world: spawn
+      x: 14.471454620361328
+      y: 123.44000244140625
+      z: 4.5703444480896
+      yaw: 179.61621
+      pitch: -2.0999606
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 0.8
+    scale_y: 0.8
+    scale_z: 0.8
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lĐỊA ĐIỂM'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: warps
+  rules:
+    type: TEXT
+    location:
+      world: spawn
+      x: -2.5
+      y: 123.01875305175781
+      z: -2.5
+      yaw: -47.442993
+      pitch: 90.0
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#90ee90&lNỘI QUY'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: rules
+  skills:
+    type: TEXT
+    location:
+      world: spawn
+      x: 3.4404780864715576
+      y: 122.86000061035156
+      z: -2.2885799407958984
+      yaw: 46.02154
+      pitch: 3.2735937
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&a&lKỸ NĂNG'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: skills
+  dailyrewards:
+    type: TEXT
+    location:
+      world: spawn
+      x: 3.358161211013794
+      y: 123.09500122070312
+      z: 3.5061609745025635
+      yaw: 147.42108
+      pitch: 9.449912
+    visibility_distance: -1
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&a&lTHƯỞNG HẰNG NGÀY'
+    - '&e&lNHẤP ĐỂ MỞ'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: -1
+    linkedNpc: dailyrewards

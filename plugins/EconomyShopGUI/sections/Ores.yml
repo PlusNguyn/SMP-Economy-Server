@@ -1,0 +1,21 @@
+enable: true
+slot: 25
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: DIAMOND
+  displayname: '&a&l⛏ Ores Category'
+  name: '&8Quặng'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem khoáng sản và thỏi kim loại.'
+    - ' &a| &7- &fTìm các kim loại quý.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

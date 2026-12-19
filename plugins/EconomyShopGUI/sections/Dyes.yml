@@ -1,0 +1,21 @@
+enable: true
+slot: 15
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: CYAN_DYE
+  displayname: '&a&l🎨 Danh mục thuốc nhuộm'
+  name: '&8Thuốc nhuộm'
+  lore:
+    - ""
+    - '&aMô tả'
+    - ' &a| &7- &fXem các loại thuốc nhuộm.'
+    - ' &a| &7- &fTìm màu sắc cho nhiều loại vật liệu.'
+    - ""
+    - '&a&l| &aNHẤP ĐỂ XEM'

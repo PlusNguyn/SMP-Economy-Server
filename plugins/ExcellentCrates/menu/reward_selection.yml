@@ -1,0 +1,108 @@
+Settings:
+  MenuType: minecraft:generic_9x6
+  Title: 'Chọn phần thưởng: %current%/%max%'
+  AutoRefresh:
+    Interval: 0
+  PlaceholderAPI:
+    Enabled: false
+Buttons:
+  gray_stained_glass_pane_6201e:
+    Slots: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44
+    States:
+      default:
+        Icon:
+          Material: minecraft:gray_stained_glass_pane
+          Lore: []
+          Hide_Components: true
+          Hide_Tooltip: true
+  black_stained_glass_pane_6d1f4:
+    Slots: 27,28,29,30,31,32,33,34,35
+    States:
+      default:
+        Icon:
+          Material: minecraft:black_stained_glass_pane
+          Lore: []
+          Hide_Components: true
+          Hide_Tooltip: true
+  black_stained_glass_pane_b2c4b:
+    Slots: 45,46,47,48,49,50,51,52,53
+    States:
+      default:
+        Icon:
+          Material: minecraft:black_stained_glass_pane
+          Lore: []
+          Hide_Components: true
+          Hide_Tooltip: true
+  confirm:
+    Slots: '49'
+    States:
+      default:
+        Icon:
+          Material: minecraft:lime_stained_glass_pane
+          Display_Name: <green><b>Xác nhận</b></green>
+          Lore:
+          - <gray>Nhấp để xác nhận lựa chọn.</gray>
+          Hide_Components: true
+      not_ready:
+        Icon:
+          Material: minecraft:red_stained_glass_pane
+          Display_Name: <red><b>Chưa sẵn sàng</b></red>
+          Lore:
+          - <gray>Hãy chọn đủ số phần thưởng yêu cầu.</gray>
+          Hide_Components: true
+reward:
+  #
+  name: '%reward_name%'
+  #
+  lore-pick:
+    components:
+      description:
+        condition: '%reward_description%'
+        format: '{value}<br>'
+        fallback: ''
+      rarity:
+        condition: '%reward_has_rarity_marker%'
+        format: '<white><sprite:"items":"item/amethyst_shard"> <gray>Độ hiếm: </gray>%reward_rarity%</white><br>'
+        fallback: ''
+    text:
+    - '%rarity%'
+    - '%description%'
+    - '<white><sprite:"items":"item/bundle"> <orange>Tổng có thể nhận: </orange>%reward_quota_threshold%</white>'
+    - <dark_gray><i>(Có thể áp dụng thời gian chờ hoặc giới hạn)</i></dark_gray>
+    - ''
+    - <green>→ <u>Nhấp để chọn</u></green>
+  #
+  lore-unpick:
+    components:
+      description:
+        condition: '%reward_description%'
+        format: '{value}<br>'
+        fallback: ''
+      rarity:
+        condition: '%reward_has_rarity_marker%'
+        format: '<white><sprite:"items":"item/amethyst_shard"> <gray>Độ hiếm: </gray>%reward_rarity%</white><br>'
+        fallback: ''
+    text:
+    - '%rarity%'
+    - '%description%'
+    - '<white><sprite:"items":"item/bundle"> <orange>Tổng có thể nhận: </orange>%reward_quota_threshold%</white>'
+    - <dark_gray><i>(Có thể áp dụng thời gian chờ hoặc giới hạn)</i></dark_gray>
+    - ''
+    - <red>→ <u>Nhấp để bỏ chọn</u></red>
+  #
+  display-slots: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+  #
+  selected-slots:
+    '1': '40'
+    '2': 39,41
+    '3': 39,40,41
+    '4': 37,39,41,43
+    '5': 38,39,40,41,42
+    '6': 37,38,39,41,42,43
+    '7': 37,38,39,40,41,42,43
+    '8': 36,37,38,39,41,42,43,44
+    '9': 36,37,38,39,40,41,42,43,44
+  #
+  pick-sound: minecraft:entity.item.pickup;0.8;1.0
+  #
+  unpick-sound: minecraft:item.armor.equip_leather;0.8;1.0

@@ -1,0 +1,7 @@
+base-settings:
+  name: Vortex (Default)
+  particle:
+    name: flame
+  max_frames: 34
+  tick_interval: 1
+  pause_ticks: 10

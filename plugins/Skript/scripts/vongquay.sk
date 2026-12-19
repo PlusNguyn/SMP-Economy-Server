@@ -1,0 +1,1938 @@
+# ==========================================
+# SỰ KIỆN VÒNG QUAY 12 Ô (LUCKY WHEEL)
+# Tối đa 12 lượt/chu kỳ (Lượt 1: 1.000$, Lượt 2: Miễn phí, Lượt 3-12: 2.000$ -> 35.000$, tổng 120.000$)
+# Reset mỗi mùa trong game (8 ngày, đồng bộ {season::cycle}) | Paper 26.3, Skript 2.16.2+, SkBee, Vault
+# ==========================================
+
+options:
+    prefix: &d[Vòng Quay]&r
+    gui-title: &6&l✦ VÒNG QUAY 12 Ô ✦
+    em-world: world
+    reset-days: 8               # 1 kỳ = 1 mùa trong game (8 ngày ~2 giờ 40 phút thực)
+    max-spins: 12               # Lượt 1: 1k | Lượt 2: 0$ | Lượt 3-12: 2k..35k (tổng 120k)
+    max-tickets-per-cycle: 1    # Tối đa 1 vé miễn phí mỗi kỳ (8 ngày); vé vẫn chiếm 1 lượt nên bậc giá không reset
+    ticket-first-spin: 3        # Vé chỉ dùng được cho đúng lượt quay thứ 3
+    ticket-last-spin: 3
+    auto-brake-steps: 18        # 18 bước x 2 ticks (1.8s) rồi tự giảm tốc quán tính (không dừng thủ công)
+    dur-slowness: 120           # 2 phút (Slowness VI - giảm 90% tốc độ)
+    dur-hunger: 90              # 90 giây (Hunger V)
+    dur-blindness: 60           # 1 phút (Blindness)
+    dur-trash: 30               # 30 giây khóa rác
+    dur-silence: 300            # 5 phút Bùa Tĩnh Lặng
+
+# ==========================================
+# 1. ĐỊNH DẠNG SỐ, CẤU TRÚC Ô & VẬT PHẨM
+# ==========================================
+function vqSpinPrice(plays: number) :: number:
+    if {_plays} <= 0:
+        return 1000
+    if {_plays} is 1:
+        return 0
+    if {_plays} is 2:
+        return 2000
+    if {_plays} is 3:
+        return 3000
+    if {_plays} is 4:
+        return 4000
+    if {_plays} is 5:
+        return 5000
+    if {_plays} is 6:
+        return 7000
+    if {_plays} is 7:
+        return 9000
+    if {_plays} is 8:
+        return 12000
+    if {_plays} is 9:
+        return 17000
+    if {_plays} is 10:
+        return 25000
+    return 35000
+
+function vqCycleTotalPrice() :: number:
+    set {_sum} to 0
+    loop integers from 0 to ({@max-spins} - 1):
+        add vqSpinPrice(loop-value) to {_sum}
+    return {_sum}
+
+function vqFormatNumber(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+function vqWheelSlotIndex(pos: number) :: number:
+    if {_pos} is 1:
+        return 11
+    if {_pos} is 2:
+        return 12
+    if {_pos} is 3:
+        return 13
+    if {_pos} is 4:
+        return 14
+    if {_pos} is 5:
+        return 15
+    if {_pos} is 6:
+        return 24
+    if {_pos} is 7:
+        return 33
+    if {_pos} is 8:
+        return 32
+    if {_pos} is 9:
+        return 31
+    if {_pos} is 10:
+        return 30
+    if {_pos} is 11:
+        return 29
+    return 20
+
+function vqPointerSlotIndex(pos: number) :: number:
+    if {_pos} is 1:
+        return 2
+    if {_pos} is 2:
+        return 3
+    if {_pos} is 3:
+        return 4
+    if {_pos} is 4:
+        return 5
+    if {_pos} is 5:
+        return 6
+    if {_pos} is 6:
+        return 25
+    if {_pos} is 7:
+        return 42
+    if {_pos} is 8:
+        return 41
+    if {_pos} is 9:
+        return 40
+    if {_pos} is 10:
+        return 39
+    if {_pos} is 11:
+        return 38
+    return 19
+
+function vqSpecialIds() :: texts:
+    return "guardian", "regular", "golden", "insurance", "smith", "silence", "bait", "harvest", "crate", "home_rod", "reflect_shield" and "pet_tp"
+
+function vqCharmName(charmId: text) :: text:
+    if {_charmId} is "golden":
+        return "Vé Số Hoàng Kim"
+    if {_charmId} is "regular":
+        return "Vé Số Thường"
+    if {_charmId} is "insurance":
+        return "Bùa Bảo Hiểm Cược Đôi"
+    if {_charmId} is "bait":
+        return "Mồi Câu Huyền Thoại"
+    if {_charmId} is "harvest":
+        return "Lệnh Bài Bội Thu Cá Nhân"
+    if {_charmId} is "crate":
+        return "Rương Mù Định Mệnh"
+    if {_charmId} is "guardian":
+        return "Bùa Hộ Mệnh"
+    if {_charmId} is "smith":
+        return "Cuộn Rèn Miễn Phí"
+    if {_charmId} is "cheat":
+        return "Lá Bài Gian Lận"
+    if {_charmId} is "home_rod":
+        return "Cần Câu Hồi Hương"
+    if {_charmId} is "pet_tp":
+        return "Dịch Chuyển Thú Cưng"
+    if {_charmId} is "reflect_shield":
+        return "Khiên Phản Đòn"
+    return "Bùa Tĩnh Lặng"
+
+function vqRareName(rareId: text) :: text:
+    if {_rareId} is "totem":
+        return "1x Totem of Undying"
+    if {_rareId} is "egapple":
+        return "1x Táo Vàng Phù Phép"
+    return "1x Thỏi Netherite"
+
+function vqCharmIcon(charmId: text) :: item:
+    if {_charmId} is "golden" or "regular":
+        return 1 of paper
+    if {_charmId} is "insurance":
+        return 1 of prismarine shard
+    if {_charmId} is "bait":
+        return 1 of nautilus shell
+    if {_charmId} is "harvest":
+        return 1 of sunflower
+    if {_charmId} is "crate":
+        return 1 of ender chest
+    if {_charmId} is "guardian":
+        return 1 of heart of the sea
+    if {_charmId} is "smith":
+        return 1 of anvil
+    if {_charmId} is "cheat":
+        return 1 of paper
+    if {_charmId} is "home_rod":
+        return 1 of fishing rod
+    if {_charmId} is "pet_tp":
+        return 1 of snowball
+    if {_charmId} is "reflect_shield":
+        return 1 of shield
+    return 1 of echo shard
+
+function vqBuildCharmItem(charmId: text) :: item:
+    set {_it} to vqCharmIcon({_charmId})
+    set name of {_it} to "&6&l✦ %vqCharmName({_charmId})%"
+    if {_charmId} is "golden":
+        set {_floor} to round(({mystery::price::golden} ? 60000) * 0.8)
+        set persistent data tag "survival_events:ticket_floor" of {_it} to {_floor}
+        set lore of {_it} to "&7Chuột phải mở một kỳ riêng, chỉ 4 giải cao nhất.", "&6Độc Đắc 0,75%% &7• &dSiêu Cấp 2,5%%", "&cHuyền Thoại 6,75%% &7• &bCực Hiếm 90%%" and "&7Nhận từ &e%xosoFormatNumber({_floor})%$ &7đến &61.000.000$&7."
+    else if {_charmId} is "regular":
+        set name of {_it} to "&b&l✦ Vé Số Thường"
+        set lore of {_it} to "&7Chuột phải mở một kỳ xổ số riêng.", "&7Đủ 7 giải và tỉ lệ như xổ số định kỳ." and "&7Nhận từ &e100$ &7đến &61.000.000$&7."
+    else if {_charmId} is "insurance":
+        set lore of {_it} to "&7Mang trong túi hoặc chuột phải để gắn.", "&7Khi vỡ phôi /ren bậc 1–3, hoàn &a50%% &7giá trị hiện tại." and "&7Tự dùng một bùa khi thua. Bậc 4 bị loại trừ."
+    else if {_charmId} is "bait":
+        set lore of {_it} to "&7Chuột phải để dùng trong &b10 phút&7.", "&7x2 cơ hội Đột Biến, Khổng Lồ, Thủy Quái." and "&7Mỗi cá: 5%% thêm sách, 5%% thêm kho báu."
+    else if {_charmId} is "harvest":
+        set lore of {_it} to "&7Chuột phải để dùng trong &a30 phút&7.", "&7Thu hoạch cây chín hoặc đào quặng tự nhiên:" and "&e50%% &7rơi thêm một lượt sản vật thường."
+    else if {_charmId} is "crate":
+        set lore of {_it} to "&7Chuột phải để mở một lần.", "&612%% &7Totem, thỏi Netherite hoặc táo vàng phù phép", "&a33%% &7hoàn tiền bằng giá rương" and "&c55%% &7chậm, mù hoặc đói trong 1–2 phút."
+    else if {_charmId} is "guardian":
+        set name of {_it} to "&6&l✦ BÙA HỘ MỆNH &7(Tiêu Hao)"
+        set lore of {_it} to "&7Hiệu lực: &aTự động kích hoạt khi chết", "&7Giữ lại &etúi đồ, giáp & kinh nghiệm&7.", "" and "&e▶ Mang trong túi hoặc chuột phải để gắn sẵn!"
+    else if {_charmId} is "smith":
+        set name of {_it} to "&b&l✦ CUỘN RÈN MIỄN PHÍ &7(Tiêu Hao)"
+        set lore of {_it} to "&7Hiệu lực: &aLần sửa đồ/ghép sách trên Đe", "&atiếp theo tốn &e&l0 XP&a (bỏ qua giới hạn cấp).", "" and "&e▶ Chuột phải để kích hoạt trước khi dùng Đe!"
+    else if {_charmId} is "cheat":
+        set name of {_it} to "&d&l✦ LÁ BÀI GIAN LẬN &7(Tiêu Hao)"
+        set lore of {_it} to "&7Hiệu lực: &aÉp lần đập búa lệnh &e/ren", "&atiếp theo (Bậc 1-3) chắc chắn &e&lTHÀNH CÔNG 100%%&a.", "&8Mỗi phôi rèn chỉ áp dụng tối đa 1 lá." and "&e▶ Chuột phải để kích hoạt!"
+    else if {_charmId} is "home_rod":
+        set name of {_it} to "&b&l✦ CẦN CÂU HỒI HƯƠNG &7(Tiêu Hao)"
+        set lore of {_it} to "&7Chuột phải để dịch chuyển về nhà &e(/home)&7.", "&7Dùng một lần rồi biến mất.", "" and "&8(Cần đặt nhà trước bằng /sethome)"
+    else if {_charmId} is "pet_tp":
+        set name of {_it} to "&d&l✦ DỊCH CHUYỂN THÚ CƯNG &7(Tiêu Hao)"
+        set lore of {_it} to "&7Chuột phải vào thú cưng đã thuần hóa để thu hồi", "&7thành trứng thú cưng, sau đó chuột phải xuống", "&7mặt đất để thả ra tại nơi bạn muốn.", "&7Dùng một lần rồi biến mất." and "&8(Chó, mèo, vẹt, ngựa, lừa, la, cáo, ...)"
+    else if {_charmId} is "reflect_shield":
+        set name of {_it} to "&6&l✦ KHIÊN PHẢN ĐÒN &7(Vĩnh Viễn)"
+        set lore of {_it} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c50%% &7sát thương gốc lên kẻ tấn công", "" and "&8(Không tiêu hao — chỉ cần mang theo)"
+    else:
+        set name of {_it} to "&3&l✦ BÙA TĨNH LẶNG &7(Tiêu Hao)"
+        set lore of {_it} to "&7Chặn rung động tới Sculk và Warden trong &b5 phút&7." and "&e▶ Chuột phải để kích hoạt!"
+    set persistent data tag "survival_events:charm" of {_it} to {_charmId}
+    return {_it}
+
+function vqBuildRareItem(rareId: text) :: item:
+    if {_rareId} is "totem":
+        return 1 of totem of undying
+    if {_rareId} is "egapple":
+        return 1 of enchanted golden apple
+    return 1 of netherite ingot
+
+function vqBuildFreeTicket(amount: number) :: item:
+    set {_it} to ({_amount} of paper)
+    set name of {_it} to "&d&l✦ VÉ QUAY VÒNG QUAY 12 Ô"
+    set lore of {_it} to "&7Mệnh giá: &a1 lượt quay miễn phí &8(Không tốn tiền)", "&7Chỉ dùng cho &elượt quay thứ 3&7, tối đa &e1 vé/kỳ &7(8 ngày).", "" and "&e▶ Nhấp chuột phải để nạp vào /vongquay!"
+    set persistent data tag "survival_events:vq_ticket" of {_it} to "1"
+    return {_it}
+
+function vqBuildKeepItem(key: text, variant: number) :: item:
+    if {_key} is "o10":
+        if {_variant} is 1:
+            return 16 of golden carrot
+        return 16 of cooked beef
+    if {_key} is "o11":
+        if {_variant} is 1:
+            return 8 of ender pearl
+        return 8 of firework rocket
+    if {_variant} is 1:
+        return 1 of potion of swiftness
+    return 1 of potion of fire resistance
+
+function vqKeepItemName(key: text, variant: number) :: text:
+    if {_key} is "o10":
+        if {_variant} is 1:
+            return "16x Cà Rốt Vàng"
+        return "16x Bít Tết"
+    if {_key} is "o11":
+        if {_variant} is 1:
+            return "8x Ngọc Ender"
+        return "8x Pháo Hoa"
+    if {_variant} is 1:
+        return "1x Bình Thuốc Tốc Độ"
+    return "1x Bình Thuốc Kháng Lửa"
+
+function vqBrakeDelayTicks(stepIdx: number, totalSteps: number) :: number:
+    if {_stepIdx} <= 2:
+        return 3
+    if {_totalSteps} is 5:
+        if {_stepIdx} is 3:
+            return 5
+        if {_stepIdx} is 4:
+            return 8
+        return 12
+    if {_stepIdx} <= 4:
+        return 5
+    if {_totalSteps} is 6:
+        if {_stepIdx} is 5:
+            return 8
+        return 12
+    if {_stepIdx} <= 6:
+        return 8
+    return 12
+
+function vqBuildSlotDisplay(key: text, charmId: text, rareId: text, v10: number, v11: number, v12: number, highlighted: boolean, winner: boolean, claimed: boolean) :: item:
+    if {_key} is "o1":
+        set {_it} to vqBuildCharmItem({_charmId})
+        set name of {_it} to "&6&l★ [Ô 1] %vqCharmName({_charmId})%"
+        add "&7Mỗi chu kỳ chỉ trúng một lần." to lore of {_it}
+    else if {_key} is "o2":
+        set {_it} to vqBuildRareItem({_rareId})
+        set name of {_it} to "&b&l★ [Ô 2] %vqRareName({_rareId})%"
+        set lore of {_it} to "&7Nhóm: &bVật Phẩm Quý" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o3":
+        set {_it} to 1 of iron bars
+        set name of {_it} to "&c&l☠ Xiềng Xích Trọng Lực"
+        set lore of {_it} to "&7Nhóm: &cÔ Xui Xẻo (Phạt tức thì)", "&7• Làm chậm 90%% (Slowness VI) trong &e2 phút" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o4":
+        set {_it} to 1 of rotten flesh
+        set name of {_it} to "&c&l☠ Cơn Đói Cồn Cào"
+        set lore of {_it} to "&7Nhóm: &cÔ Xui Xẻo (Phạt tức thì)", "&7• Rút thanh thức ăn (Hunger V) trong &e90 giây" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o5":
+        set {_it} to 1 of ink sac
+        set name of {_it} to "&c&l☠ Màn Đêm Bao Phủ"
+        set lore of {_it} to "&7Nhóm: &cÔ Xui Xẻo (Phạt tức thì)", "&7• Mù lòa (Blindness) trong &e1 phút" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o6":
+        set {_it} to 1 of cobblestone
+        set name of {_it} to "&c&l☠ Bãi Rác Di Động"
+        set lore of {_it} to "&7Nhóm: &cÔ Xui Xẻo (Phạt tức thì)", "&7• Lấp đầy ô trống túi đồ bằng rác khóa &e30 giây" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o7":
+        set {_it} to 1 of gold nugget
+        set name of {_it} to "&a&l+$10.000 &7(Hoàn Tiền)"
+        set lore of {_it} to "&7Nhóm: &aGiữ Nhịp", "&7• Nhận lại trực tiếp &a10.000$" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o8":
+        set {_it} to 1 of gold ingot
+        set name of {_it} to "&a&l+$18.000 &7(Hoàn Tiền)"
+        set lore of {_it} to "&7Nhóm: &aGiữ Nhịp", "&7• Nhận lại trực tiếp &a18.000$" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o9":
+        set {_it} to 1 of gold block
+        set name of {_it} to "&a&l+$25.000 &7(Hoàn Tiền)"
+        set lore of {_it} to "&7Nhóm: &aGiữ Nhịp", "&7• Nhận lại trực tiếp &a25.000$" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o10":
+        set {_it} to vqBuildKeepItem("o10", {_v10})
+        set {_lbl} to vqKeepItemName("o10", {_v10})
+        set name of {_it} to "&e%{_lbl}%"
+        set lore of {_it} to "&7Nhóm: &eTiêu Hao Nhỏ (Giữ Nhịp)" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else if {_key} is "o11":
+        set {_it} to vqBuildKeepItem("o11", {_v11})
+        set {_lbl} to vqKeepItemName("o11", {_v11})
+        set name of {_it} to "&e%{_lbl}%"
+        set lore of {_it} to "&7Nhóm: &eTiêu Hao Nhỏ (Giữ Nhịp)" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+    else:
+        set {_it} to vqBuildKeepItem("o12", {_v12})
+        set {_lbl} to vqKeepItemName("o12", {_v12})
+        set name of {_it} to "&e%{_lbl}%"
+        set lore of {_it} to "&7Nhóm: &eTiêu Hao Nhỏ (Giữ Nhịp)" and "&7• Quy tắc: &eTrúng rồi không lặp lại trong chu kỳ"
+
+    if {_winner} is true:
+        set name of {_it} to "&a&l✔ %name of {_it}%"
+        return {_it}
+    if {_claimed} is true:
+        set {_rawLbl} to uncolored name of {_it}
+        set {_dim} to 1 of light gray stained glass pane
+        if {_highlighted} is true:
+            set name of {_dim} to "&e&l▶ &7%{_rawLbl}% &8(Đã trúng)"
+        else:
+            set name of {_dim} to "&8✔ [ĐÃ TRÚNG] %{_rawLbl}%"
+        set lore of {_dim} to "&7Ô này đã trúng trong kỳ (mùa) hiện tại" and "&8Không thể trúng lại cho đến khi sang mùa mới ({@reset-days} ngày game)"
+        return {_dim}
+    if {_highlighted} is true:
+        set name of {_it} to "&e&l▶ %name of {_it}%"
+    return {_it}
+
+# ==========================================
+# 2. LỊCH RESET MỖI MÙA TRONG GAME (8 NGÀY) & XÁO TRỘN 12 Ô
+# ==========================================
+function vqCurrentGameCycle() :: number:
+    if {season::cycle} is set:
+        return {season::cycle}
+    set {_day} to max(0, {em::day} ? 0)
+    return floor({_day} / {@reset-days})
+
+function vqRemainingResetText() :: text:
+    set {_day} to max(0, {em::day} ? 0)
+    set {_inCycle} to mod({_day}, {@reset-days})
+    set {_w} to world("{@em-world}")
+    set {_hoursLeftToday} to 24
+    if {_w} is set:
+        set {_time} to time in {_w}
+        set {_clock::*} to "%{_time}%" split at ":"
+        set {_h} to {_clock::1} parsed as number
+        set {_m} to {_clock::2} parsed as number
+        if {_h} is set:
+            if {_h} >= 6:
+                set {_hoursLeftToday} to 30 - ({_h} + ({_m} ? 0) / 60)
+            else:
+                set {_hoursLeftToday} to 6 - ({_h} + ({_m} ? 0) / 60)
+    set {_totalHours} to max(0, ({@reset-days} - 1 - {_inCycle}) * 24 + {_hoursLeftToday})
+    set {_days} to floor({_totalHours} / 24)
+    set {_hours} to floor(mod({_totalHours}, 24))
+    set {_realMins} to round({_totalHours} * 20 / 24)
+    return "%{_days}% ngày %{_hours}% giờ (~%{_realMins}%p thực)"
+
+function vqRollNewDay(announce: boolean):
+    set {_cycle} to vqCurrentGameCycle()
+    set {vq::cycle} to {_cycle}
+    set {vq::day-key} to "season-%{_cycle}%"
+    delete {vq::plays::*}
+    delete {vq::spent::*}
+    delete {vq::tickets-cycle::*}
+    delete {vq::hit-today::*}
+    delete {vq::win-pos::*}
+
+    set {_charms::*} to vqSpecialIds()
+    set {vq::charm-today} to a random element out of {_charms::*}
+
+    set {_rares::*} to "totem", "egapple" and "netherite"
+    set {vq::rare-today} to a random element out of {_rares::*}
+
+    set {vq::var-o10} to random integer between 1 and 2
+    set {vq::var-o11} to random integer between 1 and 2
+    set {vq::var-o12} to random integer between 1 and 2
+
+    loop integers from 1 to 12:
+        set {_arr::%loop-value%} to "o%loop-value%"
+    # Xáo trộn Fisher-Yates cho 12 ô
+    loop integers from 1 to 11:
+        set {_i} to 13 - loop-value
+        set {_j} to random integer between 1 and {_i}
+        set {_tmp} to {_arr::%{_i}%}
+        set {_arr::%{_i}%} to {_arr::%{_j}%}
+        set {_arr::%{_j}%} to {_tmp}
+    loop integers from 1 to 12:
+        set {vq::wheel::%loop-value%} to {_arr::%loop-value%}
+
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            if {vq::spinning::%uuid of loop-player%} is not set:
+                vqRenderGUI(loop-player, loop-player's current inventory)
+
+    if {_announce} is true:
+        set {_cycleId} to {season::id} ? ({_cycle} + 1)
+        set {_vpool::*} to "ĐÃ RESET VÒNG QUAY 12 Ô (MÙA #%{_cycleId}%)!", "BÌNH MINH MÙA MỚI — LÀM MỚI VÒNG QUAY 12 Ô!", "SANG MÙA #%{_cycleId}% — XÁO TRỘN LẠI 12 Ô MAY MẮN!", "KHỞI ĐỘNG KỲ QUAY #%{_cycleId}% — MỞ LẠI 12/12 LƯỢT!" and "VÒNG QUAY 12 Ô ĐÃ LÀM MỚI TOÀN SERVER!"
+        set {_resetHeadline} to emPickVariant("vq_reset_v2", {_vpool::*})
+        set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
+        set {_lines::*} to "&6══════════════════════════════════════════════════", "{@prefix} &e&l%{_resetHeadline}%", "{@prefix} &7Lượt quay đã reset về &a0/12 &7(lượt đầu &e%{_firstPriceText}%$&7, lượt 2 &aMiễn phí&7) — Xáo trộn lại cả 12 ô!", "{@prefix} &6• Vật Phẩm Đặc Biệt (Ô 1): &f%vqCharmName({vq::charm-today})% &8| &b• Đồ Quý (Ô 2): &f%vqRareName({vq::rare-today})%", "{@prefix} &7Gõ &a/vongquay &7để thử vận may! (Reset theo mỗi mùa — {@reset-days} ngày game)" and "&6══════════════════════════════════════════════════"
+        emAnnounceBlock({_lines::*}, "&6&l✦ LÀM MỚI VÒNG QUAY 12 Ô ✦", "&eKỳ/Mùa #%{_cycleId}% &7— Đã mở lại 12/12 lượt & xáo trộn 12 ô!", "entity.player.levelup")
+
+function vqEnsureTodayState():
+    set {_cycle} to vqCurrentGameCycle()
+    set {_cycleKey} to "season-%{_cycle}%"
+    if {vq::cycle} is not set:
+        vqRollNewDay(false)
+        stop
+    if {vq::cycle} is not {_cycle}:
+        vqRollNewDay(true)
+        stop
+    if {vq::day-key} is "cycle-%{_cycle}%":
+        set {vq::day-key} to {_cycleKey}
+    else if {vq::day-key} is not {_cycleKey}:
+        vqRollNewDay(false)
+        stop
+    if {vq::charm-today} is not set:
+        vqRollNewDay(false)
+
+# ==========================================
+# 3. TRAO THƯỞNG, PHẠT TỨC THÌ & TÚI RÁC / TĨNH LẶNG
+# ==========================================
+function vqClearTrash(p: player):
+    set {_removed} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if text data tag "survival_events:trash" of {_it} is set:
+            set slot loop-value of {_p}'s inventory to air
+            add 1 to {_removed}
+    if text data tag "survival_events:trash" of {_p}'s off hand tool is set:
+        set {_p}'s off hand tool to air
+        add 1 to {_removed}
+    if text data tag "survival_events:trash" of cursor slot of {_p} is set:
+        set cursor slot of {_p} to air
+        add 1 to {_removed}
+    if {_removed} > 0:
+        send "{@prefix} &aBãi Rác Di Động đã hết hiệu lực và được dọn sạch!" to {_p}
+
+function vqApplyTrashPenalty(p: player):
+    set {_uuid} to uuid of {_p}
+    set {vq::trash-sec::%{_uuid}%} to {@dur-trash}
+    set {_added} to 0
+    loop integers from 0 to 35:
+        if slot loop-value of {_p}'s inventory is air:
+            set {_roll} to random integer between 1 and 3
+            if {_roll} is 1:
+                set {_trash} to 1 of dirt
+                set name of {_trash} to "&7Rác Di Động (Đất)"
+            else if {_roll} is 2:
+                set {_trash} to 1 of cobblestone
+                set name of {_trash} to "&7Rác Di Động (Đá Cuội)"
+            else:
+                set {_trash} to 1 of rotten flesh
+                set name of {_trash} to "&7Rác Di Động (Thịt Thối)"
+            set lore of {_trash} to "&cKhóa không thể vứt hoặc cất trong {@dur-trash}s!" and "&8(Bãi Rác Di Động - Vòng Quay 12 Ô)"
+            set persistent data tag "survival_events:trash" of {_trash} to "%{_uuid}%"
+            set slot loop-value of {_p}'s inventory to {_trash}
+            add 1 to {_added}
+    send "{@prefix} &c&l☠ BÃI RÁC DI ĐỘNG! &7Đã lấp &e%{_added}% ô trống &7bằng rác khóa trong &e{@dur-trash} giây&7!" to {_p}
+    play sound "entity.zombie.ambient" with volume 1 and pitch 0.7 to {_p}
+
+function vqGiveItemSafe(p: player, item: item, label: text):
+    set {_uuid} to uuid of {_p}
+    if {_p}'s inventory can hold {_item}:
+        give {_item} to {_p}
+    else:
+        add {_item} to {vq::pending-items::%{_uuid}%::*}
+        send "{@prefix} &eTúi đồ đã đầy — &f%{_label}% &eđược giữ an toàn! Dọn túi rồi gõ &a/vongquay nhan&e để nhận." to {_p}
+
+function vqDeliverPending(p: player):
+    set {_uuid} to uuid of {_p}
+    if amount of {vq::pending-items::%{_uuid}%::*} <= 0:
+        stop
+    delete {_rem::*}
+    set {_given} to 0
+    loop {vq::pending-items::%{_uuid}%::*}:
+        set {_it} to loop-value
+        if {_p}'s inventory can hold {_it}:
+            give {_it} to {_p}
+            add 1 to {_given}
+        else:
+            add {_it} to {_rem::*}
+    delete {vq::pending-items::%{_uuid}%::*}
+    if size of {_rem::*} > 0:
+        loop {_rem::*}:
+            add loop-value to {vq::pending-items::%{_uuid}%::*}
+        if {_given} > 0:
+            send "{@prefix} &aĐã trả một phần vật phẩm từ Vòng Quay vào túi đồ!" to {_p}
+        send "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_rem::*}% món &echờ nhận (&a/vongquay nhan&e)." to {_p}
+    else if {_given} > 0:
+        send "{@prefix} &aĐã nhận toàn bộ vật phẩm Vòng Quay đang chờ vào túi đồ!" to {_p}
+
+function vqApplySpinOutcome(uuid: text, pname: text, key: text, charmId: text, rareId: text, v10: number, v11: number, v12: number):
+    delete {_p}
+    loop all players:
+        if uuid of loop-player is {_uuid}:
+            set {_p} to loop-player
+            stop loop
+
+    if {_key} is "o1":
+        set {_cName} to vqCharmName({_charmId})
+        set {_it} to vqBuildCharmItem({_charmId})
+        set {_vpool::*} to "KỲ TÍCH VÒNG QUAY!", "VẬN ĐỎ CHÓI LỌI!", "BẢO BỐI XUẤT HIỆN!", "NHÂN PHẨM THƯỢNG THỪA!" and "PHÁT SÁNG VÒNG QUAY!"
+        set {_o1Banner} to emPickVariant("vq_o1", {_vpool::*})
+        broadcast "&6══════════════════════════════════════════════════"
+        broadcast "{@prefix} &6&l★ %{_o1Banner}% &e%{_pname}% &fvừa quay trúng &6&lVật Phẩm Đặc Biệt: %{_cName}%&f! ★"
+        broadcast "&6══════════════════════════════════════════════════"
+        play sound "entity.player.levelup" with volume 1 and pitch 1.1 to all players
+        if {_p} is set:
+            vqGiveItemSafe({_p}, {_it}, {_cName})
+            send "{@prefix} &aChúc mừng! Bạn nhận được &6&l%{_cName}%&a!" to {_p}
+        else:
+            add {_it} to {vq::pending-items::%{_uuid}%::*}
+            add "&aBạn trúng &6&l%{_cName}% &atừ Vòng Quay 12 Ô khi vừa thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o2":
+        set {_rName} to vqRareName({_rareId})
+        set {_it} to vqBuildRareItem({_rareId})
+        set {_vpool::*} to "TRÚNG LỚN!", "KHO BÁU LỘ DIỆN!", "THẦN TÀI GÕ CỬA!", "LỘC VÀNG RƠI XUỐNG!" and "CHIẾN LỢI PHẨM HIẾM!"
+        set {_o2Banner} to emPickVariant("vq_o2", {_vpool::*})
+        broadcast "&b══════════════════════════════════════════════════"
+        broadcast "{@prefix} &b&l★ %{_o2Banner}% &e%{_pname}% &fvừa quay trúng &b&lVật Phẩm Quý: %{_rName}%&f! ★"
+        broadcast "&b══════════════════════════════════════════════════"
+        play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
+        if {_p} is set:
+            vqGiveItemSafe({_p}, {_it}, {_rName})
+            send "{@prefix} &aChúc mừng! Bạn nhận được &b&l%{_rName}%&a!" to {_p}
+        else:
+            add {_it} to {vq::pending-items::%{_uuid}%::*}
+            add "&aBạn trúng &b&l%{_rName}% &atừ Vòng Quay 12 Ô khi vừa thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o3":
+        set {vq::penalty-sec::%{_uuid}%::slowness} to {@dur-slowness}
+        if {_p} is set:
+            apply slowness 6 to {_p} for {@dur-slowness} seconds
+            send "{@prefix} &c&l☠ XIỀNG XÍCH TRỌNG LỰC! &7Bạn bị làm chậm &c90%% (Slowness VI) &7trong &e2 phút&7!" to {_p}
+            play sound "entity.elder_guardian.curse" with volume 1 and pitch 0.7 to {_p}
+        else:
+            add "&cBạn quay trúng ô &lXiềng Xích Trọng Lực &c(Slowness VI - 2 phút) trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o4":
+        set {vq::penalty-sec::%{_uuid}%::hunger} to {@dur-hunger}
+        if {_p} is set:
+            apply hunger 5 to {_p} for {@dur-hunger} seconds
+            send "{@prefix} &c&l☠ CƠN ĐÓI CỒN CÀO! &7Bạn dính &cHunger V &7trong &e90 giây&7!" to {_p}
+            play sound "entity.husk.ambient" with volume 1 and pitch 0.7 to {_p}
+        else:
+            add "&cBạn quay trúng ô &lCơn Đói Cồn Cào &c(Hunger V - 90s) trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o5":
+        set {vq::penalty-sec::%{_uuid}%::blindness} to {@dur-blindness}
+        if {_p} is set:
+            apply blindness 1 to {_p} for {@dur-blindness} seconds
+            send "{@prefix} &c&l☠ MÀN ĐÊM BAO PHỦ! &7Bạn bị &cMù lòa (Blindness) &7trong &e1 phút&7!" to {_p}
+            play sound "entity.warden.heartbeat" with volume 1 and pitch 0.8 to {_p}
+        else:
+            add "&cBạn quay trúng ô &lMàn Đêm Bao Phủ &c(Mù lòa - 1 phút) trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o6":
+        if {_p} is set:
+            vqApplyTrashPenalty({_p})
+        else:
+            set {vq::pending-trash::%{_uuid}%} to true
+            add "&cBạn quay trúng ô &lBãi Rác Di Động &c(khóa rác 30s) trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o7" or "o8" or "o9":
+        if {_key} is "o7":
+            set {_cash} to 10000
+        else if {_key} is "o8":
+            set {_cash} to 18000
+        else:
+            set {_cash} to 25000
+        set {_cashText} to vqFormatNumber({_cash})
+        set {_offP} to {_uuid} parsed as offline player
+        add {_cash} to balance of {_offP}
+        if {_p} is set:
+            send "{@prefix} &a&l+$%{_cashText}% &7— Bạn nhận lại &a%{_cashText}%$ &7vốn từ Vòng Quay!" to {_p}
+            play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.3 to {_p}
+        else:
+            add "&aBạn nhận hoàn tiền &e%{_cashText}%$ &atừ lượt quay trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
+
+    if {_key} is "o10":
+        set {_v} to {_v10}
+    else if {_key} is "o11":
+        set {_v} to {_v11}
+    else:
+        set {_v} to {_v12}
+    set {_it} to vqBuildKeepItem({_key}, {_v})
+    set {_label} to vqKeepItemName({_key}, {_v})
+    if {_p} is set:
+        vqGiveItemSafe({_p}, {_it}, {_label})
+        send "{@prefix} &aBạn nhận được &e%{_label}% &atừ Vòng Quay!" to {_p}
+        play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.2 to {_p}
+    else:
+        add {_it} to {vq::pending-items::%{_uuid}%::*}
+        add "&aBạn nhận được &e%{_label}% &atừ lượt quay trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+
+# ==========================================
+# 4. GIAO DIỆN GUI 45 Ô & CƠ CHẾ QUAY-DỪNG QUÁN TÍNH
+# ==========================================
+function vqKeyWeight(key: text) :: number:
+    if {_key} is "o1" or "o2":
+        return 4
+    if {_key} is "o3" or "o4" or "o5" or "o6":
+        return 8
+    return 10
+
+function vqRemainingSlots(uuid: text) :: number:
+    set {_rem} to 0
+    loop integers from 1 to 12:
+        if {vq::hit-today::%{_uuid}%::o%loop-value%} is not true:
+            add 1 to {_rem}
+    return {_rem}
+
+function vqRollWeightedKey(uuid: text) :: text:
+    set {_totalW} to 0
+    delete {_pool::*}
+    delete {_weights::*}
+    loop integers from 1 to 12:
+        set {_k} to "o%loop-value%"
+        if {vq::hit-today::%{_uuid}%::%{_k}%} is not true:
+            set {_w} to vqKeyWeight({_k})
+            add {_w} to {_totalW}
+            add {_k} to {_pool::*}
+            add {_w} to {_weights::*}
+    if {_totalW} <= 0:
+        return ""
+    set {_r} to random integer between 1 and {_totalW}
+    set {_acc} to 0
+    loop integers from 1 to (size of {_pool::*}):
+        add {_weights::%loop-value%} to {_acc}
+        if {_r} <= {_acc}:
+            return {_pool::%loop-value%}
+    return {_pool::1}
+
+function vqBuildCenterButton(p: player) :: item:
+    set {_uuid} to uuid of {_p}
+    set {_plays} to {vq::plays::%{_uuid}%} ? 0
+    set {_spent} to {vq::spent::%{_uuid}%} ? 0
+    set {_spentText} to vqFormatNumber({_spent})
+    set {_maxTotalText} to vqFormatNumber(vqCycleTotalPrice())
+    set {_charmText} to vqCharmName({vq::charm-today})
+    set {_rareText} to vqRareName({vq::rare-today})
+    set {_state} to {vq::spinning::%{_uuid}%}
+    set {_remSlots} to vqRemainingSlots({_uuid})
+
+    set {_resetText} to vqRemainingResetText()
+
+    if {_state} is set:
+        set {_btn} to 1 of clock
+        set name of {_btn} to "&e&l⏳ VÒNG QUAY ĐANG CHẠY..."
+        set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&7Vòng quay sẽ tự động giảm tốc & chốt kết quả!"
+        return {_btn}
+
+    if {_remSlots} <= 0:
+        set {_btn} to 1 of clock
+        set name of {_btn} to "&a&l✔ ĐÃ MỞ HẾT 12/12 Ô KỲ NÀY"
+        set lore of {_btn} to "&7Ô còn lại kỳ này: &a0/12 (Hoàn tất!)", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "", "&7Reset sau: &f%{_resetText}%" and "&8(Tự động làm mới mỗi mùa — {@reset-days} ngày trong game)"
+        return {_btn}
+
+    set {_tickets} to {vq::free-tickets::%{_uuid}%} ? 0
+    set {_cyclePrice} to -1
+    if {_plays} < {@max-spins}:
+        set {_cyclePrice} to vqSpinPrice({_plays})
+
+    if {_cyclePrice} is 0:
+        set {_turnNum} to {_plays} + 1
+        set {_btn} to 1 of emerald block
+        set name of {_btn} to "&a&l▶ QUAY MIỄN PHÍ (LƯỢT %{_turnNum}%) ◀"
+        delete {_lore::*}
+        add "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)" to {_lore::*}
+        add "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}" to {_lore::*}
+        add "&7Giá lượt tiếp theo: &a&lMIỄN PHÍ (0$)" to {_lore::*}
+        if {_tickets} > 0:
+            add "&7Vé quay miễn phí hiện có: &d%{_tickets}% vé &8(Giữ cho lượt {@ticket-first-spin})" to {_lore::*}
+        add "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$" to {_lore::*}
+        add "&7Reset sau: &f%{_resetText}%" to {_lore::*}
+        add "" to {_lore::*}
+        add "&e★ Vật phẩm kỳ này:" to {_lore::*}
+        add "&6• Ô 1 (Đặc biệt): &f%{_charmText}%" to {_lore::*}
+        add "&b• Ô 2 (Đồ Quý): &f%{_rareText}%" to {_lore::*}
+        add "" to {_lore::*}
+        add "&a▶ Click để quay &e&lMIỄN PHÍ &alượt %{_turnNum}%!" to {_lore::*}
+        set lore of {_btn} to {_lore::*}
+        return {_btn}
+
+    set {_ticketUsed} to {vq::tickets-cycle::%{_uuid}%} ? 0
+    if {_tickets} > 0 and {_ticketUsed} < {@max-tickets-per-cycle} and ({_plays} + 1) >= {@ticket-first-spin} and ({_plays} + 1) <= {@ticket-last-spin}:
+        set {_btn} to 1 of emerald block
+        set name of {_btn} to "&d&l▶ QUAY MIỄN PHÍ (%{_tickets}% VÉ) ◀"
+        set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Vé dùng được kỳ này: &d%({@max-tickets-per-cycle} - {_ticketUsed})%/{@max-tickets-per-cycle} &8| &7Trong túi: &f%{_tickets}% vé &8(chỉ lượt {@ticket-first-spin})", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&d▶ Click để dùng 1 Vé Quay miễn phí!"
+        return {_btn}
+
+    if {_plays} >= {@max-spins}:
+        set {_btn} to 1 of clock
+        set name of {_btn} to "&c&l✖ ĐÃ HẾT LƯỢT KỲ NÀY (12/12)"
+        set lore of {_btn} to "&7Lượt kỳ này: &c12/12", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "", "&7Reset sau: &f%{_resetText}%" and "&8(Làm mới mỗi mùa — {@reset-days} ngày trong game)"
+        return {_btn}
+
+    set {_price} to {_cyclePrice}
+    set {_ticketNote} to ""
+    if {_tickets} > 0:
+        if ({_plays} + 1) < {@ticket-first-spin}:
+            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-first-spin})"
+        else if ({_plays} + 1) > {@ticket-last-spin}:
+            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-last-spin})"
+        else:
+            set {_ticketNote} to " &8(Vé đã dùng {@max-tickets-per-cycle}/{@max-tickets-per-cycle} kỳ này)"
+
+    set {_priceText} to vqFormatNumber({_price})
+    set {_balText} to vqFormatNumber(balance of {_p})
+    set {_btn} to 1 of emerald block
+    set name of {_btn} to "&a&l▶ BẤM ĐỂ QUAY ◀"
+    if balance of {_p} >= {_price}:
+        set {_cta} to "&a▶ Click để trả &e%{_priceText}%$ &avà quay!"
+    else:
+        set {_cta} to "&c✖ Không đủ tiền (cần %{_priceText}%$)"
+    set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Giá lượt tiếp theo: &a%{_priceText}%$%{_ticketNote}%", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Số dư hiện tại: &f%{_balText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and {_cta}
+    return {_btn}
+
+function vqRenderGUI(p: player, gui: inventory):
+    set {_uuid} to uuid of {_p}
+    set {_bg} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 44:
+        set slot loop-value of {_gui} to {_bg}
+
+    set {_activePos} to {vq::spin-pos::%{_uuid}%} ? 0
+    set {_winPos} to {vq::win-pos::%{_uuid}%} ? 0
+    set {_state} to {vq::spinning::%{_uuid}%}
+
+    set {_charmId} to {vq::charm-today}
+    set {_rareId} to {vq::rare-today}
+    set {_v10} to {vq::var-o10} ? 1
+    set {_v11} to {vq::var-o11} ? 1
+    set {_v12} to {vq::var-o12} ? 1
+
+    # Nếu đang quay thì ưu tiên snapshot bánh xe của lượt quay đó
+    if {_state} is set:
+        if {vq::spin-charm::%{_uuid}%} is set:
+            set {_charmId} to {vq::spin-charm::%{_uuid}%}
+        if {vq::spin-rare::%{_uuid}%} is set:
+            set {_rareId} to {vq::spin-rare::%{_uuid}%}
+        if {vq::spin-v10::%{_uuid}%} is set:
+            set {_v10} to {vq::spin-v10::%{_uuid}%}
+        if {vq::spin-v11::%{_uuid}%} is set:
+            set {_v11} to {vq::spin-v11::%{_uuid}%}
+        if {vq::spin-v12::%{_uuid}%} is set:
+            set {_v12} to {vq::spin-v12::%{_uuid}%}
+
+    loop integers from 1 to 12:
+        set {_pos} to loop-value
+        set {_key} to {vq::wheel::%{_pos}%}
+        if {_state} is set:
+            if {vq::spin-wheel::%{_uuid}%::%{_pos}%} is set:
+                set {_key} to {vq::spin-wheel::%{_uuid}%::%{_pos}%}
+        set {_wSlot} to vqWheelSlotIndex({_pos})
+        set {_pSlot} to vqPointerSlotIndex({_pos})
+        set {_isHilite} to false
+        set {_isWin} to false
+        if {_pos} is {_activePos}:
+            set {_isHilite} to true
+        if {_state} is not set:
+            if {_pos} is {_winPos}:
+                set {_isWin} to true
+        set {_isClaimed} to false
+        if {vq::hit-today::%{_uuid}%::%{_key}%} is true:
+            set {_isClaimed} to true
+        set slot {_wSlot} of {_gui} to vqBuildSlotDisplay({_key}, {_charmId}, {_rareId}, {_v10}, {_v11}, {_v12}, {_isHilite}, {_isWin}, {_isClaimed})
+        if {_isWin} is true:
+            set slot {_pSlot} of {_gui} to 1 of lime stained glass pane named "&a&l✔ KẾT QUẢ VỪA TRÚNG ✔"
+        else if {_isHilite} is true:
+            set slot {_pSlot} of {_gui} to 1 of yellow stained glass pane named "&e&l▼ CON TRỎ VÒNG QUAY ▼"
+        else:
+            set slot {_pSlot} of {_gui} to 1 of black stained glass pane named " "
+
+    if {_state} is "SPIN":
+        set {_side} to 1 of yellow stained glass pane named " "
+    else if {_state} is "BRAKE":
+        set {_side} to 1 of orange stained glass pane named " "
+    else:
+        set {_side} to 1 of light blue stained glass pane named " "
+    set slot 21 of {_gui} to {_side}
+    set slot 23 of {_gui} to {_side}
+    set slot 22 of {_gui} to vqBuildCenterButton({_p})
+
+    # Các ô thông tin & điều hướng ngoài viền
+    set {_maxTotalText} to vqFormatNumber(vqCycleTotalPrice())
+    set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
+    set {_thirdPriceText} to vqFormatNumber(vqSpinPrice(2))
+    set {_lastPriceText} to vqFormatNumber(vqSpinPrice({@max-spins} - 1))
+    set {_ruleBook} to 1 of book
+    set name of {_ruleBook} to "&e&l✦ THỂ LỆ VÒNG QUAY 12 Ô ✦"
+    set lore of {_ruleBook} to "&7• Tối đa &e12 lượt/mùa &7(Tổng &6%{_maxTotalText}%$&7)", "&7• Lượt 1: &e%{_firstPriceText}%$ &8| &7Lượt 2: &aMiễn phí &8| &7Lượt 3-12: &e%{_thirdPriceText}%$ -> %{_lastPriceText}%$", "&7• Vé quay: tối đa &d{@max-tickets-per-cycle}&7 vé/kỳ, chỉ dùng cho &elượt {@ticket-first-spin}&7 &8(vé vẫn tính 1 lượt, bậc giá không reset)", "&7• &aÔ trúng rồi không trúng lại &7trong kỳ (1 mùa)", "&7• Bấm &aQUAY &7để vòng quay chạy & tự giảm tốc", "&7• Trượt quán tính 5-8 ô trước khi chốt (không dừng tay)" and "&7• Tự động reset & thông báo mỗi mùa (&e{@reset-days} ngày game&7)"
+    set slot 0 of {_gui} to {_ruleBook}
+
+    delete {_statusLore::*}
+    set {_pendingCnt} to amount of {vq::pending-items::%{_uuid}%::*}
+    if {vq::charm-guardian::%{_uuid}%} is true:
+        add "&6• Bùa Hộ Mệnh: &aĐang gắn sẵn" to {_statusLore::*}
+    else:
+        add "&7• Bùa Hộ Mệnh: &8Chưa gắn" to {_statusLore::*}
+    if {vq::charm-smith::%{_uuid}%} is true:
+        add "&b• Cuộn Rèn Miễn Phí: &aĐang bật (0 XP)" to {_statusLore::*}
+    else:
+        add "&7• Cuộn Rèn Miễn Phí: &8Chưa kích hoạt" to {_statusLore::*}
+    if {vq::charm-cheat::%{_uuid}%} is true:
+        add "&d• Lá Bài Gian Lận: &aĐang bật (100%% thắng)" to {_statusLore::*}
+    else:
+        add "&7• Lá Bài Gian Lận: &8Chưa kích hoạt" to {_statusLore::*}
+    if {vq::insured::%{_uuid}%} is true:
+        add "&aBảo hiểm rèn: đã gắn (bậc 1–3)" to {_statusLore::*}
+    if {vq::bait-sec::%{_uuid}%} is set:
+        add "&bMồi câu: %{vq::bait-sec::%{_uuid}%}%s" to {_statusLore::*}
+    if {vq::harvest-sec::%{_uuid}%} is set:
+        add "&aBội thu cá nhân: %{vq::harvest-sec::%{_uuid}%}%s" to {_statusLore::*}
+    set {_sil} to {vq::silence-sec::%{_uuid}%} ? 0
+    if {_sil} > 0:
+        add "&b• Bùa Tĩnh Lặng: &aCòn %{_sil}%s" to {_statusLore::*}
+    else:
+        add "&7• Bùa Tĩnh Lặng: &8Chưa kích hoạt" to {_statusLore::*}
+    add "" to {_statusLore::*}
+    if {_pendingCnt} > 0:
+        add "&eVật phẩm chờ nhận: &a%{_pendingCnt}% món" to {_statusLore::*}
+        add "&a▶ Click để nhận vào túi đồ (/vongquay nhan)!" to {_statusLore::*}
+    else:
+        add "&7Vật phẩm chờ nhận: &8Không có" to {_statusLore::*}
+    set {_bagInfo} to 1 of chest
+    set name of {_bagInfo} to "&6&l✦ TRẠNG THÁI BÙA & KHO CHỜ ✦"
+    set lore of {_bagInfo} to {_statusLore::*}
+    set slot 8 of {_gui} to {_bagInfo}
+
+    set slot 36 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 44 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+function openVongQuayGUI(p: player):
+    vqEnsureTodayState()
+    set {_gui} to chest inventory with 5 rows named "{@gui-title}"
+    vqRenderGUI({_p}, {_gui})
+    open {_gui} to {_p}
+
+function vqUpdateOpenSpinView(p: player, prevPos: number, newPos: number):
+    if {_p} is not online:
+        stop
+    if name of {_p}'s current inventory is not "{@gui-title}":
+        stop
+    set {_uuid} to uuid of {_p}
+    set {_gui} to {_p}'s current inventory
+    set {_charmId} to {vq::spin-charm::%{_uuid}%} ? {vq::charm-today}
+    set {_rareId} to {vq::spin-rare::%{_uuid}%} ? {vq::rare-today}
+    set {_v10} to {vq::spin-v10::%{_uuid}%} ? 1
+    set {_v11} to {vq::spin-v11::%{_uuid}%} ? 1
+    set {_v12} to {vq::spin-v12::%{_uuid}%} ? 1
+
+    if {_prevPos} >= 1:
+        set {_prevKey} to {vq::spin-wheel::%{_uuid}%::%{_prevPos}%}
+        set {_prevClaimed} to false
+        if {vq::hit-today::%{_uuid}%::%{_prevKey}%} is true:
+            set {_prevClaimed} to true
+        set slot vqWheelSlotIndex({_prevPos}) of {_gui} to vqBuildSlotDisplay({_prevKey}, {_charmId}, {_rareId}, {_v10}, {_v11}, {_v12}, false, false, {_prevClaimed})
+        set slot vqPointerSlotIndex({_prevPos}) of {_gui} to 1 of black stained glass pane named " "
+
+    set {_newKey} to {vq::spin-wheel::%{_uuid}%::%{_newPos}%}
+    set {_newClaimed} to false
+    if {vq::hit-today::%{_uuid}%::%{_newKey}%} is true:
+        set {_newClaimed} to true
+    set slot vqWheelSlotIndex({_newPos}) of {_gui} to vqBuildSlotDisplay({_newKey}, {_charmId}, {_rareId}, {_v10}, {_v11}, {_v12}, true, false, {_newClaimed})
+    set slot vqPointerSlotIndex({_newPos}) of {_gui} to 1 of yellow stained glass pane named "&e&l▼ CON TRỎ VÒNG QUAY ▼"
+    set slot 22 of {_gui} to vqBuildCenterButton({_p})
+
+function vqStartSpin(p: player):
+    vqEnsureTodayState()
+    set {_uuid} to uuid of {_p}
+    set {_pname} to name of {_p}
+    if {vq::spinning::%{_uuid}%} is set:
+        stop
+    if vqRemainingSlots({_uuid}) <= 0:
+        send "{@prefix} &aBạn đã mở hết toàn bộ 12 ô kỳ này! Hãy chờ reset sau &e%vqRemainingResetText()%&a." to {_p}
+        play sound "block.note_block.bass" with volume 0.9 and pitch 0.9 to {_p}
+        stop
+
+    set {_plays} to {vq::plays::%{_uuid}%} ? 0
+    set {_tickets} to {vq::free-tickets::%{_uuid}%} ? 0
+    set {_cyclePrice} to -1
+    if {_plays} < {@max-spins}:
+        set {_cyclePrice} to vqSpinPrice({_plays})
+
+    if {_cyclePrice} is 0:
+        # Lượt 2 mặc định miễn phí: giữ nguyên vé quay cho lượt có phí
+        add 1 to {vq::plays::%{_uuid}%}
+        delete {vq::spin-used-ticket::%{_uuid}%}
+        set {_price} to 0
+    else if {_tickets} > 0 and {_plays} < {@max-spins} and ({_plays} + 1) >= {@ticket-first-spin} and ({_plays} + 1) <= {@ticket-last-spin} and ({vq::tickets-cycle::%{_uuid}%} ? 0) < {@max-tickets-per-cycle}:
+        subtract 1 from {vq::free-tickets::%{_uuid}%}
+        if {vq::free-tickets::%{_uuid}%} <= 0:
+            delete {vq::free-tickets::%{_uuid}%}
+        add 1 to {vq::tickets-cycle::%{_uuid}%}
+        add 1 to {vq::plays::%{_uuid}%}
+        set {vq::spin-used-ticket::%{_uuid}%} to true
+        set {_price} to 0
+    else if {_plays} >= {@max-spins}:
+        send "{@prefix} &cBạn đã dùng hết &e12/12 lượt quay &ckỳ này! Chờ reset sau &e%vqRemainingResetText()%&c." to {_p}
+        play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+        stop
+    else:
+        set {_price} to {_cyclePrice}
+        if balance of {_p} < {_price}:
+            set {_priceText} to vqFormatNumber({_price})
+            send "{@prefix} &cKhông đủ tiền! Lượt %({_plays} + 1)% cần &e%{_priceText}%$&c." to {_p}
+            play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+            stop
+
+        # Trừ tiền & khóa lượt ngay lập tức trước mọi lệnh wait
+        subtract {_price} from balance of {_p}
+        add 1 to {vq::plays::%{_uuid}%}
+        add {_price} to {vq::spent::%{_uuid}%}
+        delete {vq::spin-used-ticket::%{_uuid}%}
+
+    add 1 to {vq::spin-token::%{_uuid}%}
+    if weeklyIsActive(4) is true:
+        if gamemode of {_p} is survival:
+            weeklyAddContrib({_p}, 5)
+    set {_token} to {vq::spin-token::%{_uuid}%}
+    set {vq::spinning::%{_uuid}%} to "SPIN"
+    set {vq::spin-cost::%{_uuid}%} to {_price}
+    set {vq::spin-day::%{_uuid}%} to {vq::day-key}
+    delete {vq::win-pos::%{_uuid}%}
+
+    # Snapshot cấu hình 12 ô hiện tại để chống lệch nếu quay đúng lúc sang mùa mới
+    set {_charmId} to {vq::charm-today}
+    set {_rareId} to {vq::rare-today}
+    set {_v10} to {vq::var-o10} ? 1
+    set {_v11} to {vq::var-o11} ? 1
+    set {_v12} to {vq::var-o12} ? 1
+    set {vq::spin-charm::%{_uuid}%} to {_charmId}
+    set {vq::spin-rare::%{_uuid}%} to {_rareId}
+    set {vq::spin-v10::%{_uuid}%} to {_v10}
+    set {vq::spin-v11::%{_uuid}%} to {_v11}
+    set {vq::spin-v12::%{_uuid}%} to {_v12}
+    delete {vq::spin-wheel::%{_uuid}%::*}
+    loop integers from 1 to 12:
+        set {vq::spin-wheel::%{_uuid}%::%loop-value%} to {vq::wheel::%loop-value%}
+
+    set {_pos} to ({vq::spin-pos::%{_uuid}%} ? 1)
+    set {vq::spin-pos::%{_uuid}%} to {_pos}
+
+    if name of {_p}'s current inventory is "{@gui-title}":
+        vqRenderGUI({_p}, {_p}'s current inventory)
+
+    # Giai đoạn 1: Quay nhanh 2 ticks/ô tối đa 4 giây (40 bước) hoặc tới khi bấm DỪNG
+    set {_fastSteps} to 0
+    while {vq::spinning::%{_uuid}%} is "SPIN":
+        if {_token} is not {vq::spin-token::%{_uuid}%}:
+            stop
+        if {_fastSteps} >= {@auto-brake-steps}:
+            set {vq::spinning::%{_uuid}%} to "BRAKE"
+            exit loop
+        wait 2 ticks
+        if {_token} is not {vq::spin-token::%{_uuid}%}:
+            stop
+        if {vq::spinning::%{_uuid}%} is not "SPIN":
+            exit loop
+        set {_prev} to {_pos}
+        set {_pos} to mod({_pos}, 12) + 1
+        set {vq::spin-pos::%{_uuid}%} to {_pos}
+        add 1 to {_fastSteps}
+        vqUpdateOpenSpinView({_p}, {_prev}, {_pos})
+        if {_p} is online:
+            if name of {_p}'s current inventory is "{@gui-title}":
+                play sound "block.note_block.hat" with volume 0.7 and pitch 1.6 to {_p}
+
+    if {_token} is not {vq::spin-token::%{_uuid}%}:
+        stop
+
+    set {vq::spinning::%{_uuid}%} to "BRAKE"
+    if {_p} is online:
+        if name of {_p}'s current inventory is "{@gui-title}":
+            set slot 21 of {_p}'s current inventory to 1 of orange stained glass pane named " "
+            set slot 23 of {_p}'s current inventory to 1 of orange stained glass pane named " "
+            set slot 22 of {_p}'s current inventory to vqBuildCenterButton({_p})
+
+    # Chốt kết quả theo tỉ lệ các ô chưa trúng trong ngày rồi trượt quán tính 5-8 ô (3 -> 5 -> 8 -> 12 ticks)
+    set {_winKey} to vqRollWeightedKey({_uuid})
+    if {_winKey} is "":
+        delete {vq::spinning::%{_uuid}%}
+        stop
+    set {_targetPos} to 1
+    loop integers from 1 to 12:
+        if {vq::spin-wheel::%{_uuid}%::%loop-value%} is {_winKey}:
+            set {_targetPos} to loop-value
+            stop loop
+
+    set {_slideSteps} to random integer between 5 and 8
+    set {_dist} to mod({_targetPos} - {_pos} + 12, 12)
+    if {_dist} < {_slideSteps}:
+        add 12 to {_dist}
+    set {_coastSteps} to {_dist} - {_slideSteps}
+
+    # Chạy nốt phần trớn 2 ticks/ô để đúng điểm vào phanh 5-8 ô
+    loop {_coastSteps} times:
+        wait 2 ticks
+        if {_token} is not {vq::spin-token::%{_uuid}%}:
+            stop
+        set {_prev} to {_pos}
+        set {_pos} to mod({_pos}, 12) + 1
+        set {vq::spin-pos::%{_uuid}%} to {_pos}
+        vqUpdateOpenSpinView({_p}, {_prev}, {_pos})
+        if {_p} is online:
+            if name of {_p}'s current inventory is "{@gui-title}":
+                play sound "block.note_block.hat" with volume 0.7 and pitch 1.5 to {_p}
+
+    # Trượt quán tính 5-8 ô giảm dần: 3 -> 5 -> 8 -> 12 ticks
+    loop integers from 1 to {_slideSteps}:
+        set {_stepIdx} to loop-value
+        set {_waitTicks} to vqBrakeDelayTicks({_stepIdx}, {_slideSteps})
+
+        if {_waitTicks} is 3:
+            wait 3 ticks
+        else if {_waitTicks} is 5:
+            wait 5 ticks
+        else if {_waitTicks} is 8:
+            wait 8 ticks
+        else:
+            wait 12 ticks
+
+        if {_token} is not {vq::spin-token::%{_uuid}%}:
+            stop
+        set {_prev} to {_pos}
+        set {_pos} to mod({_pos}, 12) + 1
+        set {vq::spin-pos::%{_uuid}%} to {_pos}
+        vqUpdateOpenSpinView({_p}, {_prev}, {_pos})
+        if {_p} is online:
+            if name of {_p}'s current inventory is "{@gui-title}":
+                set {_pitch} to 1.4 - ({_stepIdx} / {_slideSteps} * 0.5)
+                play sound "block.note_block.pling" with volume 0.8 and pitch {_pitch} to {_p}
+
+    # Chốt kết quả & đánh dấu ô đã trúng trong kỳ (chặn ghi đè nếu vừa sang mùa mới)
+    if {vq::spin-day::%{_uuid}%} is {vq::day-key}:
+        set {vq::hit-today::%{_uuid}%::%{_winKey}%} to true
+        set {vq::win-pos::%{_uuid}%} to {_pos}
+    delete {vq::spinning::%{_uuid}%}
+    delete {vq::spin-cost::%{_uuid}%}
+    delete {vq::spin-used-ticket::%{_uuid}%}
+    delete {vq::spin-day::%{_uuid}%}
+    delete {vq::spin-charm::%{_uuid}%}
+    delete {vq::spin-rare::%{_uuid}%}
+    delete {vq::spin-v10::%{_uuid}%}
+    delete {vq::spin-v11::%{_uuid}%}
+    delete {vq::spin-v12::%{_uuid}%}
+    delete {vq::spin-wheel::%{_uuid}%::*}
+
+    vqApplySpinOutcome({_uuid}, {_pname}, {_winKey}, {_charmId}, {_rareId}, {_v10}, {_v11}, {_v12})
+
+    if {_p} is online:
+        if name of {_p}'s current inventory is "{@gui-title}":
+            vqRenderGUI({_p}, {_p}'s current inventory)
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_uuid} to uuid of player
+        set {_s} to index of event-slot
+        if {_s} is 22:
+            if {vq::spinning::%{_uuid}%} is not set:
+                vqStartSpin(player)
+        else if {_s} is 8:
+            if amount of {vq::pending-items::%{_uuid}%::*} > 0:
+                vqDeliverPending(player)
+                vqRenderGUI(player, player's current inventory)
+        else if {_s} is 36:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 44:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+# ==========================================
+# 5. KÍCH HOẠT & HIỆU LỰC VẬT PHẨM ĐẶC BIỆT (Ô 1)
+# ==========================================
+function vqConsumeHeldCharm(p: player, expected: text) :: boolean:
+    if text data tag "survival_events:charm" of {_p}'s tool is {_expected}:
+        if item amount of {_p}'s tool > 1:
+            set item amount of {_p}'s tool to (item amount of {_p}'s tool) - 1
+        else:
+            set {_p}'s tool to air
+        return true
+    if text data tag "survival_events:charm" of {_p}'s off hand tool is {_expected}:
+        if item amount of {_p}'s off hand tool > 1:
+            set item amount of {_p}'s off hand tool to (item amount of {_p}'s off hand tool) - 1
+        else:
+            set {_p}'s off hand tool to air
+        return true
+    return false
+
+function vqOpenFateCrate(p: player):
+    set {_roll} to random integer between 1 and 100
+    if {_roll} <= 12:
+        set {_rewards::*} to "totem", "netherite" and "egapple"
+        set {_id} to random element out of {_rewards::*}
+        vqGiveItemSafe({_p}, vqBuildRareItem({_id}), vqRareName({_id}))
+        send "{@prefix} &6Rương Mù: &e%vqRareName({_id})%!" to {_p}
+    else if {_roll} <= 45:
+        set {_cash} to {mystery::price::crate} ? 10000
+        add {_cash} to balance of {_p}
+        send "{@prefix} &aRương Mù hoàn %xosoFormatNumber({_cash})%$!" to {_p}
+    else:
+        set {_seconds} to random integer between 60 and 120
+        set {_duration} to ("%{_seconds}% seconds" parsed as timespan)
+        set {_bad} to random integer between 1 and 3
+        if {_bad} is 1:
+            apply slowness 1 to {_p} for {_duration}
+            set {_label} to "Chậm"
+        else if {_bad} is 2:
+            apply blindness 1 to {_p} for {_duration}
+            set {_label} to "Mù"
+        else:
+            apply hunger 1 to {_p} for {_duration}
+            set {_label} to "Đói"
+        send "{@prefix} &cRương Mù: %{_label}% trong %{_seconds}% giây!" to {_p}
+
+function vqPetSpeciesName(e: entity) :: text:
+    if {_e} is a wolf:
+        return "Chó"
+    if {_e} is a cat:
+        return "Mèo"
+    if {_e} is an ocelot:
+        return "Mèo Rừng"
+    if {_e} is a parrot:
+        return "Vẹt"
+    if {_e} is a horse:
+        return "Ngựa"
+    if {_e} is a donkey:
+        return "Lừa"
+    if {_e} is a mule:
+        return "La"
+    if {_e} is a trader llama:
+        return "Lạc Đà Thương Nhân"
+    if {_e} is a llama:
+        return "Lạc Đà Không Bướu"
+    if {_e} is a camel:
+        return "Lạc Đà"
+    if {_e} is a skeleton horse:
+        return "Ngựa Xương"
+    if {_e} is a zombie horse:
+        return "Ngựa Thây Ma"
+    if {_e} is a fox:
+        return "Cáo"
+    if {_e} is an axolotl:
+        return "Kỳ Nhông Nước"
+    return "%type of {_e}%"
+
+function vqPetSpawnEggBase(e: entity) :: item:
+    if {_e} is a wolf:
+        return 1 of wolf spawn egg
+    if {_e} is a cat:
+        return 1 of cat spawn egg
+    if {_e} is an ocelot:
+        return 1 of ocelot spawn egg
+    if {_e} is a parrot:
+        return 1 of parrot spawn egg
+    if {_e} is a horse:
+        return 1 of horse spawn egg
+    if {_e} is a donkey:
+        return 1 of donkey spawn egg
+    if {_e} is a mule:
+        return 1 of mule spawn egg
+    if {_e} is a trader llama:
+        return 1 of trader llama spawn egg
+    if {_e} is a llama:
+        return 1 of llama spawn egg
+    if {_e} is a camel:
+        return 1 of camel spawn egg
+    if {_e} is a skeleton horse:
+        return 1 of skeleton horse spawn egg
+    if {_e} is a zombie horse:
+        return 1 of zombie horse spawn egg
+    if {_e} is a fox:
+        return 1 of fox spawn egg
+    if {_e} is an axolotl:
+        return 1 of axolotl spawn egg
+    return 1 of wolf spawn egg
+
+on right click on entity:
+    set {_isPetCharm} to false
+    if text data tag "survival_events:charm" of player's tool is "pet_tp":
+        set {_isPetCharm} to true
+    else if text data tag "survival_events:charm" of player's off hand tool is "pet_tp":
+        set {_isPetCharm} to true
+    if {_isPetCharm} is false:
+        stop
+    cancel event
+    set {_uuid} to uuid of player
+    if {vq::last-use::%{_uuid}%} is set:
+        if difference between now and {vq::last-use::%{_uuid}%} < 0.4 seconds:
+            stop
+    set {vq::last-use::%{_uuid}%} to now
+    set {_pet} to event-entity
+    if {_pet} is not a living entity:
+        send "{@prefix} &cChỉ có thể thu hồi thú cưng đã được thuần hóa của bạn!" to player
+        stop
+    if {_pet} is not tamed:
+        send "{@prefix} &cChỉ có thể thu hồi thú cưng đã được thuần hóa của bạn!" to player
+        stop
+    if owner of {_pet} is not player:
+        send "{@prefix} &cBạn chỉ có thể thu hồi thú cưng do chính bạn thuần hóa!" to player
+        stop
+    if size of passengers of {_pet} > 0:
+        send "{@prefix} &cHãy xuống khỏi thú cưỡi trước khi thu hồi!" to player
+        stop
+    set {_snap} to entity snapshot of {_pet}
+    if {_snap} is not set:
+        send "{@prefix} &cKhông thể lưu dữ liệu thú cưng này!" to player
+        stop
+    set {_species} to vqPetSpeciesName({_pet})
+    set {_petName} to name of {_pet}
+    if {_petName} is not set:
+        set {_petName} to {_species}
+    else if {_petName} is "":
+        set {_petName} to {_species}
+    set {_egg} to vqPetSpawnEggBase({_pet})
+    set spawn egg entity of {_egg} to {_snap}
+    if spawn egg entity of {_egg} is not set:
+        send "{@prefix} &cKhông thể đóng gói thú cưng này vào trứng!" to player
+        stop
+    set name of {_egg} to "&d&l✦ THÚ CƯNG: &e%{_petName}%"
+    set lore of {_egg} to "&7Loài: &f%{_species}%", "&7Chủ sở hữu: &a%name of player%", "", "&a▶ Chuột phải xuống mặt đất để thả thú cưng ra!" and "&8(Dùng một lần — vật phẩm sẽ biến mất sau khi thả)"
+    set persistent data tag "survival_events:pet_ball" of {_egg} to "1"
+    set persistent data tag "survival_events:pet_owner" of {_egg} to "%{_uuid}%"
+    set persistent data tag "survival_events:pet_name" of {_egg} to {_petName}
+    if vqConsumeHeldCharm(player, "pet_tp") is not true:
+        stop
+    delete event-entity
+    if player's inventory can hold {_egg}:
+        give {_egg} to player
+    else:
+        drop {_egg} at location of player
+        send "{@prefix} &eTúi đồ đã đầy — trứng thú cưng đã rơi ngay dưới chân bạn!" to player
+    send "{@prefix} &d&l✦ ĐÃ THU HỒI &e%{_petName}% &d&lVÀO TRỨNG! &7Chuột phải vào nơi muốn thả ra." to player
+    play sound "entity.enderman.teleport" with volume 0.9 and pitch 1.3 to player
+    play sound "entity.item.pickup" with volume 0.8 and pitch 1.2 to player
+
+on right click:
+    set {_usedPetBallMain} to false
+    set {_isPetBall} to false
+    if text data tag "survival_events:pet_ball" of player's tool is set:
+        set {_isPetBall} to true
+        set {_usedPetBallMain} to true
+    else if text data tag "survival_events:pet_ball" of player's off hand tool is set:
+        set {_isPetBall} to true
+    if {_isPetBall} is true:
+        cancel event
+        set {_uuid} to uuid of player
+        if {vq::last-use::%{_uuid}%} is set:
+            if difference between now and {vq::last-use::%{_uuid}%} < 0.4 seconds:
+                stop
+        set {vq::last-use::%{_uuid}%} to now
+        if {_usedPetBallMain} is true:
+            set {_ball} to player's tool
+        else:
+            set {_ball} to player's off hand tool
+        set {_ballOwner} to text data tag "survival_events:pet_owner" of {_ball}
+        if {_ballOwner} is set:
+            if {_ballOwner} is not "%{_uuid}%":
+                send "{@prefix} &cChỉ chủ sở hữu mới có thể thả thú cưng này!" to player
+                stop
+        if clicked block is not set:
+            send "{@prefix} &eHãy chuột phải trực tiếp xuống mặt đất hoặc khối muốn thả thú cưng!" to player
+            stop
+        set {_snap} to spawn egg entity of {_ball}
+        if {_snap} is not set:
+            send "{@prefix} &cTrứng thú cưng không có dữ liệu hợp lệ!" to player
+            stop
+        set {_spawnLoc} to location 1 meter above clicked block
+        if block at {_spawnLoc} is solid:
+            set {_spawnLoc} to location of player
+        set {_petName} to text data tag "survival_events:pet_name" of {_ball}
+        if {_petName} is not set:
+            set {_petName} to "thú cưng"
+        spawn {_snap} at {_spawnLoc}
+        if {_usedPetBallMain} is true:
+            if item amount of player's tool > 1:
+                set item amount of player's tool to (item amount of player's tool) - 1
+            else:
+                set player's tool to air
+        else:
+            if item amount of player's off hand tool > 1:
+                set item amount of player's off hand tool to (item amount of player's off hand tool) - 1
+            else:
+                set player's off hand tool to air
+        send "{@prefix} &d&l✦ ĐÃ THẢ &e%{_petName}% &d&lRA TẠI VỊ TRÍ ĐÃ CHỌN!" to player
+        play sound "entity.enderman.teleport" with volume 0.9 and pitch 1.1 to player
+        play sound "entity.chicken.egg" with volume 0.9 and pitch 1.2 to player
+        stop
+
+    set {_usedTicketMain} to false
+    set {_isTicket} to false
+    if text data tag "survival_events:vq_ticket" of player's tool is set:
+        set {_isTicket} to true
+        set {_usedTicketMain} to true
+    else if text data tag "survival_events:vq_ticket" of player's off hand tool is set:
+        set {_isTicket} to true
+    if {_isTicket} is true:
+        cancel event
+        set {_uuid} to uuid of player
+        if {_usedTicketMain} is true:
+            if item amount of player's tool > 1:
+                set item amount of player's tool to (item amount of player's tool) - 1
+            else:
+                set player's tool to air
+        else:
+            if item amount of player's off hand tool > 1:
+                set item amount of player's off hand tool to (item amount of player's off hand tool) - 1
+            else:
+                set player's off hand tool to air
+        add 1 to {vq::free-tickets::%{_uuid}%}
+        send "{@prefix} &d&l✦ ĐÃ NẠP +1 VÉ QUAY! &aHiện có &e%{vq::free-tickets::%{_uuid}%}% vé miễn phí &7(Mở &e/vongquay&7 để sử dụng)." to player
+        play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.35 to player
+        stop
+
+    set {_charm} to text data tag "survival_events:charm" of player's tool
+    if {_charm} is not set:
+        set {_charm} to text data tag "survival_events:charm" of player's off hand tool
+    if {_charm} is not set:
+        stop
+    if {_charm} is "reflect_shield":
+        stop
+    cancel event
+    set {_uuid} to uuid of player
+
+    if {vq::last-use::%{_uuid}%} is set:
+        if difference between now and {vq::last-use::%{_uuid}%} < 0.3 seconds:
+            stop
+    set {vq::last-use::%{_uuid}%} to now
+    if {_charm} is "golden":
+        set {_floor} to number data tag "survival_events:ticket_floor" of player's tool
+        if {_floor} is not set:
+            set {_floor} to number data tag "survival_events:ticket_floor" of player's off hand tool
+        if vqConsumeHeldCharm(player, {_charm}) is true:
+            rollLotteryInternal(player, 0, false, {_floor} ? 48000)
+    else if {_charm} is "regular":
+        if vqConsumeHeldCharm(player, {_charm}) is true:
+            rollLotteryInternal(player, 0, false, 0, true)
+    else if {_charm} is "crate":
+        if vqConsumeHeldCharm(player, {_charm}) is true:
+            vqOpenFateCrate(player)
+    else if {_charm} is "insurance":
+        if {vq::insured::%{_uuid}%} is true:
+            send "{@prefix} &eBạn đã gắn bảo hiểm rèn."
+            stop
+        if vqConsumeHeldCharm(player, {_charm}) is true:
+            set {vq::insured::%{_uuid}%} to true
+            send "{@prefix} &aĐã gắn bảo hiểm hoàn 50%% khi vỡ phôi bậc 1–3."
+    else if {_charm} is "bait" or "harvest":
+        if {vq::%{_charm}%-sec::%{_uuid}%} is set:
+            send "{@prefix} &eVẫn còn %{vq::%{_charm}%-sec::%{_uuid}%}% giây hiệu lực."
+            stop
+        if vqConsumeHeldCharm(player, {_charm}) is true:
+            if {_charm} is "bait":
+                set {vq::bait-sec::%{_uuid}%} to 600
+                send "{@prefix} &bMồi Câu Huyền Thoại đã bật trong 10 phút!"
+            else:
+                set {vq::harvest-sec::%{_uuid}%} to 1800
+                send "{@prefix} &aBội Thu Cá Nhân đã bật trong 30 phút!"
+    else if {_charm} is "guardian":
+        if {vq::charm-guardian::%{_uuid}%} is true:
+            send "{@prefix} &eBạn đã gắn sẵn Bùa Hộ Mệnh rồi!"
+            stop
+        if vqConsumeHeldCharm(player, "guardian") is true:
+            set {vq::charm-guardian::%{_uuid}%} to true
+            send "{@prefix} &6&l✦ ĐÃ GẮN BÙA HỘ MỆNH! &aLần tử vong tiếp theo sẽ giữ toàn bộ túi đồ và kinh nghiệm."
+            play sound "block.enchantment_table.use" with volume 1 and pitch 1.3 to player
+    else if {_charm} is "smith":
+        if {vq::charm-smith::%{_uuid}%} is true:
+            send "{@prefix} &eBạn đã kích hoạt Cuộn Rèn Miễn Phí rồi! Hãy mở Đe để dùng."
+            stop
+        if vqConsumeHeldCharm(player, "smith") is true:
+            set {vq::charm-smith::%{_uuid}%} to true
+            send "{@prefix} &b&l✦ ĐÃ KÍCH HOẠT CUỘN RÈN MIỄN PHÍ! &aLần sửa đồ/ghép sách tiếp theo trên Đe tốn &e0 XP&a."
+            play sound "block.anvil.place" with volume 0.9 and pitch 1.4 to player
+    else if {_charm} is "cheat":
+        if {vq::charm-cheat::%{_uuid}%} is true:
+            send "{@prefix} &eBạn đã kích hoạt Lá Bài Gian Lận rồi! Lần đập búa /ren tiếp theo (Bậc 1-3) sẽ thành công."
+            stop
+        if {cuocdoi::cheat-used::%{_uuid}%} is true:
+            send "{@prefix} &cPhôi hiện tại đã dùng Lá Bài Gian Lận rồi — mỗi phôi chỉ áp dụng tối đa 1 lá!" to player
+            stop
+        if vqConsumeHeldCharm(player, "cheat") is true:
+            set {vq::charm-cheat::%{_uuid}%} to true
+            send "{@prefix} &d&l✦ ĐÃ KÍCH HOẠT LÁ BÀI GIAN LẬN! &aLần đập búa &e/ren &atiếp theo (Bậc 1-3) chắc chắn &lTHÀNH CÔNG&a!"
+            play sound "entity.illusioner.prepare_mirror" with volume 1 and pitch 1.3 to player
+    else if {_charm} is "silence":
+        if {vq::silence-sec::%{_uuid}%} is set:
+            send "{@prefix} &eBùa Tĩnh Lặng vẫn còn hiệu lực."
+            stop
+        if vqConsumeHeldCharm(player, "silence") is true:
+            set {vq::silence-sec::%{_uuid}%} to {@dur-silence}
+            send "{@prefix} &3Bùa Tĩnh Lặng đã chặn rung động Sculk và Warden trong 5 phút."
+            play sound "block.sculk_sensor.clicking_stop" with volume 1 and pitch 1.2 to player
+    else if {_charm} is "home_rod":
+        if vqConsumeHeldCharm(player, "home_rod") is true:
+            make player execute command "/home"
+            play sound "entity.enderman.teleport" with volume 1 and pitch 1.2 to player
+    else if {_charm} is "pet_tp":
+        send "{@prefix} &eHãy chuột phải trực tiếp vào thú cưng đã thuần hóa của bạn để thu hồi thành trứng!" to player
+
+on quit:
+    delete {vq::last-use::%uuid of player%}
+
+on place:
+    if text data tag "survival_events:charm" of player's tool is set:
+        cancel event
+        stop
+    if text data tag "survival_events:charm" of player's off hand tool is set:
+        cancel event
+        stop
+    if text data tag "survival_events:trash" of player's tool is set:
+        cancel event
+        send "{@prefix} &cKhông thể đặt rác của Bãi Rác Di Động!"
+        stop
+    if text data tag "survival_events:trash" of player's off hand tool is set:
+        cancel event
+        send "{@prefix} &cKhông thể đặt rác của Bãi Rác Di Động!"
+
+on craft:
+    loop items in event-inventory:
+        if text data tag "survival_events:vq_ticket" of loop-item is set:
+            cancel event
+            stop
+        if text data tag "survival_events:charm" of loop-item is set:
+            cancel event
+            stop
+        if text data tag "survival_events:trash" of loop-item is set:
+            cancel event
+            stop
+        if text data tag "survival_events:pet_ball" of loop-item is set:
+            cancel event
+            stop
+
+# --- Bùa Hộ Mệnh: Giữ túi đồ & kinh nghiệm khi chết ---
+on death with priority high:
+    if victim is not a player:
+        stop
+    set {_p} to victim
+    set {_uuid} to uuid of {_p}
+
+    # Xóa rác khóa khỏi vật phẩm rơi nếu có
+    loop drops:
+        if text data tag "survival_events:trash" of loop-value is set:
+            remove loop-value from drops
+
+    set {_used} to false
+    if {vq::charm-guardian::%{_uuid}%} is true:
+        delete {vq::charm-guardian::%{_uuid}%}
+        set {_used} to true
+    else:
+        loop integers from 0 to 35:
+            set {_it} to slot loop-value of {_p}'s inventory
+            if text data tag "survival_events:charm" of {_it} is "guardian":
+                if item amount of {_it} > 1:
+                    set item amount of {_it} to (item amount of {_it}) - 1
+                    set slot loop-value of {_p}'s inventory to {_it}
+                else:
+                    set slot loop-value of {_p}'s inventory to air
+                set {_used} to true
+                stop loop
+        if {_used} is false:
+            if text data tag "survival_events:charm" of {_p}'s off hand tool is "guardian":
+                if item amount of {_p}'s off hand tool > 1:
+                    set item amount of {_p}'s off hand tool to (item amount of {_p}'s off hand tool) - 1
+                else:
+                    set {_p}'s off hand tool to air
+                set {_used} to true
+
+    if {_used} is true:
+        keep the inventory and experiences
+        clear drops
+        send "{@prefix} &6&l✦ BÙA HỘ MỆNH ĐÃ KÍCH HOẠT! &aToàn bộ túi đồ và kinh nghiệm của bạn đã được giữ lại!" to {_p}
+        play sound "item.totem.use" with volume 1 and pitch 1.1 to {_p}
+
+# --- Khiên Phản Đòn: giảm 50% sát thương nhận vào & phản 50% lên kẻ tấn công ---
+function vqHoldsReflectShield(p: player) :: boolean:
+    if text data tag "survival_events:charm" of {_p}'s tool is "reflect_shield":
+        return true
+    if text data tag "survival_events:charm" of {_p}'s off hand tool is "reflect_shield":
+        return true
+    return false
+
+on damage with priority high:
+    if event is cancelled:
+        stop
+    if victim is not a player:
+        stop
+    if damage <= 0:
+        stop
+    if damage cause is thorns:
+        stop
+    if gamemode of victim is not survival:
+        stop
+    if vqHoldsReflectShield(victim) is not true:
+        stop
+    set {_vid} to uuid of victim
+    if {vq::reflect-busy::%{_vid}%} is true:
+        stop
+    set {_orig} to damage
+    set damage to damage * 0.5
+    set {_src} to attacker
+    if {_src} is a projectile:
+        set {_src} to shooter of {_src}
+    if {_src} is not set:
+        stop
+    if {_src} is victim:
+        stop
+    if {_src} is not a living entity:
+        stop
+    set {_sid} to uuid of {_src}
+    set {vq::reflect-busy::%{_sid}%} to true
+    damage {_src} by ({_orig} * 0.5)
+    delete {vq::reflect-busy::%{_sid}%}
+
+# --- Cuộn Rèn Miễn Phí: Sửa đồ / ghép sách trên Đe tốn 0 XP ---
+# Nâng giới hạn trước khi Đe tính kết quả cho hai nguyên liệu.
+on inventory open:
+    if type of event-inventory is anvil inventory:
+        if {vq::charm-smith::%uuid of player%} is true:
+            set max repair cost of event-inventory to 99999
+
+on anvil prepare:
+    if player is not set:
+        stop
+    set {_uuid} to uuid of player
+    if {vq::charm-smith::%{_uuid}%} is not true:
+        stop
+    set {_inv} to event-inventory
+    if slot 0 of {_inv} is air:
+        stop
+    if slot 1 of {_inv} is air:
+        stop
+    set max repair cost of {_inv} to 99999
+    set repair cost of {_inv} to 0
+    wait 1 tick
+    if viewers of {_inv} is set:
+        if slot 1 of {_inv} is air:
+            stop
+        if {vq::charm-smith::%{_uuid}%} is true:
+            set max repair cost of {_inv} to 99999
+            set repair cost of {_inv} to 0
+
+on inventory click with priority high:
+    if event is cancelled:
+        stop
+    if clicked inventory is not set:
+        stop
+    if type of clicked inventory is not anvil inventory:
+        stop
+    if index of event-slot is not 2:
+        stop
+    set {_uuid} to uuid of player
+    if {vq::charm-smith::%{_uuid}%} is not true:
+        stop
+    if slot 1 of clicked inventory is air:
+        stop
+    set {_result} to 1 of slot 2 of clicked inventory
+    if {_result} is air:
+        stop
+
+    cancel event
+    set {_shiftClick} to false
+    if click type is left mouse button with shift:
+        set {_shiftClick} to true
+    else if click type is right mouse button with shift:
+        set {_shiftClick} to true
+    if {_shiftClick} is true:
+        if player's inventory cannot hold {_result}:
+            send "{@prefix} &cTúi đồ đã đầy — hãy dọn trống 1 ô trước khi lấy vật phẩm!" to player
+            stop
+        give {_result} to player
+    else if cursor slot of player is air:
+        set cursor slot of player to {_result}
+    else:
+        stop
+
+    set {_s0} to 1 of slot 0 of clicked inventory
+    set {_s1} to slot 1 of clicked inventory
+    set slot 0 of clicked inventory to air
+    if {_s1} is not air:
+        if type of {_s1} is type of {_s0}:
+            set slot 1 of clicked inventory to air
+        else if {_s1} is enchanted book:
+            set slot 1 of clicked inventory to air
+        else:
+            set {_maxD} to max durability of {_s0}
+            if {_maxD} > 0:
+                set {_repaired} to max(0, (damage value of {_s0}) - (damage value of {_result}))
+                set {_perMat} to max(1, floor({_maxD} / 4))
+                set {_usedMats} to max(1, floor(({_repaired} + {_perMat} - 1) / {_perMat}))
+                set {_remAmt} to (item amount of {_s1}) - {_usedMats}
+                if {_remAmt} > 0:
+                    set item amount of {_s1} to {_remAmt}
+                    set slot 1 of clicked inventory to {_s1}
+                else:
+                    set slot 1 of clicked inventory to air
+            else:
+                set slot 1 of clicked inventory to air
+    set slot 2 of clicked inventory to air
+    set repair cost of clicked inventory to 0
+
+    delete {vq::charm-smith::%{_uuid}%}
+    close inventory of player
+    play sound "block.anvil.use" with volume 1 and pitch 1 at location of player
+    send "{@prefix} &b&l✦ CUỘN RÈN MIỄN PHÍ ĐÃ KÍCH HOẠT! &aBạn vừa hoàn tất sửa/ghép trên Đe với &e0 XP&a!" to player
+    seasonTrackAnvilCombine(player)
+    weeklyTrackAnvil(player)
+
+# --- Bùa Tĩnh Lặng: Chặn rung động Sculk & đánh thức Warden ---
+function vqIsSilencedEntity(e: entity) :: boolean:
+    if {_e} is not set:
+        return false
+    if {_e} is a player:
+        if ({vq::silence-sec::%uuid of {_e}%} ? 0) > 0:
+            return true
+    else if {_e} is a projectile:
+        set {_sh} to shooter of {_e}
+        if {_sh} is a player:
+            if ({vq::silence-sec::%uuid of {_sh}%} ? 0) > 0:
+                return true
+    return false
+
+on generic game event:
+    if vqIsSilencedEntity(event-entity) is true:
+        cancel event
+
+on block receive game event:
+    if vqIsSilencedEntity(event-entity) is true:
+        cancel event
+
+on entity target:
+    if event-entity is a warden:
+        if target is a player:
+            if ({vq::silence-sec::%uuid of target%} ? 0) > 0:
+                cancel event
+                set anger level of event-entity towards target to 0
+
+# ==========================================
+# 6. KHÓA BÃI RÁC DI ĐỘNG (30s) & DEBUFF THỜI GIAN ONLINE
+# ==========================================
+function vqApplyPenaltyEffect(p: player, key: text, sec: number):
+    if {_sec} <= 0:
+        stop
+    set {_dur} to ("%{_sec}% seconds" parsed as timespan)
+    if {_dur} is not set:
+        stop
+    if {_key} is "slowness":
+        apply slowness 6 to {_p} for {_dur}
+    else if {_key} is "hunger":
+        apply hunger 5 to {_p} for {_dur}
+    else if {_key} is "blindness":
+        apply blindness 1 to {_p} for {_dur}
+
+function vqReapplyPenalties(p: player):
+    set {_uuid} to uuid of {_p}
+    if ({vq::penalty-sec::%{_uuid}%::slowness} ? 0) > 0:
+        vqApplyPenaltyEffect({_p}, "slowness", {vq::penalty-sec::%{_uuid}%::slowness})
+    if ({vq::penalty-sec::%{_uuid}%::hunger} ? 0) > 0:
+        vqApplyPenaltyEffect({_p}, "hunger", {vq::penalty-sec::%{_uuid}%::hunger})
+    if ({vq::penalty-sec::%{_uuid}%::blindness} ? 0) > 0:
+        vqApplyPenaltyEffect({_p}, "blindness", {vq::penalty-sec::%{_uuid}%::blindness})
+
+on player drop:
+    if text data tag "survival_events:trash" of event-item is set:
+        set {_uuid} to uuid of player
+        if ({vq::trash-sec::%{_uuid}%} ? 0) > 0:
+            cancel event
+            send "{@prefix} &cRác đang bị khóa trong &e%{vq::trash-sec::%{_uuid}%}% giây &cnữa!" to player
+        else:
+            cancel event
+            set {_p} to player
+            wait 1 tick
+            vqClearTrash({_p})
+
+on swap hand items:
+    set {_uuid} to uuid of player
+    if ({vq::trash-sec::%{_uuid}%} ? 0) > 0:
+        if text data tag "survival_events:trash" of player's tool is set:
+            cancel event
+            stop
+        if text data tag "survival_events:trash" of player's off hand tool is set:
+            cancel event
+            stop
+
+on consume:
+    if text data tag "survival_events:trash" of event-item is set:
+        cancel event
+        send "{@prefix} &cKhông thể ăn thịt thối của Bãi Rác Di Động!"
+        stop
+    if event-item is milk bucket:
+        set {_p} to player
+        wait 1 tick
+        if {_p} is online:
+            vqReapplyPenalties({_p})
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        stop
+    set {_uuid} to uuid of player
+    set {_blocked} to false
+    if text data tag "survival_events:trash" of event-item is set:
+        set {_blocked} to true
+    else if text data tag "survival_events:trash" of cursor slot of player is set:
+        set {_blocked} to true
+    else if click type is number key:
+        set {_hbItem} to slot hotbar button of player's inventory
+        if text data tag "survival_events:trash" of {_hbItem} is set:
+            set {_blocked} to true
+    else if click type is swap offhand:
+        if text data tag "survival_events:trash" of player's off hand tool is set:
+            set {_blocked} to true
+    if {_blocked} is true:
+        if ({vq::trash-sec::%{_uuid}%} ? 0) > 0:
+            cancel event
+            send "{@prefix} &cBãi Rác Di Động đang khóa (&e%{vq::trash-sec::%{_uuid}%}%s&c)!" to player
+        else:
+            vqClearTrash(player)
+
+on inventory drag:
+    if text data tag "survival_events:trash" of cursor slot of player is set:
+        cancel event
+
+every 1 second:
+    loop all players:
+        set {_p} to loop-player
+        set {_uuid} to uuid of {_p}
+
+        if {vq::penalty-sec::%{_uuid}%::slowness} is set:
+            subtract 1 from {vq::penalty-sec::%{_uuid}%::slowness}
+            if {vq::penalty-sec::%{_uuid}%::slowness} <= 0:
+                delete {vq::penalty-sec::%{_uuid}%::slowness}
+            else if active slowness potion effect of {_p} is not set:
+                vqApplyPenaltyEffect({_p}, "slowness", {vq::penalty-sec::%{_uuid}%::slowness})
+
+        if {vq::penalty-sec::%{_uuid}%::hunger} is set:
+            subtract 1 from {vq::penalty-sec::%{_uuid}%::hunger}
+            if {vq::penalty-sec::%{_uuid}%::hunger} <= 0:
+                delete {vq::penalty-sec::%{_uuid}%::hunger}
+            else if active hunger potion effect of {_p} is not set:
+                vqApplyPenaltyEffect({_p}, "hunger", {vq::penalty-sec::%{_uuid}%::hunger})
+
+        if {vq::penalty-sec::%{_uuid}%::blindness} is set:
+            subtract 1 from {vq::penalty-sec::%{_uuid}%::blindness}
+            if {vq::penalty-sec::%{_uuid}%::blindness} <= 0:
+                delete {vq::penalty-sec::%{_uuid}%::blindness}
+            else if active blindness potion effect of {_p} is not set:
+                vqApplyPenaltyEffect({_p}, "blindness", {vq::penalty-sec::%{_uuid}%::blindness})
+
+        if {vq::trash-sec::%{_uuid}%} is set:
+            subtract 1 from {vq::trash-sec::%{_uuid}%}
+            if {vq::trash-sec::%{_uuid}%} <= 0:
+                delete {vq::trash-sec::%{_uuid}%}
+                vqClearTrash({_p})
+
+        loop "bait" and "harvest":
+            set {_buff} to loop-value-2
+            if {vq::%{_buff}%-sec::%{_uuid}%} is set:
+                subtract 1 from {vq::%{_buff}%-sec::%{_uuid}%}
+                if {vq::%{_buff}%-sec::%{_uuid}%} <= 0:
+                    delete {vq::%{_buff}%-sec::%{_uuid}%}
+                    send "{@prefix} &7%vqCharmName({_buff})% đã hết hiệu lực." to {_p}
+        if {vq::silence-sec::%{_uuid}%} is set:
+            subtract 1 from {vq::silence-sec::%{_uuid}%}
+            loop all wardens in radius 32 around {_p}:
+                set anger level of loop-entity-2 towards {_p} to 0
+            if {vq::silence-sec::%{_uuid}%} <= 0:
+                delete {vq::silence-sec::%{_uuid}%}
+                send "{@prefix} &7Hiệu lực &3Bùa Tĩnh Lặng &7đã kết thúc." to {_p}
+            else:
+                send action bar "&3&l🔇 Bùa Tĩnh Lặng: &f%{vq::silence-sec::%{_uuid}%}%s" to {_p}
+
+every 2 seconds:
+    vqEnsureTodayState()
+
+on join:
+    vqEnsureTodayState()
+    set {_uuid} to uuid of player
+    vqReapplyPenalties(player)
+    if {vq::pending-trash::%{_uuid}%} is true:
+        delete {vq::pending-trash::%{_uuid}%}
+        vqApplyTrashPenalty(player)
+    else if ({vq::trash-sec::%{_uuid}%} ? 0) <= 0:
+        vqClearTrash(player)
+    if amount of {vq::pending-msg::%{_uuid}%::*} > 0:
+        loop {vq::pending-msg::%{_uuid}%::*}:
+            send "{@prefix} %loop-value%" to player
+        delete {vq::pending-msg::%{_uuid}%::*}
+    vqDeliverPending(player)
+
+function vqRefundInterruptedSpins():
+    loop {vq::spinning::*}:
+        set {_uuid} to loop-index
+        if {vq::spin-used-ticket::%{_uuid}%} is true:
+            add 1 to {vq::free-tickets::%{_uuid}%}
+            if {vq::spin-day::%{_uuid}%} is {vq::day-key}:
+                if ({vq::tickets-cycle::%{_uuid}%} ? 0) > 0:
+                    subtract 1 from {vq::tickets-cycle::%{_uuid}%}
+                if ({vq::plays::%{_uuid}%} ? 0) > 0:
+                    subtract 1 from {vq::plays::%{_uuid}%}
+            continue
+        set {_cost} to {vq::spin-cost::%{_uuid}%} ? 0
+        if {_cost} > 0:
+            set {_offP} to {_uuid} parsed as offline player
+            add {_cost} to balance of {_offP}
+        if {vq::spin-day::%{_uuid}%} is {vq::day-key}:
+            if ({vq::plays::%{_uuid}%} ? 0) > 0:
+                subtract 1 from {vq::plays::%{_uuid}%}
+            if ({vq::spent::%{_uuid}%} ? 0) >= {_cost}:
+                subtract {_cost} from {vq::spent::%{_uuid}%}
+    delete {vq::spinning::*}
+    delete {vq::spin-cost::*}
+    delete {vq::spin-used-ticket::*}
+    delete {vq::spin-day::*}
+    delete {vq::spin-charm::*}
+    delete {vq::spin-rare::*}
+    delete {vq::spin-v10::*}
+    delete {vq::spin-v11::*}
+    delete {vq::spin-v12::*}
+    delete {vq::spin-wheel::*}
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    vqRefundInterruptedSpins()
+    vqEnsureTodayState()
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    vqRefundInterruptedSpins()
+
+# ==========================================
+# 7. LỆNH /VONGQUAY & QUẢN TRỊ
+# ==========================================
+command /vongquay [<text>] [<text>]:
+    aliases: /quay, /spin, /luckywheel
+    executable by: players
+    trigger:
+        if arg-1 is not set:
+            openVongQuayGUI(player)
+            stop
+        if arg-1 is "nhan" or "claim":
+            if amount of {vq::pending-items::%uuid of player%::*} <= 0:
+                send "{@prefix} &7Bạn không có vật phẩm Vòng Quay nào đang chờ nhận."
+            else:
+                vqDeliverPending(player)
+            stop
+        if arg-1 is "reroll":
+            if player does not have permission "vongquay.admin":
+                if player does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            vqRollNewDay(true)
+            send "{@prefix} &aĐã làm mới & phát thông báo bộ 12 ô (&6Ô 1: %vqCharmName({vq::charm-today})% &8| &bÔ 2: %vqRareName({vq::rare-today})%&a)!"
+            stop
+        if arg-1 is "reset":
+            if player does not have permission "vongquay.admin":
+                if player does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            if arg-2 is set:
+                set {_target} to arg-2 parsed as offline player
+                set {_tuuid} to uuid of {_target}
+                delete {vq::plays::%{_tuuid}%}
+                delete {vq::spent::%{_tuuid}%}
+                delete {vq::tickets-cycle::%{_tuuid}%}
+                delete {vq::hit-today::%{_tuuid}%::*}
+                delete {vq::win-pos::%{_tuuid}%}
+                if {_target} is online:
+                    if name of {_target}'s current inventory is "{@gui-title}":
+                        if {vq::spinning::%{_tuuid}%} is not set:
+                            vqRenderGUI({_target}, {_target}'s current inventory)
+                send "{@prefix} &aĐã đặt lại lượt quay, hạn mức vé & 12 ô kỳ hiện tại của &e%name of {_target}% &avề 0/12."
+            else:
+                delete {vq::plays::*}
+                delete {vq::spent::*}
+                delete {vq::tickets-cycle::*}
+                delete {vq::hit-today::*}
+                delete {vq::win-pos::*}
+                loop all players:
+                    if name of loop-player's current inventory is "{@gui-title}":
+                        if {vq::spinning::%uuid of loop-player%} is not set:
+                            vqRenderGUI(loop-player, loop-player's current inventory)
+                send "{@prefix} &aĐã đặt lại lượt quay, hạn mức vé & 12 ô kỳ hiện tại cho toàn bộ người chơi về 0/12."
+            stop
+        send "{@prefix} &eSử dụng: &a/vongquay &7(mở vòng quay) | &a/vongquay nhan"

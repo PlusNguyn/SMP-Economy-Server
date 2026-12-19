@@ -1,0 +1,1538 @@
+enums:
+  cooldown_mode:
+    DAILY: Hằng ngày
+    CUSTOM: Tùy chỉnh
+plugin:
+  command:
+    root:
+      description: Main command for ExcellentCrates
+    status:
+      description: Show plugin status
+    reload:
+      description: Reload the plugin
+core:
+  ui:
+    menu:
+      not_found: <red>Menu <white>%value%</white> không tồn tại.</red>
+    dialog:
+      not_found: <red>Dialog <white>%value%</white> không tồn tại.</red>
+command:
+  argument:
+    name:
+      x: x
+      y: y
+      z: z
+  syntax:
+    invalid_id: <red>%input%</red> is not a valid ID!
+format:
+  cooldown:
+    ready: <green>Sẵn sàng</green>
+    none: <green>Không có</green>
+    permanent: <red>Vĩnh viễn</red>
+  location: '[%x%, %y%, %z%]'
+ui:
+  command:
+    list:
+      empty: <red>No commands defined.</red>
+      entry: <white><sprite:"blocks":"block/command_block_back"> /%entry%</white>
+  item:
+    placeholder:
+      Name: <red><b><red>Broken Item</red></b></red>
+      Lore:
+      - <gray>Item data is missing or invalid.</gray>
+      - <gray></gray>
+      - <gray>If it's a custom item, ensure</gray>
+      - <gray>that the item plugin is installed.</gray>
+      - <gray></gray>
+      - <gray>If it's a vanilla item, you</gray>
+      - <gray>may need to replace it with a new one.</gray>
+generic:
+  internal:
+    error: <red>Đã xảy ra lỗi nội bộ. Kiểm tra console máy chủ để biết chi tiết.</red>
+  ui:
+    dialog:
+      cooldown:
+        body:
+          modes:
+            Contents:
+            - <sprite:"items":"item/clock_12"> <gold>Daily Mode</gold>
+            - Resets at <gold>midnight</gold> after number of days set in <gold>Duration field</gold>.
+            - ''
+            - <sprite:"items":"item/repeater"> <green>Custom Mode</green>
+            - Resets after an <green>exact</green> number of seconds set in <green>Duration field</green>.
+            Width: 200
+        input:
+          state: State
+          mode: Type
+          duration: Duration
+      item:
+        body:
+          custom:
+            Contents:
+            - <gold><b>CUSTOM ITEM DETECTED:</b></gold>
+            - It seems that the item you provided belongs to <gold>%type%</gold>.
+            - If this is correct, ensure the save method is set as <green>Reference</green>.
+            - This ensures the item will reflect all changes you made in its configuration.
+            Width: 200
+          mixed:
+            Contents:
+            - <red><b>MIXED ITEM DETECTED:</b></red>
+            - It seems that the item you provided belongs to two or more custom item providers.
+            - It's recommended to keep the save method as <gold>SNBT</gold>.
+            - This ensures the exact item data is saved correctly.
+            Width: 200
+        input:
+          saveMethod: Save Method
+        saveMethod:
+          auto: Reference (<gold>%type%</gold>)
+          snbt: SNBT (<yellow>Game Default</yellow>)
+crates:
+  command:
+    root:
+      description: Crates root command.
+    editor:
+      description: Crates editor command.
+    open:
+      description: Open a specific crate remotely.
+    syntax:
+      invalid_crate_argument: <gray><red>%input%</red> is not a valid crate!</gray>
+  generic:
+    crate_not_found: <gray>Hòm <red>%value%</red> không tồn tại!</gray>
+  pipeline:
+    start:
+      others: Bạn đã bắt đầu mở <white>%crate_name%</white> hòm cho <white>%player_name%</white>.
+      self: Bạn đã bắt đầu mở <white>%crate_name%</white> hòm.
+  interaction:
+    action:
+      not_found: '[sound="minecraft:entity.villager.no;0.8;1.0"]Không tìm thấy thao tác tương tác có mã: <red>%name%</red>.'
+    cooldown:
+      active: '[sound="minecraft:entity.villager.no;0.8;1.0"]Bạn phải chờ <red>%time%</red> trước khi tương tác lại với hòm này.'
+  item:
+    command:
+      get:
+        description: Get crate item.
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]You have received <white>x%amount%</white> <white>%crate_name%</white>.'
+      give:
+        description: Give crate item to a player.
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]You gave <white>x%amount%</white> <white>%crate_name%</white> to <white>%player_name%</white>.'
+      drop:
+        description: Drop crate item in the world.
+        feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]You have dropped <white>x%amount%</white> <white>%crate_name%</white> at <white>%location%</white> in <white>%world%</white>.'
+    pipeline:
+      no_item_found: '[sound="minecraft:entity.villager.no;0.8;1.0"]Bạn phải cầm vật phẩm hòm.'
+      item_taken: '[sound="minecraft:entity.item.pickup;0.8;1.0"]Bạn đã dùng <white>%item%</white>.'
+  blocks:
+    command:
+      get_block:
+        description: Get a crate block item.
+      assign:
+        description: Assign a crate to a block in hand.
+      syntax:
+        invalid_block_key: 'Invalid block key: <red>%input%</red>.'
+        invalid_block_argument: 'Invalid block specified: <red>%input%</red>.'
+    error:
+      no_blocks_component: '[sound="minecraft:entity.villager.no;0.8;1.0"]Hòm <white>%crate_name%</white> chưa có thành phần khối.'
+    assign:
+      no_item_in_hand: '[sound="minecraft:entity.villager.no;0.8;1.0"]Bạn chưa cầm khối để gán hòm.'
+      not_a_block: '[sound="minecraft:entity.villager.no;0.8;1.0"]Vật phẩm không phải khối hoặc nội thất được hỗ trợ.'
+      already_assigned: '[sound="minecraft:entity.villager.no;0.8;1.0"]Khối này đã được gán cho một hòm.'
+      success: '[sound="minecraft:block.note_block.pling;0.8;1.0"]Hòm <white>%crate_name%</white> đã được gán cho khối này.'
+    link:
+      success: '[sound="minecraft:entity.experience_orb.pickup;0.8;1.0"]Hòm <white>%crate_name%</white> đã được liên kết với khối.'
+    unlink:
+      success: '[sound="minecraft:entity.item.break;0.8;1.0"]Hòm <white>%crate_name%</white> đã được bỏ liên kết với khối.'
+    item:
+      error:
+        no_item_stack: '[sound="minecraft:entity.villager.no;0.8;1.0"]Không thể tạo vật phẩm cho <red>%value%</red> khối hòm.'
+      obtain:
+        success: '[sound="minecraft:entity.item.pickup;0.8;1.0"]Bạn đã nhận <white>%item%</white> vật phẩm khối hòm.'
+      give:
+        success: '[sound="minecraft:item.armor.equip_leather;0.8;1.0"]Bạn đã trao <white>%item%</white> vật phẩm khối hòm cho <white>%player_name%</white>.'
+        notify: '[sound="minecraft:entity.item.pickup;0.8;1.0"]Bạn đã nhận <white>%item%</white> vật phẩm khối hòm.'
+    editor:
+      position:
+        unlink:
+          success: '[sound="minecraft:entity.item.break;0.8;1.0"]All blocks have been unlinked from the crate <white>%crate_name%</white>.'
+      ui:
+        extension:
+          button:
+            Name: <gradient:#15803D:#4ADE80><b>World Blocks</b></gradient>
+            Lore:
+            - <gray>Obtain placeable blocks to interact</gray>
+            - <gray>with this crate in the world, or</gray>
+            - <gray><white>unlink</white> all existing placed blocks.</gray>
+            - ' '
+            - <gradient:#15803D:#4ADE80>→ <u>Click to navigate</u></gradient>
+        inventory:
+          component:
+            title: Crate Editor • Blocks
+            button:
+              assign:
+                Name: <green><b>Assign Crate</b></green>
+                Lore:
+                - <gray>Create a placeable block for this crate</gray>
+                - <gray>by <green>dragging an item</green> onto this button.</gray>
+              unlink:
+                Name: <red><b>Unlink Blocks</b></red>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Active Links: <white>%amount%</white></gray>'
+                - ' '
+                - <gray>Click to unlink all blocks</gray>
+                - <gray>from the crate.</gray>
+                - ' '
+                - <red>→ <u>Click to unlink</u></red>
+        dialog:
+          unlink:
+            title: Unlink Confirmation
+            content:
+              Contents: Are you sure you want to unlink <red>all blocks</red> from this crate?
+              Width: 200
+  holograms:
+    editor:
+      no_component: Hòm <red>%crate_name%</red> does not have a hologram component.
+      toggle: <white>%crate_name%</white> crate hologram has been <white>%state%</white>.
+      text: <white>%crate_name%</white> crate hologram text has been updated.
+      offset: <white>%crate_name%</white> crate hologram offset has been updated.
+      ui:
+        extension:
+          button:
+            Name: <gradient:#a8ff78:#78ffd6><b>Holograms</b></gradient>
+            Lore:
+            - <gray>Configure floating <aqua>hologram displays</aqua></gray>
+            - <gray>above this crate's placed blocks.</gray>
+            - ' '
+            - <gradient:#a8ff78:#78ffd6>→ <u>Click to edit</u></gradient>
+        inventory:
+          options:
+            title: Hologram Options
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Enabled: <white>%state%</white></gray>'
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              text:
+                Name: <soft_yellow><b>Text</b></soft_yellow>
+                Lore:
+                - '%value%'
+                - ' '
+                - <gray>Hologram text to display</gray>
+                - <gray>above the crate.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+              offset:
+                Name: <soft_yellow><b>Offset</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>X: <white>%x%</white></gray>'
+                - '<gray><dark_gray>» </dark_gray>Y: <white>%y%</white></gray>'
+                - '<gray><dark_gray>» </dark_gray>Z: <white>%z%</white></gray>'
+                - ' '
+                - <gray>Hologram offset used to</gray>
+                - <gray>position the hologram relative</gray>
+                - <gray>to the crate.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+        dialog:
+          hologram_text:
+            title: Edit Hologram Text
+            body:
+              Contents:
+              - The text to display in the crate hologram.
+              - Each line of text should be separated by a new line.
+              - You can use placeholders in the text.
+              Width: 200
+            input:
+              text: Hologram Text
+          hologram_offset:
+            title: Edit Hologram Offset
+            body:
+              Contents:
+              - The offset to apply to the crate hologram.
+              - This offset is applied relative to the crate's position.
+              Width: 200
+            input:
+              x: X Offset
+              y: Y Offset
+              z: Z Offset
+  cooldown:
+    quota:
+      cooldown: '[sound="minecraft:entity.villager.no;0.8;1.0"]Giá trị <white>%crate_name%</white> đang chờ: <red>%time%</red>'
+  cooldowns:
+    editor:
+      no_component: Hòm <white>%crate_name%</white> chưa có thành phần thời gian chờ.
+      ui:
+        inventory:
+          cooldowns:
+            title: Crate Editor • Cooldowns
+            global:
+              button:
+                Name: <aqua><b>Global Cooldown</b></aqua>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Global cooldown applies to</gray>
+                - <gray>all players.</gray>
+                - ' '
+                - <aqua>→ <u>Click to edit</u></aqua>
+            player:
+              button:
+                Name: <orange><b>Player Cooldown</b></orange>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Per-player cooldown applies to</gray>
+                - <gray>individual players.</gray>
+                - ' '
+                - <orange>→ <u>Click to edit</u></orange>
+        dialog:
+          cooldown:
+            settings:
+              title: Cooldown Settings
+              body:
+                main: Cooldown settings.
+                global: <aqua><b>Global Cooldown</b></aqua><br>Applies to <aqua>all players</aqua>.<br>If a player opens the crate, all players must wait for the cooldown to expire before they can open the crate again.
+                player: <orange><b>Player Cooldown</b></orange><br>Applies to <orange>individual players</orange>.<br>If a player opens the crate, they must wait for the cooldown to expire before they can open the crate again.<br><gray>Other players are unaffected.</gray>
+    ui:
+      extension:
+        button:
+          cooldowns:
+            Name: <gradient:#ffe259:#ffa751><b>Cooldowns</b></gradient>
+            Lore:
+            - <gray>Configure <gold>global</gold> và <gold>personal</gold> cooldowns.</gray>
+            - <gray>Requiring players to wait before</gray>
+            - <gray>they can open the crate again.</gray>
+            - ' '
+            - <gradient:#ffe259:#ffa751>→ <u>Click to navigate</u></gradient>
+animations:
+  generic:
+    no_animation_component: Hòm <white>%crate_name%</white> chưa có thành phần hoạt ảnh.
+    animation_session_active: '[sound="minecraft:entity.villager.no;0.8;1.0"]Hãy chờ hoạt ảnh hiện tại kết thúc.'
+  pipeline:
+    invalid_animation_instantiator: Không thể chạy hoạt ảnh cho hòm <white>%crate_name%</white> vì cấu hình hoạt ảnh không hợp lệ.
+    no_rewards_component: Không thể chạy hoạt ảnh cho hòm <white>%crate_name%</white> vì thiếu thành phần phần thưởng.
+    no_animation_component: Không thể chạy hoạt ảnh cho hòm <white>%crate_name%</white> vì thiếu thành phần hoạt ảnh.
+  editor:
+    ui:
+      extension:
+        button:
+          Name: <gradient:#FFCC99:#FF9A76><b>Opening Animations</b></gradient>
+          Lore:
+          - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+          - ' '
+          - <gray>Configure crate opening sequences,</gray>
+          - <gray>such as CS:GO roulettes and rolls.</gray>
+          - <gray><dark_gray>Cosmetic only - does not affect outcomes.</dark_gray></gray>
+          - ' '
+          - <gradient:#FFCC99:#FF9A76>→ <u>Click to navigate</u></gradient>
+      inventory:
+        component:
+          title: Crate Editor • Animation
+          button:
+            state:
+              Name: <soft_yellow><b>State</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+              - ' '
+              - <gray>Toggles the opening animation feature.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+            animation:
+              Name: <soft_yellow><b>Animation Profile</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+              - ' '
+              - <gray>Determines which reward animation</gray>
+              - <gray>plays when opening the crate.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+      dialog:
+        profile_selection:
+          title: <gold><u>Select Animation Profile</u></gold>
+          body:
+            Contents:
+            - Select the desired <gold>animation profile</gold>.
+            - ''
+            - The selected profile controls which animation sequence plays and its specific visual settings.
+            - ''
+            - <gray>Custom profiles for registered types can be created in:</gray> <gold>/objects/animations</gold>
+            Width: 200
+          button:
+            unselected:
+              Label: '%name%'
+              Tooltip: Nhấp để chọn!
+              Width: 150
+            selected:
+              Label: <green><u>%name%</u></green>
+              Tooltip: This profile is currently selected.
+              Width: 150
+cost:
+  selection:
+    not_found: Lựa chọn không hợp lệ.
+    not_enough_funds: Bạn không có <red>%cost%</red>!
+    nothing_affordable: Bạn không đủ điều kiện thanh toán để mở <white>%crate_name%</white>.
+  pipeline:
+    withdrawal:
+      notify: Bạn đã dùng <white>%cost%</white> để mở <white>%crate_name%</white>.
+  ui:
+    inventory:
+      categories:
+        title: Select a cost category
+        button:
+          category:
+            Name: '%name%'
+            Lore:
+            - '%description%'
+            - ' '
+            - <soft_yellow>→ <u>Nhấp để chọn</u></soft_yellow>
+      options:
+        title: Select a cost option
+        button:
+          option:
+            Name: '%name%'
+            Lore:
+            - '%description%'
+            - ' '
+            - <gray><white>»</white> You have <white>%balance%</white></gray>
+            - <gray><white>»</white> You can open <green>%available%</green> crates.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Nhấp để chọn</u></soft_yellow>
+effect:
+  component:
+    generic:
+      no_effect_component: Hòm <red>%crate_name%</red> chưa có thành phần hiệu ứng.
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#FF4500:#FF8C00><b>Block Effects</b></gradient>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+            - ' '
+            - <gray>Configure visual <orange>particle effects</orange> emitted</gray>
+            - <gray>by this crate's blocks in the world.</gray>
+            - ' '
+            - <gradient:#FF4500:#FF8C00>→ <u>Click to navigate</u></gradient>
+        inventory:
+          component:
+            title: Crate Editor • Block Effects
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the block effects feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              profile:
+                Name: <soft_yellow><b>Effect Profile</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Determines the visual appearance</gray>
+                - <gray>and particle styling of the effect.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+        dialog:
+          profile:
+            selection:
+              title: <gold><u>Select Effect Profile</u></gold>
+              body:
+                Contents:
+                - Select the desired <gold>effect profile</gold>.
+                - ''
+                - The selected profile defines the overall visual style, motion, and particle composition.
+                - ''
+                - <gray>Custom profiles for registered types can be created in:</gray> <gold>/objects/effects</gold>
+                Width: 200
+              button:
+                profile:
+                  unselected:
+                    Label: '%name%'
+                    Tooltip: Nhấp để chọn.
+                    Width: 150
+                  selected:
+                    Label: <green><u>%name%</u></green>
+                    Tooltip: This effect profile is currently selected.
+                    Width: 150
+keys:
+  command:
+    root:
+      description: The root command for crate keys.
+    balance:
+      description: Shows the balance of your or another player's keys.
+    give:
+      description: Gives a key to a player.
+    giveall:
+      description: Gives a key to all players.
+    remove:
+      description: Removes a key from a player.
+    drop:
+      description: Drops a key at a specified location.
+    redeem:
+      description: Redeems your unclaimed keys.
+    syntax:
+      invalid_key: 'Invalid key specified: <red>%input%</red>'
+  balance:
+    empty:
+      self: Bạn chưa có chìa khóa.
+      others: <white>%player_name%</white> chưa có chìa khóa.
+    header:
+      self:
+      - '[prefix="false"]'
+      - <yellow><b>CHÌA KHÓA CỦA BẠN:</b></yellow>
+      - ' '
+      - <gray><i><green>I - Trong túi</green> / <aqua>V - Chìa ảo</aqua> / <gold>U - Chưa nhận</gold></i></gray>
+      - ' '
+      others:
+      - '[prefix="false"]'
+      - <yellow><b>CHÌA KHÓA CỦA <white>%player_name%</white>:</b></yellow>
+      - ' '
+      - <gray><i><green>I - Trong túi</green> / <aqua>V - Chìa ảo</aqua> / <gold>U - Chưa nhận</gold></i></gray>
+      - ' '
+    inventory:
+      entry: '[prefix="false"]<dark_gray>»</dark_gray> <white>%key_name%: </white><gray><green>I:</green> <white>x%inventory%</white> / <aqua>V:</aqua> <white>x%virtual%</white> / <gold>U:</gold> <white>x%unclaimed%</white></gray>'
+  key:
+    give:
+      feedback: Bạn đã trao <white>x%amount%</white> <white>%key_name%</white> để <white>%player_name%</white>.
+      notify: Bạn đã được trao <white>x%amount%</white> <white>%key_name%</white>.
+    giveall:
+      feedback: Bạn đã trao <white>x%amount%</white> <white>%key_name%</white> để <white>%total%</white> người chơi đang trực tuyến đủ điều kiện.
+    remove:
+      feedback: Bạn đã thu hồi <white>x%amount%</white> <white>%key_name%</white> từ <white>%player_name%</white>.
+      notify: Bạn đã bị thu hồi <white>x%amount%</white> <white>%key_name%</white> .
+      not_enough: Người chơi <white>%player_name%</white> không có đủ <white>x%amount%</white> <white>%key_name%</white> để thu hồi.
+    drop:
+      feedback: '[sound="minecraft:entity.item.pickup;0.8;1.0"]Bạn đã thả <white>x%amount%</white> <white>%key_name%</white> tại <white>%location%</white> trong <white>%world%</white>.'
+    redeem:
+      feedback: Bạn đã nhận thành công <white>x%amount%</white> <white>%key_name%</white>.
+      no_keys: Bạn không có chìa khóa để nhận.
+      no_unclaimed: Bạn không còn chìa khóa chưa nhận loại <white>%key_name%</white>.
+  error:
+    item_creation_failed: Không thể tạo vật phẩm cho <white>%key_name%</white>.
+  base:
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>Base</b></soft_yellow>
+            Lore:
+            - <gray>Basic (common) key settings.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+        inventory:
+          main:
+            title: Key Editor • Base Settings
+            button:
+              virtual:
+                disabled:
+                  Name: <gold><b>Physical Key</b></gold>
+                  Lore:
+                  - <gray>This key is <gold>physical</gold>.</gray>
+                  - ' '
+                  - <gray>Physical keys have</gray>
+                  - <gray>a physical item</gray>
+                  - <gray>and are stored in</gray>
+                  - <gray>normal containers like chests</gray>
+                  - <gray>and player inventories.</gray>
+                  - ' '
+                  - <gold>→ <u>Click to make it virtual</u></gold>
+                enabled:
+                  Name: <aqua><b>Virtual Key</b></aqua>
+                  Lore:
+                  - <gray>This key is <aqua>virtual</aqua>.</gray>
+                  - ' '
+                  - <gray>Virtual keys do not</gray>
+                  - <gray>have a physical item</gray>
+                  - <gray>and are stored in</gray>
+                  - <gray>the database instead.</gray>
+                  - ' '
+                  - <aqua>→ <u>Click to make it physical</u></aqua>
+  display:
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>Display Settings</b></soft_yellow>
+            Lore:
+            - <gray>Key display settings.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+        inventory:
+          main:
+            title: Key Editor • Display Settings
+            button:
+              name:
+                Name: <soft_yellow><b>Display Name</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Configure the visible display name</gray>
+                - <gray>shown for this key in menus</gray>
+                - <gray>and messages.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+              lore:
+                Name: <soft_yellow><b>Lore</b></soft_yellow>
+                Lore:
+                - '%value%'
+                - '%empty-if-above%'
+                - <gray>Configure descriptive lore lines</gray>
+                - <gray>displayed beneath the key name.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+        dialog:
+          name:
+            title: <gold><u>Key Display Name</u></gold>
+            body:
+              Contents: Set the desired <gold>display name</gold>.
+              Width: 200
+            input:
+              name: <sprite:"items":"item/name_tag"> Display Name
+          lore:
+            title: <gold><u>Key Lore / Description</u></gold>
+            body:
+              Contents: Set the desired <gold>lore / description</gold>.
+              Width: 200
+            input:
+              lore: <sprite:"items":"item/writable_book"> Lore / Description
+  editor:
+    ui:
+      inventory:
+        item:
+          title: Key Editor • Item Settings
+          button:
+            icon:
+              Name: <soft_yellow><b>Key Item</b></soft_yellow>
+              Lore:
+              - <gray>Displayed as the key's icon in GUIs</gray>
+              - <gray>and given directly to player inventories.</gray>
+              - <gray></gray>
+              - <gray><gold>Double-click</gold> any item in your inventory</gray>
+              - <gray>to set it as the new key item.</gray>
+            icon_invalid:
+              Name: <red><b>Key Item - Invalid</b></red>
+              Lore:
+              - <gray>The current item data is invalid.</gray>
+              - <gray>Please replace the key item by</gray>
+              - <gray>double-clicking any item in</gray>
+              - <gray>your inventory.</gray>
+            stackable:
+              Name: <soft_yellow><b>Item Stackable</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+              - ' '
+              - <gray>Controls whether this key item can be</gray>
+              - <gray>stacked in player inventories.</gray>
+              - <gray></gray>
+              - '<gray><dark_gray>Note: Toggling this will not update items</dark_gray></gray>'
+              - <gray><dark_gray>that were already given out previously.</dark_gray></gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+            inherit_display_settings:
+              Name: <soft_yellow><b>Inherit Display Settings</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+              - ' '
+              - <gray>When enabled, inherits the <white>display name</white></gray>
+              - <gray>và <white>lore</white> directly from Display Settings</gray>
+              - <gray>instead of the item's own meta.</gray>
+              - <gray></gray>
+              - <gray><dark_gray>Avoids re-saving the key item</dark_gray></gray>
+              - <gray><dark_gray>whenever text values are updated.</dark_gray></gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+      dialog:
+        item:
+          title: <gold><u>Key Item Setup</u></gold>
+          input:
+            set_display_name: Replace Key Name
+            set_display_lore: Replace Key Lore
+          body:
+            normal:
+              Contents:
+              - <soft_yellow><b>Replace Key Name</b></soft_yellow>
+              - When toggled, the key name in the Display settings will be overridden by the name of the provided item.
+              - ''
+              - <soft_yellow><b>Replace Key Lore</b></soft_yellow>
+              - When toggled, the key lore in the Display settings will be overridden by the lore of the provided item.
+              Width: 200
+  cost:
+    error:
+      no_key_cost_component: Hòm <white>%crate_name%</white> chưa có thành phần yêu cầu chìa khóa.
+      no_key_entry: Mục chìa khóa <white>%value%</white> không tồn tại.
+      key_entry_already_exists: Mục chìa khóa <white>%value%</white> đã tồn tại.
+    display:
+      balance:
+        format: x%amount% %name%
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#f9d423:#ff4e50><b>Required Keys</b></gradient>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>Enabled: <white>%state%</white></gray>'
+            - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%amount%</white></gray>'
+            - ' '
+            - <gray>Manage the specific keys required</gray>
+            - <gray>to open this crate.</gray>
+            - ' '
+            - <gradient:#f9d423:#ff4e50>→ <u>Click to navigate</u></gradient>
+        inventory:
+          entries:
+            title: Crate Editor • Required Keys
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the required keys feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              add_allowed:
+                Name: <green><b>Add Key Requirement</b></green>
+                Lore:
+                - <gray>Requires the selected key and amount</gray>
+                - <gray>to unlock and open this crate.</gray>
+                - ' '
+                - <gray><dark_gray>If multiple keys are added, players can</dark_gray></gray>
+                - <gray><dark_gray>choose which one to unlock with.</dark_gray></gray>
+                - ' '
+                - <green>→ <u>Click to add</u></green>
+              add_disallowed:
+                Name: <red><b>Add Key Requirement</b></red>
+                Lore:
+                - <gray>All available keys are already added,</gray>
+                - <gray>or no keys have been created yet.</gray>
+                - <gray></gray>
+                - <gray><soft_red>Create new keys</soft_red> in the Key Editor</gray>
+                - <gray>to add them as requirements here</gray>
+              entry_valid:
+                Name: '%key_name%'
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Số lượng: <white>%amount%</white></gray>'
+                - '%empty-if-below%'
+                - '%key_lore%'
+                - '%empty-if-above%'
+                - <gray>This key is required to</gray>
+                - <gray>open the crate.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+              entry_invalid:
+                Name: <red><b>%key_id%</b></red>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Số lượng: <white>%amount%</white></gray>'
+                - ' '
+                - <gray><red>The key this entry refers to</red></gray>
+                - <gray><red>is invalid.</red></gray>
+                - <gray></gray>
+                - <gray>Create a new key with this ID</gray>
+                - <gray>or delete this entry.</gray>
+                - ' '
+                - <red>→ <u>Click to edit</u></red>
+          entry:
+            title: Required Keys • Key Settings
+            button:
+              amount:
+                Name: <soft_yellow><b>Required Amount</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Specifies how many copies of this key</gray>
+                - <gray>a player must hold to open the crate.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+              remove:
+                Name: <red><b>Remove Requirement</b></red>
+                Lore:
+                - <gray>Permanently removes this key requirement</gray>
+                - <gray>from the crate's opening costs.</gray>
+                - ' '
+                - <gray><dark_gray>Does not delete or alter the key itself.</dark_gray></gray>
+                - ' '
+                - <red>→ <u>Click to remove</u></red>
+        dialog:
+          add:
+            entry:
+              title: <gold><u>Add Key Requirement</u></gold>
+              body:
+                Contents:
+                - Select the desired <gold>key</gold>.
+                - ''
+                - <gray>You can create your own keys in:</gray> <gold>/cratekey editor</gold>
+                Width: 200
+              button:
+                key:
+                  Label: '%key_name%'
+                  Tooltip: Nhấp để chọn!
+                  Width: 150
+          remove:
+            entry:
+              title: <red><u>Remove Key Requirement</u></red>
+              body:
+                Contents:
+                - Are you sure you want to remove this key entry?
+                - This action <red>cannot be undone</red>.
+                - ''
+                - <gray>Does not delete or alter the key itself.</gray>
+                Width: 200
+          entry:
+            amount:
+              title: <gold><u>Required Key Amount</u></gold>
+              body:
+                Contents:
+                - Enter the desired <gold>key amount</gold>.
+                - ''
+                - <gray>Players must possess at least this quantity of the selected key to unlock and open the crate.</gray>
+                Width: 200
+              input:
+                amount: <sprite:"items":"item/repeater"> Required Amount
+preview:
+  command:
+    preview:
+      description: Preview a crate.
+      self: You have opened <white>%crate_name%</white> preview.
+      others: You have showed <white>%crate_name%</white> preview for <white>%player_name%</white>.
+  error:
+    no_preview_component: Hòm <white>%crate_name%</white> chưa có cấu hình xem trước.
+    preview_not_found: Xem trước <white>%value%</white> không được tìm thấy.
+    preview_inventory_not_opened: Không thể mở giao diện xem trước.
+  component:
+    generic:
+      no_preview_component: Hòm <white>%crate_name%</white> chưa có thành phần xem trước.
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#00c6ff:#0072ff><b>Phần thưởng Xem trước</b></gradient>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+            - ' '
+            - <gray>Configure the GUI preview allowing</gray>
+            - <gray>players to inspect potential rewards.</gray>
+            - ' '
+            - <gradient:#00c6ff:#0072ff>→ <u>Click to navigate</u></gradient>
+        inventory:
+          component:
+            title: Crate Editor • Preview
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the reward preview feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              preview:
+                Name: <soft_yellow><b>Xem trước</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Determines the visual appearance</gray>
+                - <gray>and styling of the preview.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+        dialog:
+          preview_selection:
+            title: <gold><u>Select Preview Profile</u></gold>
+            body:
+              Contents:
+              - Select the desired <gold>preview profile</gold>.
+              - ''
+              - The selected profile defines the overall visual style, and reward composition.
+              - ''
+              - <gray>Custom profiles for registered types can be created in:</gray> <gold>/objects/preview</gold>
+              Width: 200
+            button:
+              preview:
+                unselected:
+                  Label: '%name%'
+                  Tooltip: Nhấp để chọn!
+                  Width: 150
+                selected:
+                  Label: <green><u>%name%</u></green>
+                  Tooltip: This profile is currently selected.
+                  Width: 150
+rewards:
+  command:
+    root:
+      description: Root command for managing rewards.
+  generic:
+    reward_not_found: Phần thưởng có mã <red>%value%</red> không tồn tại.
+    reward_command_bundle_not_found: Gói lệnh phần thưởng có mã <red>%value%</red> không tồn tại.
+  error:
+    reward_not_found: Phần thưởng có mã <red>%value%</red> không tồn tại.
+    reward_already_added: Phần thưởng có mã <red>%value%</red> đã được thêm.
+    no_rewards_component: Hòm <white>%crate_name%</white> chưa có thành phần phần thưởng.
+  evaluation:
+    no_rewards: '[sound="minecraft:entity.villager.no;0.8;1.0"]Hòm <white>%crate_name%</white> không có phần thưởng khả dụng cho bạn.'
+  grant:
+    notify: Bạn đã nhận được <white>%reward_name%</white> từ <white>%crate_name%</white>!
+  editor:
+    creation:
+      id_generation:
+        failed: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>Can not generate unique reward ID for the given item context: <white>%item%</white>.</gray>'
+      invalid_id: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>Invalid reward ID provided: <white>%value%</white>.</gray>'
+      duplicated_id: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>Reward with the ID <white>%value%</white> đã tồn tại.</gray>'
+    deletion:
+      failure: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>Failed to delete reward with ID <white>%reward_id%</white>.</gray>'
+    ui:
+      inventory:
+        browse:
+          title: Reward Editor • All Rewards
+          button:
+            reward:
+              Name: '%reward_name%'
+              Lore:
+              - '%reward_description%'
+              - '%empty-if-above%'
+              - '<gray><dark_gray>» </dark_gray>ID: <white>%reward_id%</white></gray>'
+              - '<gray><dark_gray>» </dark_gray>Weight: <white>%reward_weight%</white></gray>'
+              - '<gray><dark_gray>» </dark_gray>Độ hiếm: <white>%reward_rarity%</white></gray>'
+              - '<gray><dark_gray>» </dark_gray>Roll Chance: <white>%reward_roll_chance%%</white></gray>'
+              - ' '
+              - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+            creation:
+              Name: <green><b>Tạo Phần thưởng</b></green>
+              Lore:
+              - <gray>To configure and create a reward</gray>
+              - <gray>manually, <green>drag and drop the desired</green></gray>
+              - <gray>item directly onto this slot.</gray>
+            quick_mode:
+              Name: <aqua><b>Quick Mode</b></aqua>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Trạng thái: <white>%state%</white></gray>'
+              - ' '
+              - <gray>When enabled, allows you to rapidly</gray>
+              - <gray>create new rewards by <aqua>double-clicking</aqua></gray>
+              - <gray>items inside your inventory.</gray>
+              - ' '
+              - <aqua>→ <u>Click to toggle</u></aqua>
+        options:
+          title: Reward Editor • Options
+          button:
+            weight:
+              Name: <aqua><b>Weight</b></aqua>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Weight: <white>%reward_weight%</white></gray>'
+              - '<gray><dark_gray>» </dark_gray>Roll Chance: <white>%reward_roll_chance%%</white></gray>'
+              - ' '
+              - <gray>Drop weight determining the roll chance</gray>
+              - <gray>relative to the sum of all reward weights.</gray>
+              - ' '
+              - <aqua>→ <u>Click to edit</u></aqua>
+            preview:
+              Name: <soft_yellow><b>Xem trước Cài đặt</b></soft_yellow>
+              Lore:
+              - <gray>Configure visual reward properties,</gray>
+              - <gray>including <white>name</white>, <white>lore</white>, và <white>icon</white>.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+            delete:
+              Name: <red><b>Delete Reward</b></red>
+              Lore:
+              - <gray>Permanently deletes the reward.</gray>
+              - ' '
+              - <red>→ <u>Click to delete</u></red>
+            item_content:
+              Name: <soft_yellow><b>Given Items</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Items: <white>%amount%</white></gray>'
+              - ' '
+              - <gray>Configure physical items deposited</gray>
+              - <gray>directly into the player's inventory</gray>
+              - <gray>upon winning this reward.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+        preview:
+          title: Reward Editor • Preview
+          button:
+            name:
+              Name: <soft_yellow><b>Display Name</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+              - ' '
+              - <gray>Configure the visible display name</gray>
+              - <gray>shown for this reward in menus</gray>
+              - <gray>and messages.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+            lore:
+              Name: <soft_yellow><b>Lore</b></soft_yellow>
+              Lore:
+              - '%value%'
+              - '%empty-if-above%'
+              - <gray>Configure descriptive lore lines</gray>
+              - <gray>displayed beneath the reward name.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+            icon:
+              Name: <soft_yellow><b>Icon</b></soft_yellow>
+              Lore:
+              - <gray>Sets the primary display item icon.</gray>
+              - <gray>Can differ completely from the actual</gray>
+              - <gray>items granted upon winning.</gray>
+              - <gray></gray>
+              - <gray><gold>Double-click</gold> any item in your inventory</gray>
+              - <gray>to set it as the preview icon.</gray>
+            inherit_icon_meta:
+              Name: <soft_yellow><b>Inherit Icon Meta</b></soft_yellow>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+              - ' '
+              - <gray>When enabled, inherits the <white>display name</white></gray>
+              - <gray>và <white>lore</white> directly from the assigned</gray>
+              - <gray>icon rather than manual text settings.</gray>
+              - ' '
+              - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+        items:
+          title: Reward Options • Given Items
+          button:
+            add:
+              available:
+                Name: <green><b>Add Item</b></green>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Items Added: <white>%current%/%max%</white></gray>'
+                - ' '
+                - <gray><green>Double-click</green> any item in</gray>
+                - <gray>your inventory to add it</gray>
+                - <gray>to the reward.</gray>
+                - <gray></gray>
+                - <gray>Press <red>[<key:key.drop>]</red> on the item</gray>
+                - <gray>to delete it from the reward.</gray>
+              unavailable:
+                Name: <red><b>Add Item</b></red>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Items Added: <white>%current%/%max%</white></gray>'
+                - ' '
+                - <gray>There are maximum items added.</gray>
+                - ' '
+                - <gray>Press <red>[<key:key.drop>]</red> on the item</gray>
+                - <gray>to delete it from the reward.</gray>
+      dialog:
+        manual_creation:
+          title: <green><u>Reward Creation</u></green>
+          body:
+            Contents:
+            - You are configuring a <green>new reward</green>.
+            - Ensure the displayed icon matches your intended item.
+            - ''
+            - <gray>Adjust the <gold>Reward ID</gold> if needed - it <red>cannot be changed</red> once the reward is created.</gray>
+            - ''
+            - <gray>If this item is the primary reward, check <yellow>Add to Given Items</yellow> to save time and avoid adding it manually later.</gray>
+            Width: 200
+          input:
+            id: <sprite:"items":"item/name_tag"> Reward ID
+            add_given_items: <sprite:"items":"item/chest_minecart"> Add to Given Items
+        deletion:
+          title: <red><u>Reward Deletion</u></red>
+          icon:
+            Name: '%reward_name%'
+            Lore:
+            - '%reward_description%'
+            - '%empty-if-above%'
+            - '<gray><dark_gray>» </dark_gray>ID: <white>%reward_id%</white></gray>'
+            - '<gray><dark_gray>» </dark_gray>Weight: <white>%reward_weight%</white></gray>'
+            - '<gray><dark_gray>» </dark_gray>Độ hiếm: <white>%reward_rarity%</white></gray>'
+            - '<gray><dark_gray>» </dark_gray>Roll Chance: <white>%reward_roll_chance%%</white></gray>'
+          body:
+            Contents:
+            - Are you sure you want to delete this reward?
+            - ''
+            - <gray>This action is <red>irreversible</red>.</gray>
+            - <gray>Think twice before proceeding.</gray>
+            Width: 200
+        preview_name:
+          title: <gold><u>Reward Display Name</u></gold>
+          body:
+            Contents: Set the desired <gold>display name</gold>.
+            Width: 200
+          input:
+            name: <sprite:"items":"item/name_tag"> Display Name
+        preview_lore:
+          title: <gold><u>Reward Lore / Description</u></gold>
+          body:
+            Contents: Set the desired <gold>lore / description</gold>.
+            Width: 200
+          input:
+            lore: <sprite:"items":"item/writable_book"> Lore / Description
+        item_add:
+          title: <gold><u>Add Reward Item</u></gold>
+          body: Select the desired <gold>item save method</gold>.
+        weight:
+          title: <gold><u>Reward Weight</u></gold>
+          body:
+            Contents:
+            - Set the desired <gold>reward weight</gold>.
+            - ''
+            - <gray>For simplicity, it is recommended to keep the total weight at <white>100</white> so each weight directly corresponds to its roll chance.</gray>
+            - ''
+            - <gray>Current total crate weight:</gray> <aqua>%crate_total_rewards_weight%</aqua>
+            - <gray>Current reward roll chance:</gray> <aqua>%reward_roll_chance%%</aqua>
+            Width: 200
+          input:
+            weight: <sprite:"items":"item/iron_ingot"> Weight
+    items:
+      remove:
+        invalid_index: '[sound="minecraft:entity.villager.no;0.8;1.0"]<gray>Invalid item index provided: <white>%value%</white>.</gray>'
+  broadcast:
+    error:
+      no_broadcast_component: Phần thưởng <white>%reward_name%</white> chưa có thành phần thông báo.
+    ui:
+      extension:
+        button:
+          Name: <soft_yellow><b>Broadcast Settings</b></soft_yellow>
+          Lore:
+          - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+          - ' '
+          - <gray>Configure reward broadcast settings.</gray>
+          - ' '
+          - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          settings:
+            title: Reward Options • Broadcast
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Controls whether winning this reward</gray>
+                - <gray>is broadcasted to all players.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+  component:
+    editor:
+      ui:
+        extension:
+          button:
+            reward_settings:
+              Name: <gradient:#48cae4:#0096c7><b>Phần thưởng Cài đặt</b></gradient>
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Phần thưởng: <white>%amount%</white></gray>'
+              - ' '
+              - <gray>Manage potential crate drops,</gray>
+              - <gray>including <aqua>amount</aqua>, <aqua>chances</aqua>,</gray>
+              - <gray>and individual reward properties.</gray>
+              - ' '
+              - <gradient:#48cae4:#0096c7>→ <u>Click to edit</u></gradient>
+        inventory:
+          settings:
+            title: Crate Editor • Reward Settings
+            button:
+              rewards:
+                Name: <orange><b>Phần thưởng</b></orange>
+                Lore:
+                - <gray>Create, configure, and manage all</gray>
+                - <gray>crate rewards here.</gray>
+                - ' '
+                - <orange>→ <u>Click to navigate</u></orange>
+              roll_count:
+                Name: <gold><b>Roll Count</b></gold>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Determines the number of rewards drawn</gray>
+                - <gray>and given per single crate opening.</gray>
+                - ' '
+                - <gold>→ <u>Click to edit</u></gold>
+        dialog:
+          roll_count:
+            title: <gold><u>Reward Roll Count</u></gold>
+            body:
+              Contents:
+              - Set the desired <gold>reward roll count</gold>.
+              - ''
+              - <gray>Specifies how many rewards are drawn per opening.</gray>
+              - ''
+              - <red>Note:</red> <gray>This quantity is not guaranteed if rewards are unavailable due to cooldowns, roll limits, or other restrictions.</gray>
+              Width: 200
+            input:
+              amount: <sprite:"items":"item/comparator"> Roll Count
+  commands:
+    give_mode:
+      CHANCE: Chance
+      NORMAL: Normal
+      WEIGHTED: Weighted
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>Commands</b></soft_yellow>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>Pools: <white>%amount%</white></gray>'
+            - ' '
+            - <gray>Configure command pools executed upon</gray>
+            - <gray>winning, with custom <gold>weights</gold>, <gold>modes</gold>,</gray>
+            - <gray>and execution iterations.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+        inventory:
+          commands:
+            title: Reward Options • Commands
+            bundle:
+              Name: '<soft_yellow><b>Pool #%value%</b></soft_yellow>'
+              Lore:
+              - '<gray><dark_gray>» </dark_gray>Weight: <white>%weight%</white></gray>'
+              - '<gray><dark_gray>» </dark_gray>Commands: <white></white></gray>'
+              - '%values%'
+              - ' '
+              - <gray>Press <red>[<key:key.drop>]</red> to delete this pool.</gray>
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Toggles the reward commands feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              iterations:
+                Name: <soft_yellow><b>Pool Iterations</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Current: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Sets how many roll cycles are run</gray>
+                - <gray>for command pools upon winning.</gray>
+                - <gray></gray>
+                - <gray><dark_gray>Best used with <white>Weighted</white> mode to pick</dark_gray></gray>
+                - <gray><dark_gray>a random pool on each iteration.</dark_gray></gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+              give_mode:
+                Name: <soft_yellow><b>Execution Mode</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Current: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Determines how command pools</gray>
+                - <gray>are chosen and executed.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+              add:
+                available:
+                  Name: <green><b>Add Command Pool</b></green>
+                  Lore:
+                  - '<gray><dark_gray>» </dark_gray>Pools Added: <white>%current%/%max%</white></gray>'
+                  - ' '
+                  - <gray><green>Click</green> this button to add</gray>
+                  - <gray>a new command pool to the reward.</gray>
+                  - <gray></gray>
+                  - <gray>Press <red>[<key:key.drop>]</red> on the pool</gray>
+                  - <gray>to delete it from the reward.</gray>
+                unavailable:
+                  Name: <red><b>Add Command Pool</b></red>
+                  Lore:
+                  - '<gray><dark_gray>» </dark_gray>Pools Added: <white>%current%/%max%</white></gray>'
+                  - ' '
+                  - <gray>There are maximum pools added.</gray>
+                  - <gray></gray>
+                  - <gray>Press <red>[<key:key.drop>]</red> on the pool</gray>
+                  - <gray>to delete it from the reward.</gray>
+        dialog:
+          commands:
+            iterations:
+              title: <gold><u>Commands Pool Iterations</u></gold>
+              body:
+                Contents:
+                - Set the desired <gold>pool iterations</gold>.
+                - ''
+                - Controls how many roll passes are executed for command pools upon winning.
+                - ''
+                - <gray>Most effective in <white>Weighted</white> mode, where each iteration selects one random pool based on its weight.</gray>
+                Width: 200
+              input:
+                amount: <sprite:"items":"item/repeater"> Pool Iterations
+            give_mode:
+              title: <gold><u>Commands Execution Mode</u></gold>
+              body:
+                Contents:
+                - Select the <gold>execution mode</gold> for command pools.
+                - ''
+                - <white><b>Normal:</b></white>
+                - <gray>All pools execute sequentially in order.</gray>
+                - ''
+                - <white><b>Weighted:</b></white>
+                - <gray>Only one pool is selected based on its relative weight.</gray>
+                - ''
+                - <white><b>Chance:</b></white>
+                - <gray>All pools run in order, each rolling against its individual chance.</gray>
+                - <gray>The <white>Weight</white> property functions as <white>Chance %</white> here.</gray>
+                Width: 200
+              input:
+                mode: <sprite:"blocks":"block/observer_back_on"> Execution Mode
+            pool:
+              title: <gold><u>Command Pool Configuration</u></gold>
+              body:
+                main:
+                  Contents:
+                  - Configuring <gold>Command Pool</gold>.
+                  - ''
+                  - Enter console commands in the <white>Commands</white> field.
+                  - '<gray>Supported placeholders: <aqua>Crate</aqua>, <aqua>Reward</aqua>, <aqua>Player</aqua>, and <aqua>PlaceholderAPI</aqua>.</gray>'
+                  - <gray>Visit <green><u><click:open_url:"https://nightexpressdev.com/excellentcrates">documentation</click></u></green> for details.</gray>
+                  Width: 200
+                weight:
+                  Contents: <gray><white>Weight / Chance</white> is utilized only in <white>Weighted</white> and <white>Chance</white> execution modes</gray>
+                  Width: 200
+              input:
+                commands: <sprite:"blocks":"block/command_block_back"> Commands
+                weight: <sprite:"items":"item/iron_ingot"> Weight / Chance
+              delete:
+                title: <red><u>Command Pool Deletion</u></red>
+                body:
+                  Contents:
+                  - Are you sure you want to delete this command pool?
+                  - ''
+                  - <gray>This action is <red>irreversible</red>.</gray>
+                  - <gray>Think twice before proceeding.</gray>
+                  Width: 200
+  items:
+    error:
+      no_items_component: Phần thưởng <white>%reward_name%</white> chưa có thành phần vật phẩm.
+  cooldowns:
+    error:
+      no_cooldown_component: Phần thưởng <white>%reward_name%</white> chưa có thành phần thời gian chờ.
+    ui:
+      extension:
+        button:
+          cooldowns:
+            Name: <soft_yellow><b>Cooldowns</b></soft_yellow>
+            Lore:
+            - <gray>Configure <yellow>global</yellow> và <yellow>player</yellow> cooldowns</gray>
+            - <gray>to restrict how frequently this reward</gray>
+            - <gray>can be won over time.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          cooldowns:
+            title: Reward Options • Cooldowns
+            global:
+              button:
+                Name: <aqua><b>Global Cooldown</b></aqua>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Controls the global cooldown</gray>
+                - <gray>for this reward.</gray>
+                - ' '
+                - <aqua>→ <u>Click to edit</u></aqua>
+            player:
+              button:
+                Name: <orange><b>Player Cooldown</b></orange>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Controls the per-player cooldown</gray>
+                - <gray>for this reward.</gray>
+                - ' '
+                - <orange>→ <u>Click to edit</u></orange>
+        dialog:
+          cooldown:
+            settings:
+              title: <gold><u>Reward Cooldown Options</u></gold>
+              body:
+                main: Cooldown configuration.
+                global: <aqua><b>Global Cooldown</b></aqua><br>Applies to <aqua>all players</aqua>.<br>If a player wins the reward, all players must wait for the cooldown to expire before they can win the reward again.
+                player: <orange><b>Player Cooldown</b></orange><br>Applies to <orange>individual players</orange>.<br>If a player wins the reward, they must wait for the cooldown to expire before they can win the reward again.<br><gray>Other players are unaffected.</gray>
+  limits:
+    generic:
+      no_limit_component: Phần thưởng <red>%reward_id%</red> chưa có thành phần giới hạn.
+    alternative_reward_evaluation_failed: Không thể xử lý một số phần thưởng. Vui lòng thử lại sau.
+    ui:
+      extension:
+        button:
+          limits:
+            Name: <soft_yellow><b>Win Limits</b></soft_yellow>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+            - ' '
+            - <gray>Configure <aqua>global</aqua> và <aqua>player</aqua> win caps,</gray>
+            - <gray>permanently restricting the reward</gray>
+            - <gray>to a maximum number of claims.</gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+    editor:
+      ui:
+        inventory:
+          limits:
+            title: Reward Options • Limits
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the limits feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              global:
+                Name: <aqua><b>Global Limit</b></aqua>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Controls the global limit</gray>
+                - <gray>for this reward.</gray>
+                - ' '
+                - <aqua>→ <u>Click to edit</u></aqua>
+              individual:
+                Name: <orange><b>Individual Limit</b></orange>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Controls the per-player limit</gray>
+                - <gray>for this reward.</gray>
+                - ' '
+                - <orange>→ <u>Click to edit</u></orange>
+              alternative_state:
+                Name: <soft_yellow><b>Alt. Reward State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+                - ' '
+                - <gray>When enabled, players will receive</gray>
+                - <gray>the alternative reward if the main</gray>
+                - <gray>reward's limit has been reached.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              alternative_reward_id:
+                Name: <soft_yellow><b>Alt. Reward ID</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Specifies the ID of the</gray>
+                - <gray>alternative reward to be given</gray>
+                - <gray>when the main reward's limit is reached.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to edit</u></soft_yellow>
+          alternative_reward:
+            title: Reward Limits • Alt. Reward Selection
+            button:
+              reward:
+                Name: '%reward_name%'
+                Lore:
+                - '%reward_description%'
+                - ' '
+                - <soft_yellow>→ <u>Nhấp để chọn</u></soft_yellow>
+        dialog:
+          limit_options:
+            title: <gold><u>Reward Limit Options</u></gold>
+            body:
+              main:
+                Contents:
+                - <gold><b>Amount</b></gold>
+                - Specifies the number of times the reward can be obtained.
+                Width: 200
+              global:
+                Contents:
+                - <aqua><b>Global Limit</b></aqua>
+                - Applies to <aqua>all players</aqua>.
+                - Once the reward rolled the specified number of times by any player, nobody will be able to receive it.
+                Width: 200
+              player:
+                Contents:
+                - <orange><b>Player Limit</b></orange>
+                - Applies to <orange>individual players</orange>.
+                - Once the reward rolled the specified number of times by the player, they will no longer be able to receive it.
+                - <gray>Other players are unaffected.</gray>
+                Width: 200
+              alternative:
+                Contents:
+                - <purple><b>Alternative Reward</b></purple>
+                - You can set an alternative reward that will be given if the main reward's limit is reached.
+                - The alternative reward will ignore all of its own limits and requirements.
+                - ''
+                - <gray>This allows you to provide a fallback reward for players, allowing them to roll limited rewards over and over again.</gray>
+                Width: 200
+            input:
+              enabled: <sprite:"items":"item/lantern"> Enabled
+              amount: <sprite:"items":"item/repeater"> Amount
+  selectable:
+    error:
+      no_selectable_component: Hòm <white>%crate_name%</white> chưa có thành phần chọn phần thưởng.
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <gradient:#209CFF:#68E0CF><b>Selectable Rewards</b></gradient>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+            - ' '
+            - <gray>Replaces RNG rolls with manual player</gray>
+            - <gray>selection of their desired rewards.</gray>
+            - <gray></gray>
+            - <gray><dark_gray>Total picks are configured in <white>Phần thưởng</white>.</dark_gray></gray>
+            - ' '
+            - <gradient:#209CFF:#68E0CF>→ <u>Click to navigate</u></gradient>
+        inventory:
+          settings:
+            title: Crate Editor • Selectable Rewards
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the selectable rewards feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+rarity:
+  component:
+    generic:
+      no_rarity_component: Phần thưởng <red>%reward_id%</red> chưa có thành phần độ hiếm.
+    editor:
+      ui:
+        extension:
+          button:
+            Name: <soft_yellow><b>Rarity</b></soft_yellow>
+            Lore:
+            - '<gray><dark_gray>» </dark_gray>State: <white>%state%</white></gray>'
+            - ' '
+            - <gray>Configure cosmetic rarity styling.</gray>
+            - <gray></gray>
+            - <gray><dark_gray>Cosmetic only - does not affect drop chance.</dark_gray></gray>
+            - ' '
+            - <soft_yellow>→ <u>Click to navigate</u></soft_yellow>
+        inventory:
+          component:
+            title: Reward Options • Rarity
+            button:
+              state:
+                Name: <soft_yellow><b>State</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%state%</white></gray>'
+                - ' '
+                - <gray>Toggles the rarity feature.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to toggle</u></soft_yellow>
+              rarity:
+                Name: <soft_yellow><b>Rarity</b></soft_yellow>
+                Lore:
+                - '<gray><dark_gray>» </dark_gray>Hiện tại: <white>%value%</white></gray>'
+                - ' '
+                - <gray>Controls which rarity to use</gray>
+                - <gray>for the reward.</gray>
+                - ' '
+                - <soft_yellow>→ <u>Click to change</u></soft_yellow>
+        dialog:
+          rarity:
+            selection:
+              title: <gold><u>Reward Rarity Selection</u></gold>
+              body:
+                Contents: Select the desired <gold>rarity</gold> for the reward.
+                Width: 200
+              button:
+                rarity:
+                  unselected:
+                    Label: '%name%'
+                    Tooltip: Nhấp để chọn!
+                    Width: 150
+                  selected:
+                    Label: <green><u>%name%</u></green>
+                    Tooltip: This rarity is currently selected.
+                    Width: 150

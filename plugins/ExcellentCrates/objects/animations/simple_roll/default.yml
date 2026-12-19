@@ -1,0 +1,5 @@
+settings:
+  name: Simple Roll (Default)
+  roll_amount: 12
+  roll_interval: 5
+  finish_delay: 40

@@ -1,0 +1,272 @@
+#
+# From 1.16 version you can also use HEX colors.
+# Instead of &f format use <#ffffff>
+# and for gradient: <#ffffff>Text where will be applied gradient</#000000>
+#
+# Everything about the models and colouring can be found at https://ultimaterewards.athelion.eu/colors-and-models
+#
+lang:
+  prefix: '&a&lDailyRewards &8&l|'
+  unknown-command: '%prefix% &4Lệnh không hợp lệ, dùng /rw help để xem tất cả lệnh'
+  auto-claim-notification:
+  - ' '
+  - '&a ✔ &f%rewards% phần thưởng đã được tự động nhận!'
+  - ' '
+  unclaimed-rewards-notification-hover-text: '&aNhấp để nhận phần thưởng!'
+  reward-reset: '&a&lDailyRewards &8&l| &fBạn đã đặt lại &a%type%&f phần thưởng của
+    người chơi &a%player%'
+  unavailable-player: '&a&lDailyRewards &8&l| Người chơi &n%player%&a không khả dụng'
+  unavailable-setting: '%prefix% &aCài đặt này không tồn tại!'
+  reward-disabled: '&a&lDailyRewards &8&l| Không thể nhận phần thưởng!'
+  insufficient-permission: '%prefix% &cBạn cần %permission% để thực hiện thao tác này!'
+  rewards-are-not-set: '&a&lDailyRewards &8&l| Chưa thiết lập phần thưởng!'
+  reload-msg: '&a&lDailyRewards &8&l| &fĐã tải lại plugin'
+  incomplete-reward-reset: '&a&lDailyRewards &8&l| Chọn loại cần đặt lại (daily/weekly/monthly/all)'
+  full-inventory-message: '&a&lDailyRewards &8&l| Không thể nhận thưởng vì túi đồ đã
+    đầy!'
+  claiming-in-disabled-world: '%prefix% &aBạn không thể nhận thưởng trong thế giới %world%
+    thế giới'
+  not-enough-required-time-to-claim: '%prefix% &aBạn cần chơi ít nhất %requiredMinutes%
+    phút trên máy chủ trước khi nhận thưởng (còn%minutes% phút)'
+  command-usage: '&a&lDailyRewards &8&l| Cách dùng: %usage%'
+  available: '&a&lCó thể nhận'
+  loading: '&bĐang tải...'
+  back: '&a&lQuay lại'
+  click-to-perform: '&7Nhấp để thực hiện %command% lệnh'
+  
+  claim-command-description: Nhận phần thưởng đã chọn
+  reset-command-description: Đặt lại phần thưởng đã chọn
+  settings-command-description: Mở menu cài đặt
+  toggle-command-description: Bật hoặc tắt cài đặt
+  reload-command-description: Tải lại cấu hình plugin
+  import-command-description: Nhập dữ liệu cục bộ vào cơ sở dữ liệu
+  help-command-description: Hiện các lệnh có thể dùng
+  #
+  # Settings
+  #
+  settings-title: Cài đặt
+  settings-display-name: '&a&lCài đặt'
+  setting-enabled: '%prefix% &aBạn đã bật %setting%!'
+  setting-disabled: '%prefix% &aBạn đã tắt %setting%!'
+  auto-claim-failed: '%prefix% &aMột số phần thưởng chưa được tự nhận, rê chuột để xem
+    chi tiết.'
+  auto-claim-failed-hover-text-list-format: '%reward% - %reason%'
+  auto-claim-failed-hover-text: '&aKhông thể tự nhận các phần thưởng sau: %format%'
+  join-auto-claim-notification:
+  - ' '
+  - '&a ✔ Đã tự nhận các phần thưởng sau: &f%listOfRewards%'
+  - ' '
+  join-notification-setting-name: Thông báo khi vào máy chủ
+  join-auto-claim-setting-name: Tự nhận thưởng khi vào
+  no-permission-setting-display-name: '&a&l%settingType%'
+  no-permission-setting-lore:
+  - '&aBạn không thể thay đổi cài đặt này!'
+  - '&aThiếu quyền: %permission%'
+  join-notification-display-name: '&a&lThông báo khi vào máy chủ'
+  join-notification-enabled-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhắc bạn khi vào máy chủ nếu còn phần thưởng chưa nhận.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ TẮT'
+  join-notification-disabled-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhắc bạn khi vào máy chủ nếu còn phần thưởng chưa nhận.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ BẬT'
+  auto-claim-display-name: '&a&lTự nhận thưởng khi vào'
+  auto-claim-enabled-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fTự nhận mọi phần thưởng khả dụng khi vào máy chủ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ TẮT'
+  auto-claim-disabled-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fTự nhận mọi phần thưởng khả dụng khi vào máy chủ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ BẬT'
+  
+  located-in-restricted-world: Không thể nhận thưởng trong thế giới hiện tại
+  insufficient-play-time: Chưa đủ thời gian chơi để nhận
+  insufficient-permissions: Không đủ quyền
+  not-enough-free-inventory-slots: Túi đồ không đủ ô trống
+  unavailable-reward: Phần thưởng chưa khả dụng
+  #
+  # Rewards menu
+  #
+  menu-title: '&8Thưởng hằng ngày'
+  join-hover-message: '&aNhấp để nhận phần thưởng'
+  join-notification:
+  - ' '
+  - '&a - &f%rewards% phần thưởng đang chờ bạn! &a(Nhấp vào đây)'
+  - ' '
+  cooldown-message: '&a&lDailyRewards &8&l| Để nhận &l%type% &aphần thưởng, bạn phải
+    chờ &n%time%'
+  daily-name: Thưởng hằng ngày
+  daily-title: '&a&lPhần thưởng'
+  daily-subtitle: '&7Bạn đã nhận phần thưởng &ahằng ngày&7.'
+  daily-collected: '&a%player% &7đã nhận &a&lphần thưởng ngày!'
+  daily-premium-collected: '&a%player% &7đã nhận &6&lphần thưởng ngày đặc biệt!'
+  daily-displayname-available: '&a&lThưởng hằng ngày'
+  daily-premium-displayname-available: '&6&lThưởng ngày (Đặc biệt)'
+  daily-available-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng miễn phí hằng ngày.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e1x &fChìa khóa hòm Vote'
+  - ' &a| &a$1,000'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  daily-available-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng &6đặc biệt&f hằng ngày.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e1x &fChìa khóa hòm Vote'
+  - ' &a| &a$1,000'
+  - ''
+  - '&7Bạn đang nhận phiên bản &6đặc biệt&7 của phần thưởng này!'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  daily-displayname-unavailable: '&8&lThưởng hằng ngày'
+  daily-premium-displayname-unavailable: '&4&lThưởng ngày (Đặc biệt)'
+  daily-unavailable-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e1x &fChìa khóa hòm Vote'
+  - ' &a| &a$1,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'
+  daily-unavailable-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e1x &fChìa khóa hòm Vote'
+  - ' &a| &a$1,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'
+  weekly-name: Thưởng hằng tuần
+  weekly-title: '&a&lPhần thưởng'
+  weekly-subtitle: '&7Bạn đã nhận phần thưởng &ahằng tuần &7.'
+  weekly-collected: '&a%player% &7đã nhận &a&lphần thưởng tuần!'
+  weekly-premium-collected: '&a%player% &7đã nhận &6&lphần thưởng tuần đặc biệt!'
+  weekly-displayname-available: '&a&lThưởng hằng tuần'
+  weekly-premium-displayname-available: '&6&lThưởng tuần (Đặc biệt)'
+  weekly-available-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng miễn phí hằng tuần.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e2x &fChìa khóa hòm Vote'
+  - ' &a| &f1x &fChìa khóa hòm Wild'
+  - ' &a| &a$5,000'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  weekly-available-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng &6đặc biệt&f hằng tuần.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e2x &fChìa khóa hòm Vote'
+  - ' &a| &f1x &fChìa khóa hòm Wild'
+  - ' &a| &a$5,000'
+  - ''
+  - '&7Bạn đang nhận phiên bản &6đặc biệt&7 của phần thưởng này!'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  weekly-displayname-unavailable: '&8&lThưởng hằng tuần'
+  weekly-premium-displayname-unavailable: '&4&lThưởng tuần (Đặc biệt)'
+  weekly-unavailable-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e2x &fChìa khóa hòm Vote'
+  - ' &a| &f1x &fChìa khóa hòm Wild'
+  - ' &a| &a$5,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'
+  weekly-unavailable-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e2x &fChìa khóa hòm Vote'
+  - ' &a| &f1x &fChìa khóa hòm Wild'
+  - ' &a| &a$5,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'
+  monthly-name: Thưởng hằng tháng
+  monthly-title: '&a&lPhần thưởng'
+  monthly-subtitle: '&7Bạn đã nhận phần thưởng &ahằng tháng &7.'
+  monthly-collected: '&a%player% &7đã nhận &a&lphần thưởng tháng!'
+  monthly-premium-collected: '&a%player% &7đã nhận &6&lphần thưởng tháng đặc biệt!'
+  monthly-displayname-available: '&a&lThưởng hằng tháng'
+  monthly-premium-displayname-available: '&6&lThưởng tháng (Đặc biệt)'
+  monthly-available-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng miễn phí hằng tháng.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e3x &fChìa khóa hòm Vote'
+  - ' &a| &f2x &fChìa khóa hòm Wild'
+  - ' &a| &6 1x &6Chìa khóa hòm Insane'
+  - ' &a| &a$10,000'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  monthly-available-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fNhận phần thưởng &6đặc biệt&f hằng tháng.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e3x &fChìa khóa hòm Vote'
+  - ' &a| &f2x &fChìa khóa hòm Wild'
+  - ' &a| &6 1x &6Chìa khóa hòm Insane'
+  - ' &a| &a$10,000'
+  - ''
+  - '&7Bạn đang nhận phiên bản &6đặc biệt&7 của phần thưởng này!'
+  - ''
+  - '&a&l| &aNHẤP TRÁI ĐỂ NHẬN'
+  monthly-displayname-unavailable: '&8&lThưởng hằng tháng'
+  monthly-premium-displayname-unavailable: '&4&lThưởng tháng (Đặc biệt)'
+  monthly-unavailable-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e3x &fChìa khóa hòm Vote'
+  - ' &a| &f2x &fChìa khóa hòm Wild'
+  - ' &a| &6 1x &6Chìa khóa hòm Insane'
+  - ' &a| &a$10,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'
+  monthly-unavailable-premium-lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBạn đã nhận phần thưởng này rồi.'
+  - ''
+  - '&aNội dung phần thưởng'
+  - ' &a| &e3x &fChìa khóa hòm Vote'
+  - ' &a| &f2x &fChìa khóa hòm Wild'
+  - ' &a| &6 1x &6Chìa khóa hòm Insane'
+  - ' &a| &a$10,000'
+  - ''
+  - '&a&l| &aCÓ THỂ NHẬN SAU: &f%cooldown%'

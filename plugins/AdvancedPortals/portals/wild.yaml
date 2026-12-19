@@ -1,0 +1,17 @@
+args:
+  name:
+  - wild
+  triggerblock:
+  - NETHER_PORTAL
+  command:
+  - wild
+maxLoc:
+  posX: -22
+  posY: 129
+  posZ: 3
+  worldName: spawn
+minLoc:
+  posX: -22
+  posY: 121
+  posZ: -3
+  worldName: spawn

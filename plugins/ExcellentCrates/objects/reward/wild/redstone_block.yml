@@ -1,0 +1,49 @@
+base:
+  weight: 1.0
+preview:
+  name: <lang:"block.minecraft.redstone_block">
+  lore: []
+  icon:
+    Data:
+      Value: '{count:8,id:"minecraft:redstone_block"}'
+      DataVersion: 5023
+    Provider: vanilla
+  use_item_data: true
+broadcast:
+  enabled: false
+commands:
+  enabled: true
+  give_mode: NORMAL
+  iterations: 1
+items:
+  item_list:
+    8dc4b548-75d0-43d8-a98d-ef13087bacef:
+      Data:
+        Value: '{count:8,id:"minecraft:redstone_block"}'
+        DataVersion: 5023
+      Provider: vanilla
+cooldown:
+  global:
+    enabled: false
+    mode: DAILY
+    value: 0
+  individual:
+    enabled: false
+    mode: DAILY
+    value: 0
+limit:
+  enabled: false
+  global:
+    Enabled: false
+    Amount: 0
+  individual:
+    Enabled: false
+    Amount: 0
+  alternative:
+    enabled: false
+    reward_id:
+      namespace: none
+      value: none
+Rarity:
+  enabled: true
+  rarity_id: common

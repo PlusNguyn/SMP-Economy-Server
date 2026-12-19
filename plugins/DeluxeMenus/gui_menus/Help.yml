@@ -1,0 +1,214 @@
+menu_title: '&8Menu chính'
+open_command:
+- menu
+- help
+- guide
+size: 45
+items:
+  'BG':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-44
+  'close':
+    material: BARRIER
+    display_name: '&c&l❌ &cĐóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slot: 40
+
+  'rules':
+    material: BOOK
+    slot: 10
+    display_name: '&#00FF00&lNội quy máy chủ'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fĐọc hướng dẫn và nội quy cộng đồng.'
+    - ' &#00FF00| &7- &fBao gồm quy định chat, quy định chung và lỗi nghiêm trọng.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ XEM'
+    click_commands:
+    - '[close]'
+    - '[player] rules'
+
+  'jobs':
+    material: GOLDEN_PICKAXE
+    slot: 11
+    display_name: '&#00FF00&lTrung tâm nghề nghiệp'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTham gia các nghề để kiếm tiền.'
+    - ' &#00FF00| &7- &fNhận thưởng khi đào mỏ, trồng trọt hoặc săn quái.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ XEM'
+    click_commands:
+    - '[close]'
+    - '[player] jobs browse'
+
+  'skills':
+    material: ENCHANTED_BOOK
+    slot: 12
+    display_name: '&#00FF00&lKỹ năng & Năng lực'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNâng cấp chỉ số để mở khóa sức mạnh.'
+    - ' &#00FF00| &7- &fTăng tỉ lệ chí mạng và các thuộc tính.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ XEM'
+    click_commands:
+    - '[close]'
+    - '[player] skills'
+
+  'rtp':
+    material: COMPASS
+    slot: 13
+    display_name: '&#00FF00&lDịch chuyển ngẫu nhiên'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fDịch chuyển đến khu vực hoang dã.'
+    - ' &#00FF00| &7- &fTìm nơi an toàn để xây căn cứ mới.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ DỊCH CHUYỂN'
+    click_commands:
+    - '[close]'
+    - '[player] rtp'
+
+  'trades':
+    material: EMERALD
+    slot: 14
+    display_name: '&#00FF00&lTrao đổi an toàn'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTrao đổi vật phẩm trực tiếp, an toàn với người khác.'
+    - ' &#00FF00| &7- &fGiao diện trao đổi giúp hạn chế lừa đảo.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ TRAO ĐỔI'
+    click_commands:
+    - '[close]'
+    - '[player] trade'
+
+  'crates':
+    material: CHEST
+    slot: 15
+    display_name: '&#00FF00&lChìa khóa hòm'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fMở các hòm thưởng tại khu vực spawn.'
+    - ' &#00FF00| &7- &fNhận chìa khóa hiếm, trang bị và vật phẩm trang trí.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ XEM'
+    click_commands:
+    - '[close]'
+    - '[player] keys'
+
+  'auction':
+    material: GOLD_INGOT
+    slot: 16
+    display_name: '&#00FF00&lChợ đấu giá'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fMua bán vật phẩm với người chơi khác.'
+    - ' &#00FF00| &7- &fDễ dàng xem các vật phẩm đang được rao bán.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ MỞ'
+    click_commands:
+    - '[close]'
+    - '[player] ah'
+
+  'warps':
+    material: NETHER_STAR
+    slot: 19
+    display_name: '&#00FF00&lĐịa điểm máy chủ'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTruy cập nhanh các địa điểm quan trọng.'
+    - ' &#00FF00| &7- &fGhé thăm công trình, cửa hàng và các khu vực.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ DỊCH CHUYỂN'
+    click_commands:
+    - '[close]'
+    - '[player] warps'
+
+  'player-shop':
+    material: DIAMOND
+    slot: 20
+    display_name: '&#00FF00&lCửa hàng máy chủ'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTruy cập cửa hàng của máy chủ.'
+    - ' &#00FF00| &7- &fMua bán tài nguyên trực tiếp qua menu.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ MUA SẮM'
+    click_commands:
+    - '[close]'
+    - '[player] shop'
+
+  'sitting-info':
+    material: OAK_STAIRS
+    slot: 21
+    display_name: '&#00FF00&lTư thế & Biểu cảm'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTương tác bằng các tư thế và biểu cảm.'
+    - ''
+    - '&#00FF00Các lệnh có thể dùng:'
+    - ' &#00FF00| &b/sit &7- Ngồi xuống tại chỗ.'
+    - ' &#00FF00| &b/lay &7- Nằm xuống mặt đất.'
+    - ' &#00FF00| &b/crawl &7- Bắt đầu bò trên mặt đất.'
+    - ' &#00FF00| &b/bellyflop &7- Nằm sấp xuống.'
+    - ' &#00FF00| &b/spin &7- Xoay nhân vật tại chỗ.'
+
+  'economy-status':
+    material: SUNFLOWER
+    slot: 22
+    display_name: '&#00FF00&lSố dư của bạn'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7Tiền: &a$%vault_eco_balance_fixed%'
+    - ' &#00FF00| &7Điểm: &b%playerpoints_points% ⛁'
+    - ''
+    - '&#00FF00Thông tin:'
+    - ' &#00FF00| &7- &fDùng tiền tại /shop và /ah markets.'
+    - ' &#00FF00| &7- &fDùng điểm để mua chìa khóa hòm tại /keys.'
+
+  'daily-rewards':
+    material: TOTEM_OF_UNDYING
+    slot: 23
+    display_name: '&#00FF00&lThưởng hằng ngày'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fNhận phần thưởng miễn phí mỗi ngày.'
+    - ' &#00FF00| &7- &fĐăng nhập liên tục để nhận thêm phần thưởng.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ NHẬN'
+    click_commands:
+    - '[close]'
+    - '[player] daily'
+
+  'playtime-info':
+    material: CLOCK
+    slot: 24
+    display_name: '&#00FF00&lThống kê thời gian chơi'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fTheo dõi tổng thời gian đã chơi.'
+    - ' &#00FF00| &7- &fXem các cột mốc hoạt động trên máy chủ.'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ XEM'
+    click_commands:
+    - '[close]'
+    - '[player] playtime'

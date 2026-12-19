@@ -1,0 +1,4 @@
+# Settings for the plugin prefix
+prefix: <gradient:#3A7BD5:#00D2FF><b>CRATES</b></gradient> <dark_gray>»</dark_gray> <gray>
+# Settings for the plugin command aliases
+command_aliases: ecrates

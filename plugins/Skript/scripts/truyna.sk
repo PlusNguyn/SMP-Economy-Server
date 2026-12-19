@@ -1,0 +1,466 @@
+# ==========================================
+# SỰ KIỆN TRUY NÃ TREO THƯỞNG (BOUNTY HUNT)
+# Chu kỳ 8 ngày (Pha 6) — Ban ngày (06:00 -> 18:00)
+# ==========================================
+
+options:
+    prefix: &6[Truy Nã]&r
+    top1-money: 20000
+    top1-xp: 315                # Tổng điểm XP từ level 0 lên 15 = 315, không cộng thẳng cấp
+    participant-money: 4000
+    reward-zombie: 200
+    reward-spider: 200
+    reward-skeleton: 250
+    reward-creeper: 300
+    reward-pillager: 400
+    reward-enderman: 500
+    gui-title: &6&l✦ BẢNG TRUY NÃ TREO THƯỞNG ✦
+
+function bountyFormatNumber(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+function getBountyTargetName(id: text) :: text:
+    if {_id} is "zombie":
+        return "Zombie"
+    if {_id} is "spider":
+        return "Spider"
+    if {_id} is "skeleton":
+        return "Skeleton"
+    if {_id} is "creeper":
+        return "Creeper"
+    if {_id} is "pillager":
+        return "Pillager"
+    return "Enderman"
+
+function getBountyTargetReward(id: text) :: number:
+    if {_id} is "zombie":
+        return {@reward-zombie}
+    if {_id} is "spider":
+        return {@reward-spider}
+    if {_id} is "skeleton":
+        return {@reward-skeleton}
+    if {_id} is "creeper":
+        return {@reward-creeper}
+    if {_id} is "pillager":
+        return {@reward-pillager}
+    return {@reward-enderman}
+
+function bountyLevelsToXp(lvl: number) :: number:
+    set {_l} to round(max(0, {_lvl}))
+    if {_l} <= 16:
+        return ({_l} * {_l}) + (6 * {_l})
+    if {_l} <= 31:
+        return round((2.5 * {_l} * {_l}) - (40.5 * {_l}) + 360)
+    return round((4.5 * {_l} * {_l}) - (162.5 * {_l}) + 2220)
+
+function cleanupBountyState():
+    delete {bounty::active}
+    delete {bounty::event-name}
+    delete {bounty::target-id}
+    delete {bounty::target-name}
+    delete {bounty::kill-reward}
+    delete {bounty::kills::*}
+    delete {bounty::names::*}
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    cleanupBountyState()
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    cleanupBountyState()
+
+function startBountyEvent():
+    cleanupBountyState()
+    set {bounty::active} to true
+
+    set {_targets::*} to "zombie", "skeleton", "spider", "creeper", "pillager" and "enderman"
+    set {_pick} to a random element out of {_targets::*}
+    set {bounty::target-id} to {_pick}
+
+    set {_name} to getBountyTargetName({_pick})
+    set {_reward} to getBountyTargetReward({_pick})
+
+    set {bounty::target-name} to {_name}
+    set {bounty::kill-reward} to {_reward}
+
+    set {_vpool::*} to "LỆNH TRUY NÃ TOÀN SERVER", "TREO THƯỞNG HOÀNG GIA", "CHIẾN DỊCH SĂN TIỀN THƯỞNG", "BẢNG VÀNG TRUY SÁT", "CUỘC ĐI SĂN LÚC BÌNH MINH", "LỆNH TRUY SÁT", "THỢ SĂN TIỀN THƯỞNG", "CUỘC SĂN HUYỀN THOẠI", "HUYẾT LỆNH TRUY NÃ", "SĂN ĐẦU NGƯỜI", "BẢNG VÀNG TỬ THẦN", "ĐẠI HỘI THỢ SĂN", "TRUY LÙNG KẺ BỊ RUỒNG BỎ", "CUỘC SĂN SINH TỒN" and "KHẾ ƯỚC THỢ SĂN"
+    set {_evName} to emPickVariant("bounty_start", {_vpool::*})
+    set {bounty::event-name} to {_evName}
+    set {em::display-name} to {_evName}
+    set {_rewardText} to bountyFormatNumber({_reward})
+    set {_top1Text} to bountyFormatNumber({@top1-money})
+    broadcast "&6══════════════════════════════════════════════════"
+    emBroadcast("&e&l⚔ %{_evName}% — SĂN TIỀN THƯỞNG! ⚔")
+    emBroadcast("&fHội Đồng Thợ Săn treo thưởng nóng cho mỗi &c%{_name}% &fbị tiêu diệt (&a+%{_rewardText}%$ &f/ mục tiêu)!")
+    emBroadcast("&eQuỹ thưởng tối cao &6&l%{_top1Text}%$ &eđang chờ đợi Thợ Săn dẫn đầu vào hoàng hôn hôm nay (18:00)!")
+    broadcast "&6══════════════════════════════════════════════════"
+    send title "&6&l%{_evName}%" with subtitle "&eMục tiêu: &c%{_name}% &7(+%{_rewardText}%$/con)" to all players for 4 seconds
+    play sound "entity.ender_dragon.growl" with volume 0.7 and pitch 1.3 to all players
+
+function isBountyTarget(e: entity) :: boolean:
+    set {_id} to {bounty::target-id}
+    if {_id} is "zombie":
+        if {_e} is a zombie:
+            return true
+    else if {_id} is "skeleton":
+        if {_e} is a skeleton:
+            return true
+    else if {_id} is "spider":
+        if {_e} is a spider:
+            return true
+    else if {_id} is "creeper":
+        if {_e} is a creeper:
+            return true
+    else if {_id} is "pillager":
+        if {_e} is a pillager:
+            return true
+    else if {_id} is "enderman":
+        if {_e} is an enderman:
+            return true
+    return false
+
+on death:
+    if {em::active} is not "BOUNTY":
+        stop
+    if {bounty::active} is not true:
+        stop
+    if isBountyTarget(victim) is not true:
+        stop
+    if text data tag "survival_events:spawner" of victim is set:
+        stop
+    set {_killer} to attacker
+    if {_killer} is a projectile:
+        set {_killer} to shooter of {_killer}
+    if {_killer} is not a player:
+        stop
+    if {_killer} is victim:
+        stop
+
+    set {_uuid} to uuid of {_killer}
+    set {_reward} to {bounty::kill-reward}
+    add {_reward} to balance of {_killer}
+    add 1 to {bounty::kills::%{_uuid}%}
+    set {bounty::names::%{_uuid}%} to name of {_killer}
+
+    set {_kills} to {bounty::kills::%{_uuid}%}
+    set {_rewardText} to bountyFormatNumber({_reward})
+    send action bar "&6&l⚔ TRUY NÃ: &e+%{_rewardText}%$ &7(%{bounty::target-name}% &8| &fĐã hạ: &a%{_kills}%&7)" to {_killer}
+    play sound "entity.experience_orb.pickup" with volume 0.6 and pitch 1.5 to {_killer}
+
+function endBountyEvent():
+    if {bounty::active} is not true:
+        cleanupBountyState()
+        stop
+
+    set {_targetName} to {bounty::target-name} ? "Mục Tiêu"
+    set {_topKills} to 0
+
+    loop {bounty::kills::*}:
+        if loop-value > {_topKills}:
+            set {_topKills} to loop-value
+
+    if {_topKills} > 0:
+        set {_top1Text} to bountyFormatNumber({@top1-money})
+        set {_partText} to bountyFormatNumber({@participant-money})
+        set {_xpText} to bountyFormatNumber({@top1-xp})
+        loop {bounty::kills::*}:
+            if loop-value is {_topKills}:
+                set {_topUUIDs::%loop-index%} to true
+                set {_tname} to {bounty::names::%loop-index%} ? "Thợ săn"
+                add {_tname} to {_topNames::*}
+                set {_topPlayer} to loop-index parsed as offline player
+                add {@top1-money} to balance of {_topPlayer}
+                set {_onlineTop} to loop-index parsed as player
+                if {_onlineTop} is online:
+                    add {@top1-xp} to total experience of {_onlineTop}
+                    send "{@prefix} &aBạn đạt &6&lTop 1 Thợ Săn &avà nhận &e%{_top1Text}%$ + %{_xpText}% XP&a!" to {_onlineTop}
+                else:
+                    add {@top1-xp} to {bounty::pending-xp-points::%loop-index%}
+            else if loop-value >= 1:
+                set {_p} to loop-index parsed as offline player
+                add {@participant-money} to balance of {_p}
+                if {_p} is online:
+                    send "{@prefix} &aBạn nhận &e%{_partText}%$ &athưởng tham gia Truy Nã (hạ %loop-value% mục tiêu)!" to {_p}
+        if {season::theme} is 6:
+            loop {bounty::kills::*}:
+                if loop-value >= 1:
+                    set {_suuid} to loop-index
+                    set {_sPts} to 25
+                    if {_topUUIDs::%{_suuid}%} is true:
+                        set {_sPts} to 50
+                    else if loop-value >= 3:
+                        set {_sPts} to 50
+                    set {_son} to {_suuid} parsed as player
+                    if {_son} is online:
+                        if gamemode of {_son} is survival:
+                            seasonAddProgress({_son}, {_sPts}, true)
+                            send "&6&l[Mùa Đại Chiến] &a+%{_sPts}% điểm hoàn thành Truy Nã!" to {_son}
+                    else:
+                        seasonAddOfflineProgress({_suuid}, ({bounty::names::%{_suuid}%} ? "Thợ săn"), {_sPts})
+
+        set {_joinedTop} to join {_topNames::*} by ", "
+        set {_vpool::*} to "THỢ SĂN VĨ ĐẠI", "BẬC THẦY SĂN BẮN", "HUYỀN THOẠI TRUY NÃ", "CHIẾN THẦN TIỀN THƯỞNG" and "VUA SĂN QUÁI VẬT"
+        set {_hunterTitle} to emPickVariant("bounty_win", {_vpool::*})
+        set {_evName} to {bounty::event-name} ? "TRUY NÃ"
+        broadcast "&6══════════════════════════════════════════════════"
+        emBroadcast("&6&l★ TỔNG KẾT %{_evName}%: &eChúc mừng &a%{_joinedTop}% &eđoạt danh hiệu &6%{_hunterTitle}% &7(%{_topKills}% mục tiêu) &evà nhận &a%{_top1Text}%$ &7(+%{_xpText}% XP)! ★")
+        emBroadcast("&7Tất cả thợ săn tham gia còn lại đều nhận &a%{_partText}%$ &7thưởng khích lệ!")
+        broadcast "&6══════════════════════════════════════════════════"
+        send title "&6&l★ %{_hunterTitle}% ★" with subtitle "&a%{_joinedTop}% &7(%{_topKills}% mục tiêu — &e+%{_top1Text}%$&7)" to all players for 4 seconds
+        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
+        play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+    else:
+        emBroadcast("&7[Truy Nã] Hoàng hôn buông xuống — Đợt truy nã &f%{_targetName}% &7kết thúc nhưng chưa có thợ săn nào ghi điểm.")
+
+    cleanupBountyState()
+
+on join:
+    set {_uuid} to uuid of player
+    set {_xp} to 0
+    if {bounty::pending-xp-points::%{_uuid}%} is set:
+        add {bounty::pending-xp-points::%{_uuid}%} to {_xp}
+        delete {bounty::pending-xp-points::%{_uuid}%}
+    if {bounty::pending-xp::%{_uuid}%} is set:
+        add bountyLevelsToXp({bounty::pending-xp::%{_uuid}%}) to {_xp}
+        delete {bounty::pending-xp::%{_uuid}%}
+    if {_xp} > 0:
+        add {_xp} to total experience of player
+        set {_xpText} to bountyFormatNumber({_xp})
+        send "{@prefix} &aBạn nhận &e+%{_xpText}% XP &athưởng Top 1 Truy Nã từ đợt trước!" to player
+
+function getBountyMobIcon(id: text) :: item:
+    if {_id} is "zombie":
+        return 1 of zombie head
+    if {_id} is "skeleton":
+        return 1 of skeleton skull
+    if {_id} is "spider":
+        return 1 of spider eye
+    if {_id} is "creeper":
+        return 1 of creeper head
+    if {_id} is "pillager":
+        return 1 of crossbow
+    return 1 of ender pearl
+
+function buildBountyMobCard(id: text, title: text) :: item:
+    set {_it} to getBountyMobIcon({_id})
+    set {_rewardText} to bountyFormatNumber(getBountyTargetReward({_id}))
+    set name of {_it} to {_title}
+    set lore of {_it} to "&7Thưởng nóng: &a+%{_rewardText}%$ / con"
+    return {_it}
+
+function openTruyNaGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "{@gui-title}"
+    set {_pane} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 26:
+        set slot loop-value of {_gui} to {_pane}
+
+    set {_active} to false
+    if {em::active} is "BOUNTY":
+        if {bounty::active} is true:
+            set {_active} to true
+
+    set {_top1Text} to bountyFormatNumber({@top1-money})
+    set {_partText} to bountyFormatNumber({@participant-money})
+    set {_xpText} to bountyFormatNumber({@top1-xp})
+    set {_rewardInfo} to 1 of gold ingot
+    set name of {_rewardInfo} to "&e&l✦ THÀNH TÍCH & THƯỞNG ✦"
+    delete {_rewardLore::*}
+    if {_active} is true:
+        set {_myKills} to {bounty::kills::%uuid of {_p}%} ? 0
+        set {_myEarnedText} to bountyFormatNumber({_myKills} * ({bounty::kill-reward} ? 0))
+        add "&7Mục tiêu đã hạ: &e%{_myKills}% con" to {_rewardLore::*}
+        add "&7Tiền nóng đã nhận: &a%{_myEarnedText}%$" to {_rewardLore::*}
+    else:
+        add "&7Lịch diễn ra: &fPha 6 (06:00 -> 18:00)" to {_rewardLore::*}
+        add "&7Xoay vòng 1:1 với Ngày Kiến Thiết" to {_rewardLore::*}
+    add "" to {_rewardLore::*}
+    add "&7Tổng kết (18:00):" to {_rewardLore::*}
+    add "&6• Top 1: &a%{_top1Text}%$ + %{_xpText}% XP" to {_rewardLore::*}
+    add "&f• Tham gia (>=1 kill): &a%{_partText}%$" to {_rewardLore::*}
+    set lore of {_rewardInfo} to {_rewardLore::*}
+    set slot 2 of {_gui} to {_rewardInfo}
+
+    if {_active} is true:
+        set {_killRewardText} to bountyFormatNumber({bounty::kill-reward} ? 0)
+        set {_targetItem} to getBountyMobIcon({bounty::target-id})
+        set name of {_targetItem} to "&c&l☠ MỤC TIÊU: %{bounty::target-name}%"
+        set lore of {_targetItem} to "&7Thưởng nóng mỗi mục tiêu: &a+%{_killRewardText}%$" and "&7Kết thúc lúc: &f18:00 (Hoàng hôn)"
+        set slot 4 of {_gui} to {_targetItem}
+
+        set slot 6 of {_gui} to 1 of clock named "&a&lĐang Diễn Ra" with lore "&7Hãy săn &c%{bounty::target-name}% &7trước 18:00!" and "&7Đứng đầu BXH để đoạt giải %{_top1Text}%$"
+
+        # Bảng xếp hạng Top 5 (Slot 11..15)
+        delete {_shown::*}
+        loop integers from 1 to 5:
+            set {_rank} to loop-value
+            set {_slotIdx} to 10 + {_rank}
+            set {_bestVal} to 0
+            delete {_bestIdx}
+            loop {bounty::kills::*}:
+                if {_shown::%loop-index%} is not set:
+                    if loop-value-2 > {_bestVal}:
+                        set {_bestVal} to loop-value-2
+                        set {_bestIdx} to loop-index
+            if {_bestIdx} is set:
+                set {_shown::%{_bestIdx}%} to true
+                if {_rank} is 1:
+                    set {_medal} to 1 of nether star
+                else if {_rank} is 2:
+                    set {_medal} to 1 of gold block
+                else if {_rank} is 3:
+                    set {_medal} to 1 of iron block
+                else:
+                    set {_medal} to 1 of copper block
+                set name of {_medal} to "&e&lTop #%{_rank}%: &f%{bounty::names::%{_bestIdx}%}%"
+                set lore of {_medal} to "&7Số mục tiêu đã hạ: &a%{_bestVal}% kill"
+                set slot {_slotIdx} of {_gui} to {_medal}
+            else:
+                set slot {_slotIdx} of {_gui} to 1 of gray dye named "&7Top #%{_rank}%: &8Chưa có" with lore "&7Chưa có thợ săn ghi điểm"
+    else:
+        set slot 4 of {_gui} to 1 of book named "&7&lChưa Có Lệnh Truy Nã" with lore "&7Truy Nã mở vào &ePha 6 (06:00 -> 18:00)" and "&7(luân phiên với Ngày Kiến Thiết)"
+        set slot 6 of {_gui} to 1 of compass named "&e&l6 Mục Tiêu Có Thể Bị Truy Nã" with lore "&7Xem danh sách tiền thưởng nóng bên dưới"
+
+        set slot 10 of {_gui} to buildBountyMobCard("zombie", "&aZombie")
+        set slot 11 of {_gui} to buildBountyMobCard("spider", "&aSpider")
+        set slot 12 of {_gui} to buildBountyMobCard("skeleton", "&eSkeleton")
+        set slot 13 of {_gui} to buildBountyMobCard("creeper", "&eCreeper")
+        set slot 15 of {_gui} to buildBountyMobCard("pillager", "&6Pillager")
+        set slot 16 of {_gui} to buildBountyMobCard("enderman", "&dEnderman")
+
+    set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
+    set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới BXH" with lore "&7Cập nhật lại bảng xếp hạng"
+    if {_p} has permission "truyna.admin":
+        set {_hasAdmin} to true
+    else if {_p} has permission "eventmanager.admin":
+        set {_hasAdmin} to true
+    if {_hasAdmin} is true:
+        if {_active} is true:
+            set slot 24 of {_gui} to 1 of redstone block named "&c&l[Admin] Kết Thúc & Tổng Kết" with lore "&7Dừng Truy Nã và trao thưởng ngay"
+        else:
+            set slot 24 of {_gui} to 1 of lime wool named "&a&l[Admin] Mở Truy Nã Ngay" with lore "&7Bắt đầu lệnh Truy Nã mới"
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+        if clicked inventory is not set:
+            stop
+        if clicked inventory is player's inventory:
+            stop
+        set {_s} to index of event-slot
+        if {_s} is 18:
+            close inventory of player
+            wait 1 tick
+            make player execute command "/sukien"
+        else if {_s} is 22:
+            openTruyNaGUI(player)
+        else if {_s} is 24:
+            if player has permission "truyna.admin":
+                set {_ok} to true
+            else if player has permission "eventmanager.admin":
+                set {_ok} to true
+            if {_ok} is true:
+                close inventory of player
+                if {em::active} is "BOUNTY":
+                    emEnd()
+                    send "{@prefix} &aĐã kết thúc và tổng kết sự kiện Truy Nã." to player
+                else if {em::active} is "NONE":
+                    emBegin("BOUNTY")
+                else:
+                    send "{@prefix} &cĐang có sự kiện %{em::active}%. Dùng /eventmanager stop trước." to player
+        else if {_s} is 26:
+            close inventory of player
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+command /truyna [<text>]:
+    aliases: /bounty, /bountyhunt
+    trigger:
+        set {_action} to arg-1 ? "info"
+        if {_action} is "info" or "top":
+            if sender is a player:
+                openTruyNaGUI(player)
+                stop
+            if {em::active} is not "BOUNTY":
+                send "{@prefix} &7Hiện không có lệnh Truy Nã nào đang diễn ra."
+                stop
+            if {bounty::active} is not true:
+                send "{@prefix} &7Hiện không có lệnh Truy Nã nào đang diễn ra."
+                stop
+            set {_killRewardText} to bountyFormatNumber({bounty::kill-reward} ? 0)
+            set {_top1Text} to bountyFormatNumber({@top1-money})
+            set {_partText} to bountyFormatNumber({@participant-money})
+            set {_xpText} to bountyFormatNumber({@top1-xp})
+            set {_evName} to {bounty::event-name} ? "TRUY NÃ TREO THƯỞNG HIỆN TẠI"
+            send "&6&m----------------------------------------"
+            send "&6&l⚔ %{_evName}% ⚔"
+            send "&7Mục tiêu: &c%{bounty::target-name}% &8| &7Thưởng nóng: &a+%{_killRewardText}%$/con"
+            send "&7Thưởng kết thúc (18:00): &6Top 1: %{_top1Text}%$ + %{_xpText}% XP &8| &aTham gia: %{_partText}%$"
+            delete {_shown::*}
+            set {_count} to 0
+            loop 5 times:
+                set {_bestVal} to 0
+                delete {_bestIdx}
+                loop {bounty::kills::*}:
+                    if {_shown::%loop-index%} is not set:
+                        if loop-value-2 > {_bestVal}:
+                            set {_bestVal} to loop-value-2
+                            set {_bestIdx} to loop-index
+                if {_bestIdx} is not set:
+                    stop loop
+                set {_shown::%{_bestIdx}%} to true
+                add 1 to {_count}
+                send "&e#%{_count}% &f%{bounty::names::%{_bestIdx}%}% &7— &a%{_bestVal}% kill"
+            if {_count} is 0:
+                send "&7Chưa có ai hạ được mục tiêu nào."
+            send "&6&m----------------------------------------"
+            stop
+        if {_action} is "start":
+            if sender does not have permission "truyna.admin":
+                if sender does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            if {em::active} is not "NONE":
+                send "{@prefix} &cĐang có sự kiện %{em::active}%. Dùng /eventmanager stop trước."
+                stop
+            emBegin("BOUNTY")
+            stop
+        if {_action} is "stop":
+            if sender does not have permission "truyna.admin":
+                if sender does not have permission "eventmanager.admin":
+                    send "{@prefix} &cBạn không có quyền sử dụng lệnh này!"
+                    stop
+            if {em::active} is "BOUNTY":
+                emEnd()
+                send "{@prefix} &aĐã kết thúc và tổng kết sự kiện Truy Nã."
+            else:
+                cleanupBountyState()
+                send "{@prefix} &cHiện không có sự kiện Truy Nã đang chạy."
+            stop
+        send "{@prefix} &eSử dụng: &a/truyna &7(xem thông tin & BXH) | &e/truyna start &7| &c/truyna stop"

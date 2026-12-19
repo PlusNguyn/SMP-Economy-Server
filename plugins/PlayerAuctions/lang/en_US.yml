@@ -1,0 +1,148 @@
+# PlayerAuctions by Olzie-12
+# https://www.spigotmc.org/resources/83073
+# We also have a discord server for help: https://olziedev.com/discord or check docs https://docs.olziedev.com/projects/playerauctions
+# Also if you find any bugs be happy to report them I will fix them :)
+# Made with love
+
+# If you want to disable any message just set it to nothing. by doing
+# list: "" <- This will no longer send a message.
+
+
+# every singe message in the plugin is here.
+# make sure you use "" to end of every string
+# Also you can use colour codes <3
+
+# To use hex color codes you will need to do
+# "{#HEX} text"
+
+lang:
+  cancel-chat-wait: "cancel"
+  chat-wait-cancelled: '&cĐã hủy yêu cầu của bạn!'
+  friendly-max-auctions: 'Không giới hạn' # If you want it to show the actual amount, use %amount%
+  prefix: '§a&lĐẤU GIÁ &8&l|' # Use %prefix% to add the prefix to any message!
+  auction-confirmation: '%prefix% &aRao bán &e%item_displayname% x%amount%&a với giá &e%price%&a cần trả phí &e%cost%&a, hãy nhập lại lệnh để xác nhận.'
+  auction-sell: '%prefix% &aĐã rao bán &e%item_displayname% x%amount%&a với giá &e%price%&a trên chợ đấu giá!'
+  auction-added: '%prefix% &aBạn đã thêm &e%amount%&a vật phẩm vào phiên rao bán tương ứng, tổng giá mới là &e%price%&a, tương đương &e$%priceper%&a mỗi vật phẩm.'
+  auction-bid: '%prefix% &aĐã tạo phiên đấu giá vật phẩm với giá &e%price%&a trên chợ đấu giá!'
+  reloaded: '%prefix% &aĐã tải lại toàn bộ cấu hình!'
+  reloading: '%prefix% &aĐang tải lại cấu hình...'
+  money-taken: '%prefix% &a%price% đã được trừ khỏi tài khoản của bạn.'
+  auctions-cancelled: '%prefix% &aĐã hủy các phiên rao bán của bạn!'
+  auctions-collected: '%prefix% &aĐã nhận lại &e%items%&a vật phẩm hết hạn!'
+  bought-item: '%prefix% &aĐã mua &e%item%&a với giá &e%price%&a!'
+  someone-purchased: '%prefix% &e%player%&a vừa mua &e%item% x%amount%&a với giá &e%price%&a!'
+  offline-title: '%prefix% &bTrong lúc bạn ngoại tuyến...'
+  bidder: '%prefix% &e%player%&a vừa trả giá &e%price%&a với giá &e%item%'
+  bidded: '%prefix% &aBạn vừa trả giá &e%price%&a với giá &e%item%&a!'
+  bid-success: '%prefix% &e%player%&a đã thắng phiên đấu giá của bạn với vật phẩm &e%item%&a với giá &e%price%'
+  bidder-success: '%prefix% &aBạn đã thắng đấu giá vật phẩm &e%item%&a với giá &e%price%&a Hãy kiểm tra mục vật phẩm hết hạn.'
+  earned-offline: '%prefix% &aBạn đã kiếm được tổng cộng &e$%total%&a!'
+  given-more-auctions-success: '%prefix% &aĐã cấp cho &e%player%&a thêm &e%extra%&a lượt rao bán, tổng cộng &e%total%&a!'
+  dbexec-successful: '%prefix% &aĐã cập nhật &d%count%&a dòng dữ liệu. &aHãy chạy &d/%cmd% reload&a để áp dụng thay đổi.'
+  current-amount-of-auctions:
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+    - '&bBạn hiện có tối đa &e%auctionsmax%&b (&e%staticauctions% cố định&b) lượt rao bán.'
+    - '&bBạn đã dùng &e%auctionsused%&b lượt rao bán.'
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+  current-amount-of-auctions-other:
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+    - '&d%player%&b hiện có tối đa &e%auctionsmax%&b (&e%staticauctions% cố định&b) lượt rao bán.'
+    - '&d%player%&b đã dùng &e%auctionsused%&b lượt rao bán.'
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+  amount-auctions-others-alert: '&c%player% đang ngoại tuyến, chỉ hiển thị giới hạn rao bán cố định.'
+  successfully-blacklisted-player: '%prefix% &aĐã chặn %player% mua vật phẩm bạn rao bán!'
+  successfully-unblacklisted-player: '%prefix% &aĐã xóa %player% khỏi danh sách chặn'
+  blacklist-list:
+    - "&7&m----------------------------------------"
+    - '&b&lNgười chơi bị chặn'
+    - "%blacklisted%"
+    - "&7&m----------------------------------------"
+  blacklist-entry: "&b%position%. &e%name%"
+  items-added-to-backpack: '%prefix% &e%amount%&a vật phẩm đã được thêm vào túi lưu trữ (hiện có &e%total%&a trong túi). Chạy &e/ah open backpack&a để xem.'
+
+  # the help menu for a player
+  # The variable %cmd% is any command from the config.yml :)
+  help-player:
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+    - '&e/%cmd% help &7&l- &bHiện menu này.'
+    - '&e/%cmd% sell <price> [currency] [amount] &7&l- &bRao bán vật phẩm.'
+    - '&e/%cmd% bid <price> &7&l- &bĐấu giá vật phẩm.'
+    - '&e/%cmd% auction &7&l- &bRao bán bằng giao diện.'
+    - '&e/%cmd% cancel [id] [player] &7&l- &bHủy các vật phẩm đang rao bán.'
+    - '&e/%cmd% collect &7&l- &bNhận lại vật phẩm đã hủy.'
+    - '&e/%cmd% open [menu] [options] &7&l- &bMở giao diện đấu giá.'
+    - '&e/%cmd% amount &7&l- &bKiểm tra số lượt rao bán của bạn.'
+    - '&e/%cmd% reload &7&l- &bTải lại mọi file cấu hình.'
+    - '&e/%cmd% blacklist [add/remove/list] [player] &7&l- &bChặn người chơi mua vật phẩm bạn rao bán.'
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+
+  # the help menu for console
+  # The variable %cmd% is any command from the config.yml :)
+  help-console:
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+    - '&e/%cmd% help &7&l- &bHiện menu này.'
+    - '&e/%cmd% open [menu] [options] &7&l- &bMở giao diện đấu giá.'
+    - '&e/%cmd% reload &7&l- &bTải lại mọi file cấu hình.'
+    - '&e/%cmd% dbexec <query> &7&l- &bThực thi truy vấn.'
+    - '&7&l&m----------&7&l[ &b&lChợ đấu giá &7&l]&m----------'
+
+  # error messages.
+  errors:
+    command-syntax: '%prefix% &cSai cú pháp, dùng:
+%syntax%'
+    player-only: '%prefix%&c Chỉ người chơi mới dùng được lệnh này!'
+    console-only: '%prefix% &cLệnh này chỉ được chạy từ console!'
+    not-a-number: '%prefix%&c Giá trị đó không phải số!'
+    no-permission: '%prefix%&c Bạn không có &4%permission%&c to do this! %reason%'
+    auction-dont-exist: '%prefix% &cPhiên rao bán đó không tồn tại!'
+    too-many-auctions: '%prefix%&c Bạn chỉ được rao bán tối đa &4%amount%&c vật phẩm theo giới hạn quyền hiện tại!'
+    money-not-enough-sell: '%prefix%&c Bạn không có %price% để rao bán vật phẩm này!'
+    money-not-enough-buy: '%prefix%&c Bạn không có %price% để mua vật phẩm này!'
+    money-not-enough-bid: '%prefix%&c Bạn không có %price% để đấu giá vật phẩm này!'
+    disabled-world-sell: '%prefix%&c Bạn không thể rao bán trong thế giới này!'
+    invalid-item: '%prefix%&c Vật phẩm này không được phép rao bán!'
+    damaged-item: '%prefix%&c Bạn không thể bán vật phẩm đã hỏng độ bền!'
+    invalid-gamemode: '%prefix%&c Chế độ chơi hiện tại không cho phép rao bán!'
+    invalid-category: '%prefix%&c Danh mục không hợp lệ'
+    min-price: '%prefix%&c Giá tối thiểu là %min%!'
+    max-price: '%prefix%&c Giá phải thấp hơn %max%!'
+    no-auctions: '%prefix%&c Bạn chưa có vật phẩm đang rao bán!'
+    no-expired-auctions: '%prefix%&c Bạn không có vật phẩm hết hạn để nhận lại!'
+    purchase-own: '%prefix%&c Bạn không thể mua vật phẩm mình đang bán!'
+    bid-own: '%prefix%&c Bạn không thể trả giá vật phẩm của chính mình!'
+    sell-cooldown: '%prefix%&c Bạn cần chờ trước khi rao bán tiếp! (còn%cooldown% nữa)'
+    bid-cooldown: '%prefix%&c Bạn cần chờ trước khi tạo đấu giá tiếp! (còn%cooldown% nữa)'
+    offer-cooldown: '%prefix%&c Bạn cần chờ trước khi trả giá tiếp! (còn%cooldown% nữa)'
+    purchase-cooldown: '%prefix%&c Bạn cần chờ trước khi mua tiếp! (còn%cooldown% nữa)'
+    no-player-joined: '%prefix% &cNgười chơi đó không tồn tại!'
+    bidder-no-money: '%prefix% &c%player% không đủ tiền mua &e%item%, giá đã trả của họ đã bị hủy.'
+    bid-no-money: '%prefix% &cBạn không còn đủ tiền cho &e%item%, giá bạn đã trả đã bị hủy.'
+    min-bid: '%prefix% &cGiá trả chưa hợp lệ! Mức tối thiểu là $1,000'
+    gui-cooldown: '%prefix% &cHãy chờ vài giây trước khi dùng lại.'
+    not-enough-add-bid: '%prefix% &cBạn không đủ tiền để thêm $%amount% để $%bid%'
+    cancel-bid: '%prefix% &cBạn không thể hủy khi đã có người trả giá!'
+    auction-doesnt-exist: '%prefix% &cPhiên rao bán đó không còn tồn tại!'
+    dbexec-failed: '%prefix% &cCó lỗi khi thực thi truy vấn. %error%'
+    sign-editor-out-of-bounds: '%prefix% &cKhông thể nhập bằng biển báo ở đây vì ngoài giới hạn thế giới!'
+    already-blacklisted-player: '%prefix% &cBạn đã chặn người chơi này rồi!'
+    not-blacklisted-player: '%prefix% &cBạn chưa chặn người chơi này!'
+    player-blacklisted: '%prefix% &cBạn không thể mua do cài đặt của người bán!'
+    page-not-found: '%prefix% &cKhông tìm thấy trang!'
+    no-blacklisted-players: '%prefix% &cDanh sách chặn của bạn đang trống!'
+    inventory-is-full: '%prefix% &cTúi đồ đã đầy! Hãy dọn chỗ trước khi nhận vật phẩm.'
+
+# Here you can specify different types of messages per no-permission message, using the specific permission node.
+# Or you may set it to blank to not send a message at all.
+# no-permission:
+#   pa.purchase: "You do not have permission to purchase auctions!"
+
+n/a:
+  no-seller: "N/A"
+  no-expire: "N/A"
+  no-category: "N/A"
+  no-displayname: "%player%" # show the players name instead
+
+# Here you can configure the item name formatting, please note that you will have to add the items below that you want to change
+# You can view the list of the items here: https://javadocs.olziedev.com/spigot/latest/org/bukkit/Material.html
+item-names:
+  ARMOR_STAND: 'Giá treo giáp'

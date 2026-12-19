@@ -1,0 +1,776 @@
+menu_title: '&8Nghề nghiệp'
+open_command:
+- jobs browse
+size: 36
+items:
+  'BG':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' &r '
+    slots:
+    - 0-35
+  'goback':
+    material: ARROW
+    display_name: '&#00FF00&l⤊ &#00FF00Quay lại'
+    click_commands:
+    - "[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE"
+    - "[player] menu"
+    slots:
+    - 27
+  'close':
+    material: BARRIER
+    display_name: '&#00FF00&l❌ &#00FF00Đóng'
+    click_commands:
+    - '[close]'
+    - '[sound] BLOCK_NOTE_BLOCK_IRON_XYLOPHONE'
+    slots:
+    - 31
+  'Leave':
+    material: GOLDEN_CARROT
+    display_name: '&#00FF00Nghỉ tất cả các nghề!'
+    click_commands:
+    - '[close]'
+    - "[player] jobs leaveall"
+    slots:
+    - 35
+
+  'woodcutter':
+    material: IRON_AXE
+    slot: 10
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A52A2A&lThợ đốn gỗ'
+    lore:
+    - ''
+    - '&#A52A2AMô tả'
+    - ' &#A52A2A| &7- &fPhá khối'
+    - ' &#A52A2A| &7- &fHạ gục'
+    - ' &#A52A2A| &7- &fHạ gục đặc biệt'
+    - ''
+    - '&#A52A2AThông tin'
+    - ' &#A52A2A| &7Cấp tối đa: &f%jobsr_maxlvl_Woodcutter%'
+    - ' &#A52A2A| &7Người đang làm: &a%jobsr_totalplayers_Woodcutter%'
+    - ' &#A52A2A| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&#A52A2A&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&#A52A2A&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Woodcutter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Woodcutter'
+
+  'woodcutter-working':
+    material: IRON_AXE
+    slot: 10
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Woodcutter%'
+          output: true
+    display_name: '&#A52A2A&lThợ đốn gỗ'
+    lore:
+    - ''
+    - '&#A52A2AMô tả'
+    - ' &#A52A2A| &7- &fPhá khối'
+    - ' &#A52A2A| &7- &fHạ gục'
+    - ' &#A52A2A| &7- &fHạ gục đặc biệt'
+    - ''
+    - '&#A52A2AThông tin'
+    - ' &#A52A2A| &7Cấp tối đa: &f%jobsr_maxlvl_Woodcutter%'
+    - ' &#A52A2A| &7Người đang làm: &a%jobsr_totalplayers_Woodcutter%'
+    - ' &#A52A2A| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&#A52A2A&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&#A52A2A&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Woodcutter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Woodcutter'
+
+  'miner':
+    material: DIAMOND_PICKAXE
+    slot: 11
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#808080&lThợ mỏ'
+    lore:
+    - ''
+    - '&#808080Mô tả'
+    - ' &#808080| &7- &fPhá khối'
+    - ' &#808080| &7- &fPhá bằng TNT'
+    - ' &#808080| &7- &fĐặt khối'
+    - ' &#808080| &7- &fHạ gục'
+    - ''
+    - '&#808080Thông tin'
+    - ' &#808080| &7Cấp tối đa: &f%jobsr_maxlvl_Miner%'
+    - ' &#808080| &7Người đang làm: &a%jobsr_totalplayers_Miner%'
+    - ' &#808080| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&#808080&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&#808080&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Miner'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Miner'
+
+  'miner-working':
+    material: DIAMOND_PICKAXE
+    slot: 11
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Miner%'
+          output: true
+    display_name: '&#808080&lThợ mỏ'
+    lore:
+    - ''
+    - '&#808080Mô tả'
+    - ' &#808080| &7- &fPhá khối'
+    - ' &#808080| &7- &fPhá bằng TNT'
+    - ' &#808080| &7- &fĐặt khối'
+    - ' &#808080| &7- &fHạ gục'
+    - ''
+    - '&#808080Thông tin'
+    - ' &#808080| &7Cấp tối đa: &f%jobsr_maxlvl_Miner%'
+    - ' &#808080| &7Người đang làm: &a%jobsr_totalplayers_Miner%'
+    - ' &#808080| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&#808080&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&#808080&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Miner'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Miner'
+
+  'builder':
+    material: BRICKS
+    slot: 12
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&d&lThợ xây'
+    lore:
+    - ''
+    - '&dMô tả'
+    - ' &d| &7- &fPhá khối'
+    - ' &d| &7- &fPhá bằng TNT'
+    - ' &d| &7- &fĐặt khối'
+    - ' &d| &7- &fHạ gục'
+    - ''
+    - '&dThông tin'
+    - ' &d| &7Cấp tối đa: &f%jobsr_maxlvl_Builder%'
+    - ' &d| &7Người đang làm: &a%jobsr_totalplayers_Builder%'
+    - ' &d| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&d&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&d&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Builder'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Builder'
+
+  'builder-working':
+    material: BRICKS
+    slot: 12
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Builder%'
+          output: true
+    display_name: '&d&lThợ xây'
+    lore:
+    - ''
+    - '&dMô tả'
+    - ' &d| &7- &fPhá khối'
+    - ' &d| &7- &fPhá bằng TNT'
+    - ' &d| &7- &fĐặt khối'
+    - ' &d| &7- &fHạ gục'
+    - ''
+    - '&dThông tin'
+    - ' &d| &7Cấp tối đa: &f%jobsr_maxlvl_Builder%'
+    - ' &d| &7Người đang làm: &a%jobsr_totalplayers_Builder%'
+    - ' &d| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&d&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&d&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Builder'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Builder'
+
+  'digger':
+    material: IRON_SHOVEL
+    slot: 13
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&6&lThợ đào đất'
+    lore:
+    - ''
+    - '&6Mô tả'
+    - ' &6| &7- &fPhá khối'
+    - ' &6| &7- &fHạ gục'
+    - ' &6| &7- &fHạ gục đặc biệt'
+    - ''
+    - '&6Thông tin'
+    - ' &6| &7Cấp tối đa: &f%jobsr_maxlvl_Digger%'
+    - ' &6| &7Người đang làm: &a%jobsr_totalplayers_Digger%'
+    - ' &6| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&6&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&6&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Digger'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Digger'
+
+  'digger-working':
+    material: IRON_SHOVEL
+    slot: 13
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Digger%'
+          output: true
+    display_name: '&6&lThợ đào đất'
+    lore:
+    - ''
+    - '&6Mô tả'
+    - ' &6| &7- &fPhá khối'
+    - ' &6| &7- &fHạ gục'
+    - ' &6| &7- &fHạ gục đặc biệt'
+    - ''
+    - '&6Thông tin'
+    - ' &6| &7Cấp tối đa: &f%jobsr_maxlvl_Digger%'
+    - ' &6| &7Người đang làm: &a%jobsr_totalplayers_Digger%'
+    - ' &6| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&6&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&6&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Digger'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Digger'
+
+  'farmer':
+    material: DIAMOND_HOE
+    slot: 14
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&e&lNông dân'
+    lore:
+    - ''
+    - '&eMô tả'
+    - ' &e| &7- &fPhá khối'
+    - ' &e| &7- &fĐặt khối'
+    - ' &e| &7- &fHạ gục'
+    - ' &e| &7- &fNhân giống'
+    - ' &e| &7- &fThuần hóa'
+    - ' &e| &7- &fXén lông'
+    - ' &e| &7- &fVắt sữa'
+    - ''
+    - '&eThông tin'
+    - ' &e| &7Cấp tối đa: &f%jobsr_maxlvl_Farmer%'
+    - ' &e| &7Người đang làm: &a%jobsr_totalplayers_Farmer%'
+    - ' &e| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&e&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&e&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Farmer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Farmer'
+
+  'farmer-working':
+    material: DIAMOND_HOE
+    slot: 14
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Farmer%'
+          output: true
+    display_name: '&e&lNông dân'
+    lore:
+    - ''
+    - '&eMô tả'
+    - ' &e| &7- &fPhá khối'
+    - ' &e| &7- &fĐặt khối'
+    - ' &e| &7- &fHạ gục'
+    - ' &e| &7- &fNhân giống'
+    - ' &e| &7- &fThuần hóa'
+    - ' &e| &7- &fXén lông'
+    - ' &e| &7- &fVắt sữa'
+    - ''
+    - '&eThông tin'
+    - ' &e| &7Cấp tối đa: &f%jobsr_maxlvl_Farmer%'
+    - ' &e| &7Người đang làm: &a%jobsr_totalplayers_Farmer%'
+    - ' &e| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&e&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&e&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Farmer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Farmer'
+
+  'hunter':
+    material: BOW
+    slot: 15
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#00FF00&lThợ săn'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fHạ gục'
+    - ' &#00FF00| &7- &fThuần hóa'
+    - ''
+    - '&#00FF00Thông tin'
+    - ' &#00FF00| &7Cấp tối đa: &f%jobsr_maxlvl_Hunter%'
+    - ' &#00FF00| &7Người đang làm: &a%jobsr_totalplayers_Hunter%'
+    - ' &#00FF00| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&#00FF00&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&#00FF00&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Hunter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Hunter'
+
+  'hunter-working':
+    material: BOW
+    slot: 15
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Hunter%'
+          output: true
+    display_name: '&#00FF00&lThợ săn'
+    lore:
+    - ''
+    - '&#00FF00Mô tả'
+    - ' &#00FF00| &7- &fHạ gục'
+    - ' &#00FF00| &7- &fThuần hóa'
+    - ''
+    - '&#00FF00Thông tin'
+    - ' &#00FF00| &7Cấp tối đa: &f%jobsr_maxlvl_Hunter%'
+    - ' &#00FF00| &7Người đang làm: &a%jobsr_totalplayers_Hunter%'
+    - ' &#00FF00| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&#00FF00&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&#00FF00&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Hunter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Hunter'
+
+  'explorer':
+    material: SPYGLASS
+    slot: 16
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&b&lNhà thám hiểm'
+    lore:
+    - ''
+    - '&bMô tả'
+    - ' &b| &7- &fHạ gục'
+    - ' &b| &7- &fKhám phá'
+    - ''
+    - '&bThông tin'
+    - ' &b| &7Cấp tối đa: &f%jobsr_maxlvl_Explorer%'
+    - ' &b| &7Người đang làm: &a%jobsr_totalplayers_Explorer%'
+    - ' &b| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&b&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&b&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Explorer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Explorer'
+
+  'explorer-working':
+    material: SPYGLASS
+    slot: 16
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Explorer%'
+          output: true
+    display_name: '&b&lNhà thám hiểm'
+    lore:
+    - ''
+    - '&bMô tả'
+    - ' &b| &7- &fHạ gục'
+    - ' &b| &7- &fKhám phá'
+    - ''
+    - '&bThông tin'
+    - ' &b| &7Cấp tối đa: &f%jobsr_maxlvl_Explorer%'
+    - ' &b| &7Người đang làm: &a%jobsr_totalplayers_Explorer%'
+    - ' &b| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&b&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&b&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Explorer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Explorer'
+
+  'crafter':
+    material: CRAFTING_TABLE
+    slot: 20
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&e&lThợ chế tạo'
+    lore:
+    - ''
+    - '&eMô tả'
+    - ' &e| &7- &fHạ gục'
+    - ' &e| &7- &fChế tạo'
+    - ' &e| &7- &fNung luyện'
+    - ''
+    - '&eThông tin'
+    - ' &e| &7Cấp tối đa: &f%jobsr_maxlvl_Crafter%'
+    - ' &e| &7Người đang làm: &a%jobsr_totalplayers_Crafter%'
+    - ' &e| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&e&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&e&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Crafter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Crafter'
+
+  'crafter-working':
+    material: CRAFTING_TABLE
+    slot: 20
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Crafter%'
+          output: true
+    display_name: '&e&lThợ chế tạo'
+    lore:
+    - ''
+    - '&eMô tả'
+    - ' &e| &7- &fHạ gục'
+    - ' &e| &7- &fChế tạo'
+    - ' &e| &7- &fNung luyện'
+    - ''
+    - '&eThông tin'
+    - ' &e| &7Cấp tối đa: &f%jobsr_maxlvl_Crafter%'
+    - ' &e| &7Người đang làm: &a%jobsr_totalplayers_Crafter%'
+    - ' &e| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&e&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&e&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Crafter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Crafter'
+
+  'fisherman':
+    material: FISHING_ROD
+    slot: 21
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&b&lNgư dân'
+    lore:
+    - ''
+    - '&bMô tả'
+    - ' &b| &7- &fHạ gục'
+    - ' &b| &7- &fCâu cá'
+    - ''
+    - '&bThông tin'
+    - ' &b| &7Cấp tối đa: &f%jobsr_maxlvl_Fisherman%'
+    - ' &b| &7Người đang làm: &a%jobsr_totalplayers_Fisherman%'
+    - ' &b| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&b&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&b&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Fisherman'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Fisherman'
+
+  'fisherman-working':
+    material: FISHING_ROD
+    slot: 21
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Fisherman%'
+          output: true
+    display_name: '&b&lNgư dân'
+    lore:
+    - ''
+    - '&bMô tả'
+    - ' &b| &7- &fHạ gục'
+    - ' &b| &7- &fCâu cá'
+    - ''
+    - '&bThông tin'
+    - ' &b| &7Cấp tối đa: &f%jobsr_maxlvl_Fisherman%'
+    - ' &b| &7Người đang làm: &a%jobsr_totalplayers_Fisherman%'
+    - ' &b| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&b&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&b&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Fisherman'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Fisherman'
+
+  'weaponsmith':
+    material: DIAMOND_SWORD
+    slot: 22
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&5&lThợ rèn vũ khí'
+    lore:
+    - ''
+    - '&5Mô tả'
+    - ' &5| &7- &fChế tạo'
+    - ' &5| &7- &fNung luyện'
+    - ' &5| &7- &fSửa chữa'
+    - ''
+    - '&5Thông tin'
+    - ' &5| &7Cấp tối đa: &f%jobsr_maxlvl_Weaponsmith%'
+    - ' &5| &7Người đang làm: &a%jobsr_totalplayers_Weaponsmith%'
+    - ' &5| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&5&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&5&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Weaponsmith'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Weaponsmith'
+
+  'weaponsmith-working':
+    material: DIAMOND_SWORD
+    slot: 22
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Weaponsmith%'
+          output: true
+    display_name: '&5&lThợ rèn vũ khí'
+    lore:
+    - ''
+    - '&5Mô tả'
+    - ' &5| &7- &fChế tạo'
+    - ' &5| &7- &fNung luyện'
+    - ' &5| &7- &fSửa chữa'
+    - ''
+    - '&5Thông tin'
+    - ' &5| &7Cấp tối đa: &f%jobsr_maxlvl_Weaponsmith%'
+    - ' &5| &7Người đang làm: &a%jobsr_totalplayers_Weaponsmith%'
+    - ' &5| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&5&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&5&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Weaponsmith'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Weaponsmith'
+
+  'brewer':
+    material: BREWING_STAND
+    slot: 23
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&6&lThợ pha chế'
+    lore:
+    - ''
+    - '&6Mô tả'
+    - ' &6| &7- &fPha chế'
+    - ''
+    - '&6Thông tin'
+    - ' &6| &7Cấp tối đa: &f%jobsr_maxlvl_Brewer%'
+    - ' &6| &7Người đang làm: &a%jobsr_totalplayers_Brewer%'
+    - ' &6| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&6&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&6&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Brewer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Brewer'
+
+  'brewer-working':
+    material: BREWING_STAND
+    slot: 23
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Brewer%'
+          output: true
+    display_name: '&6&lThợ pha chế'
+    lore:
+    - ''
+    - '&6Mô tả'
+    - ' &6| &7- &fPha chế'
+    - ''
+    - '&6Thông tin'
+    - ' &6| &7Cấp tối đa: &f%jobsr_maxlvl_Brewer%'
+    - ' &6| &7Người đang làm: &a%jobsr_totalplayers_Brewer%'
+    - ' &6| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&6&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&6&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Brewer'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Brewer'
+
+  'enchanter':
+    material: ENCHANTING_TABLE
+    slot: 24
+    priority: 2
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&d&lThợ phù phép'
+    lore:
+    - ''
+    - '&dMô tả'
+    - ' &d| &7- &fPhù phép'
+    - ''
+    - '&dThông tin'
+    - ' &d| &7Cấp tối đa: &f%jobsr_maxlvl_Enchanter%'
+    - ' &d| &7Người đang làm: &a%jobsr_totalplayers_Enchanter%'
+    - ' &d| &7Trạng thái: &cCHƯA THAM GIA'
+    - ''
+    - '&d&l| &aNHẤP TRÁI ĐỂ NHẬN NGHỀ'
+    - '&d&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Enchanter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs join Enchanter'
+
+  'enchanter-working':
+    material: ENCHANTING_TABLE
+    slot: 24
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    view_requirement:
+      requirements:
+        already_working:
+          type: string equals
+          input: '%jobsr_user_isin_Enchanter%'
+          output: true
+    display_name: '&d&lThợ phù phép'
+    lore:
+    - ''
+    - '&dMô tả'
+    - ' &d| &7- &fPhù phép'
+    - ''
+    - '&dThông tin'
+    - ' &d| &7Cấp tối đa: &f%jobsr_maxlvl_Enchanter%'
+    - ' &d| &7Người đang làm: &a%jobsr_totalplayers_Enchanter%'
+    - ' &d| &7Trạng thái: &aĐANG LÀM'
+    - ''
+    - '&d&l| &cNHẤP TRÁI ĐỂ NGHỈ NGHỀ'
+    - '&d&l| &7NHẤP PHẢI ĐỂ XEM THÔNG TIN'
+    right_click_commands:
+    - '[close]'
+    - '[player] jobs info Enchanter'
+    left_click_commands:
+    - '[close]'
+    - '[player] jobs leave Enchanter'
