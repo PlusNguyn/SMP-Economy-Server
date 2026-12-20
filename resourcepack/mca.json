@@ -1,0 +1,45 @@
+{
+  "description": "Survival SMP - Metal texture control map (mca). Item id/model/texture pairs for phamchat.sk (item model survival_events:<id>). Source PNGs are 16x48 animated strips (3 frames) with .png.mcmeta at frametime 8.",
+  "pack_format": 97,
+  "namespace": "survival_events",
+  "metals": {
+    "mithril": {
+      "tier": "hiem",
+      "display": "Mithril [Hiếm]",
+      "item": "assets/survival_events/items/mithril.json",
+      "model": "assets/survival_events/models/item/mithril.json",
+      "texture": "assets/survival_events/textures/item/mithril.png",
+      "animation": "assets/survival_events/textures/item/mithril.png.mcmeta",
+      "source_texture": "MagicOres/Mithril.png"
+    },
+    "adamantite": {
+      "tier": "huyenthoai",
+      "display": "Adamantite [Huyền Thoại]",
+      "item": "assets/survival_events/items/adamantite.json",
+      "model": "assets/survival_events/models/item/adamantite.json",
+      "texture": "assets/survival_events/textures/item/adamantite.png",
+      "animation": "assets/survival_events/textures/item/adamantite.png.mcmeta",
+      "source_texture": "MagicOres/Adamantite.png"
+    },
+    "orichalcum": {
+      "tier": "thanthoai",
+      "display": "Orichalcum [Thần Thoại]",
+      "item": "assets/survival_events/items/orichalcum.json",
+      "model": "assets/survival_events/models/item/orichalcum.json",
+      "texture": "assets/survival_events/textures/item/orichalcum.png",
+      "animation": "assets/survival_events/textures/item/orichalcum.png.mcmeta",
+      "source_texture": "MagicOres/Orichacum.png"
+    }
+  },
+  "legacy_removed": {
+    "note": "Legacy kimcuong_*/vang_* item definitions, models and textures were deleted from resourcepack/ and SMP-Textures-26.3.zip after the metal rework (phamchat.sk now sets mithril/adamantite/orichalcum only). Old items still carrying those item_model components are stripped by phamchatCleanLegacyModels on join and via admin command /donmodelcu.",
+    "items": [
+      "survival_events:kimcuong_hiem",
+      "survival_events:kimcuong_huyenthoai",
+      "survival_events:kimcuong_thanthoai",
+      "survival_events:vang_hiem",
+      "survival_events:vang_huyenthoai",
+      "survival_events:vang_thanthoai"
+    ]
+  }
+}
