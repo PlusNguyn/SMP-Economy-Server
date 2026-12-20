@@ -972,12 +972,8 @@ function seasonGiveTierReward(p: player, t: number, tier: number):
             give 64 of bone meal to {_p}
             give 32 of golden carrot to {_p}
         else if {_tier} is 2:
-            set {_w} to getNongSan("luami", "biendi")
-            set item amount of {_w} to 4
-            give {_w} to {_p}
-            set {_pm} to getNongSan("bingo", "biendi")
-            set item amount of {_pm} to 4
-            give {_pm} to {_p}
+            give 16 of golden carrot to {_p}
+            give 16 of baked potato to {_p}
         else if {_tier} is 3:
             set {_hoe} to 1 of netherite hoe
             enchant {_hoe} with fortune 3
@@ -989,12 +985,8 @@ function seasonGiveTierReward(p: player, t: number, tier: number):
             give {_item} to {_p}
         else:
             seasonGiveItemSafe({_p}, seasonBuildVipItem(3))
-            set {_w} to getNongSan("luami", "biendi")
-            set item amount of {_w} to 4
-            seasonGiveItemSafe({_p}, {_w})
-            set {_pm} to getNongSan("bingo", "biendi")
-            set item amount of {_pm} to 4
-            seasonGiveItemSafe({_p}, {_pm})
+            seasonGiveItemSafe({_p}, 32 of golden carrot)
+            seasonGiveItemSafe({_p}, 16 of baked potato)
             seasonGiveItemSafe({_p}, 2 of enchanted golden apple)
     else if {_t} is 4:
         if {_tier} is 1:
@@ -1026,7 +1018,7 @@ function seasonGiveTierReward(p: player, t: number, tier: number):
             give 16 of cooked beef to {_p}
         else if {_tier} is 2:
             give 16 of ender pearl to {_p}
-            set {_item} to getQuang("emerald", "huyenthoai")
+            set {_item} to getQuang("kimcuong", "huyenthoai")
             set item amount of {_item} to 2
             give {_item} to {_p}
         else if {_tier} is 3:
@@ -2450,11 +2442,11 @@ function openSukienGUI(p: player):
     if {cuocdoi::active::%{_uuid}%} is true:
         set {_forgeQ} to cuocDoiQueueSize({_uuid})
         if {_forgeQ} > 0:
-            set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CHỜ!)" with lore "&7Bạn đang có phôi rèn tối đa &ex16 + Quà Server&7!", "&e★ Vẫn còn &6%{_forgeQ}% phôi chờ &esau phôi này", "" and "&a▶ Click ngay để mở /ren!"
+            set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "&e★ Vẫn còn &6%{_forgeQ}% phôi chờ", "" and "&a▶ Click ngay để mở /ren!"
         else:
-            set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CHỜ!)" with lore "&7Bạn đang có phôi rèn tối đa &ex16 + Quà Server&7!", "" and "&a▶ Click ngay để mở /ren!"
+            set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "" and "&a▶ Click ngay để mở /ren!"
     else:
-        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN TINH LUYỆN" with lore "&7Nhận phôi từ quặng Huyền Thoại, Thần Thoại, Kim Cương/Vàng Hiếm hoặc Hòm Thính", "&7• Bậc 1 (x2) -> Bậc 2 (x4) -> Bậc 3 (x8) -> Bậc 4 (x16 + Quà Server)", "" and "&8Hiện chưa có phôi nào trong lò"
+        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x100), an toàn, phí 100$/nhát", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
 
     # === HÀNG 3 (19, 21, 23, 25): HOẠT ĐỘNG & KINH TẾ ===
     set slot 19 of {_gui} to 1 of chest named "&e&l✈ HÒM THÍNH TIẾP TẾ" with lore "&7Xem tọa độ, khoảng cách & hạng hòm", "" and "&e▶ Click để mở /homthinh"
@@ -2593,10 +2585,9 @@ on inventory click:
             wait 1 tick
             make player execute command "/mayrui"
         else if {_s} is 16:
-            if {cuocdoi::active::%uuid of player%} is true:
-                close inventory of player
-                wait 1 tick
-                make player execute command "/ren"
+            close inventory of player
+            wait 1 tick
+            make player execute command "/ren"
         else if {_s} is 19:
             close inventory of player
             wait 1 tick

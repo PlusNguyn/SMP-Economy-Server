@@ -1,56 +1,110 @@
+
 # The phrases support full color (hex) code, and some variables.
+
 # Keep in mind that some variables will not work for certain lines.
+
 # Just keep them where there are now and everything will be okay :)
+
 # Some lines can have global variables set. For the player who will be affected. For example /heal Zrips then Zrips data will be used as variable
+
 # [serverName] to show server name
+
 # [playerName] to show target player name
+
 # [playerDisplayName] to show target player display name
+
 # [lvl] to show target player level
+
 # [exp] to show target player total exp
+
 # [hp] to show target player health
+
 # [maxHp] to show target player max health
+
 # [hunger] to show target player hunger level
+
 # [gameMode] to show target player gamemode
+
 # [prefix] to show target player prefix if possible
+
 # [suffix] to show target player suffix if possible
+
 # Sender is console or player who performs the command. For example Zrips performs /heal Zhax then Zrips data will be used
+
 # [senderName] to show Sender player name
+
 # [senderDisplayName] to show Sender player display name
+
 # [senderLvl] to show Sender player level
+
 # [senderExp] to show Sender player total exp
+
 # [senderHp] to show Sender player health
+
 # [senderMaxHp] to show Sender player max health
+
 # [senderHunger] to show Sender player hunger level
+
 # [senderGameMode] to show Sender player gamemode
+
 # [senderPrefix] to show Sender player prefix if possible
+
 # [senderSuffix] to show Sender player suffix if possible
+
 # Source is player which is being used for extra info. For example Zrips performs /tp Zhax Zrips then Zhax data will be used as its location is being taken for new player location
+
 # [sourceName] to show source player name
+
 # [sourceDisplayName] to show source player display name
+
 # [sourceLvl] to show source player level
+
 # [sourceExp] to show source player total exp
+
 # [sourceHp] to show source player health
+
 # [sourceMaxHp] to show source player max health
+
 # [sourceHunger] to show source player hunger level
+
 # [sourceGameMode] to show source player gamemode
+
 # [sourcePrefix] to show source player prefix if possible
+
 # [sourceSuffix] to show source player suffix if possible
+
 # ***********************************************
+
 # Some lines support the option to send them to custom places, like action bar, title, sub-title, or even create JSON/clickable messages
+
 # If the line starts with !toast! then player will get toast message (advancement popup, only 1.12 and up). Some extra variables can be used to define type and icon. example: !toast! -t:goal -icon:paper Hello world!
+
 # If the line starts with !actionbar! then player will get action bar message defined after this variable
+
 # If the line starts with !actionbar:[seconds]! then player will get action bar message for a defined amount of time
+
 # If the line starts with !broadcast! then everyone will receive message. You can add extra !toast! !actionbar! or !title! to send message for everyone to specific place, in example !broadcast!!title!
+
 # If the line starts with !customtext:[cTextName]! then custom text will be taken by name provided and shown for player. In case it is used after !broadcast! then everyone who is online will get this custom text message
+
 # If the line starts with !title! then player will get title message defined after this variable, in addition it can contain !subtitle! which will add subtitle message
+
 # If the line starts with !bossbar:[name]-[timer]! then player will get bossbar message defined after this variable, in addition you can define how long this message will be visible. You need to define bossbar name which can be anything you want, but lines with same name will override each other to prevent stacking
+
 # To include clickable messages: <T>Text</T><H>Hover text</H><C>command</C><SC>Suggested text</SC>
+
 # <T> and </T> required, other is optional
+
 # Use /n to break line
+
 # To have more than one JSON message use <Next>
+
 # <C> performs command as a player who clicked
+
 # <CC> performs command from console once
+
 # <CCI> performs command from console every time player clicks text
+
 # <URL> includes url
 
 info:
@@ -430,128 +484,128 @@ info:
     zombified_piglin: Zombified piglin
   # Avoid adding color codes to the enchant name
   EnchantNames:
-    bane_of_arthropods: Bane_Of_Arthropods
-    channeling: Channeling
-    respiration: Respiration
-    wind_burst: Wind_Burst
-    flame: Flame
-    breach: Breach
-    sharpness: Sharpness
-    piercing: Piercing
-    density: Density
-    projectile_protection: Projectile_Protection
-    protection: Protection
-    feather_falling: Feather_Falling
-    fire_protection: Fire_Protection
-    vanishing_curse: Vanishing_Curse
-    loyalty: Loyalty
-    blast_protection: Blast_Protection
-    smite: Smite
     mending: Mending
-    punch: Punch
-    fire_aspect: Fire_Aspect
-    silk_touch: Silk_Touch
     lure: Lure
     quick_charge: Quick_Charge
-    multishot: Multishot
-    swift_sneak: Swift_Sneak
-    infinity: Infinity
-    looting: Looting
-    impaling: Impaling
-    power: Power
-    efficiency: Efficiency
-    lunge: Lunge
-    knockback: Knockback
-    luck_of_the_sea: Luck_Of_The_Sea
-    soul_speed: Soul_Speed
-    riptide: Riptide
     depth_strider: Depth_Strider
-    aqua_affinity: Aqua_Affinity
-    frost_walker: Frost_Walker
+    blast_protection: Blast_Protection
     thorns: Thorns
-    fortune: Fortune
+    flame: Flame
+    looting: Looting
+    infinity: Infinity
+    sharpness: Sharpness
+    riptide: Riptide
+    bane_of_arthropods: Bane_Of_Arthropods
+    power: Power
+    smite: Smite
+    lunge: Lunge
+    impaling: Impaling
+    fire_protection: Fire_Protection
     unbreaking: Unbreaking
-    sweeping_edge: Sweeping_Edge
+    efficiency: Efficiency
     binding_curse: Binding_Curse
+    multishot: Multishot
+    feather_falling: Feather_Falling
+    respiration: Respiration
+    silk_touch: Silk_Touch
+    fire_aspect: Fire_Aspect
+    piercing: Piercing
+    swift_sneak: Swift_Sneak
+    fortune: Fortune
+    aqua_affinity: Aqua_Affinity
+    soul_speed: Soul_Speed
+    punch: Punch
+    protection: Protection
+    sweeping_edge: Sweeping_Edge
+    luck_of_the_sea: Luck_Of_The_Sea
+    frost_walker: Frost_Walker
+    density: Density
+    breach: Breach
+    vanishing_curse: Vanishing_Curse
+    channeling: Channeling
+    loyalty: Loyalty
+    projectile_protection: Projectile_Protection
+    wind_burst: Wind_Burst
+    knockback: Knockback
   PotionEffectAliases:
-    windcharged:
-    - Wind charged
-    instantdamage:
-    - Instant damage
-    nightvision:
-    - Night vision
-    resistance:
-    - Resistance
-    fireresistance:
-    - Fire resistance
-    oozing:
-    - Oozing
-    weakness:
-    - Weakness
-    trialomen:
-    - Trial omen
-    regeneration:
-    - Regeneration
-    healthboost:
-    - Health boost
-    haste:
-    - Haste
-    luck:
-    - Luck
-    weaving:
-    - Weaving
-    dolphinsgrace:
-    - Dolphins grace
-    glowing:
-    - Glowing
-    instanthealth:
-    - Instant health
-    blindness:
-    - Blindness
-    badomen:
-    - Bad omen
-    waterbreathing:
-    - Water breathing
-    unluck:
-    - Unluck
-    hunger:
-    - Hunger
-    levitation:
-    - Levitation
-    wither:
-    - Wither
     conduitpower:
     - Conduit power
-    darkness:
-    - Darkness
-    jumpboost:
-    - Jump boost
-    poison:
-    - Poison
-    heroofthevillage:
-    - Hero of the village
-    saturation:
-    - Saturation
-    slowfalling:
-    - Slow falling
-    strength:
-    - Strength
-    slowness:
-    - Slowness
-    infested:
-    - Infested
+    instantdamage:
+    - Instant damage
+    luck:
+    - Luck
+    badomen:
+    - Bad omen
+    hunger:
+    - Hunger
     miningfatigue:
     - Mining fatigue
-    invisibility:
-    - Invisibility
-    speed:
-    - Speed
-    absorption:
-    - Absorption
-    nausea:
-    - Nausea
     raidomen:
     - Raid omen
+    unluck:
+    - Unluck
+    blindness:
+    - Blindness
+    slowness:
+    - Slowness
+    levitation:
+    - Levitation
+    windcharged:
+    - Wind charged
+    poison:
+    - Poison
+    oozing:
+    - Oozing
+    trialomen:
+    - Trial omen
+    saturation:
+    - Saturation
+    resistance:
+    - Resistance
+    nightvision:
+    - Night vision
+    infested:
+    - Infested
+    glowing:
+    - Glowing
+    regeneration:
+    - Regeneration
+    invisibility:
+    - Invisibility
+    strength:
+    - Strength
+    instanthealth:
+    - Instant health
+    absorption:
+    - Absorption
+    jumpboost:
+    - Jump boost
+    heroofthevillage:
+    - Hero of the village
+    speed:
+    - Speed
+    wither:
+    - Wither
+    waterbreathing:
+    - Water breathing
+    fireresistance:
+    - Fire resistance
+    haste:
+    - Haste
+    healthboost:
+    - Health boost
+    weakness:
+    - Weakness
+    nausea:
+    - Nausea
+    darkness:
+    - Darkness
+    slowfalling:
+    - Slow falling
+    dolphinsgrace:
+    - Dolphins grace
+    weaving:
+    - Weaving
 dialog:
   signEditor: Sign Editor
   update: Update

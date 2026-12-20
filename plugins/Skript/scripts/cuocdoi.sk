@@ -1,25 +1,51 @@
 # ==========================================
-# SỰ KIỆN LÒ RÈN TINH LUYỆN (/REN)
-# Kích hoạt cá nhân khi nhận thưởng vật phẩm giá trị cao (phamchat, cauca, supplydrop)
-# Bậc 1 (x2: 55%) -> Bậc 2 (x4: 50%) -> Bậc 3 (x8: 45%) -> Bậc 4 (x16 + Quà Toàn Server: 40%)
-# Đếm ngược 30s tự thu hồi an toàn | Xác nhận trước khi đập Bậc 4
+# LÒ RÈN KIM LOẠI QUÝ (/REN)
+# Kim loại nhận từ quặng (phamchat.sk) được đưa vào Lò Rèn để tăng giá trị.
+#
+# Hai chế độ:
+#   - Rèn Thường: an toàn, tăng chậm. Hệ số y = 1.0 + 0.0099 * x^2
+#                 (x = số bậc đã rèn, tối đa 100 bậc -> ~x100).
+#                 Chia 5 chặng tỉ lệ: 98 / 95 / 92 / 90 / 88 (%).
+#                 Mỗi nhát tốn phí {@normal-fee}$ (miễn phí ở phiên test).
+#                 Thất bại KHÔNG mất phôi, chỉ không tăng bậc.
+#   - Rèn Đôi:   x2 -> x4 -> x8 -> x16 -> x32 -> x64 (6 bậc).
+#                 Tỉ lệ 55 / 50 / 45 / 40 / 35 / 30 (%). Miễn phí búa.
+#                 Thất bại VỠ PHÔI (mất trắng).
+#
+# Không còn bộ đếm 30 giây: phôi nằm trong lò cho đến khi người chơi lấy ra.
 # ==========================================
 
 options:
     prefix: &6[Lò Rèn]&r
-    gui-title: &6&l⚒ LÒ RÈN TINH LUYỆN ⚒
-    decision-seconds: 30
-    roll-ticks: 14              # Nhịp đập búa tăng dần độ hồi hộp (~2.7s | Bậc 4: ~3.5s)
-    chance-r1: 55
-    chance-r2: 50
-    chance-r3: 45
-    chance-r4: 40
-    server-gift-r4: 50000       # Quà phát toàn server mỗi người khi thắng Bậc 4 (Thần Thoại: x2 = 100.000$)
-    forger-bonus-r4: 200000     # Thưởng thêm riêng cho người rèn khi thắng Bậc 4
-    forger-bonus-r4-mythic: 500000 # Thưởng thêm riêng cho người rèn với phôi Thần Thoại Bậc 4
+    gui-title: &6&l⚒ LÒ RÈN KIM LOẠI ⚒
+
+    # Rèn thường: tối đa 100 bậc (~x100), 5 chặng tỉ lệ giảm dần
+    max-steps: 100
+    chance-normal-1: 98
+    chance-normal-2: 95
+    chance-normal-3: 92
+    chance-normal-4: 90
+    chance-normal-5: 88
+
+    # Phí mỗi nhát búa Rèn Thường (phiên test miễn phí)
+    normal-fee: 100
+
+    # Rèn đôi: tỉ lệ cho từng bậc kế tiếp (bậc 1 -> 6)
+    chance-d1: 55
+    chance-d2: 50
+    chance-d3: 45
+    chance-d4: 40
+    chance-d5: 35
+    chance-d6: 30
+
+    # Bùa Bảo Hiểm hoàn lại bao nhiêu phần trăm giá trị khi vỡ phôi rèn đôi
+    insurance-refund: 0.5
+
+    # Phôi sự kiện (Hòm Thính) chỉ được chuyển thành kim loại nếu giá trị >= mức này
+    convert-min-value: 3000
 
 # ==========================================
-# 1. HÀM ĐỊNH DẠNG, DỌN DẸP & TRẢ THƯỞNG AN TOÀN
+# 1. ĐỊNH DẠNG, DỌN DẸP & TRẢ PHÔI AN TOÀN
 # ==========================================
 function cuocDoiFormatMoney(n: number) :: text:
     set {_val} to round(max(0, {_n}))
@@ -41,23 +67,19 @@ function cuocDoiFormatMoney(n: number) :: text:
             set {_res} to "%{_grpTxt}%.%{_res}%"
     return "%{_val}%.%{_res}%"
 
-function cuocDoiCleanupPlayer(uuid: text):
+function cuocDoiReset(uuid: text):
     delete {cuocdoi::active::%{_uuid}%}
     delete {cuocdoi::rolling::%{_uuid}%}
-    delete {cuocdoi::confirm-r4::%{_uuid}%}
-    delete {cuocdoi::test-force-win::%{_uuid}%}
-    delete {cuocdoi::is-test::%{_uuid}%}
-    delete {cuocdoi::type::%{_uuid}%}
+    delete {cuocdoi::loai::%{_uuid}%}
+    delete {cuocdoi::base::%{_uuid}%}
+    delete {cuocdoi::track::%{_uuid}%}
+    delete {cuocdoi::steps::%{_uuid}%}
+    delete {cuocdoi::dstep::%{_uuid}%}
+    delete {cuocdoi::scored::%{_uuid}%}
     delete {cuocdoi::item::%{_uuid}%}
-    delete {cuocdoi::base-count::%{_uuid}%}
-    delete {cuocdoi::money::%{_uuid}%}
-    delete {cuocdoi::unit-value::%{_uuid}%}
-    delete {cuocdoi::label::%{_uuid}%}
-    delete {cuocdoi::round::%{_uuid}%}
-    delete {cuocdoi::mult::%{_uuid}%}
-    delete {cuocdoi::expires::%{_uuid}%}
-    delete {cuocdoi::last-sec::%{_uuid}%}
     delete {cuocdoi::cheat-used::%{_uuid}%}
+    delete {cuocdoi::is-test::%{_uuid}%}
+    delete {cuocdoi::test-force-win::%{_uuid}%}
     add 1 to {cuocdoi::token::%{_uuid}%}
 
 function cuocDoiDeliverPending(p: player):
@@ -78,32 +100,18 @@ function cuocDoiDeliverPending(p: player):
         loop {_remaining::*}:
             add loop-value to {cuocdoi::pending-items::%{_uuid}%::*}
         if {_givenCount} > 0:
-            send "{@prefix} &aĐã trả một phần vật phẩm từ Lò Rèn vào túi đồ!" to {_p}
-        send "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% stack &eđang giữ an toàn. Hãy dọn túi rồi gõ &a/ren nhan&e!" to {_p}
+            send "{@prefix} &aĐã trả một phần phôi từ Lò Rèn vào túi đồ!" to {_p}
+        send "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% phôi &eđang giữ an toàn. Hãy dọn túi rồi gõ &a/ren nhan&e!" to {_p}
     else if {_givenCount} > 0:
-        send "{@prefix} &aĐã trả toàn bộ vật phẩm từ Lò Rèn vào túi đồ của bạn!" to {_p}
+        send "{@prefix} &aĐã trả toàn bộ phôi từ Lò Rèn vào túi đồ của bạn!" to {_p}
 
-function cuocDoiGiveItemStacks(p: player, baseItem: item, totalCount: number):
-    set {_uuid} to uuid of {_p}
-    set {_maxStack} to max stack size of {_baseItem}
-    if {_maxStack} is not set:
-        set {_maxStack} to 1
-    if {_maxStack} < 1:
-        set {_maxStack} to 1
-    set {_rem} to {_totalCount}
-    set {_storedPending} to false
-    while {_rem} > 0:
-        set {_giveAmt} to min({_rem}, {_maxStack})
-        set {_stack} to {_baseItem}
-        set item amount of {_stack} to {_giveAmt}
-        if {_p}'s inventory can hold {_stack}:
-            give {_stack} to {_p}
-        else:
-            add {_stack} to {cuocdoi::pending-items::%{_uuid}%::*}
-            set {_storedPending} to true
-        subtract {_giveAmt} from {_rem}
-    if {_storedPending} is true:
-        send "{@prefix} &eTúi đồ đã đầy — phần thưởng dư đã được giữ an toàn! Dọn túi rồi gõ &a/ren nhan&e để nhận." to {_p}
+# Lưu phôi đang rèn + hàng chờ vào kho an toàn (dùng khi thoát/reload).
+function cuocDoiStorePending(uuid: text):
+    if {cuocdoi::active::%{_uuid}%} is true:
+        if {cuocdoi::item::%{_uuid}%} is set:
+            add {cuocdoi::item::%{_uuid}%} to {cuocdoi::pending-items::%{_uuid}%::*}
+        cuocDoiReset({_uuid})
+    cuocDoiFlushQueueToPending({_uuid})
 
 function cuocDoiQueueSize(uuid: text) :: number:
     if {cuocdoi::q-head::%{_uuid}%} is not set:
@@ -118,8 +126,6 @@ function cuocDoiClearQueue(uuid: text):
     delete {cuocdoi::q-head::%{_uuid}%}
     delete {cuocdoi::q-tail::%{_uuid}%}
     delete {cuocdoi::q-item::%{_uuid}%::*}
-    delete {cuocdoi::q-count::%{_uuid}%::*}
-    delete {cuocdoi::q-unit-value::%{_uuid}%::*}
     delete {cuocdoi::q-label::%{_uuid}%::*}
 
 function cuocDoiFlushQueueToPending(uuid: text):
@@ -129,144 +135,159 @@ function cuocDoiFlushQueueToPending(uuid: text):
     set {_head} to {cuocdoi::q-head::%{_uuid}%}
     set {_tail} to {cuocdoi::q-tail::%{_uuid}%}
     loop integers from {_head} to {_tail}:
-        set {_idx} to loop-value
-        set {_base} to {cuocdoi::q-item::%{_uuid}%::%{_idx}%}
-        if {_base} is set:
-            set {_cnt} to {cuocdoi::q-count::%{_uuid}%::%{_idx}%} ? 1
-            set {_maxSt} to max stack size of {_base}
-            if {_maxSt} is not set:
-                set {_maxSt} to 1
-            if {_maxSt} < 1:
-                set {_maxSt} to 1
-            while {_cnt} > 0:
-                set {_chunk} to min({_cnt}, {_maxSt})
-                set {_it} to {_base}
-                set item amount of {_it} to {_chunk}
-                add {_it} to {cuocdoi::pending-items::%{_uuid}%::*}
-                subtract {_chunk} from {_cnt}
+        set {_it} to {cuocdoi::q-item::%{_uuid}%::%loop-value%}
+        if {_it} is set:
+            add {_it} to {cuocdoi::pending-items::%{_uuid}%::*}
     cuocDoiClearQueue({_uuid})
 
-function cuocDoiStorePending(uuid: text):
-    if {cuocdoi::active::%{_uuid}%} is true:
-        set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-        if {cuocdoi::type::%{_uuid}%} is "MONEY":
-            set {_amt} to ({cuocdoi::money::%{_uuid}%} ? 0) * {_mult}
-            if {_amt} > 0:
-                add {_amt} to {cuocdoi::pending-money::%{_uuid}%}
-        else if {cuocdoi::item::%{_uuid}%} is set:
-            set {_cnt} to ({cuocdoi::base-count::%{_uuid}%} ? 1) * {_mult}
-            set {_base} to {cuocdoi::item::%{_uuid}%}
-            set {_maxSt} to max stack size of {_base}
-            if {_maxSt} is not set:
-                set {_maxSt} to 1
-            if {_maxSt} < 1:
-                set {_maxSt} to 1
-            while {_cnt} > 0:
-                set {_chunk} to min({_cnt}, {_maxSt})
-                set {_it} to {_base}
-                set item amount of {_it} to {_chunk}
-                add {_it} to {cuocdoi::pending-items::%{_uuid}%::*}
-                subtract {_chunk} from {_cnt}
-        cuocDoiCleanupPlayer({_uuid})
-    cuocDoiFlushQueueToPending({_uuid})
+# ==========================================
+# 2. TOÁN HỌC HỆ SỐ & TẠO VẬT PHẨM
+# ==========================================
+function cuocDoiNormalMult(steps: number) :: number:
+    set {_s} to max(0, {_steps})
+    return 1.0 + (0.0099 * {_s} * {_s})
 
-function cuocDoiRewardLabel(uuid: text) :: text:
-    set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-    set {_lbl} to {cuocdoi::label::%{_uuid}%} ? "Phần thưởng"
-    if {cuocdoi::type::%{_uuid}%} is "MONEY":
-        set {_total} to ({cuocdoi::money::%{_uuid}%} ? 0) * {_mult}
-        return "&a%{_total}%$ &7(%{_lbl}%)"
-    set {_totalCnt} to ({cuocdoi::base-count::%{_uuid}%} ? 1) * {_mult}
-    return "&e%{_totalCnt}%x %{_lbl}%"
+function cuocDoiNormalChance(nextStep: number) :: number:
+    if {_nextStep} <= 20:
+        return {@chance-normal-1}
+    if {_nextStep} <= 40:
+        return {@chance-normal-2}
+    if {_nextStep} <= 60:
+        return {@chance-normal-3}
+    if {_nextStep} <= 80:
+        return {@chance-normal-4}
+    return {@chance-normal-5}
 
-function cuocDoiCurrentCashValue(uuid: text) :: number:
-    set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-    if {cuocdoi::type::%{_uuid}%} is "MONEY":
-        return ({cuocdoi::money::%{_uuid}%} ? 0) * {_mult}
-    set {_unit} to {cuocdoi::unit-value::%{_uuid}%} ? 0
-    set {_cnt} to {cuocdoi::base-count::%{_uuid}%} ? 1
-    return round({_unit} * {_cnt} * {_mult})
+function cuocDoiDoubleMult(dstep: number) :: number:
+    set {_m} to 1
+    set {_n} to max(0, {_dstep})
+    loop {_n} times:
+        set {_m} to {_m} * 2
+    return {_m}
 
-function cuocDoiCashOut(p: player, autoExpired: boolean):
+function cuocDoiDoubleChance(nextStep: number) :: number:
+    if {_nextStep} <= 1:
+        return {@chance-d1}
+    if {_nextStep} is 2:
+        return {@chance-d2}
+    if {_nextStep} is 3:
+        return {@chance-d3}
+    if {_nextStep} is 4:
+        return {@chance-d4}
+    if {_nextStep} is 5:
+        return {@chance-d5}
+    return {@chance-d6}
+
+function cuocDoiCurrentMult(uuid: text) :: number:
+    set {_baseMult} to {cuocdoi::base::%{_uuid}%} ? 1
+    if {cuocdoi::track::%{_uuid}%} is "double":
+        return {_baseMult} * cuocDoiDoubleMult({cuocdoi::dstep::%{_uuid}%} ? 0)
+    return {_baseMult} * cuocDoiNormalMult({cuocdoi::steps::%{_uuid}%} ? 0)
+
+function cuocDoiValue(uuid: text) :: number:
+    set {_loai} to {cuocdoi::loai::%{_uuid}%}
+    if {_loai} is not set:
+        return 0
+    return round(kimLoaiBasePrice({_loai}) * cuocDoiCurrentMult({_uuid}))
+
+function cuocDoiBuildItem(uuid: text) :: item:
+    set {_loai} to {cuocdoi::loai::%{_uuid}%}
+    if {_loai} is not set:
+        return air
+    set {_track} to {cuocdoi::track::%{_uuid}%} ? "none"
+    set {_steps} to {cuocdoi::steps::%{_uuid}%} ? 0
+    set {_dstep} to {cuocdoi::dstep::%{_uuid}%} ? 0
+    set {_scored} to {cuocdoi::scored::%{_uuid}%}
+    if {_scored} is not set:
+        set {_scored} to ""
+    set {_baseMult} to {cuocdoi::base::%{_uuid}%} ? 1
+    return phamchatBuildKimLoaiFull({_loai}, cuocDoiCurrentMult({_uuid}), {_steps}, {_dstep}, {_track}, {_scored}, {_baseMult})
+
+# ==========================================
+# 3. NẠP PHÔI VÀO LÒ
+# ==========================================
+function cuocDoiLoadSession(p: player, it: item) :: boolean:
     set {_uuid} to uuid of {_p}
-    if {cuocdoi::active::%{_uuid}%} is not true:
-        stop
-    set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-    set {_rewardText} to cuocDoiRewardLabel({_uuid})
+    if {_it} is air:
+        return false
+    set {_loai} to text data tag "survival_events:metal" of {_it}
+    if {_loai} is not set:
+        return false
+    if kimLoaiTier({_loai}) is "":
+        return false
 
-    if {_p} is online:
-        if {cuocdoi::type::%{_uuid}%} is "MONEY":
-            set {_amt} to ({cuocdoi::money::%{_uuid}%} ? 0) * {_mult}
-            add {_amt} to balance of {_p}
-        else if {cuocdoi::item::%{_uuid}%} is set:
-            set {_totalCnt} to ({cuocdoi::base-count::%{_uuid}%} ? 1) * {_mult}
-            cuocDoiGiveItemStacks({_p}, {cuocdoi::item::%{_uuid}%}, {_totalCnt})
-        if {_autoExpired} is true:
-            send "{@prefix} &eHết {@decision-seconds}s — Lò Rèn tự động thu hồi an toàn: %{_rewardText}%&e!" to {_p}
-        else:
-            send "{@prefix} &aĐã dừng rèn thành công và thu hồi: %{_rewardText}%&a!" to {_p}
-        play sound "entity.player.levelup" with volume 0.9 and pitch 1.3 to {_p}
-        if name of {_p}'s current inventory is "{@gui-title}":
-            close inventory of {_p}
+    set {_track} to text data tag "survival_events:metal-track" of {_it}
+    if {_track} is not "normal" and {_track} is not "double":
+        set {_track} to "none"
+
+    set {_steps} to 0
+    if number data tag "survival_events:metal-steps" of {_it} is set:
+        set {_steps} to number data tag "survival_events:metal-steps" of {_it}
+    set {_dstep} to 0
+    if number data tag "survival_events:metal-dstep" of {_it} is set:
+        set {_dstep} to number data tag "survival_events:metal-dstep" of {_it}
+    set {_steps} to max(0, min({@max-steps}, {_steps}))
+    set {_dstep} to max(0, min(6, {_dstep}))
+
+    set {_baseMult} to 1
+    if number data tag "survival_events:metal-base" of {_it} is set:
+        set {_baseMult} to number data tag "survival_events:metal-base" of {_it}
+    else if {_steps} <= 0 and {_dstep} <= 0:
+        if number data tag "survival_events:metal-mult" of {_it} is set:
+            set {_baseMult} to number data tag "survival_events:metal-mult" of {_it}
+    set {_baseMult} to max(0.01, min(100, {_baseMult}))
+
+    if {_track} is "none":
+        if {_steps} > 0:
+            set {_track} to "normal"
+        else if {_dstep} > 0:
+            set {_track} to "double"
+
+    set {cuocdoi::active::%{_uuid}%} to true
+    delete {cuocdoi::rolling::%{_uuid}%}
+    delete {cuocdoi::cheat-used::%{_uuid}%}
+    delete {cuocdoi::is-test::%{_uuid}%}
+    delete {cuocdoi::test-force-win::%{_uuid}%}
+    set {cuocdoi::loai::%{_uuid}%} to {_loai}
+    set {cuocdoi::base::%{_uuid}%} to {_baseMult}
+    set {cuocdoi::track::%{_uuid}%} to {_track}
+    set {cuocdoi::steps::%{_uuid}%} to {_steps}
+    set {cuocdoi::dstep::%{_uuid}%} to {_dstep}
+    set {cuocdoi::scored::%{_uuid}%} to text data tag "survival_events:s7-scored" of {_it}
+    set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
+    add 1 to {cuocdoi::token::%{_uuid}%}
+    return true
+
+function cuocDoiStartFromHand(p: player) :: boolean:
+    set {_tool} to {_p}'s tool
+    if {_tool} is air:
+        return false
+    if text data tag "survival_events:metal" of {_tool} is not set:
+        return false
+    set {_amt} to item amount of {_tool}
+    set {_hand} to {_tool}
+    if {_amt} > 1:
+        set item amount of {_hand} to {_amt} - 1
+        set {_p}'s tool to {_hand}
     else:
-        cuocDoiStorePending({_uuid})
-        stop
+        set {_p}'s tool to air
+    if cuocDoiLoadSession({_p}, {_tool}) is not true:
+        give {_tool} to {_p}
+        return false
+    return true
 
-    set {_wasTest} to {cuocdoi::is-test::%{_uuid}%}
-    cuocDoiCleanupPlayer({_uuid})
-    if {_wasTest} is not true:
-        cuocDoiPromoteNext({_p})
-
-# ==========================================
-# 2. API KÍCH HOẠT TỪ CÁC SỰ KIỆN KHÁC
-# ==========================================
-function cuocDoiServerGiftR4(uuid: text) :: number:
-    if {cuocdoi::type::%{_uuid}%} is not "ITEM":
-        return {@server-gift-r4}
-    if {cuocdoi::item::%{_uuid}%} is not set:
-        return {@server-gift-r4}
-    set {_tier} to phamchatExtractTier({cuocdoi::item::%{_uuid}%})
-    if {_tier} is "hiem":
-        return 0
-    if {_tier} is "thanthoai":
-        return {@server-gift-r4} * 2
-    return {@server-gift-r4}
-
-function cuocDoiForgerBonusR4(uuid: text) :: number:
-    if {cuocdoi::type::%{_uuid}%} is not "ITEM":
-        return {@forger-bonus-r4}
-    if {cuocdoi::item::%{_uuid}%} is not set:
-        return {@forger-bonus-r4}
-    set {_tier} to phamchatExtractTier({cuocdoi::item::%{_uuid}%})
-    if {_tier} is "hiem":
-        return 0
-    if {_tier} is "thanthoai":
-        return {@forger-bonus-r4-mythic}
-    return {@forger-bonus-r4}
-
-function cuocDoiSendInvite(p: player, labelText: text):
+function cuocDoiSendInvite(p: player):
     set {_uuid} to uuid of {_p}
-    set {_serverGift} to cuocDoiServerGiftR4({_uuid})
-    set {_forgerBonus} to cuocDoiForgerBonusR4({_uuid})
-    set {_giftTxt} to cuocDoiFormatMoney({_serverGift})
-    set {_bonusTxt} to cuocDoiFormatMoney({_forgerBonus})
-    set {_qLen} to cuocDoiQueueSize({_uuid})
+    set {_value} to cuocDoiValue({_uuid})
+    set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
     send "" to {_p}
     send "&6&m--------------------------------------------------" to {_p}
-    send "{@prefix} &fBạn vừa thu được phôi quý: %{_labelText}%&f!" to {_p}
-    if {_serverGift} > 0:
-        send "{@prefix} &7Đưa vào Lò Rèn để tinh luyện tối đa &e&lx16 + %{_bonusTxt}%$ &7(&d+%{_giftTxt}%$/toàn server&7) trong &e{@decision-seconds} giây&7:" to {_p}
-    else if {_forgerBonus} > 0:
-        send "{@prefix} &7Đưa vào Lò Rèn để tinh luyện tối đa &e&lx16 + %{_bonusTxt}%$ &7(không có quà toàn server) trong &e{@decision-seconds} giây&7:" to {_p}
-    else:
-        send "{@prefix} &7Đưa vào Lò Rèn để tinh luyện tối đa &e&lx16 &7(phôi Hiếm: không có quà thưởng thêm) trong &e{@decision-seconds} giây&7:" to {_p}
-    if {_qLen} > 0:
-        send "{@prefix} &eLưu ý: Bạn vẫn còn &6%{_qLen}% phôi chưa đập &eđang chờ sau phôi này (chưa đếm {@decision-seconds}s)." to {_p}
-    send "{@prefix} &7Gõ lệnh &a&l/ren &7để mở Lò Rèn Tinh Luyện!" to {_p}
+    send "{@prefix} &fPhôi quý đã vào lò: %{_itemName}%" to {_p}
+    send "{@prefix} &7Giá trị hiện tại: &a%{_value}%$ &7— gõ &a&l/ren &7để mở Lò Rèn!" to {_p}
     send "&6&m--------------------------------------------------" to {_p}
     play sound "block.anvil.place" with volume 0.9 and pitch 1.3 to {_p}
 
-function cuocDoiEnqueueItem(p: player, unit: item, cnt: number, unitValue: number, label: text):
+function cuocDoiEnqueueItem(p: player, unit: item):
     set {_uuid} to uuid of {_p}
     if cuocDoiQueueSize({_uuid}) <= 0:
         set {cuocdoi::q-head::%{_uuid}%} to 1
@@ -275,11 +296,8 @@ function cuocDoiEnqueueItem(p: player, unit: item, cnt: number, unitValue: numbe
         add 1 to {cuocdoi::q-tail::%{_uuid}%}
     set {_idx} to {cuocdoi::q-tail::%{_uuid}%}
     set {cuocdoi::q-item::%{_uuid}%::%{_idx}%} to {_unit}
-    set {cuocdoi::q-count::%{_uuid}%::%{_idx}%} to {_cnt}
-    set {cuocdoi::q-unit-value::%{_uuid}%::%{_idx}%} to max(0, {_unitValue})
-    set {cuocdoi::q-label::%{_uuid}%::%{_idx}%} to {_label}
-    set {_qLen} to cuocDoiQueueSize({_uuid})
-    send "{@prefix} &eĐang có phôi trong lò — đã xếp &f%{_cnt}%x %{_label}% &evào hàng chờ! &7(Còn &6%{_qLen}% phôi chưa đập&7, chưa đếm {@decision-seconds}s)" to {_p}
+    set {cuocdoi::q-label::%{_uuid}%::%{_idx}%} to name of {_unit}
+    send "{@prefix} &eLò Rèn đang bận — đã xếp %name of {_unit}% &evào hàng chờ (&6%cuocDoiQueueSize({_uuid})% phôi&e)." to {_p}
     play sound "block.anvil.place" with volume 0.6 and pitch 1.5 to {_p}
 
 function cuocDoiPromoteNext(p: player):
@@ -294,12 +312,7 @@ function cuocDoiPromoteNext(p: player):
         stop
     set {_idx} to {cuocdoi::q-head::%{_uuid}%}
     set {_unit} to {cuocdoi::q-item::%{_uuid}%::%{_idx}%}
-    set {_cnt} to {cuocdoi::q-count::%{_uuid}%::%{_idx}%} ? 1
-    set {_unitValue} to {cuocdoi::q-unit-value::%{_uuid}%::%{_idx}%} ? 0
-    set {_label} to {cuocdoi::q-label::%{_uuid}%::%{_idx}%} ? "Phôi quý"
     delete {cuocdoi::q-item::%{_uuid}%::%{_idx}%}
-    delete {cuocdoi::q-count::%{_uuid}%::%{_idx}%}
-    delete {cuocdoi::q-unit-value::%{_uuid}%::%{_idx}%}
     delete {cuocdoi::q-label::%{_uuid}%::%{_idx}%}
     add 1 to {cuocdoi::q-head::%{_uuid}%}
     if {cuocdoi::q-head::%{_uuid}%} > {cuocdoi::q-tail::%{_uuid}%}:
@@ -307,287 +320,157 @@ function cuocDoiPromoteNext(p: player):
     if {_unit} is not set:
         cuocDoiPromoteNext({_p})
         stop
-    set {cuocdoi::active::%{_uuid}%} to true
-    delete {cuocdoi::rolling::%{_uuid}%}
-    delete {cuocdoi::confirm-r4::%{_uuid}%}
-    delete {cuocdoi::test-force-win::%{_uuid}%}
-    delete {cuocdoi::is-test::%{_uuid}%}
-    delete {cuocdoi::cheat-used::%{_uuid}%}
-    set {cuocdoi::type::%{_uuid}%} to "ITEM"
-    set {cuocdoi::item::%{_uuid}%} to {_unit}
-    set {cuocdoi::base-count::%{_uuid}%} to {_cnt}
-    set {cuocdoi::unit-value::%{_uuid}%} to max(0, {_unitValue})
-    set {cuocdoi::label::%{_uuid}%} to {_label}
-    set {cuocdoi::round::%{_uuid}%} to 0
-    set {cuocdoi::mult::%{_uuid}%} to 1
-    set {cuocdoi::expires::%{_uuid}%} to now
-    add {@decision-seconds} seconds to {cuocdoi::expires::%{_uuid}%}
-    add 1 to {cuocdoi::token::%{_uuid}%}
-    cuocDoiSendInvite({_p}, "&e%{_cnt}%x %{_label}%")
+    if cuocDoiLoadSession({_p}, {_unit}) is not true:
+        add {_unit} to {cuocdoi::pending-items::%{_uuid}%::*}
+        cuocDoiPromoteNext({_p})
+        stop
+    cuocDoiSendInvite({_p})
 
+# API cho các module khác (supplydrop.sk): nhận phôi sự kiện.
+# - Nếu là kim loại quý: đưa thẳng vào lò.
+# - Nếu là vật phẩm khác: quy đổi thành kim loại có giá trị tương đương.
 function cuocDoiStartItem(p: player, item: item, label: text, unitValue: number) :: boolean:
     if {_p} is not online:
         return false
     if {_item} is air:
         return false
     set {_uuid} to uuid of {_p}
-    set {_cnt} to item amount of {_item}
-    if {_cnt} < 1:
-        set {_cnt} to 1
     set {_unit} to {_item}
     set item amount of {_unit} to 1
+
+    if text data tag "survival_events:metal" of {_unit} is not set:
+        set {_v} to max(0, {_unitValue})
+        if {_v} < {@convert-min-value}:
+            return false
+        set {_loai} to "mithril"
+        if {_v} >= kimLoaiBasePrice("orichalcum"):
+            set {_loai} to "orichalcum"
+        else if {_v} >= kimLoaiBasePrice("adamantite"):
+            set {_loai} to "adamantite"
+        set {_base} to kimLoaiBasePrice({_loai})
+        if {_base} <= 0:
+            return false
+        set {_mult} to round(({_v} / {_base}) * 100) / 100
+        set {_unit} to phamchatBuildKimLoaiFull({_loai}, {_mult}, 0, 0, "none", "", {_mult})
+        send "{@prefix} &aPhôi &e%{_label}% &ađã được tinh luyện thành %name of {_unit}%&a!" to {_p}
+
     if {cuocdoi::active::%{_uuid}%} is true:
         if {cuocdoi::is-test::%{_uuid}%} is true:
             return false
-        cuocDoiEnqueueItem({_p}, {_unit}, {_cnt}, {_unitValue}, {_label})
+        cuocDoiEnqueueItem({_p}, {_unit})
         return true
 
-    set {cuocdoi::active::%{_uuid}%} to true
-    delete {cuocdoi::rolling::%{_uuid}%}
-    delete {cuocdoi::confirm-r4::%{_uuid}%}
-    delete {cuocdoi::test-force-win::%{_uuid}%}
-    delete {cuocdoi::is-test::%{_uuid}%}
-    delete {cuocdoi::cheat-used::%{_uuid}%}
-    set {cuocdoi::type::%{_uuid}%} to "ITEM"
-    set {cuocdoi::item::%{_uuid}%} to {_unit}
-    set {cuocdoi::base-count::%{_uuid}%} to {_cnt}
-    set {cuocdoi::unit-value::%{_uuid}%} to max(0, {_unitValue})
-    set {cuocdoi::label::%{_uuid}%} to {_label}
-    set {cuocdoi::round::%{_uuid}%} to 0
-    set {cuocdoi::mult::%{_uuid}%} to 1
-    set {cuocdoi::expires::%{_uuid}%} to now
-    add {@decision-seconds} seconds to {cuocdoi::expires::%{_uuid}%}
-    add 1 to {cuocdoi::token::%{_uuid}%}
-
-    cuocDoiSendInvite({_p}, "&e%{_cnt}%x %{_label}%")
+    if cuocDoiLoadSession({_p}, {_unit}) is not true:
+        return false
+    cuocDoiSendInvite({_p})
     return true
 
 function cuocDoiStartMoney(p: player, money: number, label: text) :: boolean:
-    # Đã tắt tính năng rèn cho phần thưởng tiền mặt.
+    # Không rèn phần thưởng tiền mặt.
     return false
 
 # ==========================================
-# 3. GIAO DIỆN RƯƠNG 3 HÀNG (/REN) & ĐẬP BÚA HỒI HỘP
+# 4. GIAO DIỆN LÒ RÈN (/REN)
 # ==========================================
-function cuocDoiRoundChance(nextRound: number) :: number:
-    if {_nextRound} is 4:
-        return {@chance-r4}
-    set {_bonus} to weeklyCuocDoiChanceBonus()
-    if {_nextRound} is 1:
-        return {@chance-r1} + {_bonus}
-    if {_nextRound} is 2:
-        return {@chance-r2} + {_bonus}
-    return {@chance-r3} + {_bonus}
-
-function cuocDoiCumulativeChanceText() :: text:
-    set {_p1} to cuocDoiRoundChance(1) / 100
-    set {_p2} to cuocDoiRoundChance(2) / 100
-    set {_p3} to cuocDoiRoundChance(3) / 100
-    set {_p4} to cuocDoiRoundChance(4) / 100
-    set {_pct} to round({_p1} * {_p2} * {_p3} * {_p4} * 10000) / 100
-    return "%{_pct}%%%"
-
-function cuocDoiRoundMult(nextRound: number) :: number:
-    if {_nextRound} is 1:
-        return 2
-    if {_nextRound} is 2:
-        return 4
-    if {_nextRound} is 3:
-        return 8
-    return 16
-
-function cuocDoiRoundTitle(nextRound: number) :: text:
-    if {_nextRound} is 1:
-        return "Bậc 1: Tôi Luyện"
-    if {_nextRound} is 2:
-        return "Bậc 2: Quá Nhiệt"
-    if {_nextRound} is 3:
-        return "Bậc 3: Thần Binh"
-    return "Bậc 4: Tuyệt Thế"
-
-function cuocDoiSecondsLeft(uuid: text) :: number:
-    if {cuocdoi::expires::%{_uuid}%} is not set:
-        return 0
-    set {_sec} to round((unix timestamp of {cuocdoi::expires::%{_uuid}%}) - (unix timestamp of now))
-    return max(0, {_sec})
-
-function cuocDoiBuildCenterItem(uuid: text, secLeft: number) :: item:
-    set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-    if {cuocdoi::type::%{_uuid}%} is "MONEY":
-        set {_center} to 1 of gold block
-        set {_amt} to ({cuocdoi::money::%{_uuid}%} ? 0) * {_mult}
-        set name of {_center} to "&6&lĐang Rèn: &a&l%{_amt}%$"
-        set lore of {_center} to "&7Nguồn: &f%{cuocdoi::label::%{_uuid}%}%", "&7Hệ số hiện tại: &ex%{_mult}%" and "&7Thời gian tự thu hồi: &c%{_secLeft}%s"
-        return {_center}
-    set {_center} to {cuocdoi::item::%{_uuid}%}
-    set {_totalCnt} to ({cuocdoi::base-count::%{_uuid}%} ? 1) * {_mult}
-    set {_maxSt} to max stack size of {_center}
-    if {_maxSt} is not set:
-        set {_maxSt} to 1
-    set item amount of {_center} to min({_totalCnt}, max(1, {_maxSt}))
-    set name of {_center} to "&6&lĐang Rèn: &e%{_totalCnt}%x %{cuocdoi::label::%{_uuid}%}%"
-    set lore of {_center} to "&7Số lượng hiện tại: &e%{_totalCnt}%", "&7Hệ số hiện tại: &ex%{_mult}%" and "&7Thời gian tự thu hồi: &c%{_secLeft}%s"
-    return {_center}
-
 function cuocDoiRenderGUI(p: player, gui: inventory):
     set {_uuid} to uuid of {_p}
-    set {_round} to {cuocdoi::round::%{_uuid}%} ? 0
-    set {_mult} to {cuocdoi::mult::%{_uuid}%} ? 1
-    set {_nextRound} to {_round} + 1
-    set {_secLeft} to cuocDoiSecondsLeft({_uuid})
-    set {_rewardText} to cuocDoiRewardLabel({_uuid})
-    set {_serverGift} to cuocDoiServerGiftR4({_uuid})
-    set {_forgerBonus} to cuocDoiForgerBonusR4({_uuid})
-    set {_giftTxt} to cuocDoiFormatMoney({_serverGift})
-    set {_bonusTxt} to cuocDoiFormatMoney({_forgerBonus})
-    set {_qLen} to cuocDoiQueueSize({_uuid})
-    if {_serverGift} > 0:
-        set {_r4GiftLine} to "&d★ Phát quà toàn server: &e+%{_giftTxt}%$/người"
-        set {_r4Short} to "x16 + Quà Server"
-        set {_r4ConfirmLine} to "&ex16 + Quà %{_giftTxt}%$/server + %{_bonusTxt}%$"
-    else:
-        set {_r4GiftLine} to "&8• Phôi Hiếm: không có quà thưởng thêm"
-        set {_r4Short} to "x16"
-        if {_forgerBonus} > 0:
-            set {_r4ConfirmLine} to "&ex16 + %{_bonusTxt}%$"
-        else:
-            set {_r4ConfirmLine} to "&ex16"
-
-    if {cuocdoi::rolling::%{_uuid}%} is true:
-        set {_pane} to 1 of gray stained glass pane named " "
-        loop integers from 0 to 26:
-            set slot loop-value of {_gui} to {_pane}
-        set {_info} to 1 of clock
-        set name of {_info} to "&e&l✦ THỜI GIAN LÒ RÈN: &c%{_secLeft}%s &e&l✦"
-        set lore of {_info} to "&7Đang đập búa tinh luyện, vui lòng chờ..."
-        set slot 4 of {_gui} to {_info}
-        set slot 11 of {_gui} to 1 of yellow stained glass pane named "&e&lĐANG ĐẬP BÚA RÈN..." with lore "&7Vui lòng chờ kết quả..."
-        set slot 13 of {_gui} to 1 of anvil named "&6&l⚒ ĐANG TINH LUYỆN PHÔI..." with lore "&7Đang rèn: %{_rewardText}%"
-        set slot 15 of {_gui} to 1 of yellow stained glass pane named "&e&lĐANG ĐẬP BÚA RÈN..." with lore "&7Vui lòng chờ kết quả..."
-        stop
-
-    # Màn hình xác nhận Bậc 4 (Tỉ lệ trúng cả 4 lần cực kỳ thấp)
-    if {cuocdoi::confirm-r4::%{_uuid}%} is true:
-        if {_round} is 3:
-            set {_redPane} to 1 of red stained glass pane named " "
-            loop integers from 0 to 26:
-                set slot loop-value of {_gui} to {_redPane}
-
-            set {_winChance} to cuocDoiRoundChance(4)
-            set {_loseChance} to 100 - {_winChance}
-            set {_cumChance} to cuocDoiCumulativeChanceText()
-            if {cuocdoi::type::%{_uuid}%} is "MONEY":
-                set {_winPreview} to "&a%({cuocdoi::money::%{_uuid}%} ? 0) * 16%$"
-            else:
-                set {_winPreview} to "&e%({cuocdoi::base-count::%{_uuid}%} ? 1) * 16%x %{cuocdoi::label::%{_uuid}%}%"
-
-            set {_warn} to 1 of paper
-            set name of {_warn} to "&4&l⚠ XÁC NHẬN RÈN BẬC 4 (TỶ LỆ CỰC THẤP) ⚠"
-            set lore of {_warn} to "&7Thời gian tự thu hồi: &c%{_secLeft}%s", "&7Đang nắm chắc: %{_rewardText}% &7(&ex8&7)", "", "&c⚠ CẢNH BÁO RỦI RO:", "&7• Tỉ lệ thành công Bậc 4: &c%{_winChance}%%%", "&7• Tỉ lệ trúng cả 4 lần liên tiếp: &4&l%{_cumChance}% &c(Rất thấp!)", "&7• Nếu thất bại (&4%{_loseChance}%%%&7): &4VỠ PHÔI MẤT TRẮNG!", "", "&a• Nếu thành công: &e&lx16 &a(%{_winPreview}%&a)" and "%{_r4GiftLine}%"
-            if {_forgerBonus} > 0:
-                add "&6★ Người rèn nhận thêm: &a+%{_bonusTxt}%$" to lore of {_warn}
-            if {_qLen} > 0:
-                add "&e★ Còn &6%{_qLen}% phôi chờ &esau phôi này (chưa đếm {@decision-seconds}s)" to lore of {_warn}
-            set slot 4 of {_gui} to {_warn}
-
-            set {_back} to 1 of arrow
-            set name of {_back} to "&e&l◀ HỦY XÁC NHẬN (QUAY LẠI)"
-            set lore of {_back} to "&7Quay lại giao diện Lò Rèn", "" and "&e▶ Click để quay lại"
-            set slot 10 of {_gui} to {_back}
-
-            set {_cash} to 1 of emerald block
-            set name of {_cash} to "&a&l✔ DỪNG RÈN & THU HỒI NGAY (&ex8&a&l)"
-            set lore of {_cash} to "&7Phần thưởng chắc chắn nhận:", "  %{_rewardText}%", "" and "&a▶ Click để thu hồi an toàn về túi đồ!"
-            set slot 12 of {_gui} to {_cash}
-
-            set slot 13 of {_gui} to cuocDoiBuildCenterItem({_uuid}, {_secLeft})
-
-            # Slot 15 giữ nguyên ô kính đỏ để chống bấm nhầm liên tiếp
-            set {_confirm} to 1 of redstone block
-            set name of {_confirm} to "&4&l⚒ ĐỒNG Ý TỶ LỆ THẤP — ĐẬP TIẾP BẬC 4!"
-            set lore of {_confirm} to "&cTôi xác nhận đã biết tỉ lệ trúng cả 4 lần", "&clà rất thấp (&4&l%{_cumChance}%&c) và đồng ý đập tiếp!", "", "&7• Thành công (&a%{_winChance}%%%&7): %{_r4ConfirmLine}%", "&7• Thất bại (&4%{_loseChance}%%%&7): &4Mất trắng toàn bộ!", "" and "&4▶ Click để vung búa rèn Bậc 4 (~3.5s)!"
-            if {cuocdoi::test-force-win::%{_uuid}%} is true:
-                add "&a★ [Admin Test] Đã bật thắng chắc chắn Bậc 4!" to lore of {_confirm}
-            set slot 16 of {_gui} to {_confirm}
-            stop
+    set {_loai} to {cuocdoi::loai::%{_uuid}%}
+    set {_track} to {cuocdoi::track::%{_uuid}%} ? "none"
+    set {_steps} to {cuocdoi::steps::%{_uuid}%} ? 0
+    set {_dstep} to {cuocdoi::dstep::%{_uuid}%} ? 0
+    set {_mult} to cuocDoiCurrentMult({_uuid})
+    set {_multShow} to round({_mult} * 100) / 100
+    set {_value} to cuocDoiValue({_uuid})
+    set {_refPct} to round({@insurance-refund} * 100)
+    set {_fee} to {@normal-fee}
+    set {_name} to getQualityPlainName({_loai}, kimLoaiTier({_loai}))
 
     set {_pane} to 1 of gray stained glass pane named " "
     loop integers from 0 to 26:
         set slot loop-value of {_gui} to {_pane}
 
-    set {_cumText} to cuocDoiCumulativeChanceText()
+    if {cuocdoi::rolling::%{_uuid}%} is true:
+        set {_info} to 1 of clock
+        set name of {_info} to "&e&l✦ ĐANG ĐẬP BÚA... ✦"
+        set lore of {_info} to "&7Lò Rèn đang tinh luyện &e%{_name}%&7...", "&7Vui lòng chờ kết quả."
+        set slot 4 of {_gui} to {_info}
+        set {_wait} to 1 of anvil
+        set name of {_wait} to "&6&l⚒ ĐANG RÈN..."
+        set lore of {_wait} to "&7Hệ số hiện tại: &e&lx%{_multShow}%"
+        set slot 13 of {_gui} to {_wait}
+        stop
 
-    # Ô hướng dẫn trên cùng (Slot 4)
     set {_info} to 1 of clock
-    set name of {_info} to "&e&l✦ THỜI GIAN LÒ RÈN: &c%{_secLeft}%s &e&l✦"
-    set lore of {_info} to "&7• Bậc 1 (Tôi Luyện): &ex2 &7— Thành công &a{@chance-r1}%%", "&7• Bậc 2 (Quá Nhiệt): &6x4 &7— Thành công &e{@chance-r2}%% &8(Thông báo server)", "&7• Bậc 3 (Thần Binh): &c&lx8 &7— Thành công &c{@chance-r3}%% &8(Pháo hoa & Vinh danh)", "&7• Bậc 4 (Tuyệt Thế): &d&l%{_r4Short}% &7— &4{@chance-r4}%% &8(Tổng ~%{_cumText}%)", "" and "&8Hết giờ sẽ tự động thu hồi an toàn mức hiện tại!"
-    if {_qLen} > 0:
-        add "&e★ Còn &6%{_qLen}% phôi chưa đập &eđang chờ (chưa đếm {@decision-seconds}s)" to lore of {_info}
+    set name of {_info} to "&e&l✦ %{_name}% ✦"
+    set {_infoLore::*} to "&7Hệ số hiện tại: &e&lx%{_multShow}%", "&7Giá trị bán: &a%{_value}%$"
+    if {_track} is "normal":
+        add "&7Chế độ: &aRèn Thường &8(%{_steps}%/{@max-steps} bậc)" to {_infoLore::*}
+    else if {_track} is "double":
+        add "&7Chế độ: &cRèn Đôi &8(%{_dstep}%/6 bậc)" to {_infoLore::*}
+    else:
+        add "&7Chế độ: &fChưa chọn (Thường hoặc Đôi)" to {_infoLore::*}
+    add "&8Có thể lấy phôi ra bất cứ lúc nào (ô &aLấy Ra&8)." to {_infoLore::*}
+    set lore of {_info} to {_infoLore::*}
     set slot 4 of {_gui} to {_info}
 
-    # Slot 11: Dừng rèn & Thu hồi
+    # Ô 11: Rèn Thường
+    if {_track} is "double":
+        set slot 11 of {_gui} to 1 of gray stained glass pane named "&8RÈN THƯỜNG (ĐÃ KHÓA)" with lore "&7Kim loại này đang rèn theo chế độ &cRèn Đôi&7."
+    else if {_steps} >= {@max-steps}:
+        set slot 11 of {_gui} to 1 of anvil named "&a&l⚒ RÈN THƯỜNG — TỐI ĐA" with lore "&7Đã đạt &e{@max-steps} bậc&7.", "&7Hệ số tối đa: &e&lx%round(cuocDoiNormalMult({@max-steps}) * 100) / 100%", "", and "&8Hãy lấy ra hoặc bán bằng /banpc."
+    else:
+        set {_nextSteps} to {_steps} + 1
+        set {_nextMult} to round(cuocDoiNormalMult({_nextSteps}) * 100) / 100
+        set {_chance} to min(100, cuocDoiNormalChance({_nextSteps}) + weeklyCuocDoiChanceBonus())
+        set {_btn} to 1 of anvil
+        set name of {_btn} to "&a&l⚒ RÈN THƯỜNG (&aAn Toàn&a&l)"
+        set lore of {_btn} to "&7Bậc: &e%{_steps}%&7/{@max-steps} &8→ &e%{_nextSteps}%&7/{@max-steps}", "&7Hệ số: &ex%{_multShow}% &8→ &e&lx%{_nextMult}%", "&7Tỉ lệ thành công: &a%{_chance}%%%", "&7Thất bại: &fkhông mất phôi, chỉ không tăng bậc", "&7Phí rèn: &e%{_fee}%$/nhát", "", and "&a▶ Click để đập búa rèn thường!"
+        set slot 11 of {_gui} to {_btn}
+
+    # Ô 13: Phôi đang rèn
+    set slot 13 of {_gui} to cuocDoiBuildItem({_uuid})
+
+    # Ô 15: Rèn Đôi
+    if {_track} is "normal":
+        set slot 15 of {_gui} to 1 of gray stained glass pane named "&8RÈN ĐÔI (ĐÃ KHÓA)" with lore "&7Kim loại này đang rèn theo chế độ &aRèn Thường&7."
+    else if {_dstep} >= 6:
+        set slot 15 of {_gui} to 1 of nether star named "&c&l⚒ RÈN ĐÔI — TỐI ĐA" with lore "&7Đã đạt &e6 bậc&7.", "&7Hệ số tối đa: &e&lx64", "", and "&8Hãy lấy ra hoặc bán bằng /banpc."
+    else:
+        set {_nextD} to {_dstep} + 1
+        set {_nextDMult} to cuocDoiDoubleMult({_nextD})
+        set {_chance} to min(100, cuocDoiDoubleChance({_nextD}) + weeklyCuocDoiChanceBonus())
+        set {_btn} to 1 of nether star
+        set name of {_btn} to "&c&l⚒ RÈN ĐÔI (&4May Rủi&c&l)"
+        set lore of {_btn} to "&7Bậc: &e%{_dstep}%&7/6 &8→ &e%{_nextD}%&7/6", "&7Hệ số: &ex%{_multShow}% &8→ &e&lx%{_nextDMult}%", "&7Tỉ lệ thành công: &e%{_chance}%%%", "&7Thất bại: &4VỠ PHÔI — mất trắng!", "&bBảo hiểm: hoàn %{_refPct}%%% giá trị nếu có bùa.", "", and "&c▶ Click để đập búa rèn đôi!"
+        if {cuocdoi::cheat-used::%{_uuid}%} is true:
+            add "&8(Phôi này đã dùng Lá Bài Gian Lận — tối đa 1 lá/phôi)" to lore of {_btn}
+        else if {vq::charm-cheat::%{_uuid}%} is true:
+            add "&6★ Đang kích hoạt: &dLá Bài Gian Lận &a(chắc chắn thành công!)" to lore of {_btn}
+        set slot 15 of {_gui} to {_btn}
+
+    # Ô 22: Lấy phôi ra
     set {_cash} to 1 of emerald block
-    set name of {_cash} to "&a&l✔ DỪNG RÈN & THU HỒI NGAY"
-    set lore of {_cash} to "&7Phần thưởng chắc chắn nhận:", "  %{_rewardText}%", "&7Hệ số hiện tại: &ex%{_mult}%", "" and "&a▶ Click để thu hồi về túi đồ an toàn!"
-    set slot 11 of {_gui} to {_cash}
+    set name of {_cash} to "&a&l✔ LẤY KIM LOẠI RA"
+    set lore of {_cash} to "&7Phôi hiện tại: &e%{_name}%", "&7Hệ số: &e&lx%{_multShow}% &8(&a%{_value}%$&8)", "", and "&a▶ Click để lấy ra khỏi lò!"
+    set slot 22 of {_gui} to {_cash}
 
-    # Slot 13: Phôi đang rèn
-    set slot 13 of {_gui} to cuocDoiBuildCenterItem({_uuid}, {_secLeft})
-
-    # Slot 15: Đập búa tinh luyện tiếp
-    if {_nextRound} <= 4:
-        set {_winChance} to cuocDoiRoundChance({_nextRound})
-        set {_loseChance} to 100 - {_winChance}
-        set {_nextMult} to cuocDoiRoundMult({_nextRound})
-        set {_rTitle} to cuocDoiRoundTitle({_nextRound})
-        if {cuocdoi::type::%{_uuid}%} is "MONEY":
-            set {_winPreview} to "&a%({cuocdoi::money::%{_uuid}%} ? 0) * {_nextMult}%$"
-        else:
-            set {_winPreview} to "&e%({cuocdoi::base-count::%{_uuid}%} ? 1) * {_nextMult}%x %{cuocdoi::label::%{_uuid}%}%"
-
-        if {_nextRound} is 4:
-            set {_bet} to 1 of nether star
-            if {_serverGift} > 0:
-                set name of {_bet} to "&d&l⚒ ĐẬP TIẾP BẬC 4: TUYỆT THẾ (&e&lx16 + QUÀ SERVER&d&l)"
-                set lore of {_bet} to "&7Nếu thành công: &a&lx16 &7(%{_winPreview}%&7)", "&d★ Quà toàn server: &e+%{_giftTxt}%$ &fmỗi người online!", "&6★ Người rèn nhận thêm: &a+%{_bonusTxt}%$", "&7Tỉ lệ thành công Bậc 4: &c%{_winChance}%%%", "&7Tỉ lệ trúng cả 4 lần: &4&l%{_cumText}% &8(Rất thấp!)", "&7Tỉ lệ vỡ phôi (mất trắng): &4%{_loseChance}%%%", "" and "&c▶ Click để xem cảnh báo & xác nhận đập tiếp!"
-            else:
-                set name of {_bet} to "&d&l⚒ ĐẬP TIẾP BẬC 4: TUYỆT THẾ (&e&lx16&d&l)"
-                set lore of {_bet} to "&7Nếu thành công: &a&lx16 &7(%{_winPreview}%&7)", "&8• Phôi Hiếm: không có quà thưởng thêm", "&7Tỉ lệ thành công Bậc 4: &c%{_winChance}%%%", "&7Tỉ lệ trúng cả 4 lần: &4&l%{_cumText}% &8(Rất thấp!)", "&7Tỉ lệ vỡ phôi (mất trắng): &4%{_loseChance}%%%", "" and "&c▶ Click để xem cảnh báo & xác nhận đập tiếp!"
-            if {cuocdoi::test-force-win::%{_uuid}%} is true:
-                add "&a★ [Admin Test] Đã bật thắng chắc chắn Bậc 4!" to lore of {_bet}
-            if {cuocdoi::cheat-used::%{_uuid}%} is true:
-                add "&8(Phôi này đã dùng Lá Bài Gian Lận — không áp dụng thêm)" to lore of {_bet}
-            else if {vq::charm-cheat::%{_uuid}%} is true:
-                add "&8(Lá Bài Gian Lận không áp dụng cho Bậc 4 & được giữ lại)" to lore of {_bet}
-            add "&cBậc 4 không dùng bảo hiểm." to lore of {_bet}
-        else:
-            set {_bet} to 1 of anvil
-            set name of {_bet} to "&6&l⚒ ĐẬP BÚA TINH LUYỆN (&e%{_rTitle}%&6&l)"
-            set lore of {_bet} to "&7Nếu thành công: &a&lx%{_nextMult}% &7(%{_winPreview}%&7)", "&7Tỉ lệ thành công: &a%{_winChance}%%%", "&7Tỉ lệ vỡ phôi: &c%{_loseChance}%%%", "" and "&e▶ Click để vung búa rèn (~2.7s)!"
-            if {cuocdoi::cheat-used::%{_uuid}%} is true:
-                add "&8(Phôi này đã dùng Lá Bài Gian Lận — tối đa 1 lá/phôi)" to lore of {_bet}
-            else if {vq::charm-cheat::%{_uuid}%} is true:
-                add "&6★ Đang kích hoạt: &dLá Bài Gian Lận &a(Chắc chắn thành công!)" to lore of {_bet}
-            add "&bBảo hiểm: tự hoàn 50%% giá trị nếu mang bùa hoặc đã gắn." to lore of {_bet}
-        if {_nextRound} >= 2:
-            add "&8(Nếu vỡ phôi sẽ góp một phần vào Quỹ Jackpot Xổ Số cộng dồn)" to lore of {_bet}
-        set slot 15 of {_gui} to {_bet}
+    set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
 
 function openCuocDoiGUI(p: player):
     set {_uuid} to uuid of {_p}
     if {cuocdoi::active::%{_uuid}%} is not true:
         if cuocDoiQueueSize({_uuid}) > 0:
             cuocDoiPromoteNext({_p})
-        else:
-            send "{@prefix} &7Bạn hiện không có phôi nào đang chờ trong Lò Rèn." to {_p}
-            stop
     if {cuocdoi::active::%{_uuid}%} is not true:
-        send "{@prefix} &7Bạn hiện không có phôi nào đang chờ trong Lò Rèn." to {_p}
+        send "{@prefix} &7Bạn chưa có phôi nào trong lò. Hãy cầm &ekim loại quý &7trên tay rồi gõ &a/ren&7." to {_p}
         stop
     set {_gui} to chest inventory with 3 rows named "{@gui-title}"
     cuocDoiRenderGUI({_p}, {_gui})
     open {_gui} to {_p}
 
+# ==========================================
+# 5. ĐẬP BÚA RÈN
+# ==========================================
 function cuocDoiUseInsurance(p: player) :: boolean:
     set {_uuid} to uuid of {_p}
     if {vq::insured::%{_uuid}%} is true:
@@ -604,260 +487,195 @@ function cuocDoiUseInsurance(p: player) :: boolean:
             return true
     return false
 
-function cuocDoiRunRoll(p: player):
+function cuocDoiForgeStep(p: player, forgeMode: text):
     set {_uuid} to uuid of {_p}
     if {cuocdoi::active::%{_uuid}%} is not true:
         stop
     if {cuocdoi::rolling::%{_uuid}%} is true:
         stop
-    set {_round} to {cuocdoi::round::%{_uuid}%} ? 0
-    if {_round} >= 4:
-        stop
+    set {_track} to {cuocdoi::track::%{_uuid}%} ? "none"
+    set {_steps} to {cuocdoi::steps::%{_uuid}%} ? 0
+    set {_dstep} to {cuocdoi::dstep::%{_uuid}%} ? 0
+    set {_loai} to {cuocdoi::loai::%{_uuid}%}
+    set {_name} to getQualityPlainName({_loai}, kimLoaiTier({_loai}))
 
-    set {_nextRound} to {_round} + 1
-    set {_token} to {cuocdoi::token::%{_uuid}%}
-    delete {cuocdoi::confirm-r4::%{_uuid}%}
-    set {cuocdoi::rolling::%{_uuid}%} to true
-
-    set {_serverGift} to cuocDoiServerGiftR4({_uuid})
-    if {_serverGift} > 0:
-        set {_r4Desc} to "Bậc 4 (x16 + Quà Toàn Server)"
+    if {_forgeMode} is "normal":
+        if {_track} is "double":
+            send "{@prefix} &cKim loại này đã chọn &4Rèn Đôi&c — không thể rèn thường!" to {_p}
+            stop
+        if {_steps} >= {@max-steps}:
+            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa&e của Rèn Thường!" to {_p}
+            stop
+        set {_fee} to {@normal-fee}
+        if {cuocdoi::is-test::%{_uuid}%} is not true:
+            if balance of {_p} < {_fee}:
+                send "{@prefix} &cKhông đủ tiền trả phí Rèn Thường (&e%{_fee}%$&c/nhát)! Hãy dùng Rèn Đôi hoặc nạp thêm tiền." to {_p}
+                stop
+            subtract {_fee} from balance of {_p}
+        set {_chance} to min(100, cuocDoiNormalChance({_steps} + 1) + weeklyCuocDoiChanceBonus())
     else:
-        set {_r4Desc} to "Bậc 4 (x16)"
+        if {_track} is "normal":
+            send "{@prefix} &cKim loại này đã chọn &aRèn Thường&c — không thể rèn đôi!" to {_p}
+            stop
+        if {_dstep} >= 6:
+            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa&e của Rèn Đôi!" to {_p}
+            stop
+        set {_chance} to min(100, cuocDoiDoubleChance({_dstep} + 1) + weeklyCuocDoiChanceBonus())
 
-    if {_nextRound} is 2:
-        broadcast "{@prefix} &e%{_p}% &7đang tăng nhiệt Lò Rèn lên &6Bậc 2 (x4) &7với %cuocDoiRewardLabel({_uuid})%&7!"
-    else if {_nextRound} is 3:
-        broadcast "{@prefix} &c&l🔥 RÈN THẦN BINH! &e%{_p}% &7vừa vung búa &4&lBậc 3 (x8) &7với %cuocDoiRewardLabel({_uuid})%&7! Cả server cùng nín thở..."
-    else if {_nextRound} is 4:
-        broadcast "{@prefix} &5&l⚡ THỬ THÁCH TUYỆT THẾ! &e%{_p}% &7đã chấp nhận tỷ lệ thấp để đập &d&l%{_r4Desc}% &7với %cuocDoiRewardLabel({_uuid})%&7! Cả server cùng dõi theo..."
-
+    set {cuocdoi::rolling::%{_uuid}%} to true
+    add 1 to {cuocdoi::token::%{_uuid}%}
+    set {_token} to {cuocdoi::token::%{_uuid}%}
     if name of {_p}'s current inventory is "{@gui-title}":
         cuocDoiRenderGUI({_p}, {_p}'s current inventory)
 
-    # Hiệu ứng đập búa lò rèn giảm dần nhịp để tạo cảm giác hồi hộp (~2.7s | Bậc 4: ~3.5s)
-    set {_pitch} to 0.95
+    set {_pitch} to 0.9
     loop 3 times:
         if {_token} is not {cuocdoi::token::%{_uuid}%}:
             stop
         if {_p} is online:
-            play sound "block.anvil.use" with volume 0.95 and pitch {_pitch} to {_p}
-        add 0.25 to {_pitch}
-        wait {@roll-ticks} ticks
-        if loop-number is 2:
-            wait 4 ticks
-        else if loop-number is 3:
-            wait 8 ticks
-    if {_nextRound} is 4:
-        if {_token} is not {cuocdoi::token::%{_uuid}%}:
-            stop
-        if {_p} is online:
-            play sound "block.note_block.pling" with volume 0.9 and pitch 0.85 to {_p}
-        wait 16 ticks
+            play sound "block.anvil.use" with volume 0.9 and pitch {_pitch} to {_p}
+        add 0.2 to {_pitch}
+        wait 5 ticks
+    if {_forgeMode} is not "normal":
+        wait 10 ticks
 
     if {_token} is not {cuocdoi::token::%{_uuid}%}:
         stop
     if {cuocdoi::active::%{_uuid}%} is not true:
         stop
 
-    set {_chance} to cuocDoiRoundChance({_nextRound})
-    set {_nextMult} to cuocDoiRoundMult({_nextRound})
-    if {_nextRound} is 4:
-        if {cuocdoi::test-force-win::%{_uuid}%} is true:
-            delete {cuocdoi::test-force-win::%{_uuid}%}
-            set {_r} to 0
-            if {_p} is online:
-                send "{@prefix} &8[TEST] &aKích hoạt thắng chắc chắn cho lượt test Bậc 4!" to {_p}
-        else:
-            set {_r} to random number between 0 and 100
+    set {_force} to false
+    if {cuocdoi::test-force-win::%{_uuid}%} is true:
+        set {_force} to true
+        delete {cuocdoi::test-force-win::%{_uuid}%}
     else if {vq::charm-cheat::%{_uuid}%} is true:
         if {cuocdoi::cheat-used::%{_uuid}%} is not true:
             delete {vq::charm-cheat::%{_uuid}%}
             set {cuocdoi::cheat-used::%{_uuid}%} to true
-            set {_r} to 0
+            set {_force} to true
             if {_p} is online:
                 send "&d[Vòng Quay] &6&l✦ LÁ BÀI GIAN LẬN ĐÃ KÍCH HOẠT! &aÉp lần đập búa này thành công!" to {_p}
-        else:
-            set {_r} to random number between 0 and 100
-    else:
-        set {_r} to random number between 0 and 100
 
-    if {_r} <= {_chance}:
-        set {cuocdoi::round::%{_uuid}%} to {_nextRound}
-        set {cuocdoi::mult::%{_uuid}%} to {_nextMult}
-        set {cuocdoi::expires::%{_uuid}%} to now
-        add {@decision-seconds} seconds to {cuocdoi::expires::%{_uuid}%}
+    if {_force} is true:
+        set {_roll} to 0
+    else:
+        set {_roll} to random integer between 1 and 100
+
+    if {_roll} <= {_chance}:
+        if {_forgeMode} is "normal":
+            set {cuocdoi::steps::%{_uuid}%} to {_steps} + 1
+            set {cuocdoi::track::%{_uuid}%} to "normal"
+        else:
+            set {cuocdoi::dstep::%{_uuid}%} to {_dstep} + 1
+            set {cuocdoi::track::%{_uuid}%} to "double"
+        set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
         delete {cuocdoi::rolling::%{_uuid}%}
+        set {_newMult} to round(cuocDoiCurrentMult({_uuid}) * 100) / 100
+        set {_newValue} to cuocDoiValue({_uuid})
+        if {_p} is online:
+            if {_forgeMode} is "normal":
+                send "{@prefix} &a&lRÈN THÀNH CÔNG! &fHệ số: &e&lx%{_newMult}% &7(&a%{_newValue}%$&7)" to {_p}
+                play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.4 to {_p}
+            else:
+                send "{@prefix} &a&l✦ RÈN ĐÔI THÀNH CÔNG! &fHệ số: &e&lx%{_newMult}% &7(&a%{_newValue}%$&7)" to {_p}
+                play sound "entity.player.levelup" with volume 1 and pitch 1.3 to {_p}
+                if {cuocdoi::dstep::%{_uuid}%} >= 6:
+                    set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
+                    broadcast "&c══════════════════════════════════════════════════"
+                    broadcast "{@prefix} &6&l★ THẦN BINH TUYỆT THẾ! &e%{_p}% &6&lRÈN ĐÔI THÀNH CÔNG x64! ★"
+                    broadcast "{@prefix} &fPhôi: %{_itemName}% &7(&a%{_newValue}%$&7)!"
+                    broadcast "&c══════════════════════════════════════════════════"
+                    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
         if {cuocdoi::is-test::%{_uuid}%} is not true:
             if weeklyIsActive(4) is true:
                 if {_p} is online:
-                    weeklyAddContrib({_p}, 15)
-
-        set {_newLabel} to cuocDoiRewardLabel({_uuid})
-        if {_nextRound} is 1:
-            if {_p} is online:
-                send "{@prefix} &a&lRÈN THÀNH CÔNG BẬC 1 (x2)! &fPhôi hiện tại: %{_newLabel}%" to {_p}
-                play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.6 to {_p}
-                if name of {_p}'s current inventory is "{@gui-title}":
-                    cuocDoiRenderGUI({_p}, {_p}'s current inventory)
-        else if {_nextRound} is 2:
-            broadcast "{@prefix} &a&l✦ TINH LUYỆN ĐỘT PHÁ! &e%{_p}% &avừa rèn thành công &6Bậc 2 (x4) &avà đang giữ %{_newLabel}%&a!"
-            if {_p} is online:
-                play sound "entity.player.levelup" with volume 1 and pitch 1.3 to {_p}
-                if name of {_p}'s current inventory is "{@gui-title}":
-                    cuocDoiRenderGUI({_p}, {_p}'s current inventory)
-        else if {_nextRound} is 3:
-            broadcast "&6══════════════════════════════════════════════════"
-            broadcast "{@prefix} &6&l★ THỢ RÈN ĐẠI TÀI! &e%{_p}% &6&lRÈN THÀNH CÔNG BẬC 3 (x8)! ★"
-            broadcast "{@prefix} &fPhôi hiện tại: %{_newLabel}% &8— &dMở khóa thử thách &5%{_r4Desc}%&d!"
-            broadcast "&6══════════════════════════════════════════════════"
-            send title "&6&l★ RÈN THÀNH CÔNG BẬC 3 ★" with subtitle "&e%{_p}% &fđạt &4x8 &f(%{_newLabel}%&f)!" to all players for 4 seconds
-            play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
-            play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
-            if {_p} is online:
-                launch ball large colored yellow, orange and red fading to white at location of {_p} with duration 1
-                if name of {_p}'s current inventory is "{@gui-title}":
-                    cuocDoiRenderGUI({_p}, {_p}'s current inventory)
-                else:
-                    send "{@prefix} &dBạn có thể gõ &a/ren &dtrong {@decision-seconds}s để thu hồi x8 hoặc thử thách &l%{_r4Desc}%&d!" to {_p}
-        else:
-            set {_forgerBonus} to cuocDoiForgerBonusR4({_uuid})
-            set {_giftTxt} to cuocDoiFormatMoney({_serverGift})
-            set {_bonusTxt} to cuocDoiFormatMoney({_forgerBonus})
-            set {_totalForgerTxt} to cuocDoiFormatMoney({_serverGift} + {_forgerBonus})
-            if {cuocdoi::is-test::%{_uuid}%} is true:
-                broadcast "&d══════════════════════════════════════════════════"
-                broadcast "{@prefix} &8[TEST] &d&l★ KỲ TÍCH LÒ RÈN! &e%{_p}% &6&lĐẬP THÀNH CÔNG BẬC 4 TUYỆT THẾ (x16)! ★"
-                if {_serverGift} > 0:
-                    broadcast "{@prefix} &8[TEST] &7Mô phỏng phát quà toàn server &e+%{_giftTxt}%$/người &7và người rèn nhận thêm &a+%{_bonusTxt}%$ &7(không cộng tiền thật)."
-                else if {_forgerBonus} > 0:
-                    broadcast "{@prefix} &8[TEST] &7Không có quà toàn server; mô phỏng người rèn nhận thêm &a+%{_bonusTxt}%$ &7(không cộng tiền thật)."
-                else:
-                    broadcast "{@prefix} &8[TEST] &7Phôi Hiếm không có quà thưởng thêm (chỉ x16)."
-                broadcast "&d══════════════════════════════════════════════════"
-            else:
-                if {_serverGift} > 0:
-                    loop all players:
-                        add {_serverGift} to balance of loop-player
-                        if loop-player is not {_p}:
-                            send "{@prefix} &aBạn nhận được &e+%{_giftTxt}%$ &aquà toàn server từ kỳ tích Bậc 4 của &e%{_p}%&a!" to loop-player
-                if {_p} is online:
-                    if {_forgerBonus} > 0:
-                        add {_forgerBonus} to balance of {_p}
-                    if {_serverGift} > 0:
-                        send "{@prefix} &aChúc mừng! Bạn nhận thêm &e+%{_bonusTxt}%$ &a(cùng &e+%{_giftTxt}%$ &aquà toàn server = &6&l+%{_totalForgerTxt}%$&a)!" to {_p}
-                    else if {_forgerBonus} > 0:
-                        send "{@prefix} &aChúc mừng! Bạn nhận thêm &e+%{_bonusTxt}%$ &7(không phát quà toàn server)&a!" to {_p}
-                    else:
-                        send "{@prefix} &aChúc mừng! Bạn đã đập thành công Bậc 4 (x16) &7(phôi Hiếm không có quà thưởng thêm)&a!" to {_p}
-                else:
-                    if {_forgerBonus} + {_serverGift} > 0:
-                        add {_forgerBonus} + {_serverGift} to {cuocdoi::pending-money::%{_uuid}%}
-                broadcast "&d══════════════════════════════════════════════════"
-                broadcast "{@prefix} &d&l★ KỲ TÍCH LÒ RÈN! &e%{_p}% &6&lĐẬP THÀNH CÔNG BẬC 4 TUYỆT THẾ (x16)! ★"
-                if {_serverGift} > 0:
-                    broadcast "{@prefix} &fPhần thưởng: %{_newLabel}% &f+ Phát quà toàn server &e+%{_giftTxt}%$/người &f(Người rèn nhận thêm &a+%{_bonusTxt}%$&f)!"
-                else if {_forgerBonus} > 0:
-                    broadcast "{@prefix} &fPhần thưởng: %{_newLabel}% &f(Người rèn nhận thêm &a+%{_bonusTxt}%$&f, không có quà server)!"
-                else:
-                    broadcast "{@prefix} &fPhần thưởng: %{_newLabel}% &7(phôi Hiếm không có quà thưởng thêm)!"
-                broadcast "&d══════════════════════════════════════════════════"
-            if {_serverGift} > 0:
-                send title "&d&l★ TUYỆT THẾ THẦN CÔNG ★" with subtitle "&e%{_p}% &fđạt &dBậc 4 (x16) &f— Toàn server &a+%{_giftTxt}%$!" to all players for 5 seconds
-            else:
-                send title "&d&l★ TUYỆT THẾ THẦN CÔNG ★" with subtitle "&e%{_p}% &fđạt &dBậc 4 (x16) &f(%{_newLabel}%&f)!" to all players for 5 seconds
-            play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
-            play sound "entity.ender_dragon.growl" with volume 0.7 and pitch 1.2 to all players
-            play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
-            if {_p} is online:
-                launch ball large colored yellow, orange, red, aqua, lime and magenta fading to white at location of {_p} with duration 2
-            cuocDoiCashOut({_p}, false)
-    else:
-        set {_lostLabel} to cuocDoiRewardLabel({_uuid})
-        set {_lostCash} to cuocDoiCurrentCashValue({_uuid})
-        set {_potAdd} to 0
-        if {cuocdoi::is-test::%{_uuid}%} is not true:
-            if {_lostCash} > 0:
-                if {_nextRound} <= 3:
-                    if cuocDoiUseInsurance({_p}) is true:
-                        set {_refund} to round({_lostCash} * 0.5)
-                        add {_refund} to balance of {_p}
-                        send "{@prefix} &aBảo hiểm bậc %{_nextRound}% đã hoàn 50%% giá trị phôi: +%cuocDoiFormatMoney({_refund})%$." to {_p}
-                set {_minBonus} to max(1, round({_lostCash} * 0.1))
-                set {_maxBonus} to max({_minBonus}, round({_lostCash} * 0.5))
-                set {_potAdd} to random integer between {_minBonus} and {_maxBonus}
-                if {_potAdd} > 0:
-                    add {_potAdd} to {xoso::next_pot}
-        set {_wasTest} to {cuocdoi::is-test::%{_uuid}%}
-        cuocDoiCleanupPlayer({_uuid})
-
+                    weeklyAddContrib({_p}, 10)
         if {_p} is online:
             if name of {_p}'s current inventory is "{@gui-title}":
-                close inventory of {_p}
-            play sound "entity.item.break" with volume 1 and pitch 0.8 to {_p}
-            play sound "entity.villager.no" with volume 0.9 and pitch 0.8 to {_p}
+                cuocDoiRenderGUI({_p}, {_p}'s current inventory)
+        stop
 
-        set {_potAddText} to cuocDoiFormatMoney({_potAdd})
-        set {_potTotalText} to cuocDoiFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
-        if {_nextRound} is 1:
-            if {_p} is online:
-                if {_potAdd} > 0:
-                    send "{@prefix} &c&lXỊT BÚA BẬC 1! &7Phôi %{_lostLabel}% &7đã vỡ tan! &e(+%{_potAddText}%$ góp vào Jackpot • Quỹ: %{_potTotalText}%$)" to {_p}
-                else:
-                    send "{@prefix} &c&lXỊT BÚA BẬC 1! &7Phôi %{_lostLabel}% &7đã vỡ tan. Chúc bạn rèn tốt hơn lần sau!" to {_p}
-        else if {_nextRound} is 2:
-            if {_potAdd} > 0:
-                broadcast "{@prefix} &c&l✖ NỨT PHÔI! &e%{_p}% &cđã rèn hỏng &4Bậc 2 (x4) &cvà vỡ mất %{_lostLabel}%&c! &e(+%{_potAddText}%$ góp vào Jackpot • Quỹ: %{_potTotalText}%$)"
-            else:
-                broadcast "{@prefix} &c&l✖ NỨT PHÔI! &e%{_p}% &cđã rèn hỏng &4Bậc 2 (x4) &cvà vỡ mất %{_lostLabel}%&c!"
-        else if {_nextRound} is 3:
-            if {_p} is online:
-                play sound "entity.generic.explode" with volume 0.9 and pitch 0.9 to all players
-            if {_potAdd} > 0:
-                broadcast "{@prefix} &4&l💥 NỔ LÒ RÈN! &e%{_p}% &7đập &4Bậc 3 (x8) &7quá lửa — phôi %{_lostLabel}% &7đã tan thành tro bụi! &e(+%{_potAddText}%$ góp vào Jackpot • Quỹ: %{_potTotalText}%$)"
-            else:
-                broadcast "{@prefix} &4&l💥 NỔ LÒ RÈN! &e%{_p}% &7đập &4Bậc 3 (x8) &7quá lửa — phôi %{_lostLabel}% &7đã tan thành tro bụi!"
-        else:
-            play sound "entity.generic.explode" with volume 0.9 and pitch 0.8 to all players
-            if {_potAdd} > 0:
-                broadcast "{@prefix} &4&l💥 VỠ PHÔI TUYỆT THẾ! &e%{_p}% &7dũng cảm đập &d%{_r4Desc}% &7nhưng búa gãy — %{_lostLabel}% &7đã tan biến! &e(+%{_potAddText}%$ góp vào Jackpot • Quỹ: %{_potTotalText}%$)"
-            else:
-                broadcast "{@prefix} &4&l💥 VỠ PHÔI TUYỆT THẾ! &e%{_p}% &7dũng cảm đập &d%{_r4Desc}% &7nhưng búa gãy — %{_lostLabel}% &7đã tan biến!"
-        if {_wasTest} is not true:
-            cuocDoiPromoteNext({_p})
-
-# ==========================================
-# 4. BỘ ĐẾM 30 GIÂY, BẢO VỆ GUI, CHỐNG NHẶT ĐỒ KÝ GỬI
-# ==========================================
-every 1 second:
-    loop {cuocdoi::active::*}:
-        set {_uuid} to loop-index
-        delete {_p}
-        loop all players:
-            if uuid of loop-player is {_uuid}:
-                set {_p} to loop-player
-                stop loop
-        if {cuocdoi::rolling::%{_uuid}%} is true:
-            continue
-        if now >= {cuocdoi::expires::%{_uuid}%}:
-            if {_p} is set:
-                cuocDoiCashOut({_p}, true)
-            else:
-                cuocDoiStorePending({_uuid})
-            continue
-        if {_p} is set:
-            set {_sec} to cuocDoiSecondsLeft({_uuid})
+    # ===== THẤT BẠI =====
+    if {_forgeMode} is "normal":
+        delete {cuocdoi::rolling::%{_uuid}%}
+        if {_p} is online:
+            send "{@prefix} &cRèn không thành công! &7Phôi &e%{_name}% &7vẫn an toàn — hãy thử lại." to {_p}
+            play sound "block.anvil.land" with volume 0.9 and pitch 0.8 to {_p}
             if name of {_p}'s current inventory is "{@gui-title}":
-                if {cuocdoi::last-sec::%{_uuid}%} is not {_sec}:
-                    set {cuocdoi::last-sec::%{_uuid}%} to {_sec}
-                    cuocDoiRenderGUI({_p}, {_p}'s current inventory)
-            else:
-                set {_qLen} to cuocDoiQueueSize({_uuid})
-                if {_qLen} > 0:
-                    send action bar "&6&l⚒ Lò Rèn (&ex%{cuocdoi::mult::%{_uuid}%}%&6&l): &a/ren &8| &c%{_sec}%s &8| &eCòn %{_qLen}% phôi chờ" to {_p}
-                else:
-                    send action bar "&6&l⚒ Lò Rèn (&ex%{cuocdoi::mult::%{_uuid}%}%&6&l): &a/ren &8| &cTự thu hồi sau %{_sec}%s" to {_p}
+                cuocDoiRenderGUI({_p}, {_p}'s current inventory)
+        stop
 
+    set {_lostValue} to cuocDoiValue({_uuid})
+    set {_lostName} to {_name}
+    delete {cuocdoi::rolling::%{_uuid}%}
+    set {_wasTest} to {cuocdoi::is-test::%{_uuid}%}
+    set {_refund} to 0
+    if {_wasTest} is not true:
+        if cuocDoiUseInsurance({_p}) is true:
+            set {_refund} to round({_lostValue} * {@insurance-refund})
+            if {_refund} > 0:
+                add {_refund} to balance of {_p}
+                if {_p} is online:
+                    set {_refPct} to round({@insurance-refund} * 100)
+                    send "{@prefix} &aBùa Bảo Hiểm đã hoàn %{_refPct}%%% giá trị phôi: &e+%cuocDoiFormatMoney({_refund})%$&a." to {_p}
+
+    set {_potAdd} to 0
+    if {_wasTest} is not true:
+        set {_minPot} to max(1, round({_lostValue} * 0.1))
+        set {_maxPot} to max({_minPot}, round({_lostValue} * 0.5))
+        set {_potAdd} to random integer between {_minPot} and {_maxPot}
+        if {_potAdd} > 0:
+            add {_potAdd} to {xoso::next_pot}
+
+    cuocDoiReset({_uuid})
+
+    if {_p} is online:
+        if name of {_p}'s current inventory is "{@gui-title}":
+            close inventory of {_p}
+        play sound "entity.item.break" with volume 1 and pitch 0.8 to {_p}
+        play sound "entity.villager.no" with volume 0.9 and pitch 0.8 to {_p}
+        set {_potTxt} to cuocDoiFormatMoney({_potAdd})
+        set {_potTotalTxt} to cuocDoiFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
+        if {_wasTest} is true:
+            send "{@prefix} &8[Test] &7Phôi &e%{_lostName}% &7đã vỡ (mô phỏng)." to {_p}
+        else if {_potAdd} > 0:
+            broadcast "{@prefix} &4&l💥 VỠ PHÔI! &e%{_p}% &7rèn đôi hỏng và mất %{_lostName}%&7! &e(+%{_potTxt}%$ vào Jackpot • Quỹ: %{_potTotalTxt}%$)"
+        else:
+            broadcast "{@prefix} &4&l💥 VỠ PHÔI! &e%{_p}% &7rèn đôi hỏng và mất %{_lostName}%&7!"
+
+    if {_wasTest} is not true:
+        cuocDoiPromoteNext({_p})
+
+function cuocDoiCashOut(p: player):
+    set {_uuid} to uuid of {_p}
+    if {cuocdoi::active::%{_uuid}%} is not true:
+        send "{@prefix} &7Bạn không có phôi nào trong lò." to {_p}
+        stop
+    if {cuocdoi::rolling::%{_uuid}%} is true:
+        send "{@prefix} &eĐang đập búa, vui lòng chờ kết quả!" to {_p}
+        stop
+    set {_item} to {cuocdoi::item::%{_uuid}%}
+    if {_item} is not set:
+        set {_item} to cuocDoiBuildItem({_uuid})
+    set {_value} to cuocDoiValue({_uuid})
+    cuocDoiReset({_uuid})
+    if {_item} is not set:
+        send "{@prefix} &cCó lỗi khi lấy phôi ra, hãy báo admin!" to {_p}
+        stop
+    if {_p}'s inventory can hold {_item}:
+        give {_item} to {_p}
+        send "{@prefix} &aĐã lấy &e%name of {_item}% &ara khỏi lò &7(&a%{_value}%$&7)!" to {_p}
+    else:
+        add {_item} to {cuocdoi::pending-items::%{_uuid}%::*}
+        send "{@prefix} &eTúi đồ đã đầy — phôi &e%name of {_item}% &eđược giữ an toàn. Dọn túi rồi gõ &a/ren nhan&e!" to {_p}
+    play sound "entity.item.pickup" with volume 0.9 and pitch 1.3 to {_p}
+    if name of {_p}'s current inventory is "{@gui-title}":
+        close inventory of {_p}
+    cuocDoiPromoteNext({_p})
+
+# ==========================================
+# 6. SỰ KIỆN GUI, THOÁT & RELOAD
+# ==========================================
 on inventory click:
     if name of player's current inventory is "{@gui-title}":
         cancel event
@@ -872,42 +690,17 @@ on inventory click:
         if {cuocdoi::rolling::%{_uuid}%} is true:
             stop
         set {_s} to index of event-slot
-        set {_round} to {cuocdoi::round::%{_uuid}%} ? 0
-
-        if {cuocdoi::confirm-r4::%{_uuid}%} is true:
-            if {_round} is 3:
-                if {_s} is 10:
-                    delete {cuocdoi::confirm-r4::%{_uuid}%}
-                    play sound "ui.button.click" with volume 0.7 and pitch 1.0 to player
-                    cuocDoiRenderGUI(player, player's current inventory)
-                else if {_s} is 12:
-                    cuocDoiCashOut(player, false)
-                else if {_s} is 16:
-                    cuocDoiRunRoll(player)
-                stop
-
         if {_s} is 11:
-            cuocDoiCashOut(player, false)
+            cuocDoiForgeStep(player, "normal")
         else if {_s} is 15:
-            if {_round} is 3:
-                set {cuocdoi::confirm-r4::%{_uuid}%} to true
-                set {cuocdoi::expires::%{_uuid}%} to now
-                add {@decision-seconds} seconds to {cuocdoi::expires::%{_uuid}%}
-                play sound "block.note_block.bass" with volume 1 and pitch 0.9 to player
-                cuocDoiRenderGUI(player, player's current inventory)
-            else:
-                cuocDoiRunRoll(player)
+            cuocDoiForgeStep(player, "double")
+        else if {_s} is 22:
+            cuocDoiCashOut(player)
+        else if {_s} is 26:
+            close inventory of player
 
 on inventory drag:
     if name of player's current inventory is "{@gui-title}":
-        cancel event
-
-on pick up:
-    if text data tag "survival_events:escrow" of event-item is set:
-        cancel event
-
-on inventory pickup:
-    if text data tag "survival_events:escrow" of event-item is set:
         cancel event
 
 on quit:
@@ -924,7 +717,7 @@ on join:
         delete {cuocdoi::pending-money::%{_uuid}%}
         if {_m} > 0:
             add {_m} to balance of player
-            send "{@prefix} &aBạn nhận lại &e%{_m}%$ &atừ phiên Lò Rèn đã tự động thu hồi trước đó!" to player
+            send "{@prefix} &aBạn nhận lại &e%{_m}%$ &atừ phiên Lò Rèn trước đó!" to player
     cuocDoiDeliverPending(player)
 
 on load:
@@ -946,68 +739,71 @@ on unload:
         cuocDoiFlushQueueToPending(loop-index)
 
 # ==========================================
-# 5. LỆNH /REN & TEST ADMIN
+# 7. LỆNH /REN & TEST ADMIN
 # ==========================================
-function cuocDoiStartAdminTest(p: player, startRound: number, forceWin: boolean):
+function cuocDoiStartAdminTest(p: player, loai: text, forceWin: boolean):
     set {_uuid} to uuid of {_p}
     if {cuocdoi::active::%{_uuid}%} is true:
         if {cuocdoi::is-test::%{_uuid}%} is true:
-            cuocDoiCleanupPlayer({_uuid})
+            cuocDoiReset({_uuid})
         else:
-            send "{@prefix} &cBạn đang có một phiên Lò Rèn thật chưa kết thúc! Hãy thu hồi trước." to {_p}
+            send "{@prefix} &cBạn đang có một phiên Lò Rèn thật chưa kết thúc! Hãy lấy phôi ra trước." to {_p}
             stop
-    set {_sample} to getQuang("kimcuong", "huyenthoai")
-    if cuocDoiStartItem({_p}, {_sample}, "%name of {_sample}%", getGiaBan({_sample})) is true:
-        set {cuocdoi::is-test::%{_uuid}%} to true
-        if {_startRound} is 3:
-            set {cuocdoi::round::%{_uuid}%} to 3
-            set {cuocdoi::mult::%{_uuid}%} to 8
-        if {_forceWin} is true:
-            set {cuocdoi::test-force-win::%{_uuid}%} to true
-        openCuocDoiGUI({_p})
-    else:
+    set {_item} to getKimLoai({_loai})
+    set persistent data tag "survival_events:s7-scored" of {_item} to "skip"
+    if cuocDoiLoadSession({_p}, {_item}) is not true:
         send "{@prefix} &cKhông thể tạo phiên test Lò Rèn!" to {_p}
+        stop
+    set {cuocdoi::is-test::%{_uuid}%} to true
+    if {_forceWin} is true:
+        set {cuocdoi::test-force-win::%{_uuid}%} to true
+    openCuocDoiGUI({_p})
 
 command /ren [<text>] [<text>]:
     aliases: /tinhluyen, /dapdo, /cuocdoi
     executable by: players
     trigger:
         if arg-1 is not set:
+            if {cuocdoi::active::%uuid of player%} is not true:
+                cuocDoiStartFromHand(player)
             openCuocDoiGUI(player)
             stop
         if arg-1 is "nhan" or "claim":
             if amount of {cuocdoi::pending-items::%uuid of player%::*} <= 0:
-                send "{@prefix} &7Bạn không có vật phẩm Lò Rèn nào đang chờ nhận."
+                send "{@prefix} &7Bạn không có phôi nào đang chờ nhận." to player
             else:
                 cuocDoiDeliverPending(player)
+            stop
+        if arg-1 is "lay" or "take":
+            cuocDoiCashOut(player)
             stop
         if arg-1 is "test":
             if player does not have permission "ren.admin":
                 if player does not have permission "cuocdoi.admin":
                     if player does not have permission "eventmanager.admin":
-                        send "{@prefix} &cBạn không có quyền sử dụng lệnh test!"
+                        send "{@prefix} &cBạn không có quyền sử dụng lệnh test!" to player
                         stop
             if arg-2 is not set:
-                cuocDoiStartAdminTest(player, 0, false)
-                send "{@prefix} &8[Test] &7Mở phiên test từ Bậc 0. Khác: &e/ren test v4 &8| &e/ren test win &8| &e/ren test cancel"
+                cuocDoiStartAdminTest(player, "mithril", false)
+                send "{@prefix} &8[Test] &7Mở phiên test với Mithril. Khác: &e/ren test adamantite&8 | &e/ren test orichalcum&8 | &e/ren test win&8 | &e/ren test cancel" to player
                 stop
-            if arg-2 is "v4" or "r4" or "r3" or "bac4" or "round4":
-                cuocDoiStartAdminTest(player, 3, false)
-                send "{@prefix} &8[Test] &eĐã mở phiên test ở &6Bậc 3 (x8) &e— click ô Bậc 4 để test cảnh báo & xác nhận!"
-                stop
-            if arg-2 is "win" or "win4" or "thang":
-                cuocDoiStartAdminTest(player, 3, true)
-                send "{@prefix} &8[Test] &aĐã mở phiên test ở &6Bậc 3 (x8) &avới &dthắng chắc chắn Bậc 4 &a— hãy xác nhận đập Bậc 4 để test!"
+            if arg-2 is "win" or "thang":
+                cuocDoiStartAdminTest(player, "mithril", true)
+                send "{@prefix} &8[Test] &aĐã bật &dthắng chắc chắn &acho lần đập búa kế tiếp!" to player
                 stop
             if arg-2 is "cancel" or "reset":
                 if {cuocdoi::is-test::%uuid of player%} is true:
-                    cuocDoiCleanupPlayer(uuid of player)
+                    cuocDoiReset(uuid of player)
                     if name of player's current inventory is "{@gui-title}":
                         close inventory of player
-                    send "{@prefix} &8[Test] &aĐã hủy phiên test Lò Rèn hiện tại."
+                    send "{@prefix} &8[Test] &aĐã hủy phiên test Lò Rèn." to player
                 else:
-                    send "{@prefix} &cBạn không có phiên test nào đang chạy."
+                    send "{@prefix} &cBạn không có phiên test nào đang chạy." to player
                 stop
-            send "{@prefix} &eDùng: &a/ren test &8| &a/ren test v4 &8| &a/ren test win &8| &a/ren test cancel"
+            if arg-2 is "mithril" or "adamantite" or "orichalcum":
+                cuocDoiStartAdminTest(player, arg-2, false)
+                send "{@prefix} &8[Test] &7Đã mở phiên test với &e%arg-2%&7." to player
+                stop
+            send "{@prefix} &eDùng: &a/ren test &8| &a/ren test <mithril|adamantite|orichalcum> &8| &a/ren test win &8| &a/ren test cancel" to player
             stop
-        send "{@prefix} &eGõ &a/ren &eđể mở Lò Rèn hoặc &a/ren nhan &eđể nhận vật phẩm chờ."
+        send "{@prefix} &eGõ &a/ren &eđể mở Lò Rèn, &a/ren lay &eđể lấy phôi ra, &a/ren nhan &eđể nhận phôi đang chờ." to player
