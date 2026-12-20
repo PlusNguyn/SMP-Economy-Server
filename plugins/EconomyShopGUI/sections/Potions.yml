@@ -1,5 +1,5 @@
 enable: true
-slot: 21
+slot: 23
 title: ''
 hidden: false
 sub-section: false
@@ -14,9 +14,9 @@ item:
   displayname: '&a&l🧪 Danh mục thuốc'
   name: '&8&lThuốc + Mũi tên hiệu ứng'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các loại thuốc hỗ trợ chiến đấu.'
-    - ' &a| &7- &fTìm thuốc và mũi tên có hiệu ứng.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các loại thuốc hỗ trợ chiến đấu.'
+  - ' &a| &7- &fTìm thuốc và mũi tên có hiệu ứng.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

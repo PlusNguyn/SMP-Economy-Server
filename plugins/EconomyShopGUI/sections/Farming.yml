@@ -1,5 +1,5 @@
 enable: true
-slot: 12
+slot: 13
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l🚜 Danh mục nông nghiệp'
   name: '&8Nông nghiệp'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem hạt giống và công cụ nông nghiệp.'
-    - ' &a| &7- &fTìm nguyên liệu để trồng trọt.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem hạt giống và công cụ nông nghiệp.'
+  - ' &a| &7- &fTìm nguyên liệu để trồng trọt.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

@@ -1,0 +1,72 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: BLACK_BUNDLE
+        buy: 250
+        sell: 30
+      '2':
+        material: BLUE_BUNDLE
+        buy: 250
+        sell: 30
+      '3':
+        material: BROWN_BUNDLE
+        buy: 250
+        sell: 30
+      '4':
+        material: BUNDLE
+        buy: 250
+        sell: 30
+      '5':
+        material: CYAN_BUNDLE
+        buy: 250
+        sell: 30
+      '6':
+        material: GRAY_BUNDLE
+        buy: 250
+        sell: 30
+      '7':
+        material: GREEN_BUNDLE
+        buy: 250
+        sell: 30
+      '8':
+        material: LIGHT_BLUE_BUNDLE
+        buy: 250
+        sell: 30
+      '9':
+        material: LIGHT_GRAY_BUNDLE
+        buy: 250
+        sell: 30
+      '10':
+        material: LIME_BUNDLE
+        buy: 250
+        sell: 30
+      '11':
+        material: MAGENTA_BUNDLE
+        buy: 250
+        sell: 30
+      '12':
+        material: ORANGE_BUNDLE
+        buy: 250
+        sell: 30
+      '13':
+        material: PINK_BUNDLE
+        buy: 250
+        sell: 30
+      '14':
+        material: PURPLE_BUNDLE
+        buy: 250
+        sell: 30
+      '15':
+        material: RED_BUNDLE
+        buy: 250
+        sell: 30
+      '16':
+        material: WHITE_BUNDLE
+        buy: 250
+        sell: 30
+      '17':
+        material: YELLOW_BUNDLE
+        buy: 250
+        sell: 30

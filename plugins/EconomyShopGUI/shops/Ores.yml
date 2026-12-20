@@ -1,104 +1,271 @@
 pages:
   page1:
-    gui-rows: 4
+    gui-rows: 6
     items:
       '1':
         material: AMETHYST_BLOCK
         buy: 40
         sell: 6
       '2':
+        material: AMETHYST_CLUSTER
+        buy: 80
+        sell: 12
+      '3':
         material: AMETHYST_SHARD
         buy: 10
         sell: 1.5
-      '3':
+      '4':
         material: ANCIENT_DEBRIS
         buy: 3500
         sell: 500
-      '4':
-        material: COAL
-        buy: 30
-        sell: 5
       '5':
-        material: COAL_BLOCK
-        buy: 270
-        sell: 45
+        material: BRICK
+        buy: 12
+        sell: 1.5
       '6':
-        material: COPPER_BLOCK
-        buy: 216
-        sell: 36
-      '7':
-        material: COPPER_INGOT
-        buy: 24
-        sell: 4
-      '8':
-        material: COPPER_ORE
-        buy: 100
-        sell: -1
-      '9':
-        material: DIAMOND
-        buy: 2000
-        sell: 250
-      '10':
-        material: DIAMOND_BLOCK
-        buy: 18000
-        sell: 2250
-      '11':
-        material: EMERALD
-        buy: 250
-        sell: 25
-      '12':
-        material: EMERALD_BLOCK
-        buy: 2250
-        sell: 225
-      '13':
-        material: GOLD_BLOCK
-        buy: 1080
-        sell: 180
-      '14':
-        material: GOLD_INGOT
-        buy: 120
-        sell: 20
-      '15':
-        material: IRON_BLOCK
-        buy: 720
-        sell: 112.5
-      '16':
-        material: IRON_INGOT
-        buy: 80
-        sell: 12.5
-      '17':
-        material: LAPIS_BLOCK
-        buy: 360
-        sell: 56.25
-      '18':
-        material: LAPIS_LAZULI
-        buy: 40
-        sell: 6.25
-      '19':
-        material: NETHERITE_BLOCK
-        buy: 162000
-        sell: 22500
-      '20':
-        material: NETHERITE_INGOT
-        buy: 18000
-        sell: 2500
-      '21':
-        material: QUARTZ
-        buy: 50
-        sell: 7.5
-      '22':
-        material: QUARTZ_BLOCK
-        buy: 200
-        sell: 30
-      '23':
-        material: REDSTONE
-        buy: 30
-        sell: 5
-      '24':
-        material: REDSTONE_BLOCK
-        buy: 270
-        sell: 45
-      '25':
         material: BUDDING_AMETHYST
         buy: 8000
         sell: -1
+      '7':
+        material: CHARCOAL
+        buy: 30
+        sell: 5
+      '8':
+        material: CINNABAR
+        buy: 80
+        sell: 10
+      '9':
+        material: CLAY_BALL
+        buy: 8
+        sell: 1
+      '10':
+        material: COAL
+        buy: 30
+        sell: 5
+      '11':
+        material: COAL_BLOCK
+        buy: 270
+        sell: 45
+      '12':
+        material: COAL_ORE
+        buy: 60
+        sell: -1
+      '13':
+        material: COPPER_BLOCK
+        buy: 216
+        sell: 36
+      '14':
+        material: COPPER_INGOT
+        buy: 24
+        sell: 4
+      '15':
+        material: COPPER_NUGGET
+        buy: 4
+        sell: 0.5
+      '16':
+        material: COPPER_ORE
+        buy: 100
+        sell: -1
+      '17':
+        material: DEEPSLATE_COAL_ORE
+        buy: 80
+        sell: -1
+      '18':
+        material: DEEPSLATE_COPPER_ORE
+        buy: 125
+        sell: -1
+      '19':
+        material: DEEPSLATE_DIAMOND_ORE
+        buy: 2900
+        sell: -1
+      '20':
+        material: DEEPSLATE_EMERALD_ORE
+        buy: 650
+        sell: -1
+      '21':
+        material: DEEPSLATE_GOLD_ORE
+        buy: 185
+        sell: -1
+      '22':
+        material: DEEPSLATE_IRON_ORE
+        buy: 125
+        sell: -1
+      '23':
+        material: DEEPSLATE_LAPIS_ORE
+        buy: 190
+        sell: -1
+      '24':
+        material: DEEPSLATE_REDSTONE_ORE
+        buy: 150
+        sell: -1
+      '25':
+        material: DIAMOND
+        buy: 2000
+        sell: 250
+      '26':
+        material: DIAMOND_BLOCK
+        buy: 18000
+        sell: 2250
+      '27':
+        material: DIAMOND_ORE
+        buy: 2400
+        sell: -1
+      '28':
+        material: EMERALD
+        buy: 250
+        sell: 25
+      '29':
+        material: EMERALD_BLOCK
+        buy: 2250
+        sell: 225
+      '30':
+        material: EMERALD_ORE
+        buy: 500
+        sell: -1
+      '31':
+        material: FLINT
+        buy: 15
+        sell: 2
+      '32':
+        material: GOLD_BLOCK
+        buy: 1080
+        sell: 180
+      '33':
+        material: GOLD_INGOT
+        buy: 120
+        sell: 20
+      '34':
+        material: GOLD_NUGGET
+        buy: 14
+        sell: 2
+      '35':
+        material: GOLD_ORE
+        buy: 150
+        sell: -1
+      '36':
+        material: IRON_BLOCK
+        buy: 720
+        sell: 112.5
+      '37':
+        material: IRON_INGOT
+        buy: 80
+        sell: 12.5
+      '38':
+        material: IRON_NUGGET
+        buy: 10
+        sell: 1.5
+      '39':
+        material: IRON_ORE
+        buy: 100
+        sell: -1
+      '40':
+        material: LAPIS_BLOCK
+        buy: 360
+        sell: 56.25
+      '41':
+        material: LAPIS_LAZULI
+        buy: 40
+        sell: 6.25
+      '42':
+        material: LAPIS_ORE
+        buy: 150
+        sell: -1
+      '43':
+        material: LARGE_AMETHYST_BUD
+        buy: 60
+        sell: 9
+      '44':
+        material: MEDIUM_AMETHYST_BUD
+        buy: 40
+        sell: 6
+      '45':
+        material: NETHERITE_BLOCK
+        buy: 162000
+        sell: 22500
+  page2:
+    gui-rows: 4
+    items:
+      '1':
+        material: NETHERITE_INGOT
+        buy: 18000
+        sell: 2500
+      '2':
+        material: NETHERITE_SCRAP
+        buy: 4000
+        sell: 500
+      '3':
+        material: NETHER_BRICK
+        buy: 12
+        sell: 1.5
+      '4':
+        material: NETHER_GOLD_ORE
+        buy: 100
+        sell: -1
+      '5':
+        material: NETHER_QUARTZ_ORE
+        buy: 100
+        sell: -1
+      '6':
+        material: POTENT_SULFUR
+        buy: 120
+        sell: 18
+      '7':
+        material: PRISMARINE_CRYSTALS
+        buy: 40
+        sell: 6
+      '8':
+        material: PRISMARINE_SHARD
+        buy: 25
+        sell: 4
+      '9':
+        material: QUARTZ
+        buy: 50
+        sell: 7.5
+      '10':
+        material: QUARTZ_BLOCK
+        buy: 200
+        sell: 30
+      '11':
+        material: RAW_COPPER
+        buy: 18
+        sell: 2.5
+      '12':
+        material: RAW_COPPER_BLOCK
+        buy: 162
+        sell: 24
+      '13':
+        material: RAW_GOLD
+        buy: 90
+        sell: 13.5
+      '14':
+        material: RAW_GOLD_BLOCK
+        buy: 810
+        sell: 122
+      '15':
+        material: RAW_IRON
+        buy: 60
+        sell: 9
+      '16':
+        material: RAW_IRON_BLOCK
+        buy: 540
+        sell: 81
+      '17':
+        material: REDSTONE
+        buy: 30
+        sell: 5
+      '18':
+        material: REDSTONE_BLOCK
+        buy: 270
+        sell: 45
+      '19':
+        material: REDSTONE_ORE
+        buy: 120
+        sell: -1
+      '20':
+        material: SMALL_AMETHYST_BUD
+        buy: 20
+        sell: 3
+      '21':
+        material: SULFUR
+        buy: 40
+        sell: 6

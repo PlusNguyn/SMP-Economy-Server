@@ -1,0 +1,21 @@
+enable: true
+slot: 17
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: SHULKER_BOX
+  displayname: '&6&l📦 Danh mục lưu trữ'
+  name: '&8Lưu trữ'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem rương, hộp Shulker và túi đựng.'
+  - ' &a| &7- &fMở rộng kho đồ của bạn.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &6&lGốm, mẫu rèn & cờ &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: ANGLER_POTTERY_SHERD
+  displayname: '&e&lGốm, mẫu rèn & cờ'
+  name: '&8Gốm, mẫu rèn & cờ'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fMảnh gốm, mẫu rèn giáp và hoa văn cờ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

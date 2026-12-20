@@ -3,82 +3,106 @@ pages:
     gui-rows: 4
     items:
       '1':
-        material: ARROW
-        buy: 35
-        sell: 5
-      '2':
-        material: BLAZE_POWDER
-        buy: 35
-        sell: 4
-      '3':
-        material: BLAZE_ROD
-        buy: 60
-        sell: 8
-      '4':
-        material: BONE
-        buy: 20
-        sell: 2.5
-      '5':
-        material: ENDER_PEARL
-        buy: 100
-        sell: 12
-      '6':
-        material: FEATHER
-        buy: 15
-        sell: 2
-      '7':
-        material: FERMENTED_SPIDER_EYE
-        buy: 50
-        sell: 6
-      '8':
-        material: GHAST_TEAR
-        buy: 600
-        sell: 80
-      '9':
-        material: GUNPOWDER
-        buy: 40
-        sell: 5
-      '10':
-        material: MAGMA_CREAM
-        buy: 55
-        sell: 7
-      '11':
-        material: NAUTILUS_SHELL
-        buy: 1500
-        sell: 200
-      '12':
-        material: PHANTOM_MEMBRANE
-        buy: 350
-        sell: 45
-      '13':
-        material: RABBIT_FOOT
-        buy: 450
-        sell: 60
-      '14':
-        material: RABBIT_HIDE
-        buy: 60
-        sell: 8
-      '15':
-        material: ROTTEN_FLESH
-        buy: 10
-        sell: 1
-      '16':
-        material: SLIME_BALL
-        buy: 20
-        sell: 2.5
-      '17':
-        material: SPIDER_EYE
-        buy: 20
-        sell: 2.5
-      '18':
-        material: STRING
-        buy: 20
-        sell: 2.5
-      '19':
-        material: BREEZE_ROD
-        buy: 600
-        sell: 100
-      '20':
         material: ARMADILLO_SCUTE
         buy: 400
         sell: 80
+      '2':
+        material: ARROW
+        buy: 35
+        sell: 5
+      '3':
+        material: BLAZE_POWDER
+        buy: 35
+        sell: 4
+      '4':
+        material: BLAZE_ROD
+        buy: 60
+        sell: 8
+      '5':
+        material: BONE
+        buy: 20
+        sell: 2.5
+      '6':
+        material: BREEZE_ROD
+        buy: 600
+        sell: 100
+      '7':
+        material: CREEPER_HEAD
+        buy: 4000
+        sell: 500
+      '8':
+        material: DRAGON_BREATH
+        buy: 200
+        sell: 25
+      '9':
+        material: ENDER_PEARL
+        buy: 100
+        sell: 12
+      '10':
+        material: FEATHER
+        buy: 15
+        sell: 2
+      '11':
+        material: FERMENTED_SPIDER_EYE
+        buy: 50
+        sell: 6
+      '12':
+        material: GHAST_TEAR
+        buy: 600
+        sell: 80
+      '13':
+        material: GUNPOWDER
+        buy: 40
+        sell: 5
+      '14':
+        material: MAGMA_CREAM
+        buy: 55
+        sell: 7
+      '15':
+        material: NAUTILUS_SHELL
+        buy: 1500
+        sell: 200
+      '16':
+        material: PHANTOM_MEMBRANE
+        buy: 350
+        sell: 45
+      '17':
+        material: RABBIT_FOOT
+        buy: 450
+        sell: 60
+      '18':
+        material: RABBIT_HIDE
+        buy: 60
+        sell: 8
+      '19':
+        material: ROTTEN_FLESH
+        buy: 10
+        sell: 1
+      '20':
+        material: SKELETON_SKULL
+        buy: 3500
+        sell: 450
+      '21':
+        material: SLIME_BALL
+        buy: 20
+        sell: 2.5
+      '22':
+        material: SPIDER_EYE
+        buy: 20
+        sell: 2.5
+      '23':
+        material: STRING
+        buy: 20
+        sell: 2.5
+      '24':
+        material: TURTLE_SCUTE
+        buy: 500
+        sell: 75
+      '25':
+        material: WITHER_SKELETON_SKULL
+        buy: 12000
+        sell: 1500
+      '26':
+        material: ZOMBIE_HEAD
+        buy: 4000
+        sell: 500

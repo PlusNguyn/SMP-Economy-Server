@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &d&lÂm nhạc &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: JUKEBOX
+  displayname: '&e&lÂm nhạc'
+  name: '&8Âm nhạc'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fĐĩa nhạc, mảnh đĩa và nhạc cụ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

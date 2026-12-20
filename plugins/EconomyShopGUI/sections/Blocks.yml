@@ -13,9 +13,9 @@ item:
   displayname: '&a&l📖 Danh mục khối'
   name: '&8Khối xây dựng'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các khối xây dựng.'
-    - ' &a| &7- &fTìm vật liệu xây dựng và tài nguyên địa hình.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các khối xây dựng.'
+  - ' &a| &7- &fTìm vật liệu xây dựng và tài nguyên địa hình.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

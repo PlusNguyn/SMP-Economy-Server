@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &b&lKhối màu & trang trí &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: GLASS
+  displayname: '&e&lKhối màu & trang trí'
+  name: '&8Khối màu & trang trí'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fLen, bê tông, thủy tinh, đất nung và khối màu.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

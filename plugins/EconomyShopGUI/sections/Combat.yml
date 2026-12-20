@@ -1,0 +1,21 @@
+enable: true
+slot: 16
+title: ''
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: IRON_SWORD
+  displayname: '&c&l⚔ Danh mục chiến đấu'
+  name: '&8Chiến đấu'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem vũ khí, công cụ và giáp.'
+  - ' &a| &7- &fTrang bị từ gỗ đến netherite.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

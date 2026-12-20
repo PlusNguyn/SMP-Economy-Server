@@ -1,0 +1,191 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: ANGLER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '2':
+        material: ARCHER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '3':
+        material: ARMS_UP_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '4':
+        material: BLADE_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '5':
+        material: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '6':
+        material: BORDURE_INDENTED_BANNER_PATTERN
+        buy: 250
+        sell: 35
+      '7':
+        material: BREWER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '8':
+        material: BURN_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '9':
+        material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '10':
+        material: DANGER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '11':
+        material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '12':
+        material: EXPLORER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '13':
+        material: EYE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '14':
+        material: FIELD_MASONED_BANNER_PATTERN
+        buy: 250
+        sell: 35
+      '15':
+        material: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '16':
+        material: FLOW_BANNER_PATTERN
+        buy: 250
+        sell: 35
+      '17':
+        material: FLOW_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '18':
+        material: FRIEND_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '19':
+        material: GUSTER_BANNER_PATTERN
+        buy: 250
+        sell: 35
+      '20':
+        material: GUSTER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '21':
+        material: HEARTBREAK_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '22':
+        material: HEART_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '23':
+        material: HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '24':
+        material: HOWL_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '25':
+        material: MINER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '26':
+        material: MOURNER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '27':
+        material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+        buy: 25000
+        sell: 2500
+      '28':
+        material: PLENTY_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '29':
+        material: PRIZE_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '30':
+        material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '31':
+        material: RIB_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '32':
+        material: SCRAPE_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '33':
+        material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '34':
+        material: SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '35':
+        material: SHEAF_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '36':
+        material: SHELTER_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '37':
+        material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 25000
+        sell: 2500
+      '38':
+        material: SKULL_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '39':
+        material: SNORT_POTTERY_SHERD
+        buy: 500
+        sell: 75
+      '40':
+        material: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '41':
+        material: SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '42':
+        material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '43':
+        material: VEX_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '44':
+        material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+      '45':
+        material: WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000
+  page2:
+    gui-rows: 2
+    items:
+      '1':
+        material: WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 10000
+        sell: 1000

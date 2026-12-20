@@ -1,0 +1,128 @@
+pages:
+  page1:
+    gui-rows: 5
+    items:
+      '1':
+        material: ACACIA_BOAT
+        buy: 80
+        sell: 10
+      '2':
+        material: ACACIA_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '3':
+        material: BAMBOO_CHEST_RAFT
+        buy: 120
+        sell: 15
+      '4':
+        material: BAMBOO_RAFT
+        buy: 80
+        sell: 10
+      '5':
+        material: BIRCH_BOAT
+        buy: 80
+        sell: 10
+      '6':
+        material: BIRCH_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '7':
+        material: CARROT_ON_A_STICK
+        buy: 90
+        sell: 12
+      '8':
+        material: CHERRY_BOAT
+        buy: 80
+        sell: 10
+      '9':
+        material: CHERRY_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '10':
+        material: CHEST_MINECART
+        buy: 900
+        sell: 120
+      '11':
+        material: DARK_OAK_BOAT
+        buy: 80
+        sell: 10
+      '12':
+        material: DARK_OAK_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '13':
+        material: FURNACE_MINECART
+        buy: 1000
+        sell: 130
+      '14':
+        material: HOPPER_MINECART
+        buy: 1300
+        sell: 180
+      '15':
+        material: JUNGLE_BOAT
+        buy: 80
+        sell: 10
+      '16':
+        material: JUNGLE_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '17':
+        material: LEAD
+        buy: 60
+        sell: 8
+      '18':
+        material: MANGROVE_BOAT
+        buy: 80
+        sell: 10
+      '19':
+        material: MANGROVE_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '20':
+        material: MINECART
+        buy: 700
+        sell: 90
+      '21':
+        material: OAK_BOAT
+        buy: 80
+        sell: 10
+      '22':
+        material: OAK_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '23':
+        material: PALE_OAK_BOAT
+        buy: 80
+        sell: 10
+      '24':
+        material: PALE_OAK_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '25':
+        material: POPLAR_BOAT
+        buy: 80
+        sell: 10
+      '26':
+        material: POPLAR_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '27':
+        material: SADDLE
+        buy: 1000
+        sell: 125
+      '28':
+        material: SPRUCE_BOAT
+        buy: 80
+        sell: 10
+      '29':
+        material: SPRUCE_CHEST_BOAT
+        buy: 120
+        sell: 15
+      '30':
+        material: TNT_MINECART
+        buy: 1200
+        sell: 160
+      '31':
+        material: WARPED_FUNGUS_ON_A_STICK
+        buy: 90
+        sell: 12

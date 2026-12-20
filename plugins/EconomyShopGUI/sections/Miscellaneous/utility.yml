@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &b&lTiện ích & đồ dùng &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: COMPASS
+  displayname: '&e&lTiện ích & đồ dùng'
+  name: '&8Tiện ích & đồ dùng'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBản đồ, xô, giấy tờ, pháo hoa và dụng cụ tiện ích.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

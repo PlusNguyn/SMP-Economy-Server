@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &5&lVật phẩm đặc biệt &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: NETHER_STAR
+  displayname: '&e&lVật phẩm đặc biệt'
+  name: '&8Vật phẩm đặc biệt'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fVật phẩm quý hiếm, đặc biệt và chiến lợi phẩm.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

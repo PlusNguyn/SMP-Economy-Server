@@ -1,5 +1,5 @@
 enable: true
-slot: 14
+slot: 22
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l✨ Enchanting Category'
   name: '&8Phù phép'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các nâng cấp trang bị.'
-    - ' &a| &7- &fTìm các thuộc tính và hiệu ứng bổ trợ.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các nâng cấp trang bị.'
+  - ' &a| &7- &fTìm các thuộc tính và hiệu ứng bổ trợ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

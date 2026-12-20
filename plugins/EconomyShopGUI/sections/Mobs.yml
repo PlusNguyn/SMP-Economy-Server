@@ -1,5 +1,5 @@
 enable: true
-slot: 13
+slot: 15
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l☠ Mobs Category'
   name: '&8Sinh vật'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các vật phẩm rơi từ sinh vật.'
-    - ' &a| &7- &fTìm nguyên liệu đặc biệt từ quái vật.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các vật phẩm rơi từ sinh vật.'
+  - ' &a| &7- &fTìm nguyên liệu đặc biệt từ quái vật.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

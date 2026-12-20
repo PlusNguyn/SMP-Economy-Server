@@ -1,0 +1,657 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: ACACIA_DOOR
+        buy: 8
+        sell: 1.2
+      '2':
+        material: ACACIA_FENCE
+        buy: 8
+        sell: 1.2
+      '3':
+        material: ACACIA_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '4':
+        material: ACACIA_LOG
+        buy: 20
+        sell: 3
+      '5':
+        material: ACACIA_PLANKS
+        buy: 5
+        sell: 0.75
+      '6':
+        material: ACACIA_SHELF
+        buy: 30
+        sell: 4.5
+      '7':
+        material: ACACIA_SLAB
+        buy: 4
+        sell: 0.6
+      '8':
+        material: ACACIA_STAIRS
+        buy: 8
+        sell: 1.2
+      '9':
+        material: ACACIA_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '10':
+        material: ACACIA_WOOD
+        buy: 28
+        sell: 4
+      '11':
+        material: BAMBOO_BLOCK
+        buy: 18
+        sell: 2.5
+      '12':
+        material: BAMBOO_DOOR
+        buy: 8
+        sell: 1.2
+      '13':
+        material: BAMBOO_FENCE
+        buy: 8
+        sell: 1.2
+      '14':
+        material: BAMBOO_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '15':
+        material: BAMBOO_MOSAIC
+        buy: 9
+        sell: 1.25
+      '16':
+        material: BAMBOO_MOSAIC_SLAB
+        buy: 4.5
+        sell: 0.65
+      '17':
+        material: BAMBOO_MOSAIC_STAIRS
+        buy: 8
+        sell: 1.2
+      '18':
+        material: BAMBOO_PLANKS
+        buy: 9
+        sell: 1.25
+      '19':
+        material: BAMBOO_SHELF
+        buy: 30
+        sell: 4.5
+      '20':
+        material: BAMBOO_SLAB
+        buy: 4
+        sell: 0.6
+      '21':
+        material: BAMBOO_STAIRS
+        buy: 8
+        sell: 1.2
+      '22':
+        material: BAMBOO_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '23':
+        material: BIRCH_DOOR
+        buy: 8
+        sell: 1.2
+      '24':
+        material: BIRCH_FENCE
+        buy: 8
+        sell: 1.2
+      '25':
+        material: BIRCH_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '26':
+        material: BIRCH_LOG
+        buy: 20
+        sell: 3
+      '27':
+        material: BIRCH_PLANKS
+        buy: 5
+        sell: 0.75
+      '28':
+        material: BIRCH_SHELF
+        buy: 30
+        sell: 4.5
+      '29':
+        material: BIRCH_SLAB
+        buy: 4
+        sell: 0.6
+      '30':
+        material: BIRCH_STAIRS
+        buy: 8
+        sell: 1.2
+      '31':
+        material: BIRCH_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '32':
+        material: BIRCH_WOOD
+        buy: 28
+        sell: 4
+      '33':
+        material: BOOKSHELF
+        buy: 200
+        sell: 30
+      '34':
+        material: CHERRY_DOOR
+        buy: 8
+        sell: 1.2
+      '35':
+        material: CHERRY_FENCE
+        buy: 8
+        sell: 1.2
+      '36':
+        material: CHERRY_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '37':
+        material: CHERRY_LOG
+        buy: 20
+        sell: 3
+      '38':
+        material: CHERRY_PLANKS
+        buy: 5
+        sell: 0.75
+      '39':
+        material: CHERRY_SHELF
+        buy: 30
+        sell: 4.5
+      '40':
+        material: CHERRY_SLAB
+        buy: 4
+        sell: 0.6
+      '41':
+        material: CHERRY_STAIRS
+        buy: 8
+        sell: 1.2
+      '42':
+        material: CHERRY_WOOD
+        buy: 28
+        sell: 4
+      '43':
+        material: CHISELED_BOOKSHELF
+        buy: 50
+        sell: 7
+      '44':
+        material: CRIMSON_DOOR
+        buy: 8
+        sell: 1.2
+      '45':
+        material: CRIMSON_FENCE
+        buy: 8
+        sell: 1.2
+  page2:
+    gui-rows: 6
+    items:
+      '1':
+        material: CRIMSON_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '2':
+        material: CRIMSON_HYPHAE
+        buy: 30
+        sell: 4.5
+      '3':
+        material: CRIMSON_PLANKS
+        buy: 6
+        sell: 0.75
+      '4':
+        material: CRIMSON_SHELF
+        buy: 30
+        sell: 4.5
+      '5':
+        material: CRIMSON_SLAB
+        buy: 4
+        sell: 0.6
+      '6':
+        material: CRIMSON_STAIRS
+        buy: 8
+        sell: 1.2
+      '7':
+        material: CRIMSON_STEM
+        buy: 22
+        sell: 3
+      '8':
+        material: CRIMSON_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '9':
+        material: DARK_OAK_DOOR
+        buy: 8
+        sell: 1.2
+      '10':
+        material: DARK_OAK_FENCE
+        buy: 8
+        sell: 1.2
+      '11':
+        material: DARK_OAK_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '12':
+        material: DARK_OAK_LOG
+        buy: 20
+        sell: 3
+      '13':
+        material: DARK_OAK_PLANKS
+        buy: 5
+        sell: 0.75
+      '14':
+        material: DARK_OAK_SHELF
+        buy: 30
+        sell: 4.5
+      '15':
+        material: DARK_OAK_SLAB
+        buy: 4
+        sell: 0.6
+      '16':
+        material: DARK_OAK_STAIRS
+        buy: 8
+        sell: 1.2
+      '17':
+        material: DARK_OAK_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '18':
+        material: DARK_OAK_WOOD
+        buy: 28
+        sell: 4
+      '19':
+        material: JUNGLE_DOOR
+        buy: 8
+        sell: 1.2
+      '20':
+        material: JUNGLE_FENCE
+        buy: 8
+        sell: 1.2
+      '21':
+        material: JUNGLE_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '22':
+        material: JUNGLE_LOG
+        buy: 20
+        sell: 3
+      '23':
+        material: JUNGLE_PLANKS
+        buy: 5
+        sell: 0.75
+      '24':
+        material: JUNGLE_SHELF
+        buy: 30
+        sell: 4.5
+      '25':
+        material: JUNGLE_SLAB
+        buy: 4
+        sell: 0.6
+      '26':
+        material: JUNGLE_STAIRS
+        buy: 8
+        sell: 1.2
+      '27':
+        material: JUNGLE_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '28':
+        material: JUNGLE_WOOD
+        buy: 28
+        sell: 4
+      '29':
+        material: MANGROVE_DOOR
+        buy: 8
+        sell: 1.2
+      '30':
+        material: MANGROVE_FENCE
+        buy: 8
+        sell: 1.2
+      '31':
+        material: MANGROVE_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '32':
+        material: MANGROVE_LOG
+        buy: 20
+        sell: 3
+      '33':
+        material: MANGROVE_PLANKS
+        buy: 5
+        sell: 0.75
+      '34':
+        material: MANGROVE_SHELF
+        buy: 30
+        sell: 4.5
+      '35':
+        material: MANGROVE_SLAB
+        buy: 4
+        sell: 0.6
+      '36':
+        material: MANGROVE_STAIRS
+        buy: 8
+        sell: 1.2
+      '37':
+        material: MANGROVE_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '38':
+        material: MANGROVE_WOOD
+        buy: 28
+        sell: 4
+      '39':
+        material: OAK_DOOR
+        buy: 8
+        sell: 1.2
+      '40':
+        material: OAK_FENCE
+        buy: 8
+        sell: 1.2
+      '41':
+        material: OAK_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '42':
+        material: OAK_LOG
+        buy: 20
+        sell: 3
+      '43':
+        material: OAK_PLANKS
+        buy: 5
+        sell: 0.75
+      '44':
+        material: OAK_SHELF
+        buy: 30
+        sell: 4.5
+      '45':
+        material: OAK_SLAB
+        buy: 4
+        sell: 0.6
+  page3:
+    gui-rows: 6
+    items:
+      '1':
+        material: OAK_STAIRS
+        buy: 8
+        sell: 1.2
+      '2':
+        material: OAK_WOOD
+        buy: 28
+        sell: 4
+      '3':
+        material: PALE_OAK_DOOR
+        buy: 8
+        sell: 1.2
+      '4':
+        material: PALE_OAK_FENCE
+        buy: 8
+        sell: 1.2
+      '5':
+        material: PALE_OAK_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '6':
+        material: PALE_OAK_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '7':
+        material: PALE_OAK_LOG
+        buy: 20
+        sell: 3
+      '8':
+        material: PALE_OAK_PLANKS
+        buy: 5
+        sell: 0.75
+      '9':
+        material: PALE_OAK_SHELF
+        buy: 30
+        sell: 4.5
+      '10':
+        material: PALE_OAK_SIGN
+        buy: 15
+        sell: 2
+      '11':
+        material: PALE_OAK_SLAB
+        buy: 4
+        sell: 0.6
+      '12':
+        material: PALE_OAK_STAIRS
+        buy: 8
+        sell: 1.2
+      '13':
+        material: PALE_OAK_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '14':
+        material: PALE_OAK_WOOD
+        buy: 28
+        sell: 4
+      '15':
+        material: POPLAR_DOOR
+        buy: 8
+        sell: 1.2
+      '16':
+        material: POPLAR_FENCE
+        buy: 8
+        sell: 1.2
+      '17':
+        material: POPLAR_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '18':
+        material: POPLAR_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '19':
+        material: POPLAR_LOG
+        buy: 20
+        sell: 3
+      '20':
+        material: POPLAR_PLANKS
+        buy: 5
+        sell: 0.75
+      '21':
+        material: POPLAR_SHELF
+        buy: 30
+        sell: 4.5
+      '22':
+        material: POPLAR_SIGN
+        buy: 15
+        sell: 2
+      '23':
+        material: POPLAR_SLAB
+        buy: 4
+        sell: 0.6
+      '24':
+        material: POPLAR_STAIRS
+        buy: 8
+        sell: 1.2
+      '25':
+        material: POPLAR_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '26':
+        material: POPLAR_WOOD
+        buy: 28
+        sell: 4
+      '27':
+        material: SPRUCE_DOOR
+        buy: 8
+        sell: 1.2
+      '28':
+        material: SPRUCE_FENCE
+        buy: 8
+        sell: 1.2
+      '29':
+        material: SPRUCE_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '30':
+        material: SPRUCE_LOG
+        buy: 20
+        sell: 3
+      '31':
+        material: SPRUCE_PLANKS
+        buy: 5
+        sell: 0.75
+      '32':
+        material: SPRUCE_SHELF
+        buy: 30
+        sell: 4.5
+      '33':
+        material: SPRUCE_SLAB
+        buy: 4
+        sell: 0.6
+      '34':
+        material: SPRUCE_STAIRS
+        buy: 8
+        sell: 1.2
+      '35':
+        material: SPRUCE_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '36':
+        material: SPRUCE_WOOD
+        buy: 28
+        sell: 4
+      '37':
+        material: STRIPPED_ACACIA_LOG
+        buy: 20
+        sell: 3
+      '38':
+        material: STRIPPED_ACACIA_WOOD
+        buy: 28
+        sell: 4
+      '39':
+        material: STRIPPED_BAMBOO_BLOCK
+        buy: 18
+        sell: 2.5
+      '40':
+        material: STRIPPED_BIRCH_LOG
+        buy: 20
+        sell: 3
+      '41':
+        material: STRIPPED_BIRCH_WOOD
+        buy: 28
+        sell: 4
+      '42':
+        material: STRIPPED_CHERRY_LOG
+        buy: 20
+        sell: 3
+      '43':
+        material: STRIPPED_CHERRY_WOOD
+        buy: 28
+        sell: 4
+      '44':
+        material: STRIPPED_CRIMSON_HYPHAE
+        buy: 30
+        sell: 4.5
+      '45':
+        material: STRIPPED_CRIMSON_STEM
+        buy: 22
+        sell: 3.3
+  page4:
+    gui-rows: 4
+    items:
+      '1':
+        material: STRIPPED_DARK_OAK_LOG
+        buy: 20
+        sell: 3
+      '2':
+        material: STRIPPED_DARK_OAK_WOOD
+        buy: 28
+        sell: 4
+      '3':
+        material: STRIPPED_JUNGLE_LOG
+        buy: 20
+        sell: 3
+      '4':
+        material: STRIPPED_JUNGLE_WOOD
+        buy: 28
+        sell: 4
+      '5':
+        material: STRIPPED_MANGROVE_LOG
+        buy: 20
+        sell: 3
+      '6':
+        material: STRIPPED_MANGROVE_WOOD
+        buy: 28
+        sell: 4
+      '7':
+        material: STRIPPED_OAK_LOG
+        buy: 20
+        sell: 3
+      '8':
+        material: STRIPPED_OAK_WOOD
+        buy: 28
+        sell: 4
+      '9':
+        material: STRIPPED_PALE_OAK_LOG
+        buy: 20
+        sell: 3
+      '10':
+        material: STRIPPED_PALE_OAK_WOOD
+        buy: 28
+        sell: 4
+      '11':
+        material: STRIPPED_POPLAR_LOG
+        buy: 20
+        sell: 3
+      '12':
+        material: STRIPPED_POPLAR_WOOD
+        buy: 28
+        sell: 4
+      '13':
+        material: STRIPPED_SPRUCE_LOG
+        buy: 20
+        sell: 3
+      '14':
+        material: STRIPPED_SPRUCE_WOOD
+        buy: 28
+        sell: 4
+      '15':
+        material: STRIPPED_WARPED_HYPHAE
+        buy: 30
+        sell: 4.5
+      '16':
+        material: STRIPPED_WARPED_STEM
+        buy: 22
+        sell: 3.3
+      '17':
+        material: WARPED_DOOR
+        buy: 8
+        sell: 1.2
+      '18':
+        material: WARPED_FENCE
+        buy: 8
+        sell: 1.2
+      '19':
+        material: WARPED_FENCE_GATE
+        buy: 10
+        sell: 1.5
+      '20':
+        material: WARPED_HYPHAE
+        buy: 30
+        sell: 4.5
+      '21':
+        material: WARPED_PLANKS
+        buy: 6
+        sell: 0.75
+      '22':
+        material: WARPED_SHELF
+        buy: 30
+        sell: 4.5
+      '23':
+        material: WARPED_SLAB
+        buy: 4
+        sell: 0.6
+      '24':
+        material: WARPED_STAIRS
+        buy: 8
+        sell: 1.2
+      '25':
+        material: WARPED_STEM
+        buy: 22
+        sell: 3
+      '26':
+        material: WARPED_TRAPDOOR
+        buy: 18
+        sell: 2.5

@@ -236,3 +236,7 @@ pages:
         sell: 25
         enchantments:
         - VANISHING_CURSE:1
+      '40':
+        material: ENCHANTING_TABLE
+        buy: 5000
+        sell: 650

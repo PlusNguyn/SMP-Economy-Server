@@ -1,144 +1,315 @@
 pages:
   page1:
-    gui-rows: 5
+    gui-rows: 6
     items:
       '1':
-        material: CAULDRON
-        buy: 600
-        sell: 85
+        material: ACACIA_BUTTON
+        buy: 6
+        sell: 0.75
       '2':
-        material: DAYLIGHT_DETECTOR
-        buy: 250
-        sell: 35
+        material: ACACIA_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
       '3':
-        material: DISPENSER
-        buy: 120
-        sell: 18
-      '4':
-        material: DROPPER
-        buy: 80
-        sell: 12
-      '5':
-        material: HOPPER
-        buy: 500
-        sell: 75
-      '6':
-        material: IRON_DOOR
-        buy: 180
-        sell: 25
-      '7':
-        material: JUKEBOX
-        buy: 2200
-        sell: 275
-      '8':
-        material: LEVER
-        buy: 10
-        sell: 1.5
-      '9':
-        material: LIGHTNING_ROD
-        buy: 100
-        sell: 15
-      '10':
-        material: NOTE_BLOCK
-        buy: 90
-        sell: 13.5
-      '11':
-        material: OBSERVER
-        buy: 150
-        sell: 22.5
-      '12':
-        material: REDSTONE_LAMP
-        buy: 320
-        sell: 45
-      '13':
-        material: REDSTONE_TORCH
-        buy: 45
-        sell: 7.5
-      '14':
-        material: RESPAWN_ANCHOR
-        buy: 2000
-        sell: 260
-      '15':
-        material: TARGET
-        buy: 240
-        sell: 35
-      '16':
-        material: TRIPWIRE_HOOK
+        material: ACTIVATOR_RAIL
         buy: 60
-        sell: 9
-      '17':
-        material: COMPARATOR
-        buy: 180
-        sell: 25
-      '18':
-        material: REPEATER
-        buy: 120
-        sell: 18
-      '19':
-        material: CHERRY_BUTTON
+        sell: 8
+      '4':
+        material: BAMBOO_BUTTON
         buy: 6
         sell: 0.75
-      '20':
-        material: OAK_BUTTON
+      '5':
+        material: BAMBOO_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '6':
+        material: BIRCH_BUTTON
         buy: 6
         sell: 0.75
-      '21':
-        material: STONE_BUTTON
-        buy: 6
-        sell: 0.75
-      '22':
-        material: PISTON
-        buy: 160
-        sell: 25
-      '23':
-        material: STICKY_PISTON
-        buy: 190
-        sell: 30
-      '24':
-        material: CHERRY_PRESSURE_PLATE
+      '7':
+        material: BIRCH_PRESSURE_PLATE
         buy: 12
         sell: 1.5
-      '25':
-        material: OAK_PRESSURE_PLATE
-        buy: 12
-        sell: 1.5
-      '26':
-        material: STONE_PRESSURE_PLATE
-        buy: 12
-        sell: 1.5
-      '27':
-        material: LIGHT_WEIGHTED_PRESSURE_PLATE
-        buy: 240
-        sell: 35
-      '28':
-        material: HEAVY_WEIGHTED_PRESSURE_PLATE
-        buy: 160
-        sell: 22
-      '29':
+      '8':
         material: CALIBRATED_SCULK_SENSOR
         buy: 300
         sell: 40
-      '30':
-        material: SCULK_SENSOR
-        buy: 450
-        sell: 65
-      '31':
+      '9':
+        material: CAULDRON
+        buy: 600
+        sell: 85
+      '10':
+        material: CHERRY_BUTTON
+        buy: 6
+        sell: 0.75
+      '11':
+        material: CHERRY_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '12':
         material: CHERRY_TRAPDOOR
         buy: 18
         sell: 2.5
-      '32':
-        material: OAK_TRAPDOOR
-        buy: 18
-        sell: 2.5
-      '33':
-        material: IRON_TRAPDOOR
-        buy: 340
-        sell: 50
-      '34':
-        material: CRAFTER
-        buy: 350
-        sell: 50
-      '35':
+      '13':
+        material: COMPARATOR
+        buy: 180
+        sell: 25
+      '14':
         material: COPPER_BULB
         buy: 180
         sell: 25
+      '15':
+        material: CRAFTER
+        buy: 350
+        sell: 50
+      '16':
+        material: CRIMSON_BUTTON
+        buy: 6
+        sell: 0.75
+      '17':
+        material: CRIMSON_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '18':
+        material: DARK_OAK_BUTTON
+        buy: 6
+        sell: 0.75
+      '19':
+        material: DARK_OAK_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '20':
+        material: DAYLIGHT_DETECTOR
+        buy: 250
+        sell: 35
+      '21':
+        material: DETECTOR_RAIL
+        buy: 60
+        sell: 8
+      '22':
+        material: DISPENSER
+        buy: 120
+        sell: 18
+      '23':
+        material: DROPPER
+        buy: 80
+        sell: 12
+      '24':
+        material: EXPOSED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '25':
+        material: EXPOSED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '26':
+        material: HEAVY_WEIGHTED_PRESSURE_PLATE
+        buy: 160
+        sell: 22
+      '27':
+        material: HOPPER
+        buy: 500
+        sell: 75
+      '28':
+        material: IRON_DOOR
+        buy: 180
+        sell: 25
+      '29':
+        material: IRON_TRAPDOOR
+        buy: 340
+        sell: 50
+      '30':
+        material: JUKEBOX
+        buy: 2200
+        sell: 275
+      '31':
+        material: JUNGLE_BUTTON
+        buy: 6
+        sell: 0.75
+      '32':
+        material: JUNGLE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '33':
+        material: LEVER
+        buy: 10
+        sell: 1.5
+      '34':
+        material: LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '35':
+        material: LIGHT_WEIGHTED_PRESSURE_PLATE
+        buy: 240
+        sell: 35
+      '36':
+        material: MANGROVE_BUTTON
+        buy: 6
+        sell: 0.75
+      '37':
+        material: MANGROVE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '38':
+        material: NOTE_BLOCK
+        buy: 90
+        sell: 13.5
+      '39':
+        material: OAK_BUTTON
+        buy: 6
+        sell: 0.75
+      '40':
+        material: OAK_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '41':
+        material: OAK_TRAPDOOR
+        buy: 18
+        sell: 2.5
+      '42':
+        material: OBSERVER
+        buy: 150
+        sell: 22.5
+      '43':
+        material: OXIDIZED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '44':
+        material: OXIDIZED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '45':
+        material: PALE_OAK_BUTTON
+        buy: 6
+        sell: 0.75
+  page2:
+    gui-rows: 5
+    items:
+      '1':
+        material: PALE_OAK_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '2':
+        material: PISTON
+        buy: 160
+        sell: 25
+      '3':
+        material: POLISHED_BLACKSTONE_BUTTON
+        buy: 6
+        sell: 0.75
+      '4':
+        material: POLISHED_BLACKSTONE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '5':
+        material: POPLAR_BUTTON
+        buy: 6
+        sell: 0.75
+      '6':
+        material: POPLAR_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '7':
+        material: POWERED_RAIL
+        buy: 80
+        sell: 10
+      '8':
+        material: RAIL
+        buy: 25
+        sell: 3
+      '9':
+        material: REDSTONE_LAMP
+        buy: 320
+        sell: 45
+      '10':
+        material: REDSTONE_TORCH
+        buy: 45
+        sell: 7.5
+      '11':
+        material: REPEATER
+        buy: 120
+        sell: 18
+      '12':
+        material: RESPAWN_ANCHOR
+        buy: 2000
+        sell: 260
+      '13':
+        material: SCULK_SENSOR
+        buy: 450
+        sell: 65
+      '14':
+        material: SPRUCE_BUTTON
+        buy: 6
+        sell: 0.75
+      '15':
+        material: SPRUCE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '16':
+        material: STICKY_PISTON
+        buy: 190
+        sell: 30
+      '17':
+        material: STONE_BUTTON
+        buy: 6
+        sell: 0.75
+      '18':
+        material: STONE_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '19':
+        material: TARGET
+        buy: 240
+        sell: 35
+      '20':
+        material: TRIPWIRE_HOOK
+        buy: 60
+        sell: 9
+      '21':
+        material: WARPED_BUTTON
+        buy: 6
+        sell: 0.75
+      '22':
+        material: WARPED_PRESSURE_PLATE
+        buy: 12
+        sell: 1.5
+      '23':
+        material: WAXED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '24':
+        material: WAXED_EXPOSED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '25':
+        material: WAXED_EXPOSED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '26':
+        material: WAXED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '27':
+        material: WAXED_OXIDIZED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '28':
+        material: WAXED_OXIDIZED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '29':
+        material: WAXED_WEATHERED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '30':
+        material: WAXED_WEATHERED_LIGHTNING_ROD
+        buy: 100
+        sell: 15
+      '31':
+        material: WEATHERED_COPPER_BULB
+        buy: 180
+        sell: 25
+      '32':
+        material: WEATHERED_LIGHTNING_ROD
+        buy: 100
+        sell: 15

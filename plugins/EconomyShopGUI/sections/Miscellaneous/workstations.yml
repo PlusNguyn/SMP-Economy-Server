@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &e&lBàn làm việc &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: CRAFTING_TABLE
+  displayname: '&e&lBàn làm việc'
+  name: '&8Bàn làm việc'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fBàn chế tác, lò nung, bàn rèn và trạm làm việc.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

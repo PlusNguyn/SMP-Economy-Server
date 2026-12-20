@@ -1,5 +1,5 @@
 enable: true
-slot: 16
+slot: 25
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l📦 Danh mục khác'
   name: '&8Vật phẩm khác'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem vật phẩm và nguyên liệu khác.'
-    - ' &a| &7- &fTìm vật liệu, thuốc và các món đồ đặc biệt.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem vật phẩm và nguyên liệu khác.'
+  - ' &a| &7- &fTìm vật liệu, thuốc và các món đồ đặc biệt.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

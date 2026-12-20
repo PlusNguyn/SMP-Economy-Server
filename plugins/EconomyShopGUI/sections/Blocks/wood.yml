@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &6&lKhối gỗ &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: OAK_LOG
+  displayname: '&e&lKhối gỗ'
+  name: '&8Khối gỗ'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fGỗ, ván, cầu thang, cửa và các khối từ gỗ.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

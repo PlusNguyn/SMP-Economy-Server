@@ -1,0 +1,231 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: BLACK_HARNESS
+        buy: 250
+        sell: 35
+      '2':
+        material: BLUE_HARNESS
+        buy: 250
+        sell: 35
+      '3':
+        material: BROWN_HARNESS
+        buy: 250
+        sell: 35
+      '4':
+        material: CHAINMAIL_BOOTS
+        buy: 700
+        sell: 105
+      '5':
+        material: CHAINMAIL_CHESTPLATE
+        buy: 1200
+        sell: 180
+      '6':
+        material: CHAINMAIL_HELMET
+        buy: 700
+        sell: 105
+      '7':
+        material: CHAINMAIL_LEGGINGS
+        buy: 900
+        sell: 135
+      '8':
+        material: COPPER_BOOTS
+        buy: 260
+        sell: 39
+      '9':
+        material: COPPER_CHESTPLATE
+        buy: 450
+        sell: 67
+      '10':
+        material: COPPER_HELMET
+        buy: 260
+        sell: 39
+      '11':
+        material: COPPER_HORSE_ARMOR
+        buy: 600
+        sell: 90
+      '12':
+        material: COPPER_LEGGINGS
+        buy: 380
+        sell: 57
+      '13':
+        material: COPPER_NAUTILUS_ARMOR
+        buy: 800
+        sell: 120
+      '14':
+        material: CYAN_HARNESS
+        buy: 250
+        sell: 35
+      '15':
+        material: DIAMOND_BOOTS
+        buy: 5000
+        sell: 750
+      '16':
+        material: DIAMOND_CHESTPLATE
+        buy: 8000
+        sell: 1200
+      '17':
+        material: DIAMOND_HELMET
+        buy: 5000
+        sell: 750
+      '18':
+        material: DIAMOND_HORSE_ARMOR
+        buy: 9000
+        sell: 1350
+      '19':
+        material: DIAMOND_LEGGINGS
+        buy: 7000
+        sell: 1050
+      '20':
+        material: DIAMOND_NAUTILUS_ARMOR
+        buy: 12000
+        sell: 1800
+      '21':
+        material: GOLDEN_BOOTS
+        buy: 500
+        sell: 75
+      '22':
+        material: GOLDEN_CHESTPLATE
+        buy: 800
+        sell: 120
+      '23':
+        material: GOLDEN_HELMET
+        buy: 500
+        sell: 75
+      '24':
+        material: GOLDEN_HORSE_ARMOR
+        buy: 900
+        sell: 135
+      '25':
+        material: GOLDEN_LEGGINGS
+        buy: 700
+        sell: 105
+      '26':
+        material: GOLDEN_NAUTILUS_ARMOR
+        buy: 1200
+        sell: 180
+      '27':
+        material: GRAY_HARNESS
+        buy: 250
+        sell: 35
+      '28':
+        material: GREEN_HARNESS
+        buy: 250
+        sell: 35
+      '29':
+        material: IRON_BOOTS
+        buy: 800
+        sell: 120
+      '30':
+        material: IRON_CHESTPLATE
+        buy: 1400
+        sell: 210
+      '31':
+        material: IRON_HELMET
+        buy: 800
+        sell: 120
+      '32':
+        material: IRON_HORSE_ARMOR
+        buy: 1500
+        sell: 225
+      '33':
+        material: IRON_LEGGINGS
+        buy: 1000
+        sell: 150
+      '34':
+        material: IRON_NAUTILUS_ARMOR
+        buy: 2000
+        sell: 300
+      '35':
+        material: LEATHER_BOOTS
+        buy: 100
+        sell: 15
+      '36':
+        material: LEATHER_CHESTPLATE
+        buy: 180
+        sell: 27
+      '37':
+        material: LEATHER_HELMET
+        buy: 100
+        sell: 15
+      '38':
+        material: LEATHER_HORSE_ARMOR
+        buy: 250
+        sell: 35
+      '39':
+        material: LEATHER_LEGGINGS
+        buy: 150
+        sell: 22
+      '40':
+        material: LIGHT_BLUE_HARNESS
+        buy: 250
+        sell: 35
+      '41':
+        material: LIGHT_GRAY_HARNESS
+        buy: 250
+        sell: 35
+      '42':
+        material: LIME_HARNESS
+        buy: 250
+        sell: 35
+      '43':
+        material: MAGENTA_HARNESS
+        buy: 250
+        sell: 35
+      '44':
+        material: NETHERITE_BOOTS
+        buy: 30000
+        sell: 4500
+      '45':
+        material: NETHERITE_CHESTPLATE
+        buy: 42000
+        sell: 6300
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: NETHERITE_HELMET
+        buy: 30000
+        sell: 4500
+      '2':
+        material: NETHERITE_HORSE_ARMOR
+        buy: 45000
+        sell: 6500
+      '3':
+        material: NETHERITE_LEGGINGS
+        buy: 38000
+        sell: 5700
+      '4':
+        material: NETHERITE_NAUTILUS_ARMOR
+        buy: 50000
+        sell: 7500
+      '5':
+        material: ORANGE_HARNESS
+        buy: 250
+        sell: 35
+      '6':
+        material: PINK_HARNESS
+        buy: 250
+        sell: 35
+      '7':
+        material: PURPLE_HARNESS
+        buy: 250
+        sell: 35
+      '8':
+        material: RED_HARNESS
+        buy: 250
+        sell: 35
+      '9':
+        material: TURTLE_HELMET
+        buy: 2000
+        sell: 300
+      '10':
+        material: WHITE_HARNESS
+        buy: 250
+        sell: 35
+      '11':
+        material: YELLOW_HARNESS
+        buy: 250
+        sell: 35

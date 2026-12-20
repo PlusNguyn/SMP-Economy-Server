@@ -1,0 +1,223 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: ARMOR_STAND
+        buy: 60
+        sell: 8
+      '2':
+        material: BLACK_BANNER
+        buy: 80
+        sell: 12
+      '3':
+        material: BLACK_BED
+        buy: 75
+        sell: 10
+      '4':
+        material: BLACK_CUSHION
+        buy: 24
+        sell: 3.5
+      '5':
+        material: BLUE_BANNER
+        buy: 80
+        sell: 12
+      '6':
+        material: BLUE_BED
+        buy: 75
+        sell: 10
+      '7':
+        material: BLUE_CUSHION
+        buy: 24
+        sell: 3.5
+      '8':
+        material: BROWN_BANNER
+        buy: 80
+        sell: 12
+      '9':
+        material: BROWN_BED
+        buy: 75
+        sell: 10
+      '10':
+        material: BROWN_CUSHION
+        buy: 24
+        sell: 3.5
+      '11':
+        material: CYAN_BANNER
+        buy: 80
+        sell: 12
+      '12':
+        material: CYAN_BED
+        buy: 75
+        sell: 10
+      '13':
+        material: CYAN_CUSHION
+        buy: 24
+        sell: 3.5
+      '14':
+        material: DECORATED_POT
+        buy: 60
+        sell: 8
+      '15':
+        material: FLOWER_POT
+        buy: 36
+        sell: 5
+      '16':
+        material: GLOW_ITEM_FRAME
+        buy: 160
+        sell: 22
+      '17':
+        material: GRAY_BANNER
+        buy: 80
+        sell: 12
+      '18':
+        material: GRAY_BED
+        buy: 75
+        sell: 10
+      '19':
+        material: GRAY_CUSHION
+        buy: 24
+        sell: 3.5
+      '20':
+        material: GREEN_BANNER
+        buy: 80
+        sell: 12
+      '21':
+        material: GREEN_BED
+        buy: 75
+        sell: 10
+      '22':
+        material: GREEN_CUSHION
+        buy: 24
+        sell: 3.5
+      '23':
+        material: ITEM_FRAME
+        buy: 80
+        sell: 11
+      '24':
+        material: LIGHT_BLUE_BANNER
+        buy: 80
+        sell: 12
+      '25':
+        material: LIGHT_BLUE_BED
+        buy: 75
+        sell: 10
+      '26':
+        material: LIGHT_BLUE_CUSHION
+        buy: 24
+        sell: 3.5
+      '27':
+        material: LIGHT_GRAY_BANNER
+        buy: 80
+        sell: 12
+      '28':
+        material: LIGHT_GRAY_BED
+        buy: 75
+        sell: 10
+      '29':
+        material: LIGHT_GRAY_CUSHION
+        buy: 24
+        sell: 3.5
+      '30':
+        material: LIME_BANNER
+        buy: 80
+        sell: 12
+      '31':
+        material: LIME_BED
+        buy: 75
+        sell: 10
+      '32':
+        material: LIME_CUSHION
+        buy: 24
+        sell: 3.5
+      '33':
+        material: MAGENTA_BANNER
+        buy: 80
+        sell: 12
+      '34':
+        material: MAGENTA_BED
+        buy: 75
+        sell: 10
+      '35':
+        material: MAGENTA_CUSHION
+        buy: 24
+        sell: 3.5
+      '36':
+        material: ORANGE_BANNER
+        buy: 80
+        sell: 12
+      '37':
+        material: ORANGE_BED
+        buy: 75
+        sell: 10
+      '38':
+        material: ORANGE_CUSHION
+        buy: 24
+        sell: 3.5
+      '39':
+        material: PAINTING
+        buy: 120
+        sell: 16
+      '40':
+        material: PINK_BANNER
+        buy: 80
+        sell: 12
+      '41':
+        material: PINK_BED
+        buy: 75
+        sell: 10
+      '42':
+        material: PINK_CUSHION
+        buy: 24
+        sell: 3.5
+      '43':
+        material: PURPLE_BANNER
+        buy: 80
+        sell: 12
+      '44':
+        material: PURPLE_BED
+        buy: 75
+        sell: 10
+      '45':
+        material: PURPLE_CUSHION
+        buy: 24
+        sell: 3.5
+  page2:
+    gui-rows: 2
+    items:
+      '1':
+        material: RED_BANNER
+        buy: 80
+        sell: 12
+      '2':
+        material: RED_CUSHION
+        buy: 24
+        sell: 3.5
+      '3':
+        material: STRAW_BED
+        buy: 30
+        sell: 4
+      '4':
+        material: WHITE_BANNER
+        buy: 80
+        sell: 12
+      '5':
+        material: WHITE_BED
+        buy: 75
+        sell: 10
+      '6':
+        material: WHITE_CUSHION
+        buy: 24
+        sell: 3.5
+      '7':
+        material: YELLOW_BANNER
+        buy: 80
+        sell: 12
+      '8':
+        material: YELLOW_BED
+        buy: 75
+        sell: 10
+      '9':
+        material: YELLOW_CUSHION
+        buy: 24
+        sell: 3.5

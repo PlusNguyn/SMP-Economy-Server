@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &6&lTúi đựng đồ &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: BUNDLE
+  displayname: '&e&lTúi đựng đồ'
+  name: '&8Túi đựng đồ'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fTúi đựng đồ đủ màu để mang theo người.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

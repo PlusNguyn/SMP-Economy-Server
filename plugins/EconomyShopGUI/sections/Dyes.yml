@@ -1,5 +1,5 @@
 enable: true
-slot: 15
+slot: 21
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l🎨 Danh mục thuốc nhuộm'
   name: '&8Thuốc nhuộm'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các loại thuốc nhuộm.'
-    - ' &a| &7- &fTìm màu sắc cho nhiều loại vật liệu.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các loại thuốc nhuộm.'
+  - ' &a| &7- &fTìm màu sắc cho nhiều loại vật liệu.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

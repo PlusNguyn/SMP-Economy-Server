@@ -1,0 +1,613 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: ACACIA_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '2':
+        material: ACACIA_LEAVES
+        buy: 10
+        sell: 1.25
+      '3':
+        material: ACACIA_SAPLING
+        buy: 35
+        sell: 5
+      '4':
+        material: ACACIA_SIGN
+        buy: 15
+        sell: 2
+      '5':
+        material: AZALEA
+        buy: 45
+        sell: 6
+      '6':
+        material: AZALEA_LEAVES
+        buy: 12
+        sell: 1.5
+      '7':
+        material: BAMBOO_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '8':
+        material: BAMBOO_SIGN
+        buy: 15
+        sell: 2
+      '9':
+        material: BIRCH_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '10':
+        material: BIRCH_LEAVES
+        buy: 10
+        sell: 1.25
+      '11':
+        material: BIRCH_SAPLING
+        buy: 35
+        sell: 5
+      '12':
+        material: BIRCH_SIGN
+        buy: 15
+        sell: 2
+      '13':
+        material: BLACK_CANDLE
+        buy: 45
+        sell: 6
+      '14':
+        material: BLUE_CANDLE
+        buy: 45
+        sell: 6
+      '15':
+        material: BRAIN_CORAL
+        buy: 36
+        sell: 5
+      '16':
+        material: BRAIN_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '17':
+        material: BRAIN_CORAL_FAN
+        buy: 28
+        sell: 4
+      '18':
+        material: BROWN_CANDLE
+        buy: 45
+        sell: 6
+      '19':
+        material: BUBBLE_CORAL
+        buy: 36
+        sell: 5
+      '20':
+        material: BUBBLE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '21':
+        material: BUBBLE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '22':
+        material: BUSH
+        buy: 10
+        sell: 1.5
+      '23':
+        material: CACTUS_FLOWER
+        buy: 15
+        sell: 2
+      '24':
+        material: CANDLE
+        buy: 40
+        sell: 5
+      '25':
+        material: CARVED_PUMPKIN
+        buy: 30
+        sell: 4
+      '26':
+        material: CHERRY_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '27':
+        material: CHERRY_LEAVES
+        buy: 10
+        sell: 1.25
+      '28':
+        material: CHERRY_SAPLING
+        buy: 35
+        sell: 5
+      '29':
+        material: CHERRY_SIGN
+        buy: 15
+        sell: 2
+      '30':
+        material: CLOSED_EYEBLOSSOM
+        buy: 10
+        sell: 1.5
+      '31':
+        material: COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '32':
+        material: COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '33':
+        material: CRIMSON_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '34':
+        material: CRIMSON_ROOTS
+        buy: 10
+        sell: 1.5
+      '35':
+        material: CRIMSON_SIGN
+        buy: 15
+        sell: 2
+      '36':
+        material: CYAN_CANDLE
+        buy: 45
+        sell: 6
+      '37':
+        material: DARK_OAK_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '38':
+        material: DARK_OAK_LEAVES
+        buy: 10
+        sell: 1.25
+      '39':
+        material: DARK_OAK_SAPLING
+        buy: 35
+        sell: 5
+      '40':
+        material: DARK_OAK_SIGN
+        buy: 15
+        sell: 2
+      '41':
+        material: DEAD_BRAIN_CORAL
+        buy: 36
+        sell: 5
+      '42':
+        material: DEAD_BRAIN_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '43':
+        material: DEAD_BRAIN_CORAL_FAN
+        buy: 28
+        sell: 4
+      '44':
+        material: DEAD_BUBBLE_CORAL
+        buy: 36
+        sell: 5
+      '45':
+        material: DEAD_BUBBLE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+  page2:
+    gui-rows: 6
+    items:
+      '1':
+        material: DEAD_BUBBLE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '2':
+        material: DEAD_BUSH
+        buy: 6
+        sell: 0.75
+      '3':
+        material: DEAD_FIRE_CORAL
+        buy: 36
+        sell: 5
+      '4':
+        material: DEAD_FIRE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '5':
+        material: DEAD_FIRE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '6':
+        material: DEAD_HORN_CORAL
+        buy: 36
+        sell: 5
+      '7':
+        material: DEAD_HORN_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '8':
+        material: DEAD_HORN_CORAL_FAN
+        buy: 28
+        sell: 4
+      '9':
+        material: DEAD_TUBE_CORAL
+        buy: 36
+        sell: 5
+      '10':
+        material: DEAD_TUBE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '11':
+        material: DEAD_TUBE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '12':
+        material: EXPOSED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '13':
+        material: EXPOSED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '14':
+        material: FERN
+        buy: 8
+        sell: 1
+      '15':
+        material: FIREFLY_BUSH
+        buy: 20
+        sell: 2.5
+      '16':
+        material: FIRE_CORAL
+        buy: 36
+        sell: 5
+      '17':
+        material: FIRE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '18':
+        material: FIRE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '19':
+        material: FLOWERING_AZALEA
+        buy: 60
+        sell: 8
+      '20':
+        material: FLOWERING_AZALEA_LEAVES
+        buy: 18
+        sell: 2.5
+      '21':
+        material: GLOW_LICHEN
+        buy: 8
+        sell: 1
+      '22':
+        material: GRAY_CANDLE
+        buy: 45
+        sell: 6
+      '23':
+        material: GREEN_CANDLE
+        buy: 45
+        sell: 6
+      '24':
+        material: HANGING_ROOTS
+        buy: 10
+        sell: 1.5
+      '25':
+        material: HONEYCOMB_BLOCK
+        buy: 100
+        sell: 15
+      '26':
+        material: HORN_CORAL
+        buy: 36
+        sell: 5
+      '27':
+        material: HORN_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '28':
+        material: HORN_CORAL_FAN
+        buy: 28
+        sell: 4
+      '29':
+        material: IRON_BARS
+        buy: 90
+        sell: 12
+      '30':
+        material: IRON_CHAIN
+        buy: 110
+        sell: 15
+      '31':
+        material: JACK_O_LANTERN
+        buy: 30
+        sell: 4
+      '32':
+        material: JUNGLE_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '33':
+        material: JUNGLE_LEAVES
+        buy: 10
+        sell: 1.25
+      '34':
+        material: JUNGLE_SAPLING
+        buy: 35
+        sell: 5
+      '35':
+        material: JUNGLE_SIGN
+        buy: 15
+        sell: 2
+      '36':
+        material: LARGE_FERN
+        buy: 15
+        sell: 2
+      '37':
+        material: LEAF_LITTER
+        buy: 6
+        sell: 0.5
+      '38':
+        material: LIGHT_BLUE_CANDLE
+        buy: 45
+        sell: 6
+      '39':
+        material: LIGHT_GRAY_CANDLE
+        buy: 45
+        sell: 6
+      '40':
+        material: LIME_CANDLE
+        buy: 45
+        sell: 6
+      '41':
+        material: MAGENTA_CANDLE
+        buy: 45
+        sell: 6
+      '42':
+        material: MANGROVE_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '43':
+        material: MANGROVE_LEAVES
+        buy: 10
+        sell: 1.25
+      '44':
+        material: MANGROVE_PROPAGULE
+        buy: 35
+        sell: 5
+      '45':
+        material: MANGROVE_ROOTS
+        buy: 12
+        sell: 1.5
+  page3:
+    gui-rows: 6
+    items:
+      '1':
+        material: MANGROVE_SIGN
+        buy: 15
+        sell: 2
+      '2':
+        material: MUDDY_MANGROVE_ROOTS
+        buy: 18
+        sell: 2.5
+      '3':
+        material: NETHER_SPROUTS
+        buy: 10
+        sell: 1.5
+      '4':
+        material: OAK_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '5':
+        material: OAK_LEAVES
+        buy: 10
+        sell: 1.25
+      '6':
+        material: OAK_SAPLING
+        buy: 35
+        sell: 5
+      '7':
+        material: OAK_SIGN
+        buy: 15
+        sell: 2
+      '8':
+        material: OCHRE_FROGLIGHT
+        buy: 60
+        sell: 8
+      '9':
+        material: OPEN_EYEBLOSSOM
+        buy: 10
+        sell: 1.5
+      '10':
+        material: ORANGE_CANDLE
+        buy: 45
+        sell: 6
+      '11':
+        material: OXIDIZED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '12':
+        material: OXIDIZED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '13':
+        material: PALE_HANGING_MOSS
+        buy: 10
+        sell: 1.5
+      '14':
+        material: PALE_OAK_SAPLING
+        buy: 35
+        sell: 5
+      '15':
+        material: PEARLESCENT_FROGLIGHT
+        buy: 60
+        sell: 8
+      '16':
+        material: PINK_CANDLE
+        buy: 45
+        sell: 6
+      '17':
+        material: POINTED_DRIPSTONE
+        buy: 10
+        sell: 1.5
+      '18':
+        material: POPLAR_SAPLING
+        buy: 35
+        sell: 5
+      '19':
+        material: PURPLE_CANDLE
+        buy: 45
+        sell: 6
+      '20':
+        material: RED_CANDLE
+        buy: 45
+        sell: 6
+      '21':
+        material: RED_SHRUB
+        buy: 8
+        sell: 1
+      '22':
+        material: SEAGRASS
+        buy: 8
+        sell: 1
+      '23':
+        material: SEA_LANTERN
+        buy: 320
+        sell: 45
+      '24':
+        material: SEA_PICKLE
+        buy: 25
+        sell: 4
+      '25':
+        material: SHELF_MUSHROOM
+        buy: 15
+        sell: 2
+      '26':
+        material: SHORT_DRY_GRASS
+        buy: 6
+        sell: 0.75
+      '27':
+        material: SHORT_GRASS
+        buy: 6
+        sell: 0.75
+      '28':
+        material: SHROOMLIGHT
+        buy: 60
+        sell: 8
+      '29':
+        material: SOUL_TORCH
+        buy: 12
+        sell: 1.5
+      '30':
+        material: SPORE_BLOSSOM
+        buy: 350
+        sell: 50
+      '31':
+        material: SPRUCE_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '32':
+        material: SPRUCE_LEAVES
+        buy: 10
+        sell: 1.25
+      '33':
+        material: SPRUCE_SAPLING
+        buy: 35
+        sell: 5
+      '34':
+        material: SPRUCE_SIGN
+        buy: 15
+        sell: 2
+      '35':
+        material: TALL_DRY_GRASS
+        buy: 12
+        sell: 1.5
+      '36':
+        material: TALL_GRASS
+        buy: 12
+        sell: 1.5
+      '37':
+        material: TORCH
+        buy: 8
+        sell: 1
+      '38':
+        material: TUBE_CORAL
+        buy: 36
+        sell: 5
+      '39':
+        material: TUBE_CORAL_BLOCK
+        buy: 80
+        sell: 12
+      '40':
+        material: TUBE_CORAL_FAN
+        buy: 28
+        sell: 4
+      '41':
+        material: TWISTING_VINES
+        buy: 20
+        sell: 2.5
+      '42':
+        material: VERDANT_FROGLIGHT
+        buy: 60
+        sell: 8
+      '43':
+        material: VINE
+        buy: 20
+        sell: 2.5
+      '44':
+        material: WARPED_HANGING_SIGN
+        buy: 40
+        sell: 5
+      '45':
+        material: WARPED_ROOTS
+        buy: 10
+        sell: 1.5
+  page4:
+    gui-rows: 3
+    items:
+      '1':
+        material: WARPED_SIGN
+        buy: 15
+        sell: 2
+      '2':
+        material: WAXED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '3':
+        material: WAXED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '4':
+        material: WAXED_EXPOSED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '5':
+        material: WAXED_EXPOSED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '6':
+        material: WAXED_OXIDIZED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '7':
+        material: WAXED_OXIDIZED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '8':
+        material: WAXED_WEATHERED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '9':
+        material: WAXED_WEATHERED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '10':
+        material: WEATHERED_COPPER_GOLEM_STATUE
+        buy: 720
+        sell: 100
+      '11':
+        material: WEATHERED_COPPER_LANTERN
+        buy: 180
+        sell: 25
+      '12':
+        material: WEEPING_VINES
+        buy: 20
+        sell: 2.5
+      '13':
+        material: WHITE_CANDLE
+        buy: 45
+        sell: 6
+      '14':
+        material: WILDFLOWERS
+        buy: 10
+        sell: 1.5
+      '15':
+        material: YELLOW_CANDLE
+        buy: 45
+        sell: 6

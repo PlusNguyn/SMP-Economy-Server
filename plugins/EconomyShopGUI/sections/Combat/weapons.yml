@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &c&lVũ khí &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: IRON_SWORD
+  displayname: '&e&lVũ khí'
+  name: '&8Vũ khí'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fKiếm, giáo, cung, nỏ và vũ khí chiến đấu.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

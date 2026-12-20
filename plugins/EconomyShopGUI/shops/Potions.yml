@@ -3,849 +3,857 @@ pages:
     gui-rows: 6
     items:
       '1':
-        material: POTION
-        buy: 300
-        sell: 60
-        potiontypes:
-        - fire_resistance
-      '2':
-        material: POTION
-        buy: 260
-        sell: 52
-        potiontypes:
-        - harming
-      '3':
-        material: POTION
-        buy: 280
-        sell: 56
-        potiontypes:
-        - healing
-      '4':
-        material: POTION
-        buy: 400
-        sell: 80
-        potiontypes:
-        - invisibility
-      '5':
-        material: POTION
-        buy: 320
-        sell: 64
-        potiontypes:
-        - leaping
-      '6':
-        material: POTION
-        buy: 280
-        sell: 56
-        potiontypes:
-        - night_vision
-      '7':
-        material: POTION
-        buy: 220
-        sell: 44
-        potiontypes:
-        - poison
-      '8':
-        material: POTION
-        buy: 500
-        sell: 100
-        potiontypes:
-        - regeneration
-      '9':
-        material: POTION
-        buy: 400
-        sell: 80
-        potiontypes:
-        - slow_falling
-      '10':
-        material: POTION
-        buy: 200
-        sell: 40
-        potiontypes:
-        - slowness
-      '11':
-        material: POTION
-        buy: 300
-        sell: 60
-        potiontypes:
-        - strength
-      '12':
-        material: POTION
-        buy: 240
-        sell: 48
-        potiontypes:
-        - swiftness
-      '13':
-        material: POTION
-        buy: 1000
-        sell: 200
-        potiontypes:
-        - turtle_master
-      '14':
-        material: POTION
-        buy: 280
-        sell: 56
-        potiontypes:
-        - water_breathing
-      '15':
-        material: POTION
-        buy: 200
-        sell: 40
-        potiontypes:
-        - weakness
-      '16':
-        material: POTION
-        buy: 420
-        sell: 84
-        potiontypes:
-        - long_fire_resistance
-      '17':
-        material: POTION
-        buy: 560
-        sell: 112
-        potiontypes:
-        - long_invisibility
-      '18':
-        material: POTION
-        buy: 392
-        sell: 78.4
-        potiontypes:
-        - long_night_vision
-      '19':
-        material: POTION
-        buy: 308
-        sell: 61.6
-        potiontypes:
-        - long_poison
-      '20':
-        material: POTION
+        material: BREWING_STAND
         buy: 700
-        sell: 140
-        potiontypes:
-        - long_regeneration
-      '21':
-        material: POTION
-        buy: 560
-        sell: 112
-        potiontypes:
-        - long_slow_falling
-      '22':
-        material: POTION
-        buy: 280
-        sell: 56
-        potiontypes:
-        - long_slowness
-      '23':
-        material: POTION
-        buy: 420
-        sell: 84
-        potiontypes:
-        - long_strength
-      '24':
-        material: POTION
-        buy: 336
-        sell: 67.2
-        potiontypes:
-        - long_swiftness
-      '25':
-        material: POTION
-        buy: 1400
-        sell: 280
-        potiontypes:
-        - long_turtle_master
-      '26':
-        material: POTION
-        buy: 392
-        sell: 78.4
-        potiontypes:
-        - long_water_breathing
-      '27':
-        material: POTION
-        buy: 280
-        sell: 56
-        potiontypes:
-        - long_weakness
-      '28':
-        material: POTION
-        buy: 442
-        sell: 88.4
-        potiontypes:
-        - strong_harming
-      '29':
-        material: POTION
-        buy: 476
-        sell: 95.2
-        potiontypes:
-        - strong_healing
-      '30':
-        material: POTION
-        buy: 544
-        sell: 108.8
-        potiontypes:
-        - strong_leaping
-      '31':
-        material: POTION
-        buy: 374
-        sell: 74.8
-        potiontypes:
-        - strong_poison
-      '32':
-        material: POTION
-        buy: 850
-        sell: 170
-        potiontypes:
-        - strong_regeneration
-      '33':
-        material: POTION
-        buy: 510
-        sell: 102
-        potiontypes:
-        - strong_strength
-      '34':
-        material: POTION
-        buy: 408
-        sell: 81.6
-        potiontypes:
-        - strong_swiftness
-      '35':
-        material: POTION
-        buy: 1700
-        sell: 340
-        potiontypes:
-        - strong_turtle_master
-      '36':
-        material: SPLASH_POTION
-        buy: 350
-        sell: 70
-        potiontypes:
-        - fire_resistance
-      '37':
-        material: SPLASH_POTION
-        buy: 310
-        sell: 62
-        potiontypes:
-        - harming
-      '38':
-        material: SPLASH_POTION
-        buy: 330
-        sell: 66
-        potiontypes:
-        - healing
-      '39':
-        material: SPLASH_POTION
-        buy: 450
         sell: 90
-        potiontypes:
-        - invisibility
-      '40':
-        material: SPLASH_POTION
-        buy: 370
-        sell: 74
-        potiontypes:
-        - leaping
-      '41':
-        material: SPLASH_POTION
-        buy: 330
-        sell: 66
-        potiontypes:
-        - night_vision
-      '42':
-        material: SPLASH_POTION
-        buy: 270
-        sell: 54
-        potiontypes:
-        - poison
-      '43':
-        material: SPLASH_POTION
-        buy: 550
-        sell: 110
-        potiontypes:
-        - regeneration
-      '44':
-        material: SPLASH_POTION
-        buy: 450
-        sell: 90
-        potiontypes:
-        - slow_falling
-      '45':
-        material: SPLASH_POTION
-        buy: 250
-        sell: 50
-        potiontypes:
-        - slowness
-  page2:
-    gui-rows: 6
-    items:
-      '46':
-        material: SPLASH_POTION
-        buy: 350
-        sell: 70
-        potiontypes:
-        - strength
-      '47':
-        material: SPLASH_POTION
-        buy: 290
-        sell: 58
-        potiontypes:
-        - swiftness
-      '48':
-        material: SPLASH_POTION
-        buy: 1050
-        sell: 210
-        potiontypes:
-        - turtle_master
-      '49':
-        material: SPLASH_POTION
-        buy: 330
-        sell: 66
-        potiontypes:
-        - water_breathing
-      '50':
-        material: SPLASH_POTION
-        buy: 250
-        sell: 50
-        potiontypes:
-        - weakness
-      '51':
-        material: SPLASH_POTION
-        buy: 470
-        sell: 94
-        potiontypes:
-        - long_fire_resistance
-      '52':
-        material: SPLASH_POTION
-        buy: 610
-        sell: 122
-        potiontypes:
-        - long_invisibility
-      '53':
-        material: SPLASH_POTION
-        buy: 442
-        sell: 88.4
-        potiontypes:
-        - long_night_vision
-      '54':
-        material: SPLASH_POTION
-        buy: 358
-        sell: 71.6
-        potiontypes:
-        - long_poison
-      '55':
-        material: SPLASH_POTION
-        buy: 750
-        sell: 150
-        potiontypes:
-        - long_regeneration
-      '56':
-        material: SPLASH_POTION
-        buy: 610
-        sell: 122
-        potiontypes:
-        - long_slow_falling
-      '57':
-        material: SPLASH_POTION
-        buy: 330
-        sell: 66
-        potiontypes:
-        - long_slowness
-      '58':
-        material: SPLASH_POTION
-        buy: 470
-        sell: 94
-        potiontypes:
-        - long_strength
-      '59':
-        material: SPLASH_POTION
-        buy: 386
-        sell: 77.2
-        potiontypes:
-        - long_swiftness
-      '60':
-        material: SPLASH_POTION
-        buy: 1450
-        sell: 290
-        potiontypes:
-        - long_turtle_master
-      '61':
-        material: SPLASH_POTION
-        buy: 442
-        sell: 88.4
-        potiontypes:
-        - long_water_breathing
-      '62':
-        material: SPLASH_POTION
-        buy: 330
-        sell: 66
-        potiontypes:
-        - long_weakness
-      '63':
-        material: SPLASH_POTION
-        buy: 492
-        sell: 98.4
-        potiontypes:
-        - strong_harming
-      '64':
-        material: SPLASH_POTION
-        buy: 526
-        sell: 105.2
-        potiontypes:
-        - strong_healing
-      '65':
-        material: SPLASH_POTION
-        buy: 594
-        sell: 118.8
-        potiontypes:
-        - strong_leaping
-      '66':
-        material: SPLASH_POTION
-        buy: 424
-        sell: 84.8
-        potiontypes:
-        - strong_poison
-      '67':
-        material: SPLASH_POTION
-        buy: 900
-        sell: 180
-        potiontypes:
-        - strong_regeneration
-      '68':
-        material: SPLASH_POTION
-        buy: 560
-        sell: 112
-        potiontypes:
-        - strong_strength
-      '69':
-        material: SPLASH_POTION
-        buy: 458
-        sell: 91.6
-        potiontypes:
-        - strong_swiftness
-      '70':
-        material: SPLASH_POTION
-        buy: 1750
-        sell: 350
-        potiontypes:
-        - strong_turtle_master
-      '71':
+      '2':
+        material: GLASS_BOTTLE
+        buy: 15
+        sell: 2
+      '3':
         material: LINGERING_POTION
         buy: 1000
         sell: 200
         potiontypes:
         - fire_resistance
-      '72':
+      '4':
         material: LINGERING_POTION
         buy: 960
         sell: 192
         potiontypes:
         - harming
-      '73':
+      '5':
         material: LINGERING_POTION
         buy: 980
         sell: 196
         potiontypes:
         - healing
-      '74':
+      '6':
         material: LINGERING_POTION
         buy: 1100
         sell: 220
         potiontypes:
         - invisibility
-      '75':
+      '7':
         material: LINGERING_POTION
         buy: 1020
         sell: 204
         potiontypes:
         - leaping
-      '76':
+      '8':
         material: LINGERING_POTION
         buy: 980
         sell: 196
         potiontypes:
         - night_vision
-      '77':
+      '9':
         material: LINGERING_POTION
         buy: 920
         sell: 184
         potiontypes:
         - poison
-      '78':
+      '10':
         material: LINGERING_POTION
         buy: 1200
         sell: 240
         potiontypes:
         - regeneration
-      '79':
+      '11':
         material: LINGERING_POTION
         buy: 1100
         sell: 220
         potiontypes:
         - slow_falling
-      '80':
+      '12':
         material: LINGERING_POTION
         buy: 900
         sell: 180
         potiontypes:
         - slowness
-      '81':
+      '13':
         material: LINGERING_POTION
         buy: 1000
         sell: 200
         potiontypes:
         - strength
-      '82':
+      '14':
         material: LINGERING_POTION
         buy: 940
         sell: 188
         potiontypes:
         - swiftness
-      '83':
+      '15':
         material: LINGERING_POTION
         buy: 1700
         sell: 340
         potiontypes:
         - turtle_master
-      '84':
+      '16':
         material: LINGERING_POTION
         buy: 980
         sell: 196
         potiontypes:
         - water_breathing
-      '85':
+      '17':
         material: LINGERING_POTION
         buy: 900
         sell: 180
         potiontypes:
         - weakness
-      '86':
+      '18':
         material: LINGERING_POTION
         buy: 1120
         sell: 224
         potiontypes:
         - long_fire_resistance
-      '87':
+      '19':
         material: LINGERING_POTION
         buy: 1260
         sell: 252
         potiontypes:
         - long_invisibility
-      '88':
+      '20':
         material: LINGERING_POTION
         buy: 1092
         sell: 218.4
         potiontypes:
         - long_night_vision
-      '89':
+      '21':
         material: LINGERING_POTION
         buy: 1008
         sell: 201.6
         potiontypes:
         - long_poison
-      '90':
+      '22':
         material: LINGERING_POTION
         buy: 1400
         sell: 280
         potiontypes:
         - long_regeneration
-  page3:
-    gui-rows: 6
-    items:
-      '91':
+      '23':
         material: LINGERING_POTION
         buy: 1260
         sell: 252
         potiontypes:
         - long_slow_falling
-      '92':
+      '24':
         material: LINGERING_POTION
         buy: 980
         sell: 196
         potiontypes:
         - long_slowness
-      '93':
+      '25':
         material: LINGERING_POTION
         buy: 1120
         sell: 224
         potiontypes:
         - long_strength
-      '94':
+      '26':
         material: LINGERING_POTION
         buy: 1036
         sell: 207.2
         potiontypes:
         - long_swiftness
-      '95':
+      '27':
         material: LINGERING_POTION
         buy: 2100
         sell: 420
         potiontypes:
         - long_turtle_master
-      '96':
+      '28':
         material: LINGERING_POTION
         buy: 1092
         sell: 218.4
         potiontypes:
         - long_water_breathing
-      '97':
+      '29':
         material: LINGERING_POTION
         buy: 980
         sell: 196
         potiontypes:
         - long_weakness
-      '98':
+      '30':
         material: LINGERING_POTION
         buy: 1142
         sell: 228.4
         potiontypes:
         - strong_harming
-      '99':
+      '31':
         material: LINGERING_POTION
         buy: 1176
         sell: 235.2
         potiontypes:
         - strong_healing
-      '100':
+      '32':
         material: LINGERING_POTION
         buy: 1244
         sell: 248.8
         potiontypes:
         - strong_leaping
-      '101':
+      '33':
         material: LINGERING_POTION
         buy: 1074
         sell: 214.8
         potiontypes:
         - strong_poison
-      '102':
+      '34':
         material: LINGERING_POTION
         buy: 1550
         sell: 310
         potiontypes:
         - strong_regeneration
-      '103':
+      '35':
         material: LINGERING_POTION
         buy: 1210
         sell: 242
         potiontypes:
         - strong_strength
-      '104':
+      '36':
         material: LINGERING_POTION
         buy: 1108
         sell: 221.6
         potiontypes:
         - strong_swiftness
-      '105':
+      '37':
         material: LINGERING_POTION
         buy: 2400
         sell: 480
         potiontypes:
         - strong_turtle_master
-      '106':
+      '38':
+        material: POTION
+        buy: 300
+        sell: 60
+        potiontypes:
+        - fire_resistance
+      '39':
+        material: POTION
+        buy: 260
+        sell: 52
+        potiontypes:
+        - harming
+      '40':
+        material: POTION
+        buy: 280
+        sell: 56
+        potiontypes:
+        - healing
+      '41':
+        material: POTION
+        buy: 400
+        sell: 80
+        potiontypes:
+        - invisibility
+      '42':
+        material: POTION
+        buy: 320
+        sell: 64
+        potiontypes:
+        - leaping
+      '43':
+        material: POTION
+        buy: 280
+        sell: 56
+        potiontypes:
+        - night_vision
+      '44':
+        material: POTION
+        buy: 220
+        sell: 44
+        potiontypes:
+        - poison
+      '45':
+        material: POTION
+        buy: 500
+        sell: 100
+        potiontypes:
+        - regeneration
+  page2:
+    gui-rows: 6
+    items:
+      '1':
+        material: POTION
+        buy: 400
+        sell: 80
+        potiontypes:
+        - slow_falling
+      '2':
+        material: POTION
+        buy: 200
+        sell: 40
+        potiontypes:
+        - slowness
+      '3':
+        material: POTION
+        buy: 300
+        sell: 60
+        potiontypes:
+        - strength
+      '4':
+        material: POTION
+        buy: 240
+        sell: 48
+        potiontypes:
+        - swiftness
+      '5':
+        material: POTION
+        buy: 1000
+        sell: 200
+        potiontypes:
+        - turtle_master
+      '6':
+        material: POTION
+        buy: 280
+        sell: 56
+        potiontypes:
+        - water_breathing
+      '7':
+        material: POTION
+        buy: 200
+        sell: 40
+        potiontypes:
+        - weakness
+      '8':
+        material: POTION
+        buy: 420
+        sell: 84
+        potiontypes:
+        - long_fire_resistance
+      '9':
+        material: POTION
+        buy: 560
+        sell: 112
+        potiontypes:
+        - long_invisibility
+      '10':
+        material: POTION
+        buy: 392
+        sell: 78.4
+        potiontypes:
+        - long_night_vision
+      '11':
+        material: POTION
+        buy: 308
+        sell: 61.6
+        potiontypes:
+        - long_poison
+      '12':
+        material: POTION
+        buy: 700
+        sell: 140
+        potiontypes:
+        - long_regeneration
+      '13':
+        material: POTION
+        buy: 560
+        sell: 112
+        potiontypes:
+        - long_slow_falling
+      '14':
+        material: POTION
+        buy: 280
+        sell: 56
+        potiontypes:
+        - long_slowness
+      '15':
+        material: POTION
+        buy: 420
+        sell: 84
+        potiontypes:
+        - long_strength
+      '16':
+        material: POTION
+        buy: 336
+        sell: 67.2
+        potiontypes:
+        - long_swiftness
+      '17':
+        material: POTION
+        buy: 1400
+        sell: 280
+        potiontypes:
+        - long_turtle_master
+      '18':
+        material: POTION
+        buy: 392
+        sell: 78.4
+        potiontypes:
+        - long_water_breathing
+      '19':
+        material: POTION
+        buy: 280
+        sell: 56
+        potiontypes:
+        - long_weakness
+      '20':
+        material: POTION
+        buy: 442
+        sell: 88.4
+        potiontypes:
+        - strong_harming
+      '21':
+        material: POTION
+        buy: 476
+        sell: 95.2
+        potiontypes:
+        - strong_healing
+      '22':
+        material: POTION
+        buy: 544
+        sell: 108.8
+        potiontypes:
+        - strong_leaping
+      '23':
+        material: POTION
+        buy: 374
+        sell: 74.8
+        potiontypes:
+        - strong_poison
+      '24':
+        material: POTION
+        buy: 850
+        sell: 170
+        potiontypes:
+        - strong_regeneration
+      '25':
+        material: POTION
+        buy: 510
+        sell: 102
+        potiontypes:
+        - strong_strength
+      '26':
+        material: POTION
+        buy: 408
+        sell: 81.6
+        potiontypes:
+        - strong_swiftness
+      '27':
+        material: POTION
+        buy: 1700
+        sell: 340
+        potiontypes:
+        - strong_turtle_master
+      '28':
+        material: SPLASH_POTION
+        buy: 350
+        sell: 70
+        potiontypes:
+        - fire_resistance
+      '29':
+        material: SPLASH_POTION
+        buy: 310
+        sell: 62
+        potiontypes:
+        - harming
+      '30':
+        material: SPLASH_POTION
+        buy: 330
+        sell: 66
+        potiontypes:
+        - healing
+      '31':
+        material: SPLASH_POTION
+        buy: 450
+        sell: 90
+        potiontypes:
+        - invisibility
+      '32':
+        material: SPLASH_POTION
+        buy: 370
+        sell: 74
+        potiontypes:
+        - leaping
+      '33':
+        material: SPLASH_POTION
+        buy: 330
+        sell: 66
+        potiontypes:
+        - night_vision
+      '34':
+        material: SPLASH_POTION
+        buy: 270
+        sell: 54
+        potiontypes:
+        - poison
+      '35':
+        material: SPLASH_POTION
+        buy: 550
+        sell: 110
+        potiontypes:
+        - regeneration
+      '36':
+        material: SPLASH_POTION
+        buy: 450
+        sell: 90
+        potiontypes:
+        - slow_falling
+      '37':
+        material: SPLASH_POTION
+        buy: 250
+        sell: 50
+        potiontypes:
+        - slowness
+      '38':
+        material: SPLASH_POTION
+        buy: 350
+        sell: 70
+        potiontypes:
+        - strength
+      '39':
+        material: SPLASH_POTION
+        buy: 290
+        sell: 58
+        potiontypes:
+        - swiftness
+      '40':
+        material: SPLASH_POTION
+        buy: 1050
+        sell: 210
+        potiontypes:
+        - turtle_master
+      '41':
+        material: SPLASH_POTION
+        buy: 330
+        sell: 66
+        potiontypes:
+        - water_breathing
+      '42':
+        material: SPLASH_POTION
+        buy: 250
+        sell: 50
+        potiontypes:
+        - weakness
+      '43':
+        material: SPLASH_POTION
+        buy: 470
+        sell: 94
+        potiontypes:
+        - long_fire_resistance
+      '44':
+        material: SPLASH_POTION
+        buy: 610
+        sell: 122
+        potiontypes:
+        - long_invisibility
+      '45':
+        material: SPLASH_POTION
+        buy: 442
+        sell: 88.4
+        potiontypes:
+        - long_night_vision
+  page3:
+    gui-rows: 6
+    items:
+      '1':
+        material: SPLASH_POTION
+        buy: 358
+        sell: 71.6
+        potiontypes:
+        - long_poison
+      '2':
+        material: SPLASH_POTION
+        buy: 750
+        sell: 150
+        potiontypes:
+        - long_regeneration
+      '3':
+        material: SPLASH_POTION
+        buy: 610
+        sell: 122
+        potiontypes:
+        - long_slow_falling
+      '4':
+        material: SPLASH_POTION
+        buy: 330
+        sell: 66
+        potiontypes:
+        - long_slowness
+      '5':
+        material: SPLASH_POTION
+        buy: 470
+        sell: 94
+        potiontypes:
+        - long_strength
+      '6':
+        material: SPLASH_POTION
+        buy: 386
+        sell: 77.2
+        potiontypes:
+        - long_swiftness
+      '7':
+        material: SPLASH_POTION
+        buy: 1450
+        sell: 290
+        potiontypes:
+        - long_turtle_master
+      '8':
+        material: SPLASH_POTION
+        buy: 442
+        sell: 88.4
+        potiontypes:
+        - long_water_breathing
+      '9':
+        material: SPLASH_POTION
+        buy: 330
+        sell: 66
+        potiontypes:
+        - long_weakness
+      '10':
+        material: SPLASH_POTION
+        buy: 492
+        sell: 98.4
+        potiontypes:
+        - strong_harming
+      '11':
+        material: SPLASH_POTION
+        buy: 526
+        sell: 105.2
+        potiontypes:
+        - strong_healing
+      '12':
+        material: SPLASH_POTION
+        buy: 594
+        sell: 118.8
+        potiontypes:
+        - strong_leaping
+      '13':
+        material: SPLASH_POTION
+        buy: 424
+        sell: 84.8
+        potiontypes:
+        - strong_poison
+      '14':
+        material: SPLASH_POTION
+        buy: 900
+        sell: 180
+        potiontypes:
+        - strong_regeneration
+      '15':
+        material: SPLASH_POTION
+        buy: 560
+        sell: 112
+        potiontypes:
+        - strong_strength
+      '16':
+        material: SPLASH_POTION
+        buy: 458
+        sell: 91.6
+        potiontypes:
+        - strong_swiftness
+      '17':
+        material: SPLASH_POTION
+        buy: 1750
+        sell: 350
+        potiontypes:
+        - strong_turtle_master
+      '18':
         material: TIPPED_ARROW
         buy: 133
         sell: 26.6
         potiontypes:
         - fire_resistance
-      '107':
+      '19':
         material: TIPPED_ARROW
         buy: 128
         sell: 25.6
         potiontypes:
         - harming
-      '108':
+      '20':
         material: TIPPED_ARROW
         buy: 130.5
         sell: 26.1
         potiontypes:
         - healing
-      '109':
+      '21':
         material: TIPPED_ARROW
         buy: 145.5
         sell: 29.1
         potiontypes:
         - invisibility
-      '110':
+      '22':
         material: TIPPED_ARROW
         buy: 135.5
         sell: 27.1
         potiontypes:
         - leaping
-      '111':
+      '23':
         material: TIPPED_ARROW
         buy: 148
         sell: 29.6
         potiontypes:
         - long_fire_resistance
-      '112':
+      '24':
         material: TIPPED_ARROW
         buy: 165.5
         sell: 33.1
         potiontypes:
         - long_invisibility
-      '113':
+      '25':
         material: TIPPED_ARROW
         buy: 144.5
         sell: 28.9
         potiontypes:
         - long_night_vision
-      '114':
+      '26':
         material: TIPPED_ARROW
         buy: 134
         sell: 26.8
         potiontypes:
         - long_poison
-      '115':
+      '27':
         material: TIPPED_ARROW
         buy: 183
         sell: 36.6
         potiontypes:
         - long_regeneration
-      '116':
+      '28':
         material: TIPPED_ARROW
         buy: 165.5
         sell: 33.1
         potiontypes:
         - long_slow_falling
-      '117':
+      '29':
         material: TIPPED_ARROW
         buy: 130.5
         sell: 26.1
         potiontypes:
         - long_slowness
-      '118':
+      '30':
         material: TIPPED_ARROW
         buy: 148
         sell: 29.6
         potiontypes:
         - long_strength
-      '119':
+      '31':
         material: TIPPED_ARROW
         buy: 137.5
         sell: 27.5
         potiontypes:
         - long_swiftness
-      '120':
+      '32':
         material: TIPPED_ARROW
         buy: 270.5
         sell: 54.1
         potiontypes:
         - long_turtle_master
-      '121':
+      '33':
         material: TIPPED_ARROW
         buy: 144.5
         sell: 28.9
         potiontypes:
         - long_water_breathing
-      '122':
+      '34':
         material: TIPPED_ARROW
         buy: 130.5
         sell: 26.1
         potiontypes:
         - long_weakness
-      '123':
+      '35':
         material: TIPPED_ARROW
         buy: 130.5
         sell: 26.1
         potiontypes:
         - night_vision
-      '124':
+      '36':
         material: TIPPED_ARROW
         buy: 123
         sell: 24.6
         potiontypes:
         - poison
-      '125':
+      '37':
         material: TIPPED_ARROW
         buy: 158
         sell: 31.6
         potiontypes:
         - regeneration
-      '126':
+      '38':
         material: TIPPED_ARROW
         buy: 145.5
         sell: 29.1
         potiontypes:
         - slow_falling
-      '127':
+      '39':
         material: TIPPED_ARROW
         buy: 120.5
         sell: 24.1
         potiontypes:
         - slowness
-      '128':
+      '40':
         material: TIPPED_ARROW
         buy: 133
         sell: 26.6
         potiontypes:
         - strength
-      '129':
+      '41':
         material: TIPPED_ARROW
         buy: 150.76
         sell: 30.15
         potiontypes:
         - strong_harming
-      '130':
+      '42':
         material: TIPPED_ARROW
         buy: 155
         sell: 31
         potiontypes:
         - strong_healing
-      '131':
+      '43':
         material: TIPPED_ARROW
         buy: 163.5
         sell: 32.7
         potiontypes:
         - strong_leaping
-      '132':
+      '44':
         material: TIPPED_ARROW
         buy: 142.26
         sell: 28.45
         potiontypes:
         - strong_poison
-      '133':
+      '45':
         material: TIPPED_ARROW
         buy: 201.76
         sell: 40.35
         potiontypes:
         - strong_regeneration
-      '134':
+  page4:
+    gui-rows: 2
+    items:
+      '1':
         material: TIPPED_ARROW
         buy: 159.26
         sell: 31.85
         potiontypes:
         - strong_strength
-      '135':
+      '2':
         material: TIPPED_ARROW
         buy: 146.5
         sell: 29.3
         potiontypes:
         - strong_swiftness
-  page4:
-    gui-rows: 2
-    items:
-      '136':
+      '3':
         material: TIPPED_ARROW
         buy: 308
         sell: 61.6
         potiontypes:
         - strong_turtle_master
-      '137':
+      '4':
         material: TIPPED_ARROW
         buy: 125.5
         sell: 25.1
         potiontypes:
         - swiftness
-      '138':
+      '5':
         material: TIPPED_ARROW
         buy: 220.5
         sell: 44.1
         potiontypes:
         - turtle_master
-      '139':
+      '6':
         material: TIPPED_ARROW
         buy: 130.5
         sell: 26.1
         potiontypes:
         - water_breathing
-      '140':
+      '7':
         material: TIPPED_ARROW
         buy: 120.5
         sell: 24.1

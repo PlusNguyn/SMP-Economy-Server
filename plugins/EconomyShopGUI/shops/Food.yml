@@ -1,88 +1,144 @@
 pages:
   page1:
-    gui-rows: 4
+    gui-rows: 5
     items:
       '1':
         material: APPLE
         buy: 15
         sell: 1.5
       '2':
-        material: BREAD
-        buy: 36
-        sell: 4.5
-      '3':
-        material: CAKE
-        buy: 120
-        sell: 18
-      '4':
-        material: COOKED_SALMON
-        buy: 20
-        sell: 2.5
-      '5':
-        material: COOKIE
-        buy: 18
-        sell: 2.5
-      '6':
-        material: GLISTERING_MELON_SLICE
-        buy: 160
-        sell: 25
-      '7':
-        material: GLOW_BERRIES
-        buy: 12
-        sell: 1.5
-      '8':
-        material: GOLDEN_CARROT
-        buy: 220
-        sell: 35
-      '9':
-        material: HONEY_BOTTLE
-        buy: 45
-        sell: 7
-      '10':
         material: BAKED_POTATO
         buy: 15
         sell: 1.5
-      '11':
-        material: COOKED_BEEF
-        buy: 20
-        sell: 2.5
-      '12':
-        material: COOKED_CHICKEN
-        buy: 20
-        sell: 2.5
-      '13':
-        material: COOKED_MUTTON
-        buy: 20
-        sell: 2.5
-      '14':
-        material: COOKED_PORKCHOP
-        buy: 20
-        sell: 2.5
-      '15':
-        material: COOKED_RABBIT
-        buy: 20
-        sell: 2.5
-      '16':
+      '3':
         material: BEEF
         buy: 15
         sell: 2
-      '17':
-        material: CHICKEN
-        buy: 15
-        sell: 2
-      '18':
-        material: MUTTON
-        buy: 15
-        sell: 2
-      '19':
-        material: PORKCHOP
-        buy: 15
-        sell: 2
-      '20':
-        material: RABBIT
-        buy: 15
-        sell: 2
-      '21':
+      '4':
         material: BEETROOT_SOUP
         buy: 30
         sell: 4
+      '5':
+        material: BREAD
+        buy: 36
+        sell: 4.5
+      '6':
+        material: CAKE
+        buy: 120
+        sell: 18
+      '7':
+        material: CHICKEN
+        buy: 15
+        sell: 2
+      '8':
+        material: COD
+        buy: 12
+        sell: 1.5
+      '9':
+        material: COOKED_BEEF
+        buy: 20
+        sell: 2.5
+      '10':
+        material: COOKED_CHICKEN
+        buy: 20
+        sell: 2.5
+      '11':
+        material: COOKED_COD
+        buy: 20
+        sell: 2.5
+      '12':
+        material: COOKED_MUTTON
+        buy: 20
+        sell: 2.5
+      '13':
+        material: COOKED_PORKCHOP
+        buy: 20
+        sell: 2.5
+      '14':
+        material: COOKED_RABBIT
+        buy: 20
+        sell: 2.5
+      '15':
+        material: COOKED_SALMON
+        buy: 20
+        sell: 2.5
+      '16':
+        material: COOKIE
+        buy: 18
+        sell: 2.5
+      '17':
+        material: GLISTERING_MELON_SLICE
+        buy: 160
+        sell: 25
+      '18':
+        material: GLOW_BERRIES
+        buy: 12
+        sell: 1.5
+      '19':
+        material: GOLDEN_APPLE
+        buy: 1800
+        sell: 225
+      '20':
+        material: GOLDEN_CARROT
+        buy: 220
+        sell: 35
+      '21':
+        material: HONEY_BOTTLE
+        buy: 45
+        sell: 7
+      '22':
+        material: MUSHROOM_STEW
+        buy: 40
+        sell: 6
+      '23':
+        material: MUTTON
+        buy: 15
+        sell: 2
+      '24':
+        material: POISONOUS_POTATO
+        buy: 10
+        sell: 1
+      '25':
+        material: POPPED_CHORUS_FRUIT
+        buy: 20
+        sell: 2.5
+      '26':
+        material: PORKCHOP
+        buy: 15
+        sell: 2
+      '27':
+        material: PUFFERFISH
+        buy: 35
+        sell: 5
+      '28':
+        material: PUMPKIN_PIE
+        buy: 45
+        sell: 6
+      '29':
+        material: RABBIT
+        buy: 15
+        sell: 2
+      '30':
+        material: RABBIT_STEW
+        buy: 55
+        sell: 8
+      '31':
+        material: SALMON
+        buy: 15
+        sell: 2
+      '32':
+        material: SUGAR
+        buy: 12
+        sell: 1.5
+      '33':
+        material: SUSPICIOUS_STEW
+        buy: 80
+        sell: 12
+      '34':
+        material: SWEET_BERRIES
+        buy: 10
+        sell: 1.5
+      '35':
+        material: TROPICAL_FISH
+        buy: 25
+        sell: 3.5

@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &7&lKhối đá & xây dựng &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: STONE
+  displayname: '&e&lKhối đá & xây dựng'
+  name: '&8Khối đá & xây dựng'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fĐá, gạch, đá phiến và các khối xây dựng.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

@@ -1,5 +1,5 @@
 enable: true
-slot: 22
+slot: 20
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l🪸 Danh mục trang trí'
   name: '&8Trang trí'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các vật phẩm trang trí và nội thất.'
-    - ' &a| &7- &fTìm khung trang trí, cây và hoa.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các vật phẩm trang trí và nội thất.'
+  - ' &a| &7- &fTìm khung trang trí, cây và hoa.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

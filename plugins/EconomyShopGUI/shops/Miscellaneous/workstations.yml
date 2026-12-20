@@ -1,0 +1,64 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: ANVIL
+        buy: 2600
+        sell: 380
+      '2':
+        material: BLAST_FURNACE
+        buy: 300
+        sell: 45
+      '3':
+        material: CARTOGRAPHY_TABLE
+        buy: 200
+        sell: 30
+      '4':
+        material: CHIPPED_ANVIL
+        buy: 2000
+        sell: 280
+      '5':
+        material: COMPOSTER
+        buy: 100
+        sell: 15
+      '6':
+        material: CRAFTING_TABLE
+        buy: 40
+        sell: 5
+      '7':
+        material: DAMAGED_ANVIL
+        buy: 1200
+        sell: 160
+      '8':
+        material: FLETCHING_TABLE
+        buy: 200
+        sell: 30
+      '9':
+        material: FURNACE
+        buy: 80
+        sell: 12
+      '10':
+        material: GRINDSTONE
+        buy: 220
+        sell: 33
+      '11':
+        material: LECTERN
+        buy: 350
+        sell: 50
+      '12':
+        material: LOOM
+        buy: 120
+        sell: 18
+      '13':
+        material: SMITHING_TABLE
+        buy: 450
+        sell: 65
+      '14':
+        material: SMOKER
+        buy: 250
+        sell: 38
+      '15':
+        material: STONECUTTER
+        buy: 150
+        sell: 22

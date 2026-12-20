@@ -1,337 +1,44 @@
 pages:
   page1:
-    gui-rows: 6
+    gui-rows: 3
     items:
-      '1':
-        material: ANVIL
-        buy: 2600
-        sell: 380
-      '2':
-        material: AXOLOTL_BUCKET
-        buy: 1200
-        sell: 150
-      '3':
-        material: BELL
-        buy: 1500
-        sell: 200
-      '4':
-        material: BRUSH
-        buy: 60
-        sell: 8
-      '5':
-        material: CARROT_ON_A_STICK
-        buy: 90
-        sell: 12
-      '6':
-        material: COBWEB
-        buy: 150
-        sell: 20
-      '7':
-        material: COD_BUCKET
-        buy: 400
-        sell: 50
-      '8':
-        material: ELYTRA
-        buy: 100000
-        sell: -1
-      '9':
-        material: ENDER_CHEST
-        buy: 1200
-        sell: 160
-      '10':
-        material: ENDER_EYE
-        buy: 150
-        sell: 20
-      '11':
-        material: EXPERIENCE_BOTTLE
-        buy: 350
-        sell: -1
-      '999':
-        material: FIREWORK
-        buy: 200
-        sell: 30
-        duration: 2
-        flicker: true
-        trail: true
-        shape: BURST
-        colors:
-        - cyan
-        - purple
-        fade-colors:
-        - black
-        - gray
-      '12':
-        material: GLOW_INK_SAC
-        buy: 45
-        sell: 6
-      '13':
-        material: GLOWSTONE_DUST
-        buy: 40
-        sell: 6
-      '14':
-        material: HONEYCOMB
-        buy: 25
-        sell: 4
-      '15':
-        material: LAVA_BUCKET
-        buy: 320
-        sell: 45
-      '16':
-        material: LEAD
-        buy: 60
-        sell: 8
-      '17':
-        material: LILY_PAD
-        buy: 35
-        sell: 5
-      '18':
-        material: LODESTONE
-        buy: 18500
-        sell: 2550
-      '19':
-        material: MAP
-        buy: 220
-        sell: 30
-      '20':
-        material: MOSS_BLOCK
-        buy: 6
-        sell: 0.75
-      '21':
-        material: NAME_TAG
-        buy: 800
-        sell: 100
-      '22':
-        material: NETHER_STAR
-        buy: 35000
-        sell: 4000
-      '23':
-        material: POWDER_SNOW_BUCKET
-        buy: 320
-        sell: 45
-      '24':
-        material: PUFFERFISH_BUCKET
-        buy: 450
-        sell: 55
-      '25':
-        material: RED_BED
-        buy: 75
-        sell: 10
-      '26':
-        material: SADDLE
-        buy: 1000
-        sell: 125
-      '27':
-        material: SALMON_BUCKET
-        buy: 400
-        sell: 50
-      '28':
-        material: SCAFFOLDING
-        buy: 12
-        sell: 1.5
-      '29':
-        material: SHULKER_SHELL
-        buy: 8000
-        sell: 1000
-      '30':
-        material: SNIFFER_EGG
-        buy: 5000
-        sell: 500
-      '31':
-        material: SNOW
-        buy: 4
-        sell: 0.5
-      '32':
-        material: SNOWBALL
-        buy: 2
-        sell: 0.25
-      '33':
-        material: SPONGE
-        buy: 1500
-        sell: 200
-      '34':
-        material: SPYGLASS
-        buy: 120
-        sell: 16
-      '35':
-        material: TADPOLE_BUCKET
-        buy: 750
-        sell: 100
-      '36':
-        material: TOTEM_OF_UNDYING
-        buy: 18000
-        sell: 1500
-      '37':
-        material: TRIDENT
-        buy: 25000
-        sell: 2500
-      '38':
-        material: TROPICAL_FISH_BUCKET
-        buy: 450
-        sell: 55
-      '39':
-        material: TURTLE_EGG
-        buy: 500
-        sell: 65
-      '40':
-        material: WARPED_FUNGUS_ON_A_STICK
-        buy: 90
-        sell: 12
-      '41':
-        material: WATER_BUCKET
-        buy: 280
-        sell: 40
-      '42':
-        material: WRITABLE_BOOK
-        buy: 75
-        sell: 10
-      '43':
-        material: CREEPER_BANNER_PATTERN
-        buy: 2500
-        sell: 300
-      '44':
-        material: FLOWER_BANNER_PATTERN
-        buy: 40
-        sell: 6
-  page2:
-    gui-rows: 5
-    items:
-      '45':
-        material: GLOBE_BANNER_PATTERN
-        buy: 3000
-        sell: 350
-      '46':
-        material: MOJANG_BANNER_PATTERN
-        buy: 25000
-        sell: 2500
-      '47':
-        material: PIGLIN_BANNER_PATTERN
-        buy: 25000
-        sell: 2500
-      '48':
-        material: SKULL_BANNER_PATTERN
-        buy: 5000
-        sell: 500
-      '49':
-        material: CLOCK
-        buy: 550
-        sell: 80
-      '50':
+      utility:
         material: COMPASS
-        buy: 380
-        sell: 55
-      '51':
-        material: RECOVERY_COMPASS
-        buy: 6000
-        sell: 750
-      '52':
-        material: BIG_DRIPLEAF
-        buy: 35
-        sell: 5
-      '53':
-        material: SMALL_DRIPLEAF
-        buy: 45
-        sell: 6
-      '54':
-        material: BEACON
-        buy: 45000
-        sell: 5000
-      '55':
-        material: END_ROD
-        buy: 75
-        sell: 10
-      '56':
-        material: LANTERN
-        buy: 36
-        sell: 5
-      '57':
-        material: SOUL_LANTERN
-        buy: 36
-        sell: 5
-      '58':
-        material: CAMPFIRE
-        buy: 36
-        sell: 5
-      '59':
-        material: SOUL_CAMPFIRE
-        buy: 36
-        sell: 5
-      '60':
-        material: SCULK
-        buy: 40
-        sell: 5
-      '61':
-        material: SCULK_CATALYST
-        buy: 4000
-        sell: 500
-      '62':
-        material: SCULK_SHRIEKER
-        buy: 8000
-        sell: 1000
-      '63':
-        material: HEAVY_CORE
-        buy: 80000
-        sell: -1
-      '64':
-        material: MACE
-        buy: 95000
-        sell: -1
-      '65':
-        material: OMINOUS_TRIAL_KEY
-        buy: 12000
-        sell: -1
-      '66':
-        material: TRIAL_KEY
-        buy: 5000
-        sell: -1
-      '67':
-        material: OMINOUS_BOTTLE
-        buy: 3500
-        sell: -1
-      '68':
-        material: WIND_CHARGE
-        buy: 180
-        sell: -1
-      '69':
-        material: WOLF_ARMOR
-        buy: 2500
-        sell: 400
-      '70':
-        material: GOAT_HORN
-        buy: 2500
-        sell: 300
-      '71':
-        material: MUSIC_DISC_PIGSTEP
-        buy: 15000
-        sell: 1000
-      '72':
-        material: MUSIC_DISC_OTHERSIDE
-        buy: 12000
-        sell: 800
-      '73':
-        material: MUSIC_DISC_RELIC
-        buy: 10000
-        sell: 700
-      '74':
-        material: MUSIC_DISC_5
-        buy: 10000
-        sell: 700
-      '75':
-        material: MUSIC_DISC_CAT
-        buy: 3000
-        sell: 250
-      '76':
-        material: MUSIC_DISC_13
-        buy: 3000
-        sell: 250
-      '77':
-        material: PIGLIN_HEAD
-        buy: 8000
-        sell: -1
-      '1000':
-        material: RESIN_CLUMP
-        buy: 10
-        sell: 1.5
-      '1001':
-        material: RESIN_BRICK
-        buy: 12
-        sell: 1.5
+        displayname: '&e&lTiện ích & đồ dùng'
+        lore:
+        - '&7Bản đồ, xô, giấy tờ, pháo hoa và dụng cụ tiện ích.'
+        - '&aNhấn để xem'
+        section: utility
+        slot: 9
+      workstations:
+        material: CRAFTING_TABLE
+        displayname: '&e&lBàn làm việc'
+        lore:
+        - '&7Bàn chế tác, lò nung, bàn rèn và trạm làm việc.'
+        - '&aNhấn để xem'
+        section: workstations
+        slot: 11
+      transport:
+        material: OAK_BOAT
+        displayname: '&e&lDi chuyển'
+        lore:
+        - '&7Thuyền, bè, xe mỏ và phương tiện di chuyển.'
+        - '&aNhấn để xem'
+        section: transport
+        slot: 13
+      music:
+        material: JUKEBOX
+        displayname: '&e&lÂm nhạc'
+        lore:
+        - '&7Đĩa nhạc, mảnh đĩa và nhạc cụ.'
+        - '&aNhấn để xem'
+        section: music
+        slot: 15
+      special:
+        material: NETHER_STAR
+        displayname: '&e&lVật phẩm đặc biệt'
+        lore:
+        - '&7Vật phẩm quý hiếm, đặc biệt và chiến lợi phẩm.'
+        - '&aNhấn để xem'
+        section: special
+        slot: 17

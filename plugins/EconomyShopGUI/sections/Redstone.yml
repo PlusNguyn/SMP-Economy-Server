@@ -13,9 +13,9 @@ item:
   displayname: '&a&l⚙ Redstone Category'
   name: '&8Đá đỏ'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các linh kiện và cơ chế đá đỏ.'
-    - ' &a| &7- &fTìm vật liệu cho hệ thống tự động.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem các linh kiện và cơ chế đá đỏ.'
+  - ' &a| &7- &fTìm vật liệu cho hệ thống tự động.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

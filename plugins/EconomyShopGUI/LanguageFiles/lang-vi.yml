@@ -82,7 +82,7 @@ shopstand-click-to-sell: '&aẤn để bán %amount%'
 shopstand-total-price: '&cTổng giá: &7%price%'
 
 # Shop stands module
-default-shop-stand-item-name: '&eShopStand'
+default-shop-stand-item-name: '&eGian hàng'
 default-shop-stand-item-lore: '&fĐặt vật phẩm này xuống để tạo\n&fmột &6ShopStand mới &fở vị trí đã đặt\n&fcho mục cửa hàng &c%item%'
 shop-stands-management-inventory-title: '&8&lQuản lý gian hàng'
 shop-stand-info-item-name: '&6&lThông tin gian hàng:'
@@ -134,17 +134,17 @@ player-made-transaction-multiple-items: '%playername% %bought/sold% %items% vì 
 time-requirement-not-met: '&cVật phẩm này chỉ có thể được mua/bán trong khoảng thời gian &f%minTime% &cvà &f%maxTime%&c trong trò chơi, thời gian hiện tại là &f%progress%&c. Hãy quay lại sớm nhé!'
 buy-screen: trang mua
 sell-screen: trang bán
-buystacks-screen: buy stacks screen
-sellall-screen: sell all screen
-sellall-command: sell all command
-sellgui-screen: sell gui
+buystacks-screen: màn hình mua theo stack
+sellall-screen: màn hình bán tất cả
+sellall-command: lệnh bán tất cả
+sellgui-screen: giao diện bán đồ
 quick-buy: trang mua nhanh
 quick-sell: trang bán nhanh
 shopstand-buy-screen: cửa hàng mua shopstand
 shopstand-sell-screen: cửa hàng bán shopstand
 auto-sell-chest: Rương bán
-bought: bought
-sold: sold
+bought: đã mua
+sold: đã bán
 on-screen-title-sold: '&a+%price%'
 on-screen-title-bought: '&c-%price%'
 currencysymbol: $%price%
@@ -153,11 +153,11 @@ named-pricing-format: '%price% &l%currency-format%'
 xp-currency-name-singular: Điểm kinh nghiệm
 xp-currency-name-plural: Điểm kinh nghiệm
 command-disabled-in-world: '&cThis command is disabled inside this world.'
-editshop-add-item-subcommand-desc: '&aAdd a item to the shop.'
-editshop-edit-item-subcommand-desc: '&aEdit an existing item in the shop.'
-editshop-remove-item-subcommand-desc: '&aDelete a item from the shop.'
-editshop-import-subcommand-desc: '&aImports files/settings from another location or plugin.'
-editshop-add-hand-item-subcommand-desc: '&aAdd a item from you hand to the shop.'
+editshop-add-item-subcommand-desc: '&aThêm một vật phẩm vào cửa hàng.'
+editshop-edit-item-subcommand-desc: '&aChỉnh sửa vật phẩm hiện có trong cửa hàng.'
+editshop-remove-item-subcommand-desc: '&aXóa một vật phẩm khỏi cửa hàng.'
+editshop-import-subcommand-desc: '&aNhập tệp/cài đặt từ nơi khác hoặc plugin khác.'
+editshop-add-hand-item-subcommand-desc: '&aThêm vật phẩm đang cầm trên tay vào cửa hàng.'
 editshop-add-section-subcommand-desc: '&aThêm mục vào cửa hàng.'
 editshop-edit-section-subcommand-desc: '&aChỉnh sửa mục cửa hàng hiện có.'
 editshop-remove-section-subcommand-desc: '&aXóa phần cửa hàng hiện có khỏi cửa hàng.'
@@ -183,15 +183,15 @@ editshop-adding-item: '&aAdding the new item to shops.yml...'
 editshop-add-item-successful: '&aSuccessfully added the item to the shop under ''%itemPath%''.'
 editshop-adding-section: '&aAdding the new section to sections.yml...'
 editshop-add-section-successful: '&aThe section was added successfully to the shop under ''%itemPath%''.'
-editshop-editing-item: '&aUpdating the item...'
-editshop-edit-item-successful: '&aSuccessfully updated ''%itemPath%''.'
-editshop-editing-section: '&aUpdating section...'
-editshop-removing-item: '&aRemoving the item from the shop...'
-editshop-remove-item-successful: '&aSuccessfully removed ''%itemPath%'' from the shop.'
-editshop-removing-section: '&aRemoving the section from the shop...'
-editshop-removed-section: '&a&aSuccessfully removed ''%itemPath%'' from shop.'
-editshop-reload-shop-to-see-changes: '&aUse command /sreload to load the changes inside the shop.'
-file-replaced: '&aThe old %fileName% has been replaced with the new file, the old file can be found inside the backups folder if you messed up something.'
+editshop-editing-item: '&aĐang cập nhật vật phẩm...'
+editshop-edit-item-successful: '&aĐã cập nhật thành công ''%itemPath%''.'
+editshop-editing-section: '&aĐang cập nhật mục...'
+editshop-removing-item: '&aĐang xóa vật phẩm khỏi cửa hàng...'
+editshop-remove-item-successful: '&aĐã xóa thành công ''%itemPath%'' khỏi cửa hàng.'
+editshop-removing-section: '&aĐang xóa mục khỏi cửa hàng...'
+editshop-removed-section: '&a&aĐã xóa thành công ''%itemPath%'' khỏi cửa hàng.'
+editshop-reload-shop-to-see-changes: '&aHãy dùng lệnh /sreload để tải các thay đổi trong cửa hàng.'
+file-replaced: '&aTệp cũ %fileName% đã được thay bằng tệp mới, có thể tìm thấy tệp cũ trong thư mục backups nếu bạn làm hỏng cài đặt.'
 shop-stand-item-received: '&aBạn đã được cung cấp &c%amount%x &aShopStand cho mặt hàng &f%item% trong cửa hàng'
 section-does-not-contain-item: '&cSection ''%shopsection%'' does not contain the item ''%itemLoc%''.'
 no-valid-action: '&cNot a valid action ''%action%''. \nAvailable actions: %actions%.'
@@ -225,7 +225,7 @@ player-received-money: '&aBạn nhận được &c%amounttogive% &atừ &2%playe
 need-player-and-amount: '&9Bạn cần cung cấp cho người chơi 1 số tiền.'
 need-amount: '&9Bạn cần đưa ra một số tiền.'
 paycommand-example: '&9/pay <player> <amount>'
-default-spawner-name: '&9&l%spawner-type% &rSpawner'
+default-spawner-name: '&9&l%spawner-type% &r&fLồng sinh vật'
 spawner-broke-and-applied-to-inventory: '&aBạn đã khai thác thành công 1 &9%spawner-type%&a, mặt hàng đc áp dụng trong kho của bạn.'
 need-silk-touch: '&cBạn cần cúp mềm mại để khai thác thứ này!'
 join-message: '&2Xin chào, số dư của bạn là &c%balance%!'
@@ -263,23 +263,23 @@ material-needs-to-be-skull: Để áp dụng họa tiết đầu lâu (Skull Own
 material-needs-to-be-leather-armor: Để Để áp dụng màu sắc cho một mảnh áo giáp, vật liệu cần phải là áo giáp da.
 invalid-item-requirement-type: Loại yêu cầu vật phẩm không hợp lệ cho '%type%'
 items-path-in-shops-config: 'Đường dẫn mục trong shops.yml: %location%'
-items-path-in-sections-config: 'Item path in sections.yml: %location%'
-items-path-in-config: 'Item path in config.yml: %location%'
-mineablespawners-compatibility-enabled: Spawner provider set to MineableSpawners in config
-mineablespawners-found: MineableSpawners found, integrating...
-mineablespawners-not-found: MineableSpawners was not found
-could-not-intergrate-with-mineablespawners: Could not integrate with MineableSpawners
-using-mineablespawners-spawners: Using MineableSpawners as spawner provider...
-rosestacker-compatibility-enabled: Spawner provider set to RoseStacker in config
-rosestacker-not-found: RoseStacker was not found
-could-not-integrate-with-rosestacker: Could not integrate with RoseStacker
-rosestacker-found: RoseStacker found, integrating...
-using-rosestacker-spawners: Using RoseStacker as spawner provider...
-ultimatestacker-compatibility-enabled: Spawner provider set to UltimateStacker in config
-ultimatestacker-not-found: UltimateStacker was not found
-could-not-integrate-with-ultimatestacker: Could not integrate with UltimateStacker
-ultimatestacker-found: UltimateStacker found, integrating...
-using-ultimatestacker-spawners: Using UltimateStacker as spawner provider...
+items-path-in-sections-config: 'Đường dẫn vật phẩm trong sections.yml: %location%'
+items-path-in-config: 'Đường dẫn vật phẩm trong config.yml: %location%'
+mineablespawners-compatibility-enabled: Nhà cung cấp Spawner được đặt thành MineableSpawners trong cấu hình
+mineablespawners-found: Đã tìm thấy MineableSpawners, đang tích hợp...
+mineablespawners-not-found: Không tìm thấy MineableSpawners
+could-not-intergrate-with-mineablespawners: Không thể tích hợp với MineableSpawners
+using-mineablespawners-spawners: Đang sử dụng MineableSpawners làm nhà cung cấp spawner...
+rosestacker-compatibility-enabled: Nhà cung cấp Spawner được đặt thành RoseStacker trong cấu hình
+rosestacker-not-found: Không tìm thấy RoseStacker
+could-not-integrate-with-rosestacker: Không thể tích hợp với RoseStacker
+rosestacker-found: Đã tìm thấy RoseStacker, đang tích hợp...
+using-rosestacker-spawners: Đang sử dụng RoseStacker làm nhà cung cấp spawner...
+ultimatestacker-compatibility-enabled: Nhà cung cấp Spawner được đặt thành UltimateStacker trong cấu hình
+ultimatestacker-not-found: Không tìm thấy UltimateStacker
+could-not-integrate-with-ultimatestacker: Không thể tích hợp với UltimateStacker
+ultimatestacker-found: Đã tìm thấy UltimateStacker, đang tích hợp...
+using-ultimatestacker-spawners: Đang sử dụng UltimateStacker làm nhà cung cấp spawner...
 wildstacker-compatibility-enabled: Nhà cung cấp Spawner được đặt thành WildStacker trong cấu hình
 wildstacker-not-found: Không tìm thấy WildStacker
 wildstacker-found: Đã tìm thấy WildStacker, tích hợp...
@@ -290,41 +290,41 @@ spawner-provider-not-found: Không tìm thấy %provider%
 spawner-provider-found: '%provider% được tìm thấy, tích hợp...'
 failed-spawner-provider-integration: Không thể tích hợp với %provider%
 using-external-spawners: Sử dụng %provider% làm nhà cung cấp spawner.
-silkspawners-compatibility-enabled: SilkSpawners compatibility has been enabled in config.
-silkspawners-not-found: SilkSpawners was not found
-silkspawners-found: SilkSpawners found, integrating...
-could-not-integrate-with-silkspawners: Could not integrate with SilkSpawners.
-using-silkspawners-spawners: Using SilkSpawners spawners...
-using-default-spawners: Using plugin default spawners...
-not-spawn-able: This entity type is not spawn able. '%spawnertype%'
-real-player: You need to be a real player to use that command.
+silkspawners-compatibility-enabled: Đã bật tương thích SilkSpawners trong cấu hình.
+silkspawners-not-found: Không tìm thấy SilkSpawners
+silkspawners-found: Đã tìm thấy SilkSpawners, đang tích hợp...
+could-not-integrate-with-silkspawners: Không thể tích hợp với SilkSpawners.
+using-silkspawners-spawners: Đang sử dụng spawner của SilkSpawners...
+using-default-spawners: Đang sử dụng spawner mặc định của plugin...
+not-spawn-able: Loại thực thể này không thể sinh ra. '%spawnertype%'
+real-player: Bạn cần là người chơi thực sự để dùng lệnh đó.
 player-not-online: '&cThat player does not exist or is not online.'
 cannot-sell-air: '&cYou cannot sell air...'
 no-permissions: '&cBạn không có quyền làm vậy.'
 no-permissions-to-open-shop: '&cYou do not have the required permission to open this shop section.'
-cannot-do-that: '&4You can not do that!!'
+cannot-do-that: '&4Bạn không thể làm điều đó!!'
 more-space-needed: '&cPlease make more space inside your inventory and then try again.'
 could-not-store-all-items: '&c%amount% item(s) couldn''t be added to your inventory because it is full.'
-not-enough-space-inside-inventory: '&4You do not have enough space in your inventory, dropping the remaining items on ground.'
+not-enough-space-inside-inventory: '&4Bạn không có đủ chỗ trong túi đồ, các vật phẩm còn lại sẽ bị rơi xuống đất.'
 insufficient-money: '&cBạn không có đủ %currency%.'
-canceling-transaction-no-space: '&4You do not have enough space in your inventory, canceling transaction. \nPlease make more room inside your inventory and try again.'
-no-items-in-section: Can not open shop section %shopsection% because there are no items found!
+canceling-transaction-no-space: '&4Bạn không có đủ chỗ trong túi đồ, đã hủy giao dịch. \nVui lòng dọn thêm chỗ trong túi đồ và thử lại.'
+no-items-in-section: Không thể mở mục cửa hàng %shopsection% vì không tìm thấy vật phẩm nào!
 no-item-found: '&cNo item(s) found.'
 item-null: '&cThe item does not exist.'
 item-cannot-be-sold-to-server: '&cThe item (%material%) cannot be sold to the server because the item has a error inside the shop. Please report this issue to server admins or the owner.'
-could-not-save-shops,yml: '&4Could not save shops.yml config.'
-could-not-save-sections,yml: '&4Could not save the sections.yml config.'
-could-not-save-config: Could not save %fileName% config.
-rgb-color-formatted-wrong: 'RGB colors must be formatted as: ''0x000000'', ''#000000'' or ''000000'' at %path%.'
+could-not-save-shops,yml: '&4Không thể lưu cấu hình shops.yml.'
+could-not-save-sections,yml: '&4Không thể lưu cấu hình sections.yml.'
+could-not-save-config: Không thể lưu cấu hình %fileName%.
+rgb-color-formatted-wrong: 'Màu RGB phải có định dạng: ''0x000000'', ''#000000'' hoặc ''000000'' tại %path%.'
 no-shop-found: '&cKhông thể tìm thấy mục cửa hàng được gọi bằng tên đó'
 no-valid-amount: '&cNot a valid amount'
-restart-plugin: Can not open the shop section, try restarting the plugin or join the discord server for support.
+restart-plugin: Không thể mở mục cửa hàng, hãy thử khởi động lại plugin hoặc tham gia máy chủ Discord để được hỗ trợ.
 could-not-check-for-updates: '&cCould not check for updates.'
 cannot-update-config: '&cCannot update the config.yml configuration file.'
-cannot-read-config: Cannot read %fileName% config because it is mis-configured, use a online Yaml parser with the error underneath here to find out the cause of the problem and to solve it. If you cannot find the cause yourself, join our discord support server that can be found at a plugin page of EconomyShopGUI.
-error-occured-while-reloading: '&4A error has occurred while reloading the plugin, please look inside the console for any error message.'
-could-not-get-the-limitedstock-mode: 'Could not get the limitedstock mode: %limitedStockMode%'
-error-occurred-while-connecting-to-database: A error occurred while trying to connect to the database
+cannot-read-config: Không thể đọc cấu hình %fileName% vì cấu hình bị sai, hãy dùng trình phân tích YAML trực tuyến với lỗi bên dưới để tìm nguyên nhân và khắc phục. Nếu không thể tự tìm ra, hãy tham gia máy chủ Discord hỗ trợ được ghi trên trang plugin EconomyShopGUI.
+error-occured-while-reloading: '&4Đã xảy ra lỗi khi tải lại plugin, vui lòng xem thông báo lỗi trong console.'
+could-not-get-the-limitedstock-mode: 'Không thể lấy chế độ limitedstock: %limitedStockMode%'
+error-occurred-while-connecting-to-database: Đã xảy ra lỗi khi kết nối tới cơ sở dữ liệu
 invalid-item-type: '&cLoại vật phẩm không hợp lệ cho %type%'
 cannot-enter-shop-banned-gamemode: '&cBạn không thể mua/bán vật phẩm khi đang ở %gamemode%.'
 cannot-use-command-banned-gamemode: '&cBạn không thể sử dụng lệnh này khi đang ở %gamemode%.'
@@ -334,13 +334,48 @@ cannot-load-economy-provider: Không thể tải hỗ trợ tiền tệ cho cử
 cannot-find-economy-provider: Không thể tìm được hỗ trợ tiền tệ cho cửa hàng '%shop%' như là '%type%', sử dụng mặc định...
 cannot-find-default-economy-provider: Không thể tìm thấy loại tiền tệ được chỉ định bên trong config.yml, chẳng hạn như '%economy%', đang cố gắng tự động tìm loại tiền tệ được hỗ trợ...
 cannot-load-default-economy-provider: Không thể tải hỗ trợ tiền tệ mặc định có lý do '%reason%', cố gắng tự động tìm tiền tệ được hỗ trợ
-shops,yml-not-found: Không tìm thấy Shops.yml, đang tạo mới...
-shops,yml-created: Đã tạo thành công Shops.yml!
-shops,yml-found: Đã tìm thấy Shops.yml!
-sections,yml-not-found: Không tìm thấy Sections.yml, đang tạo mới...
-sections,yml-created: Đã tạo thành công Sections.yml!
-sections,yml-found: Đã tìm thấy Sections.yml!
 current-page: '&7Trang:'
-cannot-find-discounted-section: Cannot add discounts for section '%section%', either the shop section is disabled or not found.
-cannot-find-discounted-group: Cannot add discounts for permission group '%permsGroup%', please check the spelling and if it exists in your permissions plugin.
-disabling-plugin: Disabling the plugin...
+cannot-find-discounted-section: Không thể thêm giảm giá cho mục '%section%', mục cửa hàng có thể đã bị tắt hoặc không tìm thấy.
+cannot-find-discounted-group: Không thể thêm giảm giá cho nhóm quyền '%permsGroup%', vui lòng kiểm tra chính tả và xem nó có tồn tại trong plugin quyền của bạn không.
+disabling-plugin: Đang tắt plugin...
+loading-language-files: Đang tải các tệp ngôn ngữ từ thư mục LanguageFiles...
+failed-to-load-language-file: Không thể tải tệp ngôn ngữ '%fileName%', đang bỏ qua...
+failed-to-get-locale: Không thể lấy ngôn ngữ cho tên tệp '%fileName%', đang bỏ qua...
+loaded-language-files: Đã tải thành công %amount% tệp ngôn ngữ từ thư mục /LanguageFiles/
+failed-to-load-language-files: Không thể tải ngôn ngữ theo người chơi vì không tìm thấy thư mục LanguageFiles
+error-loading-bedrock-icons: 'Không thể tải biểu tượng vật phẩm Bedrock vì lý do: %reason%'
+cannot-get-geyser-palette: Không thể lấy bảng vật phẩm Geyser mới nhất, biểu tượng cho các mục trong biểu mẫu Bedrock sẽ không được tải!
+successfully-loaded-bedrock-icons: Đã tải thành công %amount% mã biểu tượng vật phẩm cho biểu mẫu Bedrock
+loading-item-ids-from-geyser: Đang tải mã vật phẩm Bedrock từ Geyser đã cài đặt (%instanceVersion%)...
+error-loading-enchantment-costs: Không thể tải biến thể phù phép vì không thể đọc tệp cấu hình enchant-costs.yml
+enchantment-costs-loaded: Đã tải thành công %amount% chi phí phù phép từ enchant-costs.yml
+selected-amount: '&aSố lượng'
+decoration-lore-view: '&e ╚&e&l» &fNhấn để xem\n '
+quest-requirement-lore: '&#00FF00Cần hoàn thành nhiệm vụ &b&l%questName%'
+region-requirement-lore: '&c&lCần ở trong vùng &b&l%regionName%'
+quest-requirement-not-met: '&cVật phẩm này chỉ có thể mua/bán khi bạn hoàn thành nhiệm vụ &b&l%questName%&c, hãy quay lại sau khi hoàn thành'
+region-requirement-not-met: '&cBạn chỉ có thể mua/bán vật phẩm này trong vùng %regionName%'
+invalid-item-requirement: Yêu cầu vật phẩm không hợp lệ cho %requirement%
+invalid-spawn-potential-weight: Trọng số không hợp lệ cho tiềm năng sinh sản, phải là một số
+invalid-spawn-potential: Mục không hợp lệ cho tiềm năng sinh sản '%spawn_potential%', phải có định dạng '<entityType>:<weight>'
+invalid-material-for-item-option: Vật liệu của vật phẩm phải là %material% để đặt %item-option%
+invalid-ominous-bottle-strength: Cường độ bình ominous không hợp lệ, phải nằm trong khoảng 1 đến 5, nhưng nhận được %strength%
+error-setting-item-option: 'Không thể đặt %item-option% cho vật phẩm, lỗi:'
+not-enough-items-to-sell: '&cBạn cần bán ít nhất %min-sell%, bạn chỉ có %quantity%'
+removed-shop-stand: Đã xóa gian hàng tại vị trí %location%
+shop-stand-load-failed: 'Không thể tải gian hàng có ID ''%id%'': %reason%'
+shop-stand-unload-failed: 'Không thể gỡ tải gian hàng có ID ''%id%'': %reason%'
+shop-stand-inside-unloaded-chunk: Gian hàng nằm trong chunk chưa được tải
+item-from-shop-stand-not-found: Không thể tìm thấy vật phẩm cửa hàng từ gian hàng '%item%'
+block-from-shop-stand-not-found: Loại khối từ gian hàng tại vị trí %location% không khớp với loại khối đã lưu '%type%'
+invalid-shop-stand-world: Vị trí gian hàng không hợp lệ cho thế giới '%world%', không tồn tại cho ID gian hàng %id%
+invalid-shop-stand-format: Vị trí gian hàng không hợp lệ tại x%pos_x%, y%pos_y%, z%pos_z% cho ID gian hàng %id%
+error-saving-shop-stands: Không thể lưu gian hàng vào 'stands.json'
+error-loading-shop-stands: Không thể tải gian hàng từ 'stands.json'
+error-loading-shop-stand: 'Không thể tải gian hàng (''%stand%'') từ stands.json vì lý do: %reason%'
+error-creating-stands-storage: Không thể tạo tệp lưu trữ 'stands.json'
+invalid-stand-type: Loại gian hàng không hợp lệ cho %type%
+shop-stands-module-not-enabled: Mô-đun gian hàng chưa được bật
+cannot-open-shop-stand: 'Không thể mở gian hàng cho người chơi %player%: ShopItem(%item%) không tồn tại!'
+invalid-click-type: Kiểu nhấp không hợp lệ cho %click-type% với mục %click-mapping%, đang dùng mặc định...
+invalid-click-action: Hành động nhấp không hợp lệ cho %click-action% với mục %click-mapping%, đang dùng mặc định...

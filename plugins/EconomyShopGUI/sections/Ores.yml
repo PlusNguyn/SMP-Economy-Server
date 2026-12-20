@@ -1,5 +1,5 @@
 enable: true
-slot: 25
+slot: 12
 title: ''
 hidden: false
 sub-section: false
@@ -13,9 +13,9 @@ item:
   displayname: '&a&l⛏ Ores Category'
   name: '&8Quặng'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem khoáng sản và thỏi kim loại.'
-    - ' &a| &7- &fTìm các kim loại quý.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fXem khoáng sản và thỏi kim loại.'
+  - ' &a| &7- &fTìm các kim loại quý.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

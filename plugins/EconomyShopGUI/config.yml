@@ -383,7 +383,7 @@ click-cooldown: 125
 
 # Whether the previous GUI menu should open when pressing the escape button
 # Example: Pressing escape to close the inventory when inside the buy/sell screen, will open the shop page of the shop section from this item
-escape-back: false
+escape-back: true
 # This won't work when the back button is disabled
 # Note: This option requires a server restart for changes
 
@@ -539,7 +539,7 @@ transaction-screens-nav-bar:
       material: air
     5:
       material: REDSTONE_TORCH
-      name: '&c&lToggle buying/selling'
+      name: '&c&lChuyển chế độ mua/bán'
       action: TOGGLE_MODE
       onlyEnableForGeyserPlayers: true
     6:
@@ -572,7 +572,7 @@ shopstands-transaction-screens-nav-bar:
       material: air
     5:
       material: REDSTONE_TORCH
-      name: '&c&lToggle buying/selling'
+      name: '&c&lChuyển chế độ mua/bán'
       action: TOGGLE_MODE
       onlyEnableForGeyserPlayers: true
     6:
@@ -604,12 +604,12 @@ sellgui-nav-bar:
       name: ' '
     5:
       material: NETHER_STAR
-      name: '&a&lSellGUI'
+      name: '&a&lBán đồ'
       lore:
-      - '&6Drop items in to sell'
-      - '&6upon closing, everything will be sold.'
-      - '&eItems that couldn''t be sold'
-      - '&ewill be given back to you.'
+      - '&6Thả vật phẩm vào đây để bán'
+      - '&6Khi đóng giao diện, mọi thứ sẽ được bán.'
+      - '&eVật phẩm không bán được'
+      - '&esẽ được trả lại cho bạn.'
     6:
       material: GRAY_STAINED_GLASS_PANE
       name: ' '
@@ -748,7 +748,7 @@ visual-transaction-limits:
   # The action to take when min/max amount is reached
   # Valid actions are NONE, RENAME, REMOVE
   # RENAME will rename the item buttons, whereas REMOVE will remove the button from the transaction screen for the time the limit is reached
-  action: REMOVE
+  action: RENAME
   # If disabled, the ADD/REMOVE buttons will not change (depending on the action specified above) for the initial amount of the item only,
   # where the initial amount is the amount which is preselected when first opening the buy/sell screens
   # When enabled, for example a unstackable item will not show or have renamed ADD/REMOVE buttons even if the user did not click any buttons

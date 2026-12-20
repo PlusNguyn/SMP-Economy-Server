@@ -1,0 +1,20 @@
+enable: true
+slot: 0
+title: '&8<---- &6&lRương & thùng chứa &8---->'
+hidden: true
+sub-section: true
+display-item: false
+fill-item:
+  material: AIR
+nav-bar:
+  mode: INHERIT
+item:
+  material: CHEST
+  displayname: '&e&lRương & thùng chứa'
+  name: '&8Rương & thùng chứa'
+  lore:
+  - ''
+  - '&aMô tả'
+  - ' &a| &7- &fRương, thùng và rương đồng.'
+  - ''
+  - '&a&l| &aNHẤP ĐỂ XEM'

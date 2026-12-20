@@ -7,122 +7,134 @@ pages:
         buy: 4
         sell: 0.25
       '2':
-        material: BEE_NEST
-        buy: 1500
-        sell: 50
-      '3':
         material: BEEHIVE
         buy: 150
         sell: 20
-      '4':
+      '3':
         material: BEETROOT
         buy: 12
         sell: 1.25
-      '5':
+      '4':
         material: BEETROOT_SEEDS
         buy: 6
         sell: 0.5
+      '5':
+        material: BEE_NEST
+        buy: 1500
+        sell: 50
       '6':
-        material: BROWN_MUSHROOM
-        buy: 12
-        sell: 1.5
-      '7':
-        material: CACTUS
-        buy: 4
-        sell: 0.25
-      '8':
-        material: CARROT
-        buy: 12
-        sell: 1.25
-      '9':
-        material: CHORUS_FLOWER
-        buy: 18
-        sell: 2
-      '10':
-        material: CHORUS_FRUIT
-        buy: 15
-        sell: 1.5
-      '11':
-        material: COCOA_BEANS
-        buy: 12
-        sell: 1.25
-      '12':
-        material: CRIMSON_FUNGUS
-        buy: 15
-        sell: 2
-      '13':
-        material: EGG
-        buy: 10
-        sell: 1.5
-      '14':
-        material: KELP
-        buy: 4
-        sell: 0.25
-      '15':
-        material: LEATHER
-        buy: 30
-        sell: 4
-      '16':
-        material: MELON
-        buy: 50
-        sell: 7.5
-      '17':
-        material: MELON_SEEDS
-        buy: 6
-        sell: 0.5
-      '18':
-        material: MELON_SLICE
-        buy: 10
-        sell: 1
-      '19':
-        material: NETHER_WART
-        buy: 15
-        sell: 1.5
-      '20':
-        material: PITCHER_POD
-        buy: 300
-        sell: 40
-      '21':
-        material: POTATO
-        buy: 12
-        sell: 1.25
-      '22':
-        material: PUMPKIN
-        buy: 16
-        sell: 2
-      '23':
-        material: PUMPKIN_SEEDS
-        buy: 6
-        sell: 0.5
-      '24':
-        material: RED_MUSHROOM
-        buy: 12
-        sell: 1.5
-      '25':
-        material: SUGAR_CANE
-        buy: 4
-        sell: 0.25
-      '26':
-        material: TORCHFLOWER_SEEDS
-        buy: 300
-        sell: 40
-      '27':
-        material: WARPED_FUNGUS
-        buy: 15
-        sell: 2
-      '28':
-        material: WHEAT
-        buy: 12
-        sell: 1.25
-      '29':
-        material: WHEAT_SEEDS
-        buy: 6
-        sell: 0.5
-      '30':
         material: BLUE_EGG
         buy: 10
         sell: 1.5
-      '31':
+      '7':
+        material: BONE_MEAL
+        buy: 15
+        sell: 2
+      '8':
         material: BROWN_EGG
         buy: 10
         sell: 1.5
+      '9':
+        material: BROWN_MUSHROOM
+        buy: 12
+        sell: 1.5
+      '10':
+        material: CACTUS
+        buy: 4
+        sell: 0.25
+      '11':
+        material: CARROT
+        buy: 12
+        sell: 1.25
+      '12':
+        material: CHORUS_FLOWER
+        buy: 18
+        sell: 2
+      '13':
+        material: CHORUS_FRUIT
+        buy: 15
+        sell: 1.5
+      '14':
+        material: CHORUS_PLANT
+        buy: 20
+        sell: 2.5
+      '15':
+        material: COCOA_BEANS
+        buy: 12
+        sell: 1.25
+      '16':
+        material: CRIMSON_FUNGUS
+        buy: 15
+        sell: 2
+      '17':
+        material: DRIED_KELP
+        buy: 8
+        sell: 1
+      '18':
+        material: EGG
+        buy: 10
+        sell: 1.5
+      '19':
+        material: KELP
+        buy: 4
+        sell: 0.25
+      '20':
+        material: LEATHER
+        buy: 30
+        sell: 4
+      '21':
+        material: MELON
+        buy: 50
+        sell: 7.5
+      '22':
+        material: MELON_SEEDS
+        buy: 6
+        sell: 0.5
+      '23':
+        material: MELON_SLICE
+        buy: 10
+        sell: 1
+      '24':
+        material: NETHER_WART
+        buy: 15
+        sell: 1.5
+      '25':
+        material: PITCHER_POD
+        buy: 300
+        sell: 40
+      '26':
+        material: POTATO
+        buy: 12
+        sell: 1.25
+      '27':
+        material: PUMPKIN
+        buy: 16
+        sell: 2
+      '28':
+        material: PUMPKIN_SEEDS
+        buy: 6
+        sell: 0.5
+      '29':
+        material: RED_MUSHROOM
+        buy: 12
+        sell: 1.5
+      '30':
+        material: SUGAR_CANE
+        buy: 4
+        sell: 0.25
+      '31':
+        material: TORCHFLOWER_SEEDS
+        buy: 300
+        sell: 40
+      '32':
+        material: WARPED_FUNGUS
+        buy: 15
+        sell: 2
+      '33':
+        material: WHEAT
+        buy: 12
+        sell: 1.25
+      '34':
+        material: WHEAT_SEEDS
+        buy: 6
+        sell: 0.5

@@ -1,0 +1,195 @@
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      '1':
+        material: BLUE_ICE
+        buy: 200
+        sell: 25
+      '2':
+        material: BROWN_MUSHROOM_BLOCK
+        buy: 30
+        sell: 4
+      '3':
+        material: CLAY
+        buy: 36
+        sell: 4.5
+      '4':
+        material: COARSE_DIRT
+        buy: 4
+        sell: 0.5
+      '5':
+        material: CREAKING_HEART
+        buy: 800
+        sell: 100
+      '6':
+        material: CRIMSON_NYLIUM
+        buy: 8
+        sell: 1
+      '7':
+        material: CRYING_OBSIDIAN
+        buy: 250
+        sell: 35
+      '8':
+        material: DIRT
+        buy: 4
+        sell: 0.5
+      '9':
+        material: DIRT_PATH
+        buy: 4
+        sell: 0.5
+      '10':
+        material: DRIED_GHAST
+        buy: 1200
+        sell: 150
+      '11':
+        material: DRIED_KELP_BLOCK
+        buy: 36
+        sell: 2.25
+      '12':
+        material: FARMLAND
+        buy: 4
+        sell: 0.5
+      '13':
+        material: GLOWSTONE
+        buy: 160
+        sell: 24
+      '14':
+        material: GRASS_BLOCK
+        buy: 8
+        sell: 1
+      '15':
+        material: GRAVEL
+        buy: 8
+        sell: 1
+      '16':
+        material: HAY_BLOCK
+        buy: 108
+        sell: 11.25
+      '17':
+        material: ICE
+        buy: 8
+        sell: 1
+      '18':
+        material: MAGMA_BLOCK
+        buy: 160
+        sell: 24
+      '19':
+        material: MOSS_CARPET
+        buy: 4
+        sell: 0.5
+      '20':
+        material: MUD
+        buy: 6
+        sell: 1
+      '21':
+        material: MUSHROOM_STEM
+        buy: 20
+        sell: 3
+      '22':
+        material: MYCELIUM
+        buy: 8
+        sell: 1
+      '23':
+        material: NETHERRACK
+        buy: 4
+        sell: 0.5
+      '24':
+        material: NETHER_WART_BLOCK
+        buy: 40
+        sell: 5
+      '25':
+        material: OBSIDIAN
+        buy: 150
+        sell: 20
+      '26':
+        material: ORANGE_POPLAR_LEAVES
+        buy: 10
+        sell: 1.25
+      '27':
+        material: PACKED_ICE
+        buy: 100
+        sell: 13.5
+      '28':
+        material: PACKED_MUD
+        buy: 8
+        sell: 1
+      '29':
+        material: PALE_MOSS_BLOCK
+        buy: 6
+        sell: 0.75
+      '30':
+        material: PALE_MOSS_CARPET
+        buy: 4
+        sell: 0.5
+      '31':
+        material: PALE_OAK_LEAVES
+        buy: 10
+        sell: 1.25
+      '32':
+        material: PODZOL
+        buy: 8
+        sell: 1
+      '33':
+        material: RED_MUSHROOM_BLOCK
+        buy: 30
+        sell: 4
+      '34':
+        material: RED_POPLAR_LEAVES
+        buy: 10
+        sell: 1.25
+      '35':
+        material: RED_SAND
+        buy: 8
+        sell: 1
+      '36':
+        material: ROOTED_DIRT
+        buy: 4
+        sell: 0.5
+      '37':
+        material: SAND
+        buy: 6
+        sell: 1
+      '38':
+        material: SNOW_BLOCK
+        buy: 16
+        sell: 1
+      '39':
+        material: SOUL_SAND
+        buy: 8
+        sell: 1
+      '40':
+        material: SOUL_SOIL
+        buy: 8
+        sell: 1
+      '41':
+        material: SULFUR_SPIKE
+        buy: 20
+        sell: 3
+      '42':
+        material: SUSPICIOUS_GRAVEL
+        buy: 80
+        sell: 10
+      '43':
+        material: SUSPICIOUS_SAND
+        buy: 80
+        sell: 10
+      '44':
+        material: WARPED_NYLIUM
+        buy: 8
+        sell: 1
+      '45':
+        material: WARPED_WART_BLOCK
+        buy: 40
+        sell: 5
+  page2:
+    gui-rows: 2
+    items:
+      '1':
+        material: WET_SPONGE
+        buy: 1500
+        sell: 200
+      '2':
+        material: YELLOW_POPLAR_LEAVES
+        buy: 10
+        sell: 1.25
