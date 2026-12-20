@@ -4,25 +4,28 @@ pages:
     items:
       weapons:
         material: IRON_SWORD
-        displayname: '&e&lVũ khí'
+        displayname: '&c&l⚔ Vũ khí'
         lore:
         - '&7Kiếm, giáo, cung, nỏ và vũ khí chiến đấu.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: weapons
-        slot: 12
+        slot: 11
       tools:
         material: IRON_PICKAXE
-        displayname: '&e&lCông cụ'
+        displayname: '&e&l⛏ Công cụ'
         lore:
         - '&7Công cụ đào, chặt, cày, câu cá và dụng cụ.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: tools
-        slot: 14
+        slot: 13
       armor:
         material: IRON_CHESTPLATE
-        displayname: '&e&lGiáp & phụ kiện'
+        displayname: '&b&l⛨ Giáp & phụ kiện'
         lore:
         - '&7Giáp, khiên, yên ngựa và phụ kiện chiến đấu.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: armor
-        slot: 16
+        slot: 15

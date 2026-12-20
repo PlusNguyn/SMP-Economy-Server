@@ -3,74 +3,74 @@ pages:
     gui-rows: 3
     items:
       '1':
-        material: BOW
-        buy: 300
-        sell: 45
-      '2':
-        material: COPPER_SPEAR
-        buy: 180
-        sell: 27
-      '3':
-        material: COPPER_SWORD
-        buy: 150
-        sell: 22
-      '4':
-        material: CROSSBOW
-        buy: 450
-        sell: 65
-      '5':
-        material: DIAMOND_SPEAR
-        buy: 3500
-        sell: 500
-      '6':
-        material: DIAMOND_SWORD
-        buy: 3200
-        sell: 450
-      '7':
-        material: GOLDEN_SPEAR
-        buy: 550
-        sell: 82.5
-      '8':
-        material: GOLDEN_SWORD
-        buy: 500
-        sell: 75
-      '9':
-        material: IRON_SPEAR
-        buy: 450
-        sell: 65
-      '10':
-        material: IRON_SWORD
-        buy: 400
-        sell: 60
-      '11':
-        material: NETHERITE_SPEAR
-        buy: 28000
-        sell: 3800
-      '12':
-        material: NETHERITE_SWORD
-        buy: 26000
-        sell: 3500
-      '13':
-        material: SHIELD
-        buy: 350
-        sell: 50
-      '14':
-        material: SPECTRAL_ARROW
-        buy: 80
-        sell: 12
-      '15':
-        material: STONE_SPEAR
-        buy: 120
-        sell: 18
-      '16':
-        material: STONE_SWORD
-        buy: 100
-        sell: 15
-      '17':
-        material: WOODEN_SPEAR
-        buy: 60
-        sell: 9
-      '18':
         material: WOODEN_SWORD
         buy: 50
         sell: 8
+      '2':
+        material: WOODEN_SPEAR
+        buy: 60
+        sell: 9
+      '3':
+        material: STONE_SWORD
+        buy: 100
+        sell: 15
+      '4':
+        material: STONE_SPEAR
+        buy: 120
+        sell: 18
+      '5':
+        material: COPPER_SWORD
+        buy: 150
+        sell: 22
+      '6':
+        material: COPPER_SPEAR
+        buy: 180
+        sell: 27
+      '7':
+        material: IRON_SWORD
+        buy: 400
+        sell: 60
+      '8':
+        material: IRON_SPEAR
+        buy: 450
+        sell: 65
+      '9':
+        material: GOLDEN_SWORD
+        buy: 500
+        sell: 75
+      '10':
+        material: GOLDEN_SPEAR
+        buy: 550
+        sell: 82.5
+      '11':
+        material: DIAMOND_SWORD
+        buy: 3200
+        sell: 450
+      '12':
+        material: DIAMOND_SPEAR
+        buy: 3500
+        sell: 500
+      '13':
+        material: NETHERITE_SWORD
+        buy: 26000
+        sell: 3500
+      '14':
+        material: NETHERITE_SPEAR
+        buy: 28000
+        sell: 3800
+      '15':
+        material: BOW
+        buy: 300
+        sell: 45
+      '16':
+        material: CROSSBOW
+        buy: 450
+        sell: 65
+      '17':
+        material: SPECTRAL_ARROW
+        buy: 80
+        sell: 12
+      '18':
+        material: SHIELD
+        buy: 350
+        sell: 50

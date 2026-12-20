@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &a&lDi chuyển &8---->'
+title: '&8&l✦ &a&lDi chuyển &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Di chuyển'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fThuyền, bè, xe mỏ và phương tiện di chuyển.'
+  - '&7• Thuyền, bè, xe mỏ và phương tiện di chuyển.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

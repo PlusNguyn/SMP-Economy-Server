@@ -1,6 +1,6 @@
 enable: true
 slot: 12
-title: ''
+title: '&8&l✦ &b&lQuặng & Khoáng Sản &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,11 @@ nav-bar:
   mode: INHERIT
 item:
   material: DIAMOND
-  displayname: '&a&l⛏ Ores Category'
-  name: '&8Quặng'
+  displayname: '&b&l⛏ Quặng & Khoáng Sản'
+  name: '&bQuặng & khoáng sản'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem khoáng sản và thỏi kim loại.'
-  - ' &a| &7- &fTìm các kim loại quý.'
+  - '&7• Than, đồng, sắt, vàng, kim cương.'
+  - '&7• Cổ vật, thạch anh và khối khoáng sản.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

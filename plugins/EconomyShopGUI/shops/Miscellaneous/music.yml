@@ -3,98 +3,98 @@ pages:
     gui-rows: 4
     items:
       '1':
-        material: DISC_FRAGMENT_5
-        buy: 1000
-        sell: 120
-      '2':
-        material: GOAT_HORN
-        buy: 2500
-        sell: 300
-      '3':
-        material: MUSIC_DISC_11
-        buy: 3000
-        sell: 250
-      '4':
         material: MUSIC_DISC_13
         buy: 3000
         sell: 250
-      '5':
-        material: MUSIC_DISC_5
-        buy: 10000
-        sell: 700
-      '6':
-        material: MUSIC_DISC_BLOCKS
-        buy: 3000
-        sell: 250
-      '7':
-        material: MUSIC_DISC_BOUNCE
-        buy: 10000
-        sell: 700
-      '8':
+      '2':
         material: MUSIC_DISC_CAT
         buy: 3000
         sell: 250
-      '9':
+      '3':
+        material: MUSIC_DISC_BLOCKS
+        buy: 3000
+        sell: 250
+      '4':
         material: MUSIC_DISC_CHIRP
         buy: 3000
         sell: 250
-      '10':
-        material: MUSIC_DISC_CREATOR
-        buy: 4000
-        sell: 350
-      '11':
-        material: MUSIC_DISC_CREATOR_MUSIC_BOX
-        buy: 4000
-        sell: 350
-      '12':
+      '5':
         material: MUSIC_DISC_FAR
         buy: 3000
         sell: 250
-      '13':
-        material: MUSIC_DISC_LAVA_CHICKEN
-        buy: 10000
-        sell: 700
-      '14':
+      '6':
         material: MUSIC_DISC_MALL
         buy: 3000
         sell: 250
-      '15':
+      '7':
         material: MUSIC_DISC_MELLOHI
         buy: 3000
         sell: 250
-      '16':
-        material: MUSIC_DISC_OTHERSIDE
-        buy: 12000
-        sell: 800
-      '17':
-        material: MUSIC_DISC_PIGSTEP
-        buy: 15000
-        sell: 1000
-      '18':
-        material: MUSIC_DISC_PRECIPICE
-        buy: 10000
-        sell: 700
-      '19':
-        material: MUSIC_DISC_RELIC
-        buy: 10000
-        sell: 700
-      '20':
+      '8':
         material: MUSIC_DISC_STAL
         buy: 3000
         sell: 250
-      '21':
+      '9':
         material: MUSIC_DISC_STRAD
         buy: 3000
         sell: 250
+      '10':
+        material: MUSIC_DISC_WARD
+        buy: 3000
+        sell: 250
+      '11':
+        material: MUSIC_DISC_11
+        buy: 3000
+        sell: 250
+      '12':
+        material: MUSIC_DISC_WAIT
+        buy: 3000
+        sell: 250
+      '13':
+        material: MUSIC_DISC_OTHERSIDE
+        buy: 12000
+        sell: 800
+      '14':
+        material: MUSIC_DISC_PIGSTEP
+        buy: 15000
+        sell: 1000
+      '15':
+        material: MUSIC_DISC_RELIC
+        buy: 10000
+        sell: 700
+      '16':
+        material: MUSIC_DISC_5
+        buy: 10000
+        sell: 700
+      '17':
+        material: MUSIC_DISC_CREATOR
+        buy: 4000
+        sell: 350
+      '18':
+        material: MUSIC_DISC_CREATOR_MUSIC_BOX
+        buy: 4000
+        sell: 350
+      '19':
+        material: MUSIC_DISC_PRECIPICE
+        buy: 10000
+        sell: 700
+      '20':
+        material: MUSIC_DISC_BOUNCE
+        buy: 10000
+        sell: 700
+      '21':
+        material: MUSIC_DISC_LAVA_CHICKEN
+        buy: 10000
+        sell: 700
       '22':
         material: MUSIC_DISC_TEARS
         buy: 10000
         sell: 700
       '23':
-        material: MUSIC_DISC_WAIT
-        buy: 3000
-        sell: 250
+        material: DISC_FRAGMENT_5
+        buy: 1000
+        sell: 120
       '24':
-        material: MUSIC_DISC_WARD
-        buy: 3000
-        sell: 250
+        material: GOAT_HORN
+        buy: 2500
+        sell: 300

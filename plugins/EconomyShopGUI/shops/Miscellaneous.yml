@@ -4,41 +4,46 @@ pages:
     items:
       utility:
         material: COMPASS
-        displayname: '&e&lTiện ích & đồ dùng'
+        displayname: '&b&l◈ Tiện ích & đồ dùng'
         lore:
         - '&7Bản đồ, xô, giấy tờ, pháo hoa và dụng cụ tiện ích.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: utility
         slot: 9
       workstations:
         material: CRAFTING_TABLE
-        displayname: '&e&lBàn làm việc'
+        displayname: '&e&l⚒ Bàn làm việc'
         lore:
         - '&7Bàn chế tác, lò nung, bàn rèn và trạm làm việc.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: workstations
         slot: 11
       transport:
         material: OAK_BOAT
-        displayname: '&e&lDi chuyển'
+        displayname: '&a&l▸ Di chuyển'
         lore:
         - '&7Thuyền, bè, xe mỏ và phương tiện di chuyển.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: transport
         slot: 13
       music:
         material: JUKEBOX
-        displayname: '&e&lÂm nhạc'
+        displayname: '&d&l♪ Âm nhạc'
         lore:
         - '&7Đĩa nhạc, mảnh đĩa và nhạc cụ.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: music
         slot: 15
       special:
         material: NETHER_STAR
-        displayname: '&e&lVật phẩm đặc biệt'
+        displayname: '&5&l★ Vật phẩm đặc biệt'
         lore:
         - '&7Vật phẩm quý hiếm, đặc biệt và chiến lợi phẩm.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: special
         slot: 17

@@ -19,6 +19,10 @@ options:
     prefix: &6[Lò Rèn]&r
     gui-title: &6&l⚒ LÒ RÈN KIM LOẠI ⚒
 
+    # Đặt true để tạm khóa chức năng rèn (người chơi vẫn dùng /ren lay và /ren nhan để nhận lại phôi cũ)
+    forge-locked: true
+    forge-locked-msg: &cChức năng Lò Rèn đang tạm khóa để bảo trì/sửa lỗi. Vui lòng quay lại sau!
+
     # Rèn thường: tối đa 100 bậc (~x100), 5 chặng tỉ lệ giảm dần
     max-steps: 100
     chance-normal-1: 98
@@ -217,8 +221,9 @@ function cuocDoiLoadSession(p: player, it: item) :: boolean:
         return false
 
     set {_track} to text data tag "survival_events:metal-track" of {_it}
-    if {_track} is not "normal" and {_track} is not "double":
-        set {_track} to "none"
+    if {_track} is not "normal":
+        if {_track} is not "double":
+            set {_track} to "none"
 
     set {_steps} to 0
     if number data tag "survival_events:metal-steps" of {_it} is set:
@@ -330,6 +335,8 @@ function cuocDoiPromoteNext(p: player):
 # - Nếu là kim loại quý: đưa thẳng vào lò.
 # - Nếu là vật phẩm khác: quy đổi thành kim loại có giá trị tương đương.
 function cuocDoiStartItem(p: player, item: item, label: text, unitValue: number) :: boolean:
+    if "{@forge-locked}" is "true":
+        return false
     if {_p} is not online:
         return false
     if {_item} is air:
@@ -392,7 +399,7 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
     if {cuocdoi::rolling::%{_uuid}%} is true:
         set {_info} to 1 of clock
         set name of {_info} to "&e&l✦ ĐANG ĐẬP BÚA... ✦"
-        set lore of {_info} to "&7Lò Rèn đang tinh luyện &e%{_name}%&7...", "&7Vui lòng chờ kết quả."
+        set lore of {_info} to "&7Lò Rèn đang tinh luyện &e%{_name}%&7..." and "&7Vui lòng chờ kết quả."
         set slot 4 of {_gui} to {_info}
         set {_wait} to 1 of anvil
         set name of {_wait} to "&6&l⚒ ĐANG RÈN..."
@@ -402,7 +409,7 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
 
     set {_info} to 1 of clock
     set name of {_info} to "&e&l✦ %{_name}% ✦"
-    set {_infoLore::*} to "&7Hệ số hiện tại: &e&lx%{_multShow}%", "&7Giá trị bán: &a%{_value}%$"
+    set {_infoLore::*} to "&7Hệ số hiện tại: &e&lx%{_multShow}%" and "&7Giá trị bán: &a%{_value}%$"
     if {_track} is "normal":
         add "&7Chế độ: &aRèn Thường &8(%{_steps}%/{@max-steps} bậc)" to {_infoLore::*}
     else if {_track} is "double":
@@ -457,6 +464,9 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
     set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
 
 function openCuocDoiGUI(p: player):
+    if "{@forge-locked}" is "true":
+        send "{@prefix} {@forge-locked-msg}" to {_p}
+        stop
     set {_uuid} to uuid of {_p}
     if {cuocdoi::active::%{_uuid}%} is not true:
         if cuocDoiQueueSize({_uuid}) > 0:
@@ -488,6 +498,9 @@ function cuocDoiUseInsurance(p: player) :: boolean:
     return false
 
 function cuocDoiForgeStep(p: player, forgeMode: text):
+    if "{@forge-locked}" is "true":
+        send "{@prefix} {@forge-locked-msg}" to {_p}
+        stop
     set {_uuid} to uuid of {_p}
     if {cuocdoi::active::%{_uuid}%} is not true:
         stop
@@ -763,11 +776,6 @@ command /ren [<text>] [<text>]:
     aliases: /tinhluyen, /dapdo, /cuocdoi
     executable by: players
     trigger:
-        if arg-1 is not set:
-            if {cuocdoi::active::%uuid of player%} is not true:
-                cuocDoiStartFromHand(player)
-            openCuocDoiGUI(player)
-            stop
         if arg-1 is "nhan" or "claim":
             if amount of {cuocdoi::pending-items::%uuid of player%::*} <= 0:
                 send "{@prefix} &7Bạn không có phôi nào đang chờ nhận." to player
@@ -776,6 +784,18 @@ command /ren [<text>] [<text>]:
             stop
         if arg-1 is "lay" or "take":
             cuocDoiCashOut(player)
+            stop
+        if "{@forge-locked}" is "true":
+            send "{@prefix} {@forge-locked-msg}" to player
+            if amount of {cuocdoi::pending-items::%uuid of player%::*} > 0:
+                send "{@prefix} &eBạn vẫn có thể gõ &a/ren nhan &eđể nhận lại phôi đang chờ." to player
+            if {cuocdoi::active::%uuid of player%} is true:
+                send "{@prefix} &eBạn vẫn có thể gõ &a/ren lay &eđể lấy phôi ra khỏi lò." to player
+            stop
+        if arg-1 is not set:
+            if {cuocdoi::active::%uuid of player%} is not true:
+                cuocDoiStartFromHand(player)
+            openCuocDoiGUI(player)
             stop
         if arg-1 is "test":
             if player does not have permission "ren.admin":

@@ -1,6 +1,6 @@
 enable: true
 slot: 15
-title: ''
+title: '&8&l✦ &c&lChiến Lợi Phẩm &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,11 @@ nav-bar:
   mode: INHERIT
 item:
   material: ROTTEN_FLESH
-  displayname: '&a&l☠ Mobs Category'
-  name: '&8Sinh vật'
+  displayname: '&c&l☠ Chiến Lợi Phẩm'
+  name: '&cChiến lợi phẩm'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các vật phẩm rơi từ sinh vật.'
-  - ' &a| &7- &fTìm nguyên liệu đặc biệt từ quái vật.'
+  - '&7• Vật phẩm rơi từ quái vật và sinh vật.'
+  - '&7• Ngọc Ender, que quỷ lửa, màng bóng ma...'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

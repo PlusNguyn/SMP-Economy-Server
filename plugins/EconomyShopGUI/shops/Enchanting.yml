@@ -3,240 +3,240 @@ pages:
     gui-rows: 6
     items:
       '1':
-        material: ENCHANTED_BOOK
-        buy: 1200
-        sell: 120
-        enchantments:
-        - WATER_WORKER:1
+        material: ENCHANTING_TABLE
+        buy: 5000
+        sell: 650
       '2':
-        material: ENCHANTED_BOOK
-        buy: 3000
-        sell: 150
-        enchantments:
-        - DAMAGE_ARTHROPODS:5
-      '3':
-        material: ENCHANTED_BOOK
-        buy: 500
-        sell: 25
-        enchantments:
-        - BINDING_CURSE:1
-      '4':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - PROTECTION_EXPLOSIONS:4
-      '5':
-        material: ENCHANTED_BOOK
-        buy: 4500
-        sell: 200
-        enchantments:
-        - CHANNELING:1
-      '6':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - DEPTH_STRIDER:3
-      '7':
-        material: ENCHANTED_BOOK
-        buy: 8000
-        sell: 250
-        enchantments:
-        - DIG_SPEED:5
-      '8':
-        material: ENCHANTED_BOOK
-        buy: 4500
-        sell: 200
-        enchantments:
-        - PROTECTION_FALL:4
-      '9':
-        material: ENCHANTED_BOOK
-        buy: 3500
-        sell: 150
-        enchantments:
-        - FIRE_ASPECT:2
-      '10':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - PROTECTION_FIRE:4
-      '11':
-        material: ENCHANTED_BOOK
-        buy: 2500
-        sell: 120
-        enchantments:
-        - ARROW_FIRE:1
-      '12':
-        material: ENCHANTED_BOOK
-        buy: 10000
-        sell: 250
-        enchantments:
-        - LOOT_BONUS_BLOCKS:3
-      '13':
-        material: ENCHANTED_BOOK
-        buy: 3000
-        sell: 150
-        enchantments:
-        - FROST_WALKER:2
-      '14':
-        material: ENCHANTED_BOOK
-        buy: 4500
-        sell: 200
-        enchantments:
-        - IMPALING:5
-      '15':
-        material: ENCHANTED_BOOK
-        buy: 6000
-        sell: 220
-        enchantments:
-        - ARROW_INFINITE:1
-      '16':
-        material: ENCHANTED_BOOK
-        buy: 2000
-        sell: 100
-        enchantments:
-        - KNOCKBACK:2
-      '17':
-        material: ENCHANTED_BOOK
-        buy: 10000
-        sell: 250
-        enchantments:
-        - LOOT_BONUS_MOBS:3
-      '18':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - LOYALTY:3
-      '19':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - LUCK:3
-      '20':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - LURE:3
-      '21':
         material: ENCHANTED_BOOK
         buy: 15000
         sell: 250
         enchantments:
         - MENDING:1
-      '22':
-        material: ENCHANTED_BOOK
-        buy: 3500
-        sell: 160
-        enchantments:
-        - MULTISHOT:1
-      '23':
-        material: ENCHANTED_BOOK
-        buy: 3000
-        sell: 150
-        enchantments:
-        - PIERCING:4
-      '24':
-        material: ENCHANTED_BOOK
-        buy: 6500
-        sell: 220
-        enchantments:
-        - ARROW_DAMAGE:5
-      '25':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - PROTECTION_PROJECTILE:4
-      '26':
-        material: ENCHANTED_BOOK
-        buy: 8000
-        sell: 250
-        enchantments:
-        - PROTECTION_ENVIRONMENTAL:4
-      '27':
-        material: ENCHANTED_BOOK
-        buy: 2200
-        sell: 110
-        enchantments:
-        - ARROW_KNOCKBACK:2
-      '28':
-        material: ENCHANTED_BOOK
-        buy: 3500
-        sell: 160
-        enchantments:
-        - QUICK_CHARGE:3
-      '29':
-        material: ENCHANTED_BOOK
-        buy: 3500
-        sell: 160
-        enchantments:
-        - OXYGEN:3
-      '30':
-        material: ENCHANTED_BOOK
-        buy: 4500
-        sell: 200
-        enchantments:
-        - RIPTIDE:3
-      '31':
-        material: ENCHANTED_BOOK
-        buy: 8000
-        sell: 250
-        enchantments:
-        - DAMAGE_ALL:5
-      '32':
-        material: ENCHANTED_BOOK
-        buy: 8000
-        sell: 250
-        enchantments:
-        - SILK_TOUCH:1
-      '33':
-        material: ENCHANTED_BOOK
-        buy: 4000
-        sell: 180
-        enchantments:
-        - DAMAGE_UNDEAD:5
-      '34':
-        material: ENCHANTED_BOOK
-        buy: 10000
-        sell: 250
-        enchantments:
-        - SOUL_SPEED:3
-      '35':
-        material: ENCHANTED_BOOK
-        buy: 4500
-        sell: 200
-        enchantments:
-        - SWEEPING_EDGE:3
-      '36':
-        material: ENCHANTED_BOOK
-        buy: 15000
-        sell: 250
-        enchantments:
-        - SWIFT_SNEAK:3
-      '37':
-        material: ENCHANTED_BOOK
-        buy: 5000
-        sell: 200
-        enchantments:
-        - THORNS:3
-      '38':
+      '3':
         material: ENCHANTED_BOOK
         buy: 7000
         sell: 220
         enchantments:
         - DURABILITY:3
-      '39':
+      '4':
+        material: ENCHANTED_BOOK
+        buy: 500
+        sell: 25
+        enchantments:
+        - BINDING_CURSE:1
+      '5':
         material: ENCHANTED_BOOK
         buy: 500
         sell: 25
         enchantments:
         - VANISHING_CURSE:1
-      '40':
-        material: ENCHANTING_TABLE
+      '6':
+        material: ENCHANTED_BOOK
+        buy: 8000
+        sell: 250
+        enchantments:
+        - PROTECTION_ENVIRONMENTAL:4
+      '7':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - PROTECTION_FIRE:4
+      '8':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - PROTECTION_EXPLOSIONS:4
+      '9':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - PROTECTION_PROJECTILE:4
+      '10':
+        material: ENCHANTED_BOOK
+        buy: 4500
+        sell: 200
+        enchantments:
+        - PROTECTION_FALL:4
+      '11':
+        material: ENCHANTED_BOOK
         buy: 5000
-        sell: 650
+        sell: 200
+        enchantments:
+        - THORNS:3
+      '12':
+        material: ENCHANTED_BOOK
+        buy: 3500
+        sell: 160
+        enchantments:
+        - OXYGEN:3
+      '13':
+        material: ENCHANTED_BOOK
+        buy: 1200
+        sell: 120
+        enchantments:
+        - WATER_WORKER:1
+      '14':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - DEPTH_STRIDER:3
+      '15':
+        material: ENCHANTED_BOOK
+        buy: 3000
+        sell: 150
+        enchantments:
+        - FROST_WALKER:2
+      '16':
+        material: ENCHANTED_BOOK
+        buy: 10000
+        sell: 250
+        enchantments:
+        - SOUL_SPEED:3
+      '17':
+        material: ENCHANTED_BOOK
+        buy: 15000
+        sell: 250
+        enchantments:
+        - SWIFT_SNEAK:3
+      '18':
+        material: ENCHANTED_BOOK
+        buy: 8000
+        sell: 250
+        enchantments:
+        - DAMAGE_ALL:5
+      '19':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - DAMAGE_UNDEAD:5
+      '20':
+        material: ENCHANTED_BOOK
+        buy: 3000
+        sell: 150
+        enchantments:
+        - DAMAGE_ARTHROPODS:5
+      '21':
+        material: ENCHANTED_BOOK
+        buy: 2000
+        sell: 100
+        enchantments:
+        - KNOCKBACK:2
+      '22':
+        material: ENCHANTED_BOOK
+        buy: 3500
+        sell: 150
+        enchantments:
+        - FIRE_ASPECT:2
+      '23':
+        material: ENCHANTED_BOOK
+        buy: 10000
+        sell: 250
+        enchantments:
+        - LOOT_BONUS_MOBS:3
+      '24':
+        material: ENCHANTED_BOOK
+        buy: 4500
+        sell: 200
+        enchantments:
+        - SWEEPING_EDGE:3
+      '25':
+        material: ENCHANTED_BOOK
+        buy: 6500
+        sell: 220
+        enchantments:
+        - ARROW_DAMAGE:5
+      '26':
+        material: ENCHANTED_BOOK
+        buy: 2200
+        sell: 110
+        enchantments:
+        - ARROW_KNOCKBACK:2
+      '27':
+        material: ENCHANTED_BOOK
+        buy: 2500
+        sell: 120
+        enchantments:
+        - ARROW_FIRE:1
+      '28':
+        material: ENCHANTED_BOOK
+        buy: 6000
+        sell: 220
+        enchantments:
+        - ARROW_INFINITE:1
+      '29':
+        material: ENCHANTED_BOOK
+        buy: 3500
+        sell: 160
+        enchantments:
+        - MULTISHOT:1
+      '30':
+        material: ENCHANTED_BOOK
+        buy: 3000
+        sell: 150
+        enchantments:
+        - PIERCING:4
+      '31':
+        material: ENCHANTED_BOOK
+        buy: 3500
+        sell: 160
+        enchantments:
+        - QUICK_CHARGE:3
+      '32':
+        material: ENCHANTED_BOOK
+        buy: 4500
+        sell: 200
+        enchantments:
+        - IMPALING:5
+      '33':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - LOYALTY:3
+      '34':
+        material: ENCHANTED_BOOK
+        buy: 4500
+        sell: 200
+        enchantments:
+        - RIPTIDE:3
+      '35':
+        material: ENCHANTED_BOOK
+        buy: 4500
+        sell: 200
+        enchantments:
+        - CHANNELING:1
+      '36':
+        material: ENCHANTED_BOOK
+        buy: 8000
+        sell: 250
+        enchantments:
+        - DIG_SPEED:5
+      '37':
+        material: ENCHANTED_BOOK
+        buy: 8000
+        sell: 250
+        enchantments:
+        - SILK_TOUCH:1
+      '38':
+        material: ENCHANTED_BOOK
+        buy: 10000
+        sell: 250
+        enchantments:
+        - LOOT_BONUS_BLOCKS:3
+      '39':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - LUCK:3
+      '40':
+        material: ENCHANTED_BOOK
+        buy: 4000
+        sell: 180
+        enchantments:
+        - LURE:3

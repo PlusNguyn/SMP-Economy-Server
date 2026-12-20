@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &6&lGốm, mẫu rèn & cờ &8---->'
+title: '&8&l✦ &6&lGốm, mẫu rèn & cờ &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Gốm, mẫu rèn & cờ'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fMảnh gốm, mẫu rèn giáp và hoa văn cờ.'
+  - '&7• Mảnh gốm, mẫu rèn giáp và hoa văn cờ.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

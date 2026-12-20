@@ -44,35 +44,35 @@ saving-shop-stands: Đang lưu %count% gian hàng trong cửa hàng vào 'stands
 shop-prefix: '&9&lCửa hàng &8&l>> '
 
 #Main Shop Inventory
-inventory-main-shop-title: '&8&lCửa Hàng Server'
+inventory-main-shop-title: '&8&l✦ &a&lCửa Hàng Server &8&l✦'
 profile: '&aHồ Sơ'
 name: '&6Tên'
-money: '&6Giá trị'
+money: '&6Số dư'
 level: '&6Cấp'
 
 # SellGUI inventory
-inventory-sellgui-title: '&8&lSellGUI'
+inventory-sellgui-title: '&8&l✦ &6&lBán Đồ Nhanh &8&l✦'
 
 #Buystacks Inventory title
-inventory-buystacks-title: '&8Chọn số lượng &lStacks &8của vật phẩm'
+inventory-buystacks-title: '&8&l✦ &b&lMua Theo Stack &8&l✦'
 
 # Transaction screen
-inventory-howmuchsell-title: '&8Chọn số lượng hàng để &lbán'
-inventory-howmuchbuy-title: '&8Chọn số lượng để &lmua'
-plus-one: '&b+1'
-min-one: '&5-1'
-plus-sixteen: '&b+16'
-min-sixteen: '&5-16'
-plus-thirty-two: '&b+32'
-min-thirty-two: '&5-32'
-sell: '&aBán?'
-sell-all: '&cBạn muốn bán tất cả ư?'
-buy: '&aẤn để mua'
-buy-stacks: '&cNhấp để mua 1 stacks'
-transaction-screen-total-price: '&3%price%'
-transaction-screen-total-amount: '&5x %amount%'
-max-amount-reached: '&cĐã đạt đến số tiền tối đa'
-min-amount-reached: '&cĐã đến số tiền tối thiểu'
+inventory-howmuchsell-title: '&8&l✦ &6&lChọn Số Lượng Bán &8&l✦'
+inventory-howmuchbuy-title: '&8&l✦ &a&lChọn Số Lượng Mua &8&l✦'
+plus-one: '&b&l+1'
+min-one: '&6&l-1'
+plus-sixteen: '&b&l+16'
+min-sixteen: '&6&l-16'
+plus-thirty-two: '&9&l+32'
+min-thirty-two: '&c&l-32'
+sell: '&a&l✔ XÁC NHẬN BÁN'
+sell-all: '&c&lBÁN TẤT CẢ'
+buy: '&a&l✔ XÁC NHẬN MUA'
+buy-stacks: '&6&l⊞ Mua Theo Stack'
+transaction-screen-total-price: '&7Tổng: &a%price%'
+transaction-screen-total-amount: '&7Số lượng: &e%amount%x'
+max-amount-reached: '&cĐã đạt số lượng tối đa'
+min-amount-reached: '&cĐã đạt số lượng tối thiểu'
 
 # ShopStands transactions
 shopstand-buy-screen-title: '&8Mua &a&l> &r&8%item%'
@@ -98,35 +98,35 @@ created-new-shop-stand: '&aĐã tạo thành công ShopStand mới cho &f%item%'
 error-creating-new-shop-stand: '&cKhông tạo được gian hàng mới: %reason%'
 
 #All Inventory's
-back: '&4Quay Lại'
-cancel: '&4Hủy bỏ'
+back: '&c&l◀ Quay Lại'
+cancel: '&c&l✖ Đóng Cửa Hàng'
 
 #Previous/Next/Current page
-previous-page: '&dTrang trước'
-next-page: '&bTrang tiếp theo'
+previous-page: '&e&l◀ Trang trước'
+next-page: '&e&lTrang tiếp ▶'
 
 # ShopItem lore
-left-click-buy: '&aNhấp chuột trái để: Mua: &c%buyPrice%'
-seasonal-buy-price: \n &a&lGiá mua\n &a■ &f&m%buyPrice%&r &f%seasonalBuyPrice%
-discounted-buy-price: '&aNhấp chuột trái để: Mua: &c&m%buyPrice%&r &a%discountedPrice%'
-right-click-sell: '&6Nhấp chuột phải để: Bán: &c%sellPrice%'
-seasonal-sell-price: \n &c&lGiá bán\n &c■ &f&m%sellPrice%&r &f%seasonalSellPrice%
-multiplied-sell-price: '&6Nhấp chuột phải để: Bán: &c&m%sellPrice%&r &a%multipliedPrice%'
-shift-right-click-sell-all: '&bShift + Nhấp chuột phải: Bán tất cả'
+left-click-buy: '&a● Giá mua: &f%buyPrice%'
+seasonal-buy-price: '\n &a&lGiá mua\n &a■ &f&m%buyPrice%&r &f%seasonalBuyPrice%'
+discounted-buy-price: '&a● Giá mua: &c&m%buyPrice%&r &a%discountedPrice%'
+right-click-sell: '&6● Giá bán: &f%sellPrice%'
+seasonal-sell-price: '\n &c&lGiá bán\n &c■ &f&m%sellPrice%&r &f%seasonalSellPrice%'
+multiplied-sell-price: '&6● Giá bán: &c&m%sellPrice%&r &a%multipliedPrice%'
+shift-right-click-sell-all: '&bShift + Chuột phải: Bán tất cả'
 item-location-in-shop: '&8Phần: %shopsection%, Mục lục: %itemLoc%'
-item-cannot-be-bought: \n &a&lGiá mua\n &a■ &fKhông thể mua được
-item-cannot-be-sold: \n &c&lGiá bán\n &c■ &fKhông thể bán được
+item-cannot-be-bought: '&8● Giá mua: &cKhông bán'
+item-cannot-be-sold: '&8● Giá bán: &cKhông thu mua'
 item-seasonal-price: '&e&lGiá theo mùa %season-icon%'
-decoration-lore: '\n &e&lCách sử dụng:'
-decoration-lore-buy: '&e ╚&e&l» &fChuột trái để mua'
-decoration-lore-sell-all: '&e ╚&e&l» &fShift + Chuột phải để bán tất cả'
-decoration-lore-sell: '&e ╚&e&l» &fNhấp chuột phải để bán'
+decoration-lore: '\n&e&lThao tác:'
+decoration-lore-buy: '&e ▸ &fChuột trái: &aMua'
+decoration-lore-sell-all: '&e ▸ &fShift + Chuột phải: &bBán hết'
+decoration-lore-sell: '&e ▸ &fChuột phải: &6Bán'
 time-requirement-lore: '&c&lChỉ có thể mua trong khoảng thời gian\n&c%minTime% &lvà &c%maxTime% &ltrong thời gian chơi.'
 discord-srv-player-transaction: '%player_name% %bought/sold% %amount% x %items% vì %price%'
-pay-confirmation: '&aBạn đã mua thành công &1%amount% x &b%material% &avì &c%amounttopay%'
-sell-confirmation: '&aBạn đã bán thành công &1%amount% x &b%material% &avì &c%amounttopay%'
-sell-confirmation-multiple-items: '&aBạn đã bán thành công &1%amount% &avì items &c%amounttopay%'
-no-item-to-be-sold: '&cBạn không có bất kỳ mặt hàng nào trong kho của mình.'
+pay-confirmation: '&aĐã mua &e%amount%x &b%material% &avới giá &c%amounttopay%'
+sell-confirmation: '&aĐã bán &e%amount%x &b%material% &anhận &a%amounttopay%'
+sell-confirmation-multiple-items: '&aĐã bán &e%amount% &avật phẩm, nhận &a%amounttopay%'
+no-item-to-be-sold: '&cBạn không có vật phẩm này trong túi đồ.'
 cannot-purchase-item: '&cKhông thể mua mặt hàng này.'
 cannot-sell-item: '&cMặt hàng này không thể bán được.'
 player-made-transaction: '%playername% %bought/sold% %amount% x %material% vì %amountofmoney% với %buy/sell-method%.'
@@ -334,7 +334,7 @@ cannot-load-economy-provider: Không thể tải hỗ trợ tiền tệ cho cử
 cannot-find-economy-provider: Không thể tìm được hỗ trợ tiền tệ cho cửa hàng '%shop%' như là '%type%', sử dụng mặc định...
 cannot-find-default-economy-provider: Không thể tìm thấy loại tiền tệ được chỉ định bên trong config.yml, chẳng hạn như '%economy%', đang cố gắng tự động tìm loại tiền tệ được hỗ trợ...
 cannot-load-default-economy-provider: Không thể tải hỗ trợ tiền tệ mặc định có lý do '%reason%', cố gắng tự động tìm tiền tệ được hỗ trợ
-current-page: '&7Trang:'
+current-page: '&e&lTrang hiện tại'
 cannot-find-discounted-section: Không thể thêm giảm giá cho mục '%section%', mục cửa hàng có thể đã bị tắt hoặc không tìm thấy.
 cannot-find-discounted-group: Không thể thêm giảm giá cho nhóm quyền '%permsGroup%', vui lòng kiểm tra chính tả và xem nó có tồn tại trong plugin quyền của bạn không.
 disabling-plugin: Đang tắt plugin...

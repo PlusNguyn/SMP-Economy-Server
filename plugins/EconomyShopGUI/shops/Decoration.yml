@@ -4,25 +4,28 @@ pages:
     items:
       decorative:
         material: PEONY
-        displayname: '&e&lTrang trí & cây cối'
+        displayname: '&a&l✿ Trang trí & cây cối'
         lore:
         - '&7Hoa, cây, lá, dây leo, đèn và đồ trang trí.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: decorative
-        slot: 12
+        slot: 11
       furnishings:
         material: RED_BED
-        displayname: '&e&lNội thất'
+        displayname: '&e&l▣ Nội thất'
         lore:
         - '&7Giường, cờ, khung tranh, bình gốm và nội thất.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: furnishings
-        slot: 14
+        slot: 13
       pottery_trims:
         material: ANGLER_POTTERY_SHERD
-        displayname: '&e&lGốm, mẫu rèn & cờ'
+        displayname: '&6&l✦ Gốm, mẫu rèn & cờ'
         lore:
         - '&7Mảnh gốm, mẫu rèn giáp và hoa văn cờ.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: pottery_trims
-        slot: 16
+        slot: 15

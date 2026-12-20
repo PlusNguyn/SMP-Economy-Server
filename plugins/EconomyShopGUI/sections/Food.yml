@@ -1,6 +1,6 @@
 enable: true
 slot: 14
-title: ''
+title: '&8&l✦ &6&lThức Ăn &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,11 @@ nav-bar:
   mode: INHERIT
 item:
   material: GOLDEN_APPLE
-  displayname: '&a&l🍉 Danh mục thức ăn'
-  name: '&8Thức ăn'
+  displayname: '&6&l🍖 Thức Ăn'
+  name: '&6Thức ăn'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các loại thực phẩm.'
-  - ' &a| &7- &fTìm món ăn và thực phẩm đã chế biến.'
+  - '&7• Thực phẩm tươi sống, đồ nấu chín.'
+  - '&7• Bánh, súp, táo vàng và cà rốt vàng.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

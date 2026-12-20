@@ -3,94 +3,94 @@ pages:
     gui-rows: 4
     items:
       '1':
-        material: BEACON
-        buy: 45000
-        sell: 5000
-      '2':
-        material: CONDUIT
-        buy: 65000
-        sell: 6500
-      '3':
-        material: ECHO_SHARD
-        buy: 1500
-        sell: 200
-      '4':
-        material: ELYTRA
-        buy: 100000
-        sell: -1
-      '5':
-        material: END_CRYSTAL
-        buy: 1000
-        sell: 125
-      '6':
-        material: EXPERIENCE_BOTTLE
-        buy: 350
-        sell: -1
-      '7':
-        material: HEART_OF_THE_SEA
-        buy: 30000
-        sell: 3000
-      '8':
-        material: HEAVY_CORE
-        buy: 80000
-        sell: -1
-      '9':
-        material: MACE
-        buy: 95000
-        sell: -1
-      '10':
         material: NETHER_STAR
         buy: 35000
         sell: 4000
-      '11':
-        material: OMINOUS_BOTTLE
-        buy: 3500
-        sell: -1
-      '12':
-        material: OMINOUS_TRIAL_KEY
-        buy: 12000
-        sell: -1
-      '13':
-        material: PIGLIN_HEAD
-        buy: 8000
-        sell: -1
-      '14':
-        material: SCULK
-        buy: 40
-        sell: 5
-      '15':
-        material: SCULK_CATALYST
-        buy: 4000
-        sell: 500
-      '16':
-        material: SCULK_SHRIEKER
-        buy: 8000
-        sell: 1000
-      '17':
-        material: SCULK_VEIN
-        buy: 20
-        sell: 3
-      '18':
-        material: SNIFFER_EGG
-        buy: 5000
-        sell: 500
-      '19':
+      '2':
+        material: BEACON
+        buy: 45000
+        sell: 5000
+      '3':
+        material: CONDUIT
+        buy: 65000
+        sell: 6500
+      '4':
+        material: HEART_OF_THE_SEA
+        buy: 30000
+        sell: 3000
+      '5':
         material: TOTEM_OF_UNDYING
         buy: 18000
         sell: 1500
-      '20':
-        material: TRIAL_KEY
-        buy: 5000
+      '6':
+        material: ELYTRA
+        buy: 100000
         sell: -1
-      '21':
+      '7':
         material: TRIDENT
         buy: 25000
         sell: 2500
-      '22':
+      '8':
+        material: MACE
+        buy: 95000
+        sell: -1
+      '9':
+        material: HEAVY_CORE
+        buy: 80000
+        sell: -1
+      '10':
+        material: END_CRYSTAL
+        buy: 1000
+        sell: 125
+      '11':
+        material: EXPERIENCE_BOTTLE
+        buy: 350
+        sell: -1
+      '12':
+        material: WIND_CHARGE
+        buy: 180
+        sell: -1
+      '13':
+        material: TRIAL_KEY
+        buy: 5000
+        sell: -1
+      '14':
+        material: OMINOUS_TRIAL_KEY
+        buy: 12000
+        sell: -1
+      '15':
+        material: OMINOUS_BOTTLE
+        buy: 3500
+        sell: -1
+      '16':
         material: TURTLE_EGG
         buy: 500
         sell: 65
+      '17':
+        material: SNIFFER_EGG
+        buy: 5000
+        sell: 500
+      '18':
+        material: SCULK
+        buy: 40
+        sell: 5
+      '19':
+        material: SCULK_VEIN
+        buy: 20
+        sell: 3
+      '20':
+        material: SCULK_CATALYST
+        buy: 4000
+        sell: 500
+      '21':
+        material: SCULK_SHRIEKER
+        buy: 8000
+        sell: 1000
+      '22':
+        material: ECHO_SHARD
+        buy: 1500
+        sell: 200
       '23':
-        material: WIND_CHARGE
-        buy: 180
+        material: PIGLIN_HEAD
+        buy: 8000
         sell: -1

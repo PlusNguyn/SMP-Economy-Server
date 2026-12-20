@@ -3,39 +3,39 @@ pages:
     gui-rows: 3
     items:
       '1':
-        material: BARREL
-        buy: 25
-        sell: 4
-      '2':
         material: CHEST
         buy: 30
         sell: 4.5
-      '3':
-        material: COPPER_CHEST
-        buy: 520
-        sell: 70
-      '4':
-        material: EXPOSED_COPPER_CHEST
-        buy: 520
-        sell: 70
-      '5':
-        material: OXIDIZED_COPPER_CHEST
-        buy: 520
-        sell: 70
-      '6':
+      '2':
         material: TRAPPED_CHEST
         buy: 60
         sell: 9
+      '3':
+        material: BARREL
+        buy: 25
+        sell: 4
+      '4':
+        material: COPPER_CHEST
+        buy: 520
+        sell: 70
+      '5':
+        material: EXPOSED_COPPER_CHEST
+        buy: 520
+        sell: 70
+      '6':
+        material: WEATHERED_COPPER_CHEST
+        buy: 520
+        sell: 70
       '7':
-        material: WAXED_COPPER_CHEST
+        material: OXIDIZED_COPPER_CHEST
         buy: 520
         sell: 70
       '8':
-        material: WAXED_EXPOSED_COPPER_CHEST
+        material: WAXED_COPPER_CHEST
         buy: 520
         sell: 70
       '9':
-        material: WAXED_OXIDIZED_COPPER_CHEST
+        material: WAXED_EXPOSED_COPPER_CHEST
         buy: 520
         sell: 70
       '10':
@@ -43,6 +43,6 @@ pages:
         buy: 520
         sell: 70
       '11':
-        material: WEATHERED_COPPER_CHEST
+        material: WAXED_OXIDIZED_COPPER_CHEST
         buy: 520
         sell: 70

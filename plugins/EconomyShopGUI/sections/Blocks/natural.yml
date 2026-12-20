@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &a&lKhối tự nhiên &8---->'
+title: '&8&l✦ &a&lKhối tự nhiên &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Khối tự nhiên'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fĐất, cát, băng, thực vật và các khối tự nhiên.'
+  - '&7• Đất, cát, băng, thực vật và các khối tự nhiên.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

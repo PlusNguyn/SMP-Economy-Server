@@ -1,21 +1,21 @@
 enable: true
 slot: 20
-title: ''
+title: '&8&l✦ &d&lTrang Trí &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
 fill-item:
-  material: AIR
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
 nav-bar:
   mode: INHERIT
 item:
   material: PAINTING
-  displayname: '&a&l🪸 Danh mục trang trí'
-  name: '&8Trang trí'
+  displayname: '&d&l✦ Trang Trí'
+  name: '&dTrang trí'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các vật phẩm trang trí và nội thất.'
-  - ' &a| &7- &fTìm khung trang trí, cây và hoa.'
+  - '&7• Cây cối, hoa, nội thất và đèn.'
+  - '&7• Mảnh gốm, mẫu rèn giáp và hoa văn cờ.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

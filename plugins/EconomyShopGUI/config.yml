@@ -450,27 +450,27 @@ main-menu-nav-bar:
       skullowner: '%player_name%'
       name: '%player_displayname%'
       lore:
-      - '%translations-money%: &c%player_balance%'
+      - '%translations-money%: &a%player_balance%'
     2:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     3:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     4:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     5:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     6:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     7:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     8:
-      material: BLACK_STAINED_GLASS_PANE
+      material: GRAY_STAINED_GLASS_PANE
       name: ' '
     9:
       material: barrier
@@ -487,11 +487,13 @@ shops-nav-bar:
       skullowner: '%player_name%'
       name: '%player_displayname%'
       lore:
-      - '%translations-money%: &c%player_balance%'
+      - '%translations-money%: &a%player_balance%'
     2:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     3:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     4:
       material: ARROW
       name: '%translations-previous-page%'
@@ -499,9 +501,10 @@ shops-nav-bar:
       paginated:
         enabled: true
         orElse:
-          material: AIR
+          material: GRAY_STAINED_GLASS_PANE
+          name: ' '
     5:
-      material: paper
+      material: BOOK
       name: '%translations-current-page%'
     6:
       material: ARROW
@@ -510,11 +513,14 @@ shops-nav-bar:
       paginated:
         enabled: true
         orElse:
-          material: AIR
+          material: GRAY_STAINED_GLASS_PANE
+          name: ' '
     7:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     8:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     9:
       material: barrier
       name: '%translations-back%'
@@ -530,24 +536,30 @@ transaction-screens-nav-bar:
       skullowner: '%player_name%'
       name: '%player_displayname%'
       lore:
-      - '%translations-money%: &c%player_balance%'
+      - '%translations-money%: &a%player_balance%'
     2:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     3:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     4:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     5:
       material: REDSTONE_TORCH
       name: '&c&lChuyển chế độ mua/bán'
       action: TOGGLE_MODE
       onlyEnableForGeyserPlayers: true
     6:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     7:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     8:
-      material: air
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
     9:
       material: barrier
       name: '%translations-back%'
@@ -738,7 +750,7 @@ allow-unsafe-enchants: true
 
 # This option will toggle whether non-stackable/over-stacked items are allowed inside the shop
 # When having troubles with illegal-stack plugins and this plugin, disable this option to limit item stacking to their natural stack size to prevent future issues
-allow-illegal-stacks: true
+allow-illegal-stacks: false
 # Enabling this option will allow players to select up to x64 to buy in the transaction screens, even if the max stack size of the item is 16 for example
 
 # Whether the ADD/REMOVE buttons of the transaction screens are changed
@@ -748,7 +760,7 @@ visual-transaction-limits:
   # The action to take when min/max amount is reached
   # Valid actions are NONE, RENAME, REMOVE
   # RENAME will rename the item buttons, whereas REMOVE will remove the button from the transaction screen for the time the limit is reached
-  action: RENAME
+  action: REMOVE
   # If disabled, the ADD/REMOVE buttons will not change (depending on the action specified above) for the initial amount of the item only,
   # where the initial amount is the amount which is preselected when first opening the buy/sell screens
   # When enabled, for example a unstackable item will not show or have renamed ADD/REMOVE buttons even if the user did not click any buttons
@@ -806,61 +818,50 @@ buy-screen:
   menu-size: 5
   items:
     1:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-thirty-two%'
-      stack-size: 32
-      action: REMOVE32
+      material: red_stained_glass_pane
+      name: '&c&l-64'
+      stack-size: 64
+      action: REMOVE64
       slot: 19
 
     2:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-sixteen%'
-      stack-size: 16
-      action: REMOVE16
+      material: orange_stained_glass_pane
+      name: '&6&l-1'
+      stack-size: 1
+      action: REMOVE1
       slot: 20
 
     3:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-one%'
-      action: REMOVE1
-      slot: 21
-
-    4:
       material: light_blue_stained_glass_pane
-      name: '%translations-plus-one%'
+      name: '&b&l+1'
+      stack-size: 1
       action: ADD1
-      slot: 23
-
-    5:
-      material: light_blue_stained_glass_pane
-      name: '%translations-plus-sixteen%'
-      stack-size: 16
-      action: ADD16
       slot: 24
 
-    6:
-      material: light_blue_stained_glass_pane
-      name: '%translations-plus-thirty-two%'
-      stack-size: 32
-      action: ADD32
+    4:
+      material: blue_stained_glass_pane
+      name: '&9&l+64'
+      stack-size: 64
+      action: ADD64
       slot: 25
 
-    7:
-      material: paper
-      name: '%translations-buy%'
+    5:
+      material: lime_wool
+      name: '&a&l✔ XÁC NHẬN MUA'
       lore:
-      - '%translations-transaction-screen-total-price%'
+      - '&7Tổng tiền: &a%price%'
+      - '&eNhấn để hoàn tất giao dịch'
       action: CONFIRM_TRANSACTION
       slot: 13
       type: CONFIRM
 
-    8:
+    6:
       slot: 22
       type: SELECTED_ITEM
       lore:
-      - '§5x %amount%'
+      - '&7Số lượng: &e%amount%x'
 
-    9:
+    7:
       material: chest
       name: '%translations-buy-stacks%'
       slot: 31
@@ -871,61 +872,50 @@ sell-screen:
   menu-size: 5
   items:
     1:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-thirty-two%'
-      stack-size: 32
-      action: REMOVE32
+      material: red_stained_glass_pane
+      name: '&c&l-64'
+      stack-size: 64
+      action: REMOVE64
       slot: 19
 
     2:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-sixteen%'
-      stack-size: 16
-      action: REMOVE16
+      material: orange_stained_glass_pane
+      name: '&6&l-1'
+      stack-size: 1
+      action: REMOVE1
       slot: 20
 
     3:
-      material: magenta_stained_glass_pane
-      name: '%translations-min-one%'
-      action: REMOVE1
-      slot: 21
-
-    4:
       material: light_blue_stained_glass_pane
-      name: '%translations-plus-one%'
+      name: '&b&l+1'
+      stack-size: 1
       action: ADD1
-      slot: 23
-
-    5:
-      material: light_blue_stained_glass_pane
-      name: '%translations-plus-sixteen%'
-      stack-size: 16
-      action: ADD16
       slot: 24
 
-    6:
-      material: light_blue_stained_glass_pane
-      name: '%translations-plus-thirty-two%'
-      stack-size: 32
-      action: ADD32
+    4:
+      material: blue_stained_glass_pane
+      name: '&9&l+64'
+      stack-size: 64
+      action: ADD64
       slot: 25
 
-    7:
-      material: paper
-      name: '%translations-sell%'
+    5:
+      material: lime_wool
+      name: '&a&l✔ XÁC NHẬN BÁN'
       lore:
-      - '%translations-transaction-screen-total-price%'
+      - '&7Nhận được: &a%price%'
+      - '&eNhấn để hoàn tất giao dịch'
       action: CONFIRM_TRANSACTION
       slot: 13
       type: CONFIRM
 
-    8:
+    6:
       slot: 22
       type: SELECTED_ITEM
       lore:
-      - '§5x %amount%'
+      - '&7Số lượng: &e%amount%x'
 
-    9:
+    7:
       material: emerald
       name: '%translations-sell-all%'
       slot: 31
@@ -936,50 +926,51 @@ buy-stacks-screen:
   menu-size: 5
   items:
     1:
-      material: magenta_stained_glass
-      name: '%translations-min-thirty-two%'
+      material: red_stained_glass
+      name: '&c&l-32'
       stack-size: 32
       action: REMOVE32
       slot: 19
 
     2:
-      material: magenta_stained_glass
-      name: '%translations-min-sixteen%'
+      material: orange_stained_glass
+      name: '&6&l-16'
       stack-size: 16
       action: REMOVE16
       slot: 20
 
     3:
-      material: magenta_stained_glass
-      name: '%translations-min-one%'
+      material: yellow_stained_glass
+      name: '&e&l-1'
       action: REMOVE1
       slot: 21
 
     4:
       material: light_blue_stained_glass
-      name: '%translations-plus-one%'
+      name: '&b&l+1'
       action: ADD1
       slot: 23
 
     5:
-      material: light_blue_stained_glass
-      name: '%translations-plus-sixteen%'
+      material: cyan_stained_glass
+      name: '&3&l+16'
       stack-size: 16
       action: ADD16
       slot: 24
 
     6:
-      material: light_blue_stained_glass
-      name: '%translations-plus-thirty-two%'
+      material: blue_stained_glass
+      name: '&9&l+32'
       stack-size: 32
       action: ADD32
       slot: 25
 
     7:
-      material: paper
-      name: '%translations-buy%'
+      material: lime_wool
+      name: '&a&l✔ XÁC NHẬN MUA STACK'
       lore:
-      - '%translations-transaction-screen-total-price%'
+      - '&7Tổng tiền: &a%price%'
+      - '&eNhấn để hoàn tất giao dịch'
       action: CONFIRM_TRANSACTION
       slot: 13
       type: CONFIRM
@@ -988,7 +979,7 @@ buy-stacks-screen:
       slot: 22
       type: SELECTED_ITEM
       lore:
-      - '§5x %amount%'
+      - '&7Số lượng: &e%amount% stack'
 
 shopstand-buy-screen:
   menu-size: 1

@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &d&lTrang trí & cây cối &8---->'
+title: '&8&l✦ &d&lTrang trí & cây cối &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Trang trí & cây cối'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fHoa, cây, lá, dây leo, đèn và đồ trang trí.'
+  - '&7• Hoa, cây, lá, dây leo, đèn và đồ trang trí.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

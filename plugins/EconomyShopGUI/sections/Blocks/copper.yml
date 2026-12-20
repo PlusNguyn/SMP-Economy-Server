@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &6&lHọ đồng &8---->'
+title: '&8&l✦ &6&lHọ đồng &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Họ đồng'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fTất cả khối và đồ dùng từ đồng, kể cả loại đã sáp ong.'
+  - '&7• Tất cả khối và đồ dùng từ đồng, kể cả loại đã sáp ong.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

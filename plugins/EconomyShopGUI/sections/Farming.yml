@@ -1,6 +1,6 @@
 enable: true
 slot: 13
-title: ''
+title: '&8&l✦ &2&lNông Nghiệp &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,11 @@ nav-bar:
   mode: INHERIT
 item:
   material: GOLDEN_HOE
-  displayname: '&a&l🚜 Danh mục nông nghiệp'
-  name: '&8Nông nghiệp'
+  displayname: '&2&l✿ Nông Nghiệp'
+  name: '&2Nông nghiệp'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem hạt giống và công cụ nông nghiệp.'
-  - ' &a| &7- &fTìm nguyên liệu để trồng trọt.'
+  - '&7• Hạt giống, cây trồng và nông sản.'
+  - '&7• Nguyên liệu làm nông & chăn nuôi.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

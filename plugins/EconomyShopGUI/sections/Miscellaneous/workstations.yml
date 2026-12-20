@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &e&lBàn làm việc &8---->'
+title: '&8&l✦ &e&lBàn làm việc &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Bàn làm việc'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fBàn chế tác, lò nung, bàn rèn và trạm làm việc.'
+  - '&7• Bàn chế tác, lò nung, bàn rèn và trạm làm việc.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

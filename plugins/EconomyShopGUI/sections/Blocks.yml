@@ -1,21 +1,21 @@
 enable: true
 slot: 11
-title: ''
+title: '&8&l✦ &a&lKhối Xây Dựng &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
 fill-item:
-  material: AIR
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
 nav-bar:
   mode: INHERIT
 item:
   material: BRICK
-  displayname: '&a&l📖 Danh mục khối'
-  name: '&8Khối xây dựng'
+  displayname: '&a&l▤ Khối Xây Dựng'
+  name: '&aKhối xây dựng'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các khối xây dựng.'
-  - ' &a| &7- &fTìm vật liệu xây dựng và tài nguyên địa hình.'
+  - '&7• Gỗ, đá, tự nhiên, khối màu và đồng.'
+  - '&7• Đầy đủ vật liệu xây công trình.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

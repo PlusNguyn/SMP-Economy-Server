@@ -3,126 +3,126 @@ pages:
     gui-rows: 5
     items:
       '1':
-        material: COPPER_AXE
-        buy: 180
-        sell: 27
+        material: WOODEN_PICKAXE
+        buy: 60
+        sell: 9
       '2':
-        material: COPPER_HOE
+        material: WOODEN_AXE
+        buy: 60
+        sell: 9
+      '3':
+        material: WOODEN_SHOVEL
+        buy: 40
+        sell: 6
+      '4':
+        material: WOODEN_HOE
+        buy: 40
+        sell: 6
+      '5':
+        material: STONE_PICKAXE
         buy: 120
         sell: 18
-      '3':
+      '6':
+        material: STONE_AXE
+        buy: 120
+        sell: 18
+      '7':
+        material: STONE_SHOVEL
+        buy: 80
+        sell: 12
+      '8':
+        material: STONE_HOE
+        buy: 80
+        sell: 12
+      '9':
         material: COPPER_PICKAXE
         buy: 180
         sell: 27
-      '4':
+      '10':
+        material: COPPER_AXE
+        buy: 180
+        sell: 27
+      '11':
         material: COPPER_SHOVEL
         buy: 120
         sell: 18
-      '5':
-        material: DIAMOND_AXE
-        buy: 3500
-        sell: 500
-      '6':
-        material: DIAMOND_HOE
-        buy: 2400
-        sell: 360
-      '7':
-        material: DIAMOND_PICKAXE
-        buy: 3500
-        sell: 500
-      '8':
-        material: DIAMOND_SHOVEL
-        buy: 2400
-        sell: 360
-      '9':
-        material: FISHING_ROD
-        buy: 120
-        sell: 18
-      '10':
-        material: FLINT_AND_STEEL
-        buy: 120
-        sell: 18
-      '11':
-        material: GOLDEN_AXE
-        buy: 550
-        sell: 82.5
       '12':
-        material: GOLDEN_HOE
-        buy: 350
-        sell: 52.5
+        material: COPPER_HOE
+        buy: 120
+        sell: 18
       '13':
-        material: GOLDEN_PICKAXE
-        buy: 550
-        sell: 82.5
+        material: IRON_PICKAXE
+        buy: 450
+        sell: 65
       '14':
-        material: GOLDEN_SHOVEL
-        buy: 350
-        sell: 52.5
-      '15':
         material: IRON_AXE
         buy: 450
         sell: 65
+      '15':
+        material: IRON_SHOVEL
+        buy: 300
+        sell: 45
       '16':
         material: IRON_HOE
         buy: 300
         sell: 45
       '17':
-        material: IRON_PICKAXE
-        buy: 450
-        sell: 65
+        material: GOLDEN_PICKAXE
+        buy: 550
+        sell: 82.5
       '18':
-        material: IRON_SHOVEL
-        buy: 300
-        sell: 45
+        material: GOLDEN_AXE
+        buy: 550
+        sell: 82.5
       '19':
-        material: NETHERITE_AXE
-        buy: 28000
-        sell: 3800
+        material: GOLDEN_SHOVEL
+        buy: 350
+        sell: 52.5
       '20':
-        material: NETHERITE_HOE
-        buy: 20000
-        sell: 2800
+        material: GOLDEN_HOE
+        buy: 350
+        sell: 52.5
       '21':
+        material: DIAMOND_PICKAXE
+        buy: 3500
+        sell: 500
+      '22':
+        material: DIAMOND_AXE
+        buy: 3500
+        sell: 500
+      '23':
+        material: DIAMOND_SHOVEL
+        buy: 2400
+        sell: 360
+      '24':
+        material: DIAMOND_HOE
+        buy: 2400
+        sell: 360
+      '25':
         material: NETHERITE_PICKAXE
         buy: 28000
         sell: 3800
-      '22':
+      '26':
+        material: NETHERITE_AXE
+        buy: 28000
+        sell: 3800
+      '27':
         material: NETHERITE_SHOVEL
         buy: 20000
         sell: 2800
-      '23':
+      '28':
+        material: NETHERITE_HOE
+        buy: 20000
+        sell: 2800
+      '29':
         material: SHEARS
         buy: 150
         sell: 22
-      '24':
-        material: STONE_AXE
-        buy: 120
-        sell: 18
-      '25':
-        material: STONE_HOE
-        buy: 80
-        sell: 12
-      '26':
-        material: STONE_PICKAXE
-        buy: 120
-        sell: 18
-      '27':
-        material: STONE_SHOVEL
-        buy: 80
-        sell: 12
-      '28':
-        material: WOODEN_AXE
-        buy: 60
-        sell: 9
-      '29':
-        material: WOODEN_HOE
-        buy: 40
-        sell: 6
       '30':
-        material: WOODEN_PICKAXE
-        buy: 60
-        sell: 9
+        material: FLINT_AND_STEEL
+        buy: 120
+        sell: 18
       '31':
-        material: WOODEN_SHOVEL
-        buy: 40
-        sell: 6
+        material: FISHING_ROD
+        buy: 120
+        sell: 18

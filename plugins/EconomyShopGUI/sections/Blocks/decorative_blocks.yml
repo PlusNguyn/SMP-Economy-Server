@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &b&lKhối màu & trang trí &8---->'
+title: '&8&l✦ &b&lKhối màu & trang trí &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Khối màu & trang trí'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fLen, bê tông, thủy tinh, đất nung và khối màu.'
+  - '&7• Len, bê tông, thủy tinh, đất nung và khối màu.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

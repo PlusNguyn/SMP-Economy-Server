@@ -1,6 +1,6 @@
 enable: true
-slot: 23
-title: ''
+slot: 24
+title: '&8&l✦ &d&lThuốc & Mũi Tên &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -11,12 +11,11 @@ nav-bar:
 item:
   potion-glow: true
   material: POTION
-  displayname: '&a&l🧪 Danh mục thuốc'
-  name: '&8&lThuốc + Mũi tên hiệu ứng'
+  displayname: '&d&l⚗ Thuốc & Mũi Tên'
+  name: '&dThuốc & mũi tên'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các loại thuốc hỗ trợ chiến đấu.'
-  - ' &a| &7- &fTìm thuốc và mũi tên có hiệu ứng.'
+  - '&7• Thuốc uống, thuốc ném, thuốc lưu lại.'
+  - '&7• Mũi tên hiệu ứng chiến đấu.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

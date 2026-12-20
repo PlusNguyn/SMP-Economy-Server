@@ -1,21 +1,21 @@
 enable: true
 slot: 16
-title: ''
+title: '&8&l✦ &c&lChiến Đấu &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
 fill-item:
-  material: AIR
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
 nav-bar:
   mode: INHERIT
 item:
   material: IRON_SWORD
-  displayname: '&c&l⚔ Danh mục chiến đấu'
-  name: '&8Chiến đấu'
+  displayname: '&c&l⚔ Chiến Đấu'
+  name: '&cChiến đấu'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem vũ khí, công cụ và giáp.'
-  - ' &a| &7- &fTrang bị từ gỗ đến netherite.'
+  - '&7• Vũ khí, công cụ và giáp đầy đủ bậc.'
+  - '&7• Từ gỗ, đá, đồng đến netherite.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

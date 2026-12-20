@@ -1,6 +1,6 @@
 enable: true
 slot: 0
-title: '&8<---- &7&lKhối đá & xây dựng &8---->'
+title: '&8&l✦ &7&lKhối đá & xây dựng &8&l✦'
 hidden: true
 sub-section: true
 display-item: false
@@ -14,7 +14,6 @@ item:
   name: '&8Khối đá & xây dựng'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fĐá, gạch, đá phiến và các khối xây dựng.'
+  - '&7• Đá, gạch, đá phiến và các khối xây dựng.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

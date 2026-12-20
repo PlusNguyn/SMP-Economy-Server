@@ -1,21 +1,21 @@
 enable: true
 slot: 17
-title: ''
+title: '&8&l✦ &6&lLưu Trữ &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
 fill-item:
-  material: AIR
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
 nav-bar:
   mode: INHERIT
 item:
   material: SHULKER_BOX
-  displayname: '&6&l📦 Danh mục lưu trữ'
-  name: '&8Lưu trữ'
+  displayname: '&6&l■ Lưu Trữ'
+  name: '&6Lưu trữ'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem rương, hộp Shulker và túi đựng.'
-  - ' &a| &7- &fMở rộng kho đồ của bạn.'
+  - '&7• Rương, thùng, hộp Shulker và túi đựng.'
+  - '&7• Mở rộng không gian chứa đồ.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

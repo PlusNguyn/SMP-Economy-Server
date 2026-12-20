@@ -1,6 +1,6 @@
 enable: false
-slot: 20
-title: ''
+slot: 28
+title: '&8&l✦ &a&lTrứng Sinh Vật &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,10 @@ nav-bar:
   mode: INHERIT
 item:
   material: BAT_SPAWN_EGG
-  displayname: '&a&l🥚 Trứng sinh vật Danh mục'
-  name: '&8&lTrứng sinh vật'
+  displayname: '&a&l◎ Trứng Sinh Vật'
+  name: '&aTrứng sinh vật'
   lore:
-    - ""
-    - '&aMô tả'
-    - ' &a| &7- &fXem các loại trứng sinh vật.'
-    - ' &a| &7- &fTìm vật phẩm tạo sinh vật.'
-    - ""
-    - '&a&l| &aNHẤP ĐỂ XEM'
+  - ''
+  - '&7• Các loại trứng sinh vật.'
+  - ''
+  - '&a▸ Nhấn để mở danh mục'

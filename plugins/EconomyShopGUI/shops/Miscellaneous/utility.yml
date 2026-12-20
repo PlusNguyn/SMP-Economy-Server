@@ -3,70 +3,178 @@ pages:
     gui-rows: 6
     items:
       '1':
-        material: AXOLOTL_BUCKET
-        buy: 1200
-        sell: 150
-      '2':
-        material: BELL
-        buy: 1500
-        sell: 200
-      '3':
-        material: BIG_DRIPLEAF
-        buy: 35
+        material: LANTERN
+        buy: 36
         sell: 5
-      '4':
-        material: BOOK
-        buy: 100
-        sell: 13
-      '5':
-        material: BOWL
-        buy: 10
-        sell: 1.5
-      '6':
-        material: BRUSH
-        buy: 60
-        sell: 8
-      '7':
-        material: BUCKET
-        buy: 300
-        sell: 40
-      '8':
+      '2':
+        material: SOUL_LANTERN
+        buy: 36
+        sell: 5
+      '3':
         material: CAMPFIRE
         buy: 36
         sell: 5
-      '9':
-        material: CLOCK
-        buy: 550
-        sell: 80
-      '10':
-        material: COBWEB
-        buy: 150
-        sell: 20
-      '11':
-        material: COD_BUCKET
-        buy: 400
-        sell: 50
-      '12':
-        material: COMPASS
-        buy: 380
-        sell: 55
-      '13':
-        material: CREEPER_BANNER_PATTERN
-        buy: 2500
-        sell: 300
-      '14':
-        material: ENDER_CHEST
-        buy: 1200
-        sell: 160
-      '15':
-        material: ENDER_EYE
-        buy: 150
-        sell: 20
-      '16':
+      '4':
+        material: SOUL_CAMPFIRE
+        buy: 36
+        sell: 5
+      '5':
         material: END_ROD
         buy: 75
         sell: 10
+      '6':
+        material: RED_BED
+        buy: 75
+        sell: 10
+      '7':
+        material: BELL
+        buy: 1500
+        sell: 200
+      '8':
+        material: LODESTONE
+        buy: 18500
+        sell: 2550
+      '9':
+        material: ENDER_CHEST
+        buy: 1200
+        sell: 160
+      '10':
+        material: STICK
+        buy: 4
+        sell: 0.5
+      '11':
+        material: PAPER
+        buy: 20
+        sell: 2.5
+      '12':
+        material: BOOK
+        buy: 100
+        sell: 13
+      '13':
+        material: WRITABLE_BOOK
+        buy: 75
+        sell: 10
+      '14':
+        material: WRITTEN_BOOK
+        buy: 120
+        sell: 15
+      '15':
+        material: MAP
+        buy: 220
+        sell: 30
+      '16':
+        material: COMPASS
+        buy: 380
+        sell: 55
       '17':
+        material: RECOVERY_COMPASS
+        buy: 6000
+        sell: 750
+      '18':
+        material: CLOCK
+        buy: 550
+        sell: 80
+      '19':
+        material: SPYGLASS
+        buy: 120
+        sell: 16
+      '20':
+        material: BRUSH
+        buy: 60
+        sell: 8
+      '21':
+        material: NAME_TAG
+        buy: 800
+        sell: 100
+      '22':
+        material: BUCKET
+        buy: 300
+        sell: 40
+      '23':
+        material: WATER_BUCKET
+        buy: 280
+        sell: 40
+      '24':
+        material: LAVA_BUCKET
+        buy: 320
+        sell: 45
+      '25':
+        material: MILK_BUCKET
+        buy: 320
+        sell: 45
+      '26':
+        material: POWDER_SNOW_BUCKET
+        buy: 320
+        sell: 45
+      '27':
+        material: COD_BUCKET
+        buy: 400
+        sell: 50
+      '28':
+        material: SALMON_BUCKET
+        buy: 400
+        sell: 50
+      '29':
+        material: TROPICAL_FISH_BUCKET
+        buy: 450
+        sell: 55
+      '30':
+        material: PUFFERFISH_BUCKET
+        buy: 450
+        sell: 55
+      '31':
+        material: AXOLOTL_BUCKET
+        buy: 1200
+        sell: 150
+      '32':
+        material: TADPOLE_BUCKET
+        buy: 750
+        sell: 100
+      '33':
+        material: SULFUR_CUBE_BUCKET
+        buy: 900
+        sell: 120
+      '34':
+        material: LADDER
+        buy: 30
+        sell: 4
+      '35':
+        material: SCAFFOLDING
+        buy: 12
+        sell: 1.5
+      '36':
+        material: COBWEB
+        buy: 150
+        sell: 20
+      '37':
+        material: SPONGE
+        buy: 1500
+        sell: 200
+      '38':
+        material: BOWL
+        buy: 10
+        sell: 1.5
+      '39':
+        material: WOLF_ARMOR
+        buy: 2500
+        sell: 400
+      '40':
+        material: ENDER_EYE
+        buy: 150
+        sell: 20
+      '41':
+        material: SHULKER_SHELL
+        buy: 8000
+        sell: 1000
+      '42':
+        material: FIRE_CHARGE
+        buy: 60
+        sell: 8
+      '43':
+        material: FIREWORK_STAR
+        buy: 80
+        sell: 12
+      '44':
         material: FIREWORK_ROCKET
         buy: 200
         sell: 30
@@ -80,182 +188,74 @@ pages:
         fade-colors:
         - black
         - gray
-      '18':
-        material: FIREWORK_STAR
-        buy: 80
-        sell: 12
-      '19':
-        material: FIRE_CHARGE
-        buy: 60
-        sell: 8
-      '20':
-        material: FLOWER_BANNER_PATTERN
-        buy: 40
-        sell: 6
-      '21':
-        material: GLOBE_BANNER_PATTERN
-        buy: 3000
-        sell: 350
-      '22':
+      '45':
         material: GLOWSTONE_DUST
         buy: 40
         sell: 6
-      '23':
+  page2:
+    gui-rows: 6
+    items:
+      '1':
         material: GLOW_INK_SAC
         buy: 45
         sell: 6
-      '24':
+      '2':
         material: HONEYCOMB
         buy: 25
         sell: 4
-      '25':
-        material: LADDER
-        buy: 30
-        sell: 4
-      '26':
-        material: LANTERN
-        buy: 36
-        sell: 5
-      '27':
-        material: LAVA_BUCKET
-        buy: 320
-        sell: 45
-      '28':
-        material: LILY_PAD
-        buy: 35
-        sell: 5
-      '29':
-        material: LODESTONE
-        buy: 18500
-        sell: 2550
-      '30':
-        material: MAP
-        buy: 220
-        sell: 30
-      '31':
-        material: MILK_BUCKET
-        buy: 320
-        sell: 45
-      '32':
-        material: MOJANG_BANNER_PATTERN
-        buy: 25000
-        sell: 2500
-      '33':
-        material: MOSS_BLOCK
-        buy: 6
-        sell: 0.75
-      '34':
-        material: NAME_TAG
-        buy: 800
-        sell: 100
-      '35':
-        material: PAPER
-        buy: 20
-        sell: 2.5
-      '36':
-        material: PIGLIN_BANNER_PATTERN
-        buy: 25000
-        sell: 2500
-      '37':
-        material: POWDER_SNOW_BUCKET
-        buy: 320
-        sell: 45
-      '38':
-        material: PUFFERFISH_BUCKET
-        buy: 450
-        sell: 55
-      '39':
-        material: RECOVERY_COMPASS
-        buy: 6000
-        sell: 750
-      '40':
-        material: RED_BED
-        buy: 75
-        sell: 10
-      '41':
-        material: RESIN_BRICK
-        buy: 12
-        sell: 1.5
-      '42':
+      '3':
         material: RESIN_CLUMP
         buy: 10
         sell: 1.5
-      '43':
-        material: SALMON_BUCKET
-        buy: 400
-        sell: 50
-      '44':
-        material: SCAFFOLDING
+      '4':
+        material: RESIN_BRICK
         buy: 12
         sell: 1.5
-      '45':
-        material: SHULKER_SHELL
-        buy: 8000
-        sell: 1000
-  page2:
-    gui-rows: 3
-    items:
-      '1':
-        material: SKULL_BANNER_PATTERN
-        buy: 5000
-        sell: 500
-      '2':
+      '5':
+        material: MOSS_BLOCK
+        buy: 6
+        sell: 0.75
+      '6':
+        material: BIG_DRIPLEAF
+        buy: 35
+        sell: 5
+      '7':
         material: SMALL_DRIPLEAF
         buy: 45
         sell: 6
-      '3':
+      '8':
+        material: LILY_PAD
+        buy: 35
+        sell: 5
+      '9':
         material: SNOW
         buy: 4
         sell: 0.5
-      '4':
+      '10':
         material: SNOWBALL
         buy: 2
         sell: 0.25
-      '5':
-        material: SOUL_CAMPFIRE
-        buy: 36
-        sell: 5
-      '6':
-        material: SOUL_LANTERN
-        buy: 36
-        sell: 5
-      '7':
-        material: SPONGE
-        buy: 1500
-        sell: 200
-      '8':
-        material: SPYGLASS
-        buy: 120
-        sell: 16
-      '9':
-        material: STICK
-        buy: 4
-        sell: 0.5
-      '10':
-        material: SULFUR_CUBE_BUCKET
-        buy: 900
-        sell: 120
       '11':
-        material: TADPOLE_BUCKET
-        buy: 750
-        sell: 100
+        material: FLOWER_BANNER_PATTERN
+        buy: 40
+        sell: 6
       '12':
-        material: TROPICAL_FISH_BUCKET
-        buy: 450
-        sell: 55
-      '13':
-        material: WATER_BUCKET
-        buy: 280
-        sell: 40
-      '14':
-        material: WOLF_ARMOR
+        material: CREEPER_BANNER_PATTERN
         buy: 2500
-        sell: 400
+        sell: 300
+      '13':
+        material: SKULL_BANNER_PATTERN
+        buy: 5000
+        sell: 500
+      '14':
+        material: MOJANG_BANNER_PATTERN
+        buy: 25000
+        sell: 2500
       '15':
-        material: WRITABLE_BOOK
-        buy: 75
-        sell: 10
+        material: GLOBE_BANNER_PATTERN
+        buy: 3000
+        sell: 350
       '16':
-        material: WRITTEN_BOOK
-        buy: 120
-        sell: 15
+        material: PIGLIN_BANNER_PATTERN
+        buy: 25000
+        sell: 2500

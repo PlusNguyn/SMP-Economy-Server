@@ -579,21 +579,21 @@ function openPhamChatGUI(p: player):
 
     set {_mit} to 1 of iron ingot
     set name of {_mit} to getQualityDisplayName("mithril", "hiem")
-    set {_mitLore::*} to "&7Nguồn: &eQuặng Vàng", "&7Giá gốc: &a%{@gia_mithril}%$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_mitLore::*} to "&7Nguồn: &eQuặng Vàng", "&7Giá gốc: &a{@gia_mithril}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_mit} to {_mitLore::*}
     set item model of {_mit} to "survival_events:mithril"
     set slot 11 of {_gui} to {_mit}
 
     set {_ada} to 1 of iron ingot
     set name of {_ada} to getQualityDisplayName("adamantite", "huyenthoai")
-    set {_adaLore::*} to "&7Nguồn: &eQuặng Kim Cương", "&7Giá gốc: &a%{@gia_adamantite}%$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_adaLore::*} to "&7Nguồn: &eQuặng Kim Cương", "&7Giá gốc: &a{@gia_adamantite}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ada} to {_adaLore::*}
     set item model of {_ada} to "survival_events:adamantite"
     set slot 13 of {_gui} to {_ada}
 
     set {_ori} to 1 of iron ingot
     set name of {_ori} to getQualityDisplayName("orichalcum", "thanthoai")
-    set {_oriLore::*} to "&7Nguồn: &eAncient Debris", "&7Giá gốc: &a%{@gia_orichalcum}%$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_oriLore::*} to "&7Nguồn: &eAncient Debris", "&7Giá gốc: &a{@gia_orichalcum}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ori} to {_oriLore::*}
     set item model of {_ori} to "survival_events:orichalcum"
     set slot 15 of {_gui} to {_ori}
@@ -659,19 +659,23 @@ function phamchatCleanLegacyModels(p: player) :: number:
     loop integers from 0 to 40:
         set {_it} to slot loop-value of {_p}'s inventory
         if {_it} is not air:
-            if phamchatIsLegacyModel(item model of {_it}):
-                delete item model of {_it}
-                set slot loop-value of {_p}'s inventory to {_it}
-                add 1 to {_n}
+            set {_m} to item model of {_it}
+            if {_m} is set:
+                if phamchatIsLegacyModel("%{_m}%") is true:
+                    delete item model of {_it}
+                    set slot loop-value of {_p}'s inventory to {_it}
+                    add 1 to {_n}
     set {_ec} to {_p}'s ender chest
     if {_ec} is set:
         loop integers from 0 to 26:
             set {_it} to slot loop-value of {_ec}
             if {_it} is not air:
-                if phamchatIsLegacyModel(item model of {_it}):
-                    delete item model of {_it}
-                    set slot loop-value of {_ec} to {_it}
-                    add 1 to {_n}
+                set {_m} to item model of {_it}
+                if {_m} is set:
+                    if phamchatIsLegacyModel("%{_m}%") is true:
+                        delete item model of {_it}
+                        set slot loop-value of {_ec} to {_it}
+                        add 1 to {_n}
     return {_n}
 
 command /donmodelcu [<text>]:

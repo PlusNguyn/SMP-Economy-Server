@@ -3,810 +3,810 @@ pages:
     gui-rows: 6
     items:
       '1':
-        material: BLACK_CARPET
-        buy: 12
+        material: GLASS
+        buy: 8
         sell: 1.5
       '2':
-        material: BLACK_CONCRETE
-        buy: 20
-        sell: 3
+        material: WHITE_STAINED_GLASS
+        buy: 25
+        sell: 4
       '3':
-        material: BLACK_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
+        material: LIGHT_GRAY_STAINED_GLASS
+        buy: 25
+        sell: 4
       '4':
-        material: BLACK_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
+        material: GRAY_STAINED_GLASS
+        buy: 25
+        sell: 4
       '5':
-        material: BLACK_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '6':
-        material: BLACK_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '7':
         material: BLACK_STAINED_GLASS
         buy: 25
         sell: 4
+      '6':
+        material: BROWN_STAINED_GLASS
+        buy: 25
+        sell: 4
+      '7':
+        material: RED_STAINED_GLASS
+        buy: 25
+        sell: 4
       '8':
-        material: BLACK_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
+        material: ORANGE_STAINED_GLASS
+        buy: 25
+        sell: 4
       '9':
-        material: BLACK_TERRACOTTA
-        buy: 20
-        sell: 3
+        material: YELLOW_STAINED_GLASS
+        buy: 25
+        sell: 4
       '10':
-        material: BLACK_WOOL
-        buy: 18
-        sell: 2.5
+        material: LIME_STAINED_GLASS
+        buy: 25
+        sell: 4
       '11':
-        material: BLACK_WOOL_SLAB
-        buy: 9
-        sell: 1.25
+        material: GREEN_STAINED_GLASS
+        buy: 25
+        sell: 4
       '12':
-        material: BLACK_WOOL_STAIRS
-        buy: 24
-        sell: 3
+        material: CYAN_STAINED_GLASS
+        buy: 25
+        sell: 4
       '13':
-        material: BLUE_CARPET
-        buy: 12
-        sell: 1.5
+        material: LIGHT_BLUE_STAINED_GLASS
+        buy: 25
+        sell: 4
       '14':
-        material: BLUE_CONCRETE
-        buy: 20
-        sell: 3
-      '15':
-        material: BLUE_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '16':
-        material: BLUE_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '17':
-        material: BLUE_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '18':
-        material: BLUE_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '19':
         material: BLUE_STAINED_GLASS
         buy: 25
         sell: 4
+      '15':
+        material: PURPLE_STAINED_GLASS
+        buy: 25
+        sell: 4
+      '16':
+        material: MAGENTA_STAINED_GLASS
+        buy: 25
+        sell: 4
+      '17':
+        material: PINK_STAINED_GLASS
+        buy: 25
+        sell: 4
+      '18':
+        material: TINTED_GLASS
+        buy: 40
+        sell: 8
+      '19':
+        material: GLASS_PANE
+        buy: 4
+        sell: 0.5
       '20':
-        material: BLUE_STAINED_GLASS_PANE
+        material: WHITE_STAINED_GLASS_PANE
         buy: 8
         sell: 1.25
       '21':
-        material: BLUE_TERRACOTTA
-        buy: 20
-        sell: 3
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
       '22':
+        material: GRAY_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '23':
+        material: BLACK_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '24':
+        material: BROWN_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '25':
+        material: RED_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '26':
+        material: ORANGE_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '27':
+        material: YELLOW_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '28':
+        material: LIME_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '29':
+        material: GREEN_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '30':
+        material: CYAN_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '31':
+        material: LIGHT_BLUE_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '32':
+        material: BLUE_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '33':
+        material: PURPLE_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '34':
+        material: MAGENTA_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '35':
+        material: PINK_STAINED_GLASS_PANE
+        buy: 8
+        sell: 1.25
+      '36':
+        material: WHITE_WOOL
+        buy: 18
+        sell: 2.5
+      '37':
+        material: LIGHT_GRAY_WOOL
+        buy: 18
+        sell: 2.5
+      '38':
+        material: GRAY_WOOL
+        buy: 18
+        sell: 2.5
+      '39':
+        material: BLACK_WOOL
+        buy: 18
+        sell: 2.5
+      '40':
+        material: BROWN_WOOL
+        buy: 18
+        sell: 2.5
+      '41':
+        material: RED_WOOL
+        buy: 18
+        sell: 2.5
+      '42':
+        material: ORANGE_WOOL
+        buy: 18
+        sell: 2.5
+      '43':
+        material: YELLOW_WOOL
+        buy: 18
+        sell: 2.5
+      '44':
+        material: LIME_WOOL
+        buy: 18
+        sell: 2.5
+      '45':
+        material: GREEN_WOOL
+        buy: 18
+        sell: 2.5
+  page2:
+    gui-rows: 6
+    items:
+      '1':
+        material: CYAN_WOOL
+        buy: 18
+        sell: 2.5
+      '2':
+        material: LIGHT_BLUE_WOOL
+        buy: 18
+        sell: 2.5
+      '3':
         material: BLUE_WOOL
         buy: 18
         sell: 2.5
-      '23':
-        material: BLUE_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '24':
+      '4':
+        material: PURPLE_WOOL
+        buy: 18
+        sell: 2.5
+      '5':
+        material: MAGENTA_WOOL
+        buy: 18
+        sell: 2.5
+      '6':
+        material: PINK_WOOL
+        buy: 18
+        sell: 2.5
+      '7':
+        material: WHITE_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '8':
+        material: LIGHT_GRAY_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '9':
+        material: GRAY_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '10':
+        material: BLACK_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '11':
+        material: BROWN_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '12':
+        material: RED_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '13':
+        material: ORANGE_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '14':
+        material: YELLOW_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '15':
+        material: LIME_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '16':
+        material: GREEN_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '17':
+        material: CYAN_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '18':
+        material: LIGHT_BLUE_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '19':
         material: BLUE_WOOL_STAIRS
         buy: 24
         sell: 3
+      '20':
+        material: PURPLE_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '21':
+        material: MAGENTA_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '22':
+        material: PINK_WOOL_STAIRS
+        buy: 24
+        sell: 3
+      '23':
+        material: WHITE_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '24':
+        material: LIGHT_GRAY_WOOL_SLAB
+        buy: 9
+        sell: 1.25
       '25':
-        material: BONE_BLOCK
-        buy: 80
-        sell: 12
+        material: GRAY_WOOL_SLAB
+        buy: 9
+        sell: 1.25
       '26':
+        material: BLACK_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '27':
+        material: BROWN_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '28':
+        material: RED_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '29':
+        material: ORANGE_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '30':
+        material: YELLOW_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '31':
+        material: LIME_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '32':
+        material: GREEN_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '33':
+        material: CYAN_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '34':
+        material: LIGHT_BLUE_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '35':
+        material: BLUE_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '36':
+        material: PURPLE_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '37':
+        material: MAGENTA_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '38':
+        material: PINK_WOOL_SLAB
+        buy: 9
+        sell: 1.25
+      '39':
+        material: WHITE_CARPET
+        buy: 12
+        sell: 1.5
+      '40':
+        material: LIGHT_GRAY_CARPET
+        buy: 12
+        sell: 1.5
+      '41':
+        material: GRAY_CARPET
+        buy: 12
+        sell: 1.5
+      '42':
+        material: BLACK_CARPET
+        buy: 12
+        sell: 1.5
+      '43':
         material: BROWN_CARPET
         buy: 12
         sell: 1.5
-      '27':
-        material: BROWN_CONCRETE
-        buy: 20
-        sell: 3
-      '28':
-        material: BROWN_CONCRETE_POWDER
+      '44':
+        material: RED_CARPET
         buy: 12
         sell: 1.5
-      '29':
-        material: BROWN_CONCRETE_SLAB
-        buy: 10
+      '45':
+        material: ORANGE_CARPET
+        buy: 12
         sell: 1.5
+  page3:
+    gui-rows: 6
+    items:
+      '1':
+        material: YELLOW_CARPET
+        buy: 12
+        sell: 1.5
+      '2':
+        material: LIME_CARPET
+        buy: 12
+        sell: 1.5
+      '3':
+        material: GREEN_CARPET
+        buy: 12
+        sell: 1.5
+      '4':
+        material: CYAN_CARPET
+        buy: 12
+        sell: 1.5
+      '5':
+        material: LIGHT_BLUE_CARPET
+        buy: 12
+        sell: 1.5
+      '6':
+        material: BLUE_CARPET
+        buy: 12
+        sell: 1.5
+      '7':
+        material: PURPLE_CARPET
+        buy: 12
+        sell: 1.5
+      '8':
+        material: MAGENTA_CARPET
+        buy: 12
+        sell: 1.5
+      '9':
+        material: PINK_CARPET
+        buy: 12
+        sell: 1.5
+      '10':
+        material: TERRACOTTA
+        buy: 20
+        sell: 3
+      '11':
+        material: WHITE_TERRACOTTA
+        buy: 20
+        sell: 3
+      '12':
+        material: LIGHT_GRAY_TERRACOTTA
+        buy: 20
+        sell: 3
+      '13':
+        material: GRAY_TERRACOTTA
+        buy: 20
+        sell: 3
+      '14':
+        material: BLACK_TERRACOTTA
+        buy: 20
+        sell: 3
+      '15':
+        material: BROWN_TERRACOTTA
+        buy: 20
+        sell: 3
+      '16':
+        material: RED_TERRACOTTA
+        buy: 20
+        sell: 3
+      '17':
+        material: ORANGE_TERRACOTTA
+        buy: 20
+        sell: 3
+      '18':
+        material: YELLOW_TERRACOTTA
+        buy: 20
+        sell: 3
+      '19':
+        material: LIME_TERRACOTTA
+        buy: 20
+        sell: 3
+      '20':
+        material: GREEN_TERRACOTTA
+        buy: 20
+        sell: 3
+      '21':
+        material: CYAN_TERRACOTTA
+        buy: 20
+        sell: 3
+      '22':
+        material: LIGHT_BLUE_TERRACOTTA
+        buy: 20
+        sell: 3
+      '23':
+        material: BLUE_TERRACOTTA
+        buy: 20
+        sell: 3
+      '24':
+        material: PURPLE_TERRACOTTA
+        buy: 20
+        sell: 3
+      '25':
+        material: MAGENTA_TERRACOTTA
+        buy: 20
+        sell: 3
+      '26':
+        material: PINK_TERRACOTTA
+        buy: 20
+        sell: 3
+      '27':
+        material: WHITE_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
+      '28':
+        material: LIGHT_GRAY_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
+      '29':
+        material: GRAY_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '30':
-        material: BROWN_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
+        material: BLACK_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '31':
         material: BROWN_GLAZED_TERRACOTTA
         buy: 35
         sell: 5
       '32':
-        material: BROWN_STAINED_GLASS
-        buy: 25
-        sell: 4
+        material: RED_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '33':
-        material: BROWN_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
+        material: ORANGE_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '34':
-        material: BROWN_TERRACOTTA
-        buy: 20
-        sell: 3
+        material: YELLOW_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '35':
-        material: BROWN_WOOL
-        buy: 18
-        sell: 2.5
+        material: LIME_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '36':
-        material: BROWN_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '37':
-        material: BROWN_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '38':
-        material: CYAN_CARPET
-        buy: 12
-        sell: 1.5
-      '39':
-        material: CYAN_CONCRETE
-        buy: 20
-        sell: 3
-      '40':
-        material: CYAN_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '41':
-        material: CYAN_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '42':
-        material: CYAN_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '43':
-        material: CYAN_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '44':
-        material: CYAN_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '45':
-        material: CYAN_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-  page2:
-    gui-rows: 6
-    items:
-      '1':
-        material: CYAN_TERRACOTTA
-        buy: 20
-        sell: 3
-      '2':
-        material: CYAN_WOOL
-        buy: 18
-        sell: 2.5
-      '3':
-        material: CYAN_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '4':
-        material: CYAN_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '5':
-        material: GLASS
-        buy: 8
-        sell: 1.5
-      '6':
-        material: GLASS_PANE
-        buy: 4
-        sell: 0.5
-      '7':
-        material: GRAY_CARPET
-        buy: 12
-        sell: 1.5
-      '8':
-        material: GRAY_CONCRETE
-        buy: 20
-        sell: 3
-      '9':
-        material: GRAY_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '10':
-        material: GRAY_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '11':
-        material: GRAY_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '12':
-        material: GRAY_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '13':
-        material: GRAY_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '14':
-        material: GRAY_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '15':
-        material: GRAY_TERRACOTTA
-        buy: 20
-        sell: 3
-      '16':
-        material: GRAY_WOOL
-        buy: 18
-        sell: 2.5
-      '17':
-        material: GRAY_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '18':
-        material: GRAY_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '19':
-        material: GREEN_CARPET
-        buy: 12
-        sell: 1.5
-      '20':
-        material: GREEN_CONCRETE
-        buy: 20
-        sell: 3
-      '21':
-        material: GREEN_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '22':
-        material: GREEN_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '23':
-        material: GREEN_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '24':
         material: GREEN_GLAZED_TERRACOTTA
         buy: 35
         sell: 5
-      '25':
-        material: GREEN_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '26':
-        material: GREEN_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '27':
-        material: GREEN_TERRACOTTA
-        buy: 20
-        sell: 3
-      '28':
-        material: GREEN_WOOL
-        buy: 18
-        sell: 2.5
-      '29':
-        material: GREEN_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '30':
-        material: GREEN_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '31':
-        material: HONEY_BLOCK
-        buy: 160
-        sell: 22
-      '32':
-        material: LIGHT_BLUE_CARPET
-        buy: 12
-        sell: 1.5
-      '33':
-        material: LIGHT_BLUE_CONCRETE
-        buy: 20
-        sell: 3
-      '34':
-        material: LIGHT_BLUE_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '35':
-        material: LIGHT_BLUE_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '36':
-        material: LIGHT_BLUE_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
       '37':
-        material: LIGHT_BLUE_GLAZED_TERRACOTTA
+        material: CYAN_GLAZED_TERRACOTTA
         buy: 35
         sell: 5
       '38':
-        material: LIGHT_BLUE_STAINED_GLASS
-        buy: 25
-        sell: 4
+        material: LIGHT_BLUE_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '39':
-        material: LIGHT_BLUE_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
+        material: BLUE_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
       '40':
-        material: LIGHT_BLUE_TERRACOTTA
+        material: PURPLE_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
+      '41':
+        material: MAGENTA_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
+      '42':
+        material: PINK_GLAZED_TERRACOTTA
+        buy: 35
+        sell: 5
+      '43':
+        material: WHITE_CONCRETE
         buy: 20
         sell: 3
-      '41':
-        material: LIGHT_BLUE_WOOL
-        buy: 18
-        sell: 2.5
-      '42':
-        material: LIGHT_BLUE_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '43':
-        material: LIGHT_BLUE_WOOL_STAIRS
-        buy: 24
-        sell: 3
       '44':
-        material: LIGHT_GRAY_CARPET
-        buy: 12
-        sell: 1.5
-      '45':
         material: LIGHT_GRAY_CONCRETE
         buy: 20
         sell: 3
-  page3:
+      '45':
+        material: GRAY_CONCRETE
+        buy: 20
+        sell: 3
+  page4:
     gui-rows: 6
     items:
       '1':
+        material: BLACK_CONCRETE
+        buy: 20
+        sell: 3
+      '2':
+        material: BROWN_CONCRETE
+        buy: 20
+        sell: 3
+      '3':
+        material: RED_CONCRETE
+        buy: 20
+        sell: 3
+      '4':
+        material: ORANGE_CONCRETE
+        buy: 20
+        sell: 3
+      '5':
+        material: YELLOW_CONCRETE
+        buy: 20
+        sell: 3
+      '6':
+        material: LIME_CONCRETE
+        buy: 20
+        sell: 3
+      '7':
+        material: GREEN_CONCRETE
+        buy: 20
+        sell: 3
+      '8':
+        material: CYAN_CONCRETE
+        buy: 20
+        sell: 3
+      '9':
+        material: LIGHT_BLUE_CONCRETE
+        buy: 20
+        sell: 3
+      '10':
+        material: BLUE_CONCRETE
+        buy: 20
+        sell: 3
+      '11':
+        material: PURPLE_CONCRETE
+        buy: 20
+        sell: 3
+      '12':
+        material: MAGENTA_CONCRETE
+        buy: 20
+        sell: 3
+      '13':
+        material: PINK_CONCRETE
+        buy: 20
+        sell: 3
+      '14':
+        material: WHITE_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '15':
         material: LIGHT_GRAY_CONCRETE_POWDER
         buy: 12
+        sell: 1.5
+      '16':
+        material: GRAY_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '17':
+        material: BLACK_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '18':
+        material: BROWN_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '19':
+        material: RED_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '20':
+        material: ORANGE_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '21':
+        material: YELLOW_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '22':
+        material: LIME_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '23':
+        material: GREEN_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '24':
+        material: CYAN_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '25':
+        material: LIGHT_BLUE_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '26':
+        material: BLUE_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '27':
+        material: PURPLE_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '28':
+        material: MAGENTA_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '29':
+        material: PINK_CONCRETE_POWDER
+        buy: 12
+        sell: 1.5
+      '30':
+        material: WHITE_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '31':
+        material: LIGHT_GRAY_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '32':
+        material: GRAY_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '33':
+        material: BLACK_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '34':
+        material: BROWN_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '35':
+        material: RED_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '36':
+        material: ORANGE_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '37':
+        material: YELLOW_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '38':
+        material: LIME_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '39':
+        material: GREEN_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '40':
+        material: CYAN_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '41':
+        material: LIGHT_BLUE_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '42':
+        material: BLUE_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '43':
+        material: PURPLE_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '44':
+        material: MAGENTA_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+      '45':
+        material: PINK_CONCRETE_STAIRS
+        buy: 30
+        sell: 4.5
+  page5:
+    gui-rows: 6
+    items:
+      '1':
+        material: WHITE_CONCRETE_SLAB
+        buy: 10
         sell: 1.5
       '2':
         material: LIGHT_GRAY_CONCRETE_SLAB
         buy: 10
         sell: 1.5
       '3':
-        material: LIGHT_GRAY_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
+        material: GRAY_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '4':
-        material: LIGHT_GRAY_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '5':
-        material: LIGHT_GRAY_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '6':
-        material: LIGHT_GRAY_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '7':
-        material: LIGHT_GRAY_TERRACOTTA
-        buy: 20
-        sell: 3
-      '8':
-        material: LIGHT_GRAY_WOOL
-        buy: 18
-        sell: 2.5
-      '9':
-        material: LIGHT_GRAY_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '10':
-        material: LIGHT_GRAY_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '11':
-        material: LIME_CARPET
-        buy: 12
-        sell: 1.5
-      '12':
-        material: LIME_CONCRETE
-        buy: 20
-        sell: 3
-      '13':
-        material: LIME_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '14':
-        material: LIME_CONCRETE_SLAB
+        material: BLACK_CONCRETE_SLAB
         buy: 10
-        sell: 1.5
-      '15':
-        material: LIME_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '16':
-        material: LIME_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '17':
-        material: LIME_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '18':
-        material: LIME_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '19':
-        material: LIME_TERRACOTTA
-        buy: 20
-        sell: 3
-      '20':
-        material: LIME_WOOL
-        buy: 18
-        sell: 2.5
-      '21':
-        material: LIME_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '22':
-        material: LIME_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '23':
-        material: MAGENTA_CARPET
-        buy: 12
-        sell: 1.5
-      '24':
-        material: MAGENTA_CONCRETE
-        buy: 20
-        sell: 3
-      '25':
-        material: MAGENTA_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '26':
-        material: MAGENTA_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '27':
-        material: MAGENTA_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '28':
-        material: MAGENTA_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '29':
-        material: MAGENTA_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '30':
-        material: MAGENTA_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '31':
-        material: MAGENTA_TERRACOTTA
-        buy: 20
-        sell: 3
-      '32':
-        material: MAGENTA_WOOL
-        buy: 18
-        sell: 2.5
-      '33':
-        material: MAGENTA_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '34':
-        material: MAGENTA_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '35':
-        material: ORANGE_CARPET
-        buy: 12
-        sell: 1.5
-      '36':
-        material: ORANGE_CONCRETE
-        buy: 20
-        sell: 3
-      '37':
-        material: ORANGE_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '38':
-        material: ORANGE_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '39':
-        material: ORANGE_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '40':
-        material: ORANGE_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '41':
-        material: ORANGE_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '42':
-        material: ORANGE_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '43':
-        material: ORANGE_TERRACOTTA
-        buy: 20
-        sell: 3
-      '44':
-        material: ORANGE_WOOL
-        buy: 18
-        sell: 2.5
-      '45':
-        material: ORANGE_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-  page4:
-    gui-rows: 6
-    items:
-      '1':
-        material: ORANGE_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '2':
-        material: PINK_CARPET
-        buy: 12
-        sell: 1.5
-      '3':
-        material: PINK_CONCRETE
-        buy: 20
-        sell: 3
-      '4':
-        material: PINK_CONCRETE_POWDER
-        buy: 12
         sell: 1.5
       '5':
-        material: PINK_CONCRETE_SLAB
+        material: BROWN_CONCRETE_SLAB
         buy: 10
         sell: 1.5
       '6':
-        material: PINK_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '7':
-        material: PINK_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '8':
-        material: PINK_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '9':
-        material: PINK_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '10':
-        material: PINK_TERRACOTTA
-        buy: 20
-        sell: 3
-      '11':
-        material: PINK_WOOL
-        buy: 18
-        sell: 2.5
-      '12':
-        material: PINK_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '13':
-        material: PINK_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '14':
-        material: PURPLE_CARPET
-        buy: 12
-        sell: 1.5
-      '15':
-        material: PURPLE_CONCRETE
-        buy: 20
-        sell: 3
-      '16':
-        material: PURPLE_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '17':
-        material: PURPLE_CONCRETE_SLAB
-        buy: 10
-        sell: 1.5
-      '18':
-        material: PURPLE_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '19':
-        material: PURPLE_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '20':
-        material: PURPLE_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '21':
-        material: PURPLE_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '22':
-        material: PURPLE_TERRACOTTA
-        buy: 20
-        sell: 3
-      '23':
-        material: PURPLE_WOOL
-        buy: 18
-        sell: 2.5
-      '24':
-        material: PURPLE_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '25':
-        material: PURPLE_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '26':
-        material: RED_CARPET
-        buy: 12
-        sell: 1.5
-      '27':
-        material: RED_CONCRETE
-        buy: 20
-        sell: 3
-      '28':
-        material: RED_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '29':
         material: RED_CONCRETE_SLAB
         buy: 10
         sell: 1.5
-      '30':
-        material: RED_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-      '31':
-        material: RED_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '32':
-        material: RED_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '33':
-        material: RED_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '34':
-        material: RED_TERRACOTTA
-        buy: 20
-        sell: 3
-      '35':
-        material: RED_WOOL
-        buy: 18
-        sell: 2.5
-      '36':
-        material: RED_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '37':
-        material: RED_WOOL_STAIRS
-        buy: 24
-        sell: 3
-      '38':
-        material: SLIME_BLOCK
-        buy: 180
-        sell: 22.5
-      '39':
-        material: TERRACOTTA
-        buy: 20
-        sell: 3
-      '40':
-        material: TINTED_GLASS
-        buy: 40
-        sell: 8
-      '41':
-        material: WHITE_CARPET
-        buy: 12
-        sell: 1.5
-      '42':
-        material: WHITE_CONCRETE
-        buy: 20
-        sell: 3
-      '43':
-        material: WHITE_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '44':
-        material: WHITE_CONCRETE_SLAB
+      '7':
+        material: ORANGE_CONCRETE_SLAB
         buy: 10
         sell: 1.5
-      '45':
-        material: WHITE_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
-  page5:
-    gui-rows: 4
-    items:
-      '1':
-        material: WHITE_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
-      '2':
-        material: WHITE_STAINED_GLASS
-        buy: 25
-        sell: 4
-      '3':
-        material: WHITE_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
-      '4':
-        material: WHITE_TERRACOTTA
-        buy: 20
-        sell: 3
-      '5':
-        material: WHITE_WOOL
-        buy: 18
-        sell: 2.5
-      '6':
-        material: WHITE_WOOL_SLAB
-        buy: 9
-        sell: 1.25
-      '7':
-        material: WHITE_WOOL_STAIRS
-        buy: 24
-        sell: 3
       '8':
-        material: YELLOW_CARPET
-        buy: 12
-        sell: 1.5
-      '9':
-        material: YELLOW_CONCRETE
-        buy: 20
-        sell: 3
-      '10':
-        material: YELLOW_CONCRETE_POWDER
-        buy: 12
-        sell: 1.5
-      '11':
         material: YELLOW_CONCRETE_SLAB
         buy: 10
         sell: 1.5
+      '9':
+        material: LIME_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
+      '10':
+        material: GREEN_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
+      '11':
+        material: CYAN_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '12':
-        material: YELLOW_CONCRETE_STAIRS
-        buy: 30
-        sell: 4.5
+        material: LIGHT_BLUE_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '13':
-        material: YELLOW_GLAZED_TERRACOTTA
-        buy: 35
-        sell: 5
+        material: BLUE_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '14':
-        material: YELLOW_STAINED_GLASS
-        buy: 25
-        sell: 4
+        material: PURPLE_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '15':
-        material: YELLOW_STAINED_GLASS_PANE
-        buy: 8
-        sell: 1.25
+        material: MAGENTA_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '16':
-        material: YELLOW_TERRACOTTA
-        buy: 20
-        sell: 3
+        material: PINK_CONCRETE_SLAB
+        buy: 10
+        sell: 1.5
       '17':
-        material: YELLOW_WOOL
-        buy: 18
-        sell: 2.5
+        material: BONE_BLOCK
+        buy: 80
+        sell: 12
       '18':
-        material: YELLOW_WOOL_SLAB
-        buy: 9
-        sell: 1.25
+        material: SLIME_BLOCK
+        buy: 180
+        sell: 22.5
       '19':
-        material: YELLOW_WOOL_STAIRS
-        buy: 24
-        sell: 3
+        material: HONEY_BLOCK
+        buy: 160
+        sell: 22

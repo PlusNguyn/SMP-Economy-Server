@@ -4,41 +4,46 @@ pages:
     items:
       wood:
         material: OAK_LOG
-        displayname: '&e&lKhối gỗ'
+        displayname: '&6&l▤ Khối gỗ'
         lore:
         - '&7Gỗ, ván, cầu thang, cửa và các khối từ gỗ.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: wood
         slot: 9
       stone:
         material: STONE
-        displayname: '&e&lKhối đá & xây dựng'
+        displayname: '&7&l■ Khối đá & xây dựng'
         lore:
         - '&7Đá, gạch, đá phiến và các khối xây dựng.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: stone
         slot: 11
       natural:
         material: GRASS_BLOCK
-        displayname: '&e&lKhối tự nhiên'
+        displayname: '&a&l✿ Khối tự nhiên'
         lore:
         - '&7Đất, cát, băng, thực vật và các khối tự nhiên.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: natural
         slot: 13
       decorative_blocks:
         material: GLASS
-        displayname: '&e&lKhối màu & trang trí'
+        displayname: '&d&l✦ Khối màu & trang trí'
         lore:
         - '&7Len, bê tông, thủy tinh, đất nung và khối màu.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: decorative_blocks
         slot: 15
       copper:
         material: CUT_COPPER
-        displayname: '&e&lHọ đồng'
+        displayname: '&6&l◆ Họ đồng'
         lore:
         - '&7Tất cả khối và đồ dùng từ đồng, kể cả loại đã sáp ong.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: copper
         slot: 17

@@ -1,6 +1,6 @@
 enable: true
 slot: 21
-title: ''
+title: '&8&l✦ &e&lThuốc Nhuộm &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
@@ -10,12 +10,11 @@ nav-bar:
   mode: INHERIT
 item:
   material: CYAN_DYE
-  displayname: '&a&l🎨 Danh mục thuốc nhuộm'
-  name: '&8Thuốc nhuộm'
+  displayname: '&e&l◈ Thuốc Nhuộm'
+  name: '&eThuốc nhuộm'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem các loại thuốc nhuộm.'
-  - ' &a| &7- &fTìm màu sắc cho nhiều loại vật liệu.'
+  - '&7• Đủ 16 màu thuốc nhuộm chuẩn.'
+  - '&7• Các loại hoa nguyên liệu nhuộm màu.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'

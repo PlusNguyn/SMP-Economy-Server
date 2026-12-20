@@ -4,25 +4,28 @@ pages:
     items:
       containers:
         material: CHEST
-        displayname: '&e&lRương & thùng chứa'
+        displayname: '&6&l▤ Rương & thùng chứa'
         lore:
         - '&7Rương, thùng và rương đồng.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: containers
-        slot: 12
+        slot: 11
       shulker:
         material: SHULKER_BOX
-        displayname: '&e&lHộp Shulker'
+        displayname: '&d&l■ Hộp Shulker'
         lore:
         - '&7Hộp Shulker đủ màu để lưu trữ an toàn.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: shulker
-        slot: 14
+        slot: 13
       bundles:
         material: BUNDLE
-        displayname: '&e&lTúi đựng đồ'
+        displayname: '&e&l◎ Túi đựng đồ'
         lore:
         - '&7Túi đựng đồ đủ màu để mang theo người.'
-        - '&aNhấn để xem'
+        - ''
+        - '&a▸ Nhấn để xem'
         section: bundles
-        slot: 16
+        slot: 15

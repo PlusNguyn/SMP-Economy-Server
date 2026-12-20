@@ -3,70 +3,70 @@ pages:
     gui-rows: 3
     items:
       '1':
-        material: BLACK_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '2':
-        material: BLUE_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '3':
-        material: BROWN_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '4':
-        material: CYAN_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '5':
-        material: GRAY_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '6':
-        material: GREEN_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '7':
-        material: LIGHT_BLUE_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '8':
-        material: LIGHT_GRAY_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '9':
-        material: LIME_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '10':
-        material: MAGENTA_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '11':
-        material: ORANGE_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '12':
-        material: PINK_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '13':
-        material: PURPLE_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '14':
-        material: RED_SHULKER_BOX
-        buy: 20000
-        sell: 1500
-      '15':
         material: SHULKER_BOX
         buy: 20000
         sell: 1500
-      '16':
+      '2':
         material: WHITE_SHULKER_BOX
         buy: 20000
         sell: 1500
-      '17':
+      '3':
+        material: LIGHT_GRAY_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '4':
+        material: GRAY_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '5':
+        material: BLACK_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '6':
+        material: BROWN_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '7':
+        material: RED_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '8':
+        material: ORANGE_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '9':
         material: YELLOW_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '10':
+        material: LIME_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '11':
+        material: GREEN_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '12':
+        material: CYAN_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '13':
+        material: LIGHT_BLUE_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '14':
+        material: BLUE_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '15':
+        material: PURPLE_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '16':
+        material: MAGENTA_SHULKER_BOX
+        buy: 20000
+        sell: 1500
+      '17':
+        material: PINK_SHULKER_BOX
         buy: 20000
         sell: 1500

@@ -1,21 +1,21 @@
 enable: true
-slot: 25
-title: ''
+slot: 26
+title: '&8&l✦ &b&lVật Phẩm Khác &8&l✦'
 hidden: false
 sub-section: false
 display-item: false
 fill-item:
-  material: AIR
+  material: BLACK_STAINED_GLASS_PANE
+  name: ' '
 nav-bar:
   mode: INHERIT
 item:
   material: NAUTILUS_SHELL
-  displayname: '&a&l📦 Danh mục khác'
-  name: '&8Vật phẩm khác'
+  displayname: '&b&l◆ Vật Phẩm Khác'
+  name: '&bVật phẩm khác'
   lore:
   - ''
-  - '&aMô tả'
-  - ' &a| &7- &fXem vật phẩm và nguyên liệu khác.'
-  - ' &a| &7- &fTìm vật liệu, thuốc và các món đồ đặc biệt.'
+  - '&7• Tiện ích, bàn làm việc, di chuyển.'
+  - '&7• Âm nhạc và vật phẩm đặc biệt hiếm.'
   - ''
-  - '&a&l| &aNHẤP ĐỂ XEM'
+  - '&a▸ Nhấn để mở danh mục'
