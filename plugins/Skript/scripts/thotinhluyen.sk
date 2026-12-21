@@ -1,0 +1,1069 @@
+# ========================================================
+# SỰ KIỆN ĐẶC BIỆT: THỢ TINH LUYỆN CUỐI MÙA (/tinhluyen)
+# Xuất hiện duy nhất vào Ngày cuối cùng của Mùa Giải (Pha 7 — Ngày 8 chu kỳ Mặt Trăng)
+#
+# Tính năng chính:
+#   1. Thu mua Kim Cương sỉ giá 425 xu / 1 KC (cao hơn giá Shop 250 xu).
+#   2. Tinh luyện 20 tầng cho: Kiếm, Cung, Chùy (Mace), Giáo (Trident), Cúp, Đồ Netherite.
+#      - Tầng 1–5:   50.000 xu + 1 Orichalcum / tầng  (250.000 + 5)
+#      - Tầng 6–10:  100.000 xu + 1 Orichalcum / tầng (500.000 + 5)
+#      - Tầng 11–15: 250.000 xu + 2 Orichalcum / tầng (1.250.000 + 10)
+#      - Tầng 16–20: 1.000.000 xu + 3 Orichalcum / tầng (5.000.000 + 15)
+#      - TỔNG MAX:   7.000.000 xu + 35 Orichalcum
+#   3. Lợi ích mỗi tầng:
+#      - +100 độ bền tối đa / tầng (tối đa +2.000 ở Tầng 20)
+#      - Giảm 50% EXP tiêu hao khi sửa chữa (cả Đe & Mending)
+#      - Vũ khí (Kiếm / Cung / Chùy / Giáo): +0.5 sát thương / tầng (tối đa +10 ở Tầng 20)
+#
+# Tương thích: Paper 26.3, Skript 2.16.2+, SkBee 3.26.0, Vault + EssentialsX
+# Tích hợp: eventmanager.sk ({em::day}), phamchat.sk (survival_events:metal = "orichalcum")
+# ========================================================
+
+options:
+    prefix: &6[Thợ Tinh Luyện]&r
+    em-world: world
+    gui-title: &6&l✦ &e&lTHỢ TINH LUYỆN &6&l✦
+    target-pha: 7                   # Pha 7 = Ngày thứ 8 (cuối mùa giải)
+
+    # Thu mua Kim Cương sỉ
+    diamond-price: 425
+
+    # Cấu hình tinh luyện
+    max-tier: 20
+    durability-per-tier: 100        # +100 độ bền / tầng (+2.000 ở T20)
+    weapon-dmg-per-tier: 0.5        # +0.5 sát thương / tầng (+10 ở T20)
+
+    # Ưu tiên tiêu thụ Orichalcum chưa rèn (x1) trước; cho phép dùng thỏi đã rèn nếu thiếu
+    allow-forged-orichalcum: true
+
+    # Bảo vệ đồ tinh luyện khi ghép Đe
+    anvil-max-repair-cost: 80
+
+    # Marker nhận diện dòng lore do script quản lý
+    lore-header: &8⎯⎯⎯⎯ &6✦ Tinh Luyện ✦ &8⎯⎯⎯⎯
+    lore-footer: &8⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+# ========================================================
+# 1. TIỆN ÍCH ĐỊNH DẠNG, LỊCH TRÌNH & TRẠNG THÁI SỰ KIỆN
+# ========================================================
+function tlFormatMoney(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+function tlFormatDec(n: number) :: text:
+    set {_t} to round({_n} * 10)
+    set {_whole} to floor({_t} / 10)
+    set {_dec} to mod({_t}, 10)
+    if {_dec} is 0:
+        return "%{_whole}%"
+    return "%{_whole}%.%{_dec}%"
+
+function tlCurrentDay() :: number:
+    return floor(max(0, {em::day} ? 0))
+
+function tlCurrentPha() :: number:
+    return mod(tlCurrentDay(), 8)
+
+function tlCurrentCycle() :: number:
+    return floor(tlCurrentDay() / 8)
+
+function tlIsEventOpen() :: boolean:
+    if {tinhluyen::force-open} is true:
+        return true
+    if tlCurrentPha() is {@target-pha}:
+        return true
+    return false
+
+function tlHoursLeftToday() :: number:
+    set {_w} to world("{@em-world}")
+    if {_w} is not set:
+        return 24
+    set {_time} to time in {_w}
+    set {_clock::*} to "%{_time}%" split at ":"
+    set {_h} to {_clock::1} parsed as number
+    set {_m} to ({_clock::2} parsed as number) ? 0
+    if {_h} is not set:
+        return 24
+    if {_h} >= 6:
+        return max(0, 30 - ({_h} + {_m} / 60))
+    return max(0, 6 - ({_h} + {_m} / 60))
+
+function tlTimeLeftText() :: text:
+    if {tinhluyen::force-open} is true:
+        if tlCurrentPha() is not {@target-pha}:
+            return "&dĐang mở thủ công (Admin)"
+    set {_hrs} to tlHoursLeftToday()
+    set {_wholeHrs} to floor({_hrs})
+    set {_realMins} to max(1, round({_hrs} * 20 / 24))
+    return "%{_wholeHrs}% giờ game (~%{_realMins}% phút thực)"
+
+function tlTimeUntilArrivalText() :: text:
+    set {_pha} to tlCurrentPha()
+    if {_pha} is {@target-pha}:
+        return "Đang xuất hiện!"
+    set {_daysWait} to max(0, ({@target-pha} - 1) - {_pha})
+    set {_hrs} to ({_daysWait} * 24) + tlHoursLeftToday()
+    set {_days} to floor({_hrs} / 24)
+    set {_remHrs} to floor(mod({_hrs}, 24))
+    set {_realMins} to max(1, round({_hrs} * 20 / 24))
+    return "%{_days}% ngày %{_remHrs}% giờ (~%{_realMins}% phút thực)"
+
+# ========================================================
+# 2. CHI PHÍ 20 TẦNG & PHÂN LOẠI TRANG BỊ HỢP LỆ
+# ========================================================
+function tlTierXuCost(nextTier: number) :: number:
+    if {_nextTier} <= 0:
+        return 0
+    if {_nextTier} <= 5:
+        return 50000
+    if {_nextTier} <= 10:
+        return 100000
+    if {_nextTier} <= 15:
+        return 250000
+    if {_nextTier} <= 20:
+        return 1000000
+    return 0
+
+function tlTierOriCost(nextTier: number) :: number:
+    if {_nextTier} <= 0:
+        return 0
+    if {_nextTier} <= 10:
+        return 1
+    if {_nextTier} <= 15:
+        return 2
+    if {_nextTier} <= 20:
+        return 3
+    return 0
+
+function tlItemCategory(it: item) :: text:
+    if {_it} is air:
+        return ""
+    # Vũ khí: Kiếm, Cung, Chùy (Mace), Giáo (Trident)
+    if {_it} is wooden sword or stone sword or iron sword or golden sword or diamond sword or netherite sword:
+        return "weapon"
+    if {_it} is bow or mace or trident:
+        return "weapon"
+    # Công cụ: Cúp
+    if {_it} is wooden pickaxe or stone pickaxe or iron pickaxe or golden pickaxe or diamond pickaxe or netherite pickaxe:
+        return "tool"
+    # Đồ Netherite (giáp & công cụ còn lại)
+    if {_it} is netherite helmet or netherite chestplate or netherite leggings or netherite boots:
+        return "netherite"
+    if {_it} is netherite axe or netherite shovel or netherite hoe:
+        return "netherite"
+    return ""
+
+function tlCategoryLabel(cat: text) :: text:
+    if {_cat} is "weapon":
+        return "&cVũ khí"
+    if {_cat} is "tool":
+        return "&bCông cụ (Cúp)"
+    if {_cat} is "netherite":
+        return "&5Trang bị Netherite"
+    return "&7Không hợp lệ"
+
+function tlGetRefineTier(it: item) :: number:
+    if {_it} is air:
+        return 0
+    set {_t} to number data tag "survival_events:refine_tier" of {_it}
+    if {_t} is not set:
+        return 0
+    return max(0, min({@max-tier}, floor({_t})))
+
+function tlIsMeleeWeapon(it: item) :: boolean:
+    if {_it} is air:
+        return false
+    if {_it} is wooden sword or stone sword or iron sword or golden sword or diamond sword or netherite sword:
+        return true
+    if {_it} is mace or trident:
+        return true
+    return false
+
+# ========================================================
+# 3. CẬP NHẬT CHỈ SỐ & LORE VẬT PHẨM TINH LUYỆN
+# ========================================================
+function tlStripRefineLore(loreLines: texts) :: texts:
+    delete {_clean::*}
+    set {_skip} to false
+    loop {_loreLines::*}:
+        set {_line} to loop-value
+        if {_line} is "{@lore-header}":
+            set {_skip} to true
+            continue
+        if {_skip} is true:
+            if {_line} is "{@lore-footer}":
+                set {_skip} to false
+            continue
+        # Loại bỏ dòng trống sát trước khối lore tinh luyện cũ nếu có
+        add {_line} to {_clean::*}
+    # Gỡ dòng trống thừa ở cuối để tránh cộng dồn dòng trống mỗi lần nâng cấp
+    while size of {_clean::*} > 0:
+        set {_lastIdx} to size of {_clean::*}
+        if {_clean::%{_lastIdx}%} is "":
+            delete {_clean::%{_lastIdx}%}
+        else:
+            stop loop
+    return {_clean::*}
+
+function tlApplyRefinement(it: item, tier: number) :: item:
+    set {_cat} to tlItemCategory({_it})
+    if {_cat} is "":
+        return {_it}
+    set {_tier} to max(0, min({@max-tier}, floor({_tier})))
+
+    # Lưu độ bền gốc lần đầu để tránh sai số cộng dồn
+    set {_baseDur} to number data tag "survival_events:refine_base_dur" of {_it}
+    if {_baseDur} is not set:
+        set {_baseDur} to maximum durability of {_it}
+        if {_baseDur} is not set:
+            return {_it}
+        if {_baseDur} <= 0:
+            return {_it}
+        set number data tag "survival_events:refine_base_dur" of {_it} to {_baseDur}
+
+    # Gỡ lore tinh luyện cũ, bảo toàn toàn bộ lore sẵn có (VIP, mô tả khác)
+    set {_oldLore::*} to lore of {_it}
+    set {_newLore::*} to tlStripRefineLore({_oldLore::*})
+
+    if {_tier} <= 0:
+        set maximum durability of {_it} to {_baseDur}
+        delete data tag "survival_events:refine_tier" of {_it}
+        delete data tag "survival_events:refine_base_dur" of {_it}
+        if size of {_newLore::*} > 0:
+            set lore of {_it} to {_newLore::*}
+        else:
+            delete lore of {_it}
+        return {_it}
+
+    set {_durBonus} to {_tier} * {@durability-per-tier}
+    set {_newMaxDur} to {_baseDur} + {_durBonus}
+    set maximum durability of {_it} to {_newMaxDur}
+    set number data tag "survival_events:refine_tier" of {_it} to {_tier}
+
+    if size of {_newLore::*} > 0:
+        add "" to {_newLore::*}
+    add "{@lore-header}" to {_newLore::*}
+    if {_tier} >= {@max-tier}:
+        add "&6&l★ Tinh Luyện: &e&lTầng %{_tier}%/{@max-tier} &a&l(MAX)" to {_newLore::*}
+    else:
+        add "&6✦ Tinh Luyện: &e&lTầng %{_tier}%/{@max-tier}" to {_newLore::*}
+    add "&7• Độ bền tối đa: &a+%tlFormatMoney({_durBonus})% &8(%{_newMaxDur}%)" to {_newLore::*}
+    if {_cat} is "weapon":
+        set {_dmgBonus} to {_tier} * {@weapon-dmg-per-tier}
+        add "&7• Sát thương: &c+%tlFormatDec({_dmgBonus})%" to {_newLore::*}
+    else if {_cat} is "tool":
+        add "&7• Khai thác: &aSiêu bền bỉ đường dài" to {_newLore::*}
+    add "&7• Sửa chữa: &b-50%% EXP &8(Đe & Mending)" to {_newLore::*}
+    add "{@lore-footer}" to {_newLore::*}
+    set lore of {_it} to {_newLore::*}
+    return {_it}
+
+# ========================================================
+# 4. KIỂM ĐẾM & TIÊU THỤ KIM CƯƠNG / ORICHALCUM AN TOÀN
+# ========================================================
+function tlIsPlainDiamond(it: item) :: boolean:
+    if {_it} is not diamond:
+        return false
+    if text data tag "survival_events:quality" of {_it} is set:
+        return false
+    if text data tag "survival_events:metal" of {_it} is set:
+        return false
+    if text data tag "survival_events:vip_item" of {_it} is set:
+        return false
+    if text data tag "survival_events:offer" of {_it} is set:
+        return false
+    if name of {_it} is set:
+        return false
+    if {_it} is enchanted:
+        return false
+    return true
+
+function tlCountDiamonds(p: player) :: number:
+    set {_total} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if tlIsPlainDiamond({_it}) is true:
+            add item amount of {_it} to {_total}
+    return {_total}
+
+function tlRemoveDiamonds(p: player, amount: number) :: number:
+    set {_need} to floor(max(0, {_amount}))
+    if {_need} <= 0:
+        return 0
+    set {_removed} to 0
+    loop integers from 0 to 35:
+        if {_removed} >= {_need}:
+            stop loop
+        set {_slot} to loop-value
+        set {_it} to slot {_slot} of {_p}'s inventory
+        if tlIsPlainDiamond({_it}) is true:
+            set {_stack} to item amount of {_it}
+            set {_take} to min({_stack}, {_need} - {_removed})
+            add {_take} to {_removed}
+            set {_left} to {_stack} - {_take}
+            if {_left} <= 0:
+                set slot {_slot} of {_p}'s inventory to air
+            else:
+                set item amount of {_it} to {_left}
+                set slot {_slot} of {_p}'s inventory to {_it}
+    return {_removed}
+
+function tlIsOrichalcum(it: item) :: boolean:
+    if {_it} is not iron ingot:
+        return false
+    set {_metal} to text data tag "survival_events:metal" of {_it}
+    if {_metal} is "orichalcum":
+        return true
+    return false
+
+function tlOriMult(it: item) :: number:
+    set {_m} to number data tag "survival_events:metal-mult" of {_it}
+    if {_m} is not set:
+        return 1
+    return max(0.01, {_m})
+
+# Trả về số lượng Orichalcum hợp lệ (onlyUnforged = true: chỉ đếm thỏi chưa rèn x1)
+function tlCountOrichalcum(p: player, includeForged: boolean) :: number:
+    set {_total} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if tlIsOrichalcum({_it}) is true:
+            if {_includeForged} is true:
+                add item amount of {_it} to {_total}
+            else if tlOriMult({_it}) <= 1.001:
+                add item amount of {_it} to {_total}
+    return {_total}
+
+# Tiêu thụ Orichalcum theo thứ tự hệ số rèn THẤP NHẤT trước để tránh mất phôi x32/x64
+function tlRemoveOrichalcum(p: player, need: number) :: boolean:
+    set {_allowForged} to {@allow-forged-orichalcum}
+    if tlCountOrichalcum({_p}, {_allowForged}) < {_need}:
+        return false
+
+    set {_remaining} to floor({_need})
+    while {_remaining} > 0:
+        set {_bestSlot} to -1
+        set {_bestMult} to 999999
+        loop integers from 0 to 35:
+            set {_slot} to loop-value
+            set {_it} to slot {_slot} of {_p}'s inventory
+            if tlIsOrichalcum({_it}) is true:
+                set {_mult} to tlOriMult({_it})
+                if {_allowForged} is not true:
+                    if {_mult} > 1.001:
+                        continue
+                if {_mult} < {_bestMult}:
+                    set {_bestMult} to {_mult}
+                    set {_bestSlot} to {_slot}
+        if {_bestSlot} < 0:
+            return false
+        set {_target} to slot {_bestSlot} of {_p}'s inventory
+        set {_stack} to item amount of {_target}
+        set {_take} to min({_stack}, {_remaining})
+        subtract {_take} from {_remaining}
+        set {_left} to {_stack} - {_take}
+        if {_left} <= 0:
+            set slot {_bestSlot} of {_p}'s inventory to air
+        else:
+            set item amount of {_target} to {_left}
+            set slot {_bestSlot} of {_p}'s inventory to {_target}
+    return true
+
+# ========================================================
+# 5. GIAO DIỆN GUI THỢ TINH LUYỆN
+# ========================================================
+function tlRenderGUI(p: player, gui: inventory):
+    set {_frame} to 1 of black stained glass pane named " "
+    set {_accent} to 1 of orange stained glass pane named " "
+    set {_bg} to 1 of gray stained glass pane named " "
+    loop integers from 0 to 44:
+        set slot loop-value of {_gui} to {_bg}
+    loop 0, 1, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 43 and 44:
+        set slot loop-value of {_gui} to {_frame}
+    loop 2, 3, 5, 6, 38, 39, 41 and 42:
+        set slot loop-value of {_gui} to {_accent}
+
+    set {_seasonId} to {season::id} ? (tlCurrentCycle() + 1)
+    set {_bal} to balance of {_p}
+    set {_diaCount} to tlCountDiamonds({_p})
+    set {_oriUnforged} to tlCountOrichalcum({_p}, false)
+    set {_oriAll} to tlCountOrichalcum({_p}, true)
+    set {_oriForged} to max(0, {_oriAll} - {_oriUnforged})
+    set {_allowForged} to {@allow-forged-orichalcum}
+    set {_oriUsable} to {_oriUnforged}
+    if {_allowForged} is true:
+        set {_oriUsable} to {_oriAll}
+
+    # Slot 4: Thông tin sự kiện
+    set {_statusIt} to 1 of nether star
+    set name of {_statusIt} to "&6&l✦ THỢ TINH LUYỆN CUỐI MÙA ✦"
+    delete {_statusLore::*}
+    add "&7Mùa Giải: &e#%{_seasonId}% &8| &7Ngày cuối chu kỳ (Pha 7/7)" to {_statusLore::*}
+    add "&7Thời gian ở lại còn: &b%tlTimeLeftText()%" to {_statusLore::*}
+    add "" to {_statusLore::*}
+    add "&6• Thu mua Kim Cương sỉ: &a&l{@diamond-price} xu / 1 KC" to {_statusLore::*}
+    add "&7  (Cao hơn giá Cửa Hàng 250 xu/KC)" to {_statusLore::*}
+    add "&6• Tinh luyện tối đa: &e&l20 Tầng &7(+2.000 độ bền, -50%% EXP)" to {_statusLore::*}
+    add "&7• Vũ khí: &c+0.5 sát thương / tầng &7(+10 ở Tầng 20)" to {_statusLore::*}
+    set lore of {_statusIt} to {_statusLore::*}
+    set slot 4 of {_gui} to {_statusIt}
+
+    # Slot 13 & Slot 22: Xem trước trang bị đang cầm & Nút Tinh Luyện
+    set {_tool} to {_p}'s tool
+    set {_cat} to tlItemCategory({_tool})
+    set {_amt} to 0
+    if {_tool} is not air:
+        set {_amt} to item amount of {_tool}
+
+    if {_cat} is "":
+        set {_invIt} to 1 of barrier named "&c&lChưa Cầm Trang Bị Hợp Lệ"
+        delete {_invLore::*}
+        add "&7Hãy cầm trên &etay chính &7một trong các món sau:" to {_invLore::*}
+        add "&f• Kiếm, Cung, Chùy (Mace), Giáo (Trident)" to {_invLore::*}
+        add "&f• Cúp (mọi loại)" to {_invLore::*}
+        add "&f• Đồ Netherite (giáp & công cụ)" to {_invLore::*}
+        add "" to {_invLore::*}
+        add "&eRồi mở lại hoặc bấm Làm Mới!" to {_invLore::*}
+        set lore of {_invIt} to {_invLore::*}
+        set slot 13 of {_gui} to {_invIt}
+        set {_noBtn} to 1 of red stained glass pane named "&c&lKhông Thể Tinh Luyện"
+        set lore of {_noBtn} to "&7Cầm trang bị hợp lệ trên tay chính trước."
+        set slot 22 of {_gui} to {_noBtn}
+    else if {_amt} is not 1:
+        set {_stkIt} to 1 of barrier named "&c&lKhông Thể Tinh Luyện Vật Phẩm Xếp Chồng"
+        delete {_stkLore::*}
+        add "&7Số lượng trên tay: &e%{_amt}%" to {_stkLore::*}
+        add "&7Hãy tách riêng 1 món để tinh luyện." to {_stkLore::*}
+        set lore of {_stkIt} to {_stkLore::*}
+        set slot 13 of {_gui} to {_stkIt}
+        set {_noBtn} to 1 of red stained glass pane named "&c&lKhông Thể Tinh Luyện"
+        set lore of {_noBtn} to "&7Vui lòng chỉ cầm 1 trang bị trên tay."
+        set slot 22 of {_gui} to {_noBtn}
+    else:
+        set {_tier} to tlGetRefineTier({_tool})
+        set {_preview} to {_tool}
+        set slot 13 of {_gui} to {_preview}
+
+        set {_btn} to 1 of anvil
+        delete {_btnLore::*}
+        add "&7Loại trang bị: %tlCategoryLabel({_cat})%" to {_btnLore::*}
+        add "&7Tầng hiện tại: &e&l%{_tier}% / {@max-tier}" to {_btnLore::*}
+        if {_tier} >= {@max-tier}:
+            set {_btn} to 1 of lime stained glass pane
+            set name of {_btn} to "&a&l★ ĐÃ ĐẠT TỐI ĐA (TẦNG 20) ★"
+            add "" to {_btnLore::*}
+            add "&aTrang bị này đã được tinh luyện cực hạn!" to {_btnLore::*}
+            add "&7• Độ bền tối đa: &a+2.000" to {_btnLore::*}
+            if {_cat} is "weapon":
+                add "&7• Sát thương: &c+10" to {_btnLore::*}
+            add "&7• Sửa chữa: &b-50%% EXP" to {_btnLore::*}
+        else:
+            set {_nextTier} to {_tier} + 1
+            set {_xuCost} to tlTierXuCost({_nextTier})
+            set {_oriCost} to tlTierOriCost({_nextTier})
+            set {_nextDurBonus} to {_nextTier} * {@durability-per-tier}
+
+            add "" to {_btnLore::*}
+            add "&6&lChỉ số sau khi nâng Tầng %{_nextTier}%:" to {_btnLore::*}
+            add "&7• Độ bền tối đa: &a+%tlFormatMoney({_nextDurBonus})% &8(+{@durability-per-tier})" to {_btnLore::*}
+            if {_cat} is "weapon":
+                set {_nextDmg} to {_nextTier} * {@weapon-dmg-per-tier}
+                add "&7• Sát thương: &c+%tlFormatDec({_nextDmg})% &8(+0.5)" to {_btnLore::*}
+            else if {_cat} is "tool":
+                add "&7• Hiệu suất: &aSiêu bền bỉ đường dài" to {_btnLore::*}
+            add "&7• Sửa chữa: &b-50%% EXP &8(Đe & Mending)" to {_btnLore::*}
+            add "" to {_btnLore::*}
+            add "&e&lChi phí Tầng %{_nextTier}%:" to {_btnLore::*}
+            if {_bal} >= {_xuCost}:
+                add "&7• Tiền mặt: &a✔ %tlFormatMoney({_xuCost})% xu" to {_btnLore::*}
+            else:
+                add "&7• Tiền mặt: &c✖ %tlFormatMoney({_xuCost})% xu &8(Thiếu %tlFormatMoney({_xuCost} - {_bal})%)" to {_btnLore::*}
+            if {_oriUsable} >= {_oriCost}:
+                add "&7• Orichalcum: &a✔ %{_oriCost}% thỏi &8(Đang có %{_oriUsable}%)" to {_btnLore::*}
+            else:
+                add "&7• Orichalcum: &c✖ %{_oriCost}% thỏi &8(Đang có %{_oriUsable}%)" to {_btnLore::*}
+            if {_oriUnforged} < {_oriCost}:
+                if {_allowForged} is true:
+                    if {_oriUsable} >= {_oriCost}:
+                        add "&e⚠ Sẽ dùng Orichalcum đã rèn (ưu tiên hệ số thấp nhất)" to {_btnLore::*}
+            add "" to {_btnLore::*}
+            if {_bal} >= {_xuCost}:
+                if {_oriUsable} >= {_oriCost}:
+                    set name of {_btn} to "&a&l⚒ TINH LUYỆN LÊN TẦNG %{_nextTier}% ⚒"
+                    add "&a&l▶ Nhấp trái để tinh luyện ngay!" to {_btnLore::*}
+                else:
+                    set name of {_btn} to "&c&l⚒ THIẾU ORICHALCUM (TẦNG %{_nextTier}%)"
+                    add "&cCần thêm %{_oriCost} - {_oriUsable}% Orichalcum!" to {_btnLore::*}
+            else:
+                set name of {_btn} to "&c&l⚒ THIẾU TIỀN (TẦNG %{_nextTier}%)"
+                add "&cHãy bán thêm Kim Cương ở hàng dưới!" to {_btnLore::*}
+        set lore of {_btn} to {_btnLore::*}
+        set slot 22 of {_gui} to {_btn}
+
+    # Slot 20: Bảng chi phí 20 tầng
+    set {_costIt} to 1 of book
+    set name of {_costIt} to "&e&l📋 BẢNG CHI PHÍ 20 TẦNG"
+    delete {_costLore::*}
+    add "&6• Tầng 1 – 5:   &f50.000 xu + 1 Orichalcum / tầng" to {_costLore::*}
+    add "&8   (Tổng mốc: 250.000 xu + 5 Orichalcum)" to {_costLore::*}
+    add "&6• Tầng 6 – 10:  &f100.000 xu + 1 Orichalcum / tầng" to {_costLore::*}
+    add "&8   (Tổng mốc: 500.000 xu + 5 Orichalcum)" to {_costLore::*}
+    add "&6• Tầng 11 – 15: &f250.000 xu + 2 Orichalcum / tầng" to {_costLore::*}
+    add "&8   (Tổng mốc: 1.250.000 xu + 10 Orichalcum)" to {_costLore::*}
+    add "&6• Tầng 16 – 20: &f1.000.000 xu + 3 Orichalcum / tầng" to {_costLore::*}
+    add "&8   (Tổng mốc: 5.000.000 xu + 15 Orichalcum)" to {_costLore::*}
+    add "" to {_costLore::*}
+    add "&a&lTỔNG MAX (20): &e&l7.000.000 xu + 35 Orichalcum" to {_costLore::*}
+    add "&7Quy đổi Kim Cương (425 xu/1): &b~16.471 KC (~257 stack)" to {_costLore::*}
+    set lore of {_costIt} to {_costLore::*}
+    set slot 20 of {_gui} to {_costIt}
+
+    # Slot 24: Lưu ý quan trọng
+    set {_noteIt} to 1 of paper
+    set name of {_noteIt} to "&b&lℹ LƯU Ý QUAN TRỌNG"
+    delete {_noteLore::*}
+    add "&7• &fTrang bị hợp lệ: &eKiếm, Cung, Chùy, Giáo, Cúp" to {_noteLore::*}
+    add "&7  &fvà toàn bộ &eĐồ Netherite&f." to {_noteLore::*}
+    add "&7• &fƯu tiên nâng trực tiếp trên &eđồ Netherite" to {_noteLore::*}
+    add "&7  &fhoặc vũ khí chính để tối ưu chi phí." to {_noteLore::*}
+    add "&7• &fTích trữ &bKim Cương &f& &dOrichalcum &ftrong" to {_noteLore::*}
+    add "&7  &f7 ngày đầu mùa để sẵn sàng ngày cuối." to {_noteLore::*}
+    add "&7• &fMỗi tầng tăng vĩnh viễn: &a+100 độ bền" to {_noteLore::*}
+    add "&7  &fvà &b-50%% EXP sửa chữa &f(Đe & Mending)." to {_noteLore::*}
+    add "&7• &fKhuyên dùng khi săn &cWither Chúa 3.000 HP&f!" to {_noteLore::*}
+    add "&8  (Chỉ bán Kim Cương thường, không bán đồ đặc biệt)" to {_noteLore::*}
+    set lore of {_noteIt} to {_noteLore::*}
+    set slot 24 of {_gui} to {_noteIt}
+
+    # Slot 29, 30, 31: Thu mua Kim Cương sỉ (425 xu / 1 KC)
+    set {_sell1} to 1 of diamond
+    set name of {_sell1} to "&b&l💎 BÁN 1 KIM CƯƠNG"
+    delete {_s1Lore::*}
+    add "&7Giá thu mua: &a+{@diamond-price} xu" to {_s1Lore::*}
+    if {_diaCount} >= 1:
+        add "&7Đang có: &b%tlFormatMoney({_diaCount})% KC" to {_s1Lore::*}
+        add "" to {_s1Lore::*}
+        add "&a▶ Nhấp để bán 1 Kim Cương!" to {_s1Lore::*}
+    else:
+        add "&cBạn không có Kim Cương thường!" to {_s1Lore::*}
+    set lore of {_sell1} to {_s1Lore::*}
+    set slot 29 of {_gui} to {_sell1}
+
+    set {_sell64} to 64 of diamond
+    set name of {_sell64} to "&b&l💎 BÁN 64 KIM CƯƠNG (1 STACK)"
+    set {_price64} to 64 * {@diamond-price}
+    delete {_s64Lore::*}
+    add "&7Giá thu mua: &a+%tlFormatMoney({_price64})% xu" to {_s64Lore::*}
+    if {_diaCount} >= 64:
+        add "&7Đang có: &b%tlFormatMoney({_diaCount})% KC" to {_s64Lore::*}
+        add "" to {_s64Lore::*}
+        add "&a▶ Nhấp để bán 64 Kim Cương!" to {_s64Lore::*}
+    else:
+        add "&cCần ít nhất 64 KC (đang có %{_diaCount}%)." to {_s64Lore::*}
+    set lore of {_sell64} to {_s64Lore::*}
+    set slot 30 of {_gui} to {_sell64}
+
+    set {_sellAll} to 1 of diamond block
+    set name of {_sellAll} to "&a&l💎 BÁN TẤT CẢ KIM CƯƠNG"
+    set {_allPrice} to {_diaCount} * {@diamond-price}
+    delete {_sAllLore::*}
+    if {_diaCount} > 0:
+        add "&7Số lượng: &b%tlFormatMoney({_diaCount})% Kim Cương" to {_sAllLore::*}
+        add "&7Tổng nhận: &6&l+%tlFormatMoney({_allPrice})% xu" to {_sAllLore::*}
+        add "&8(Giá ưu đãi {@diamond-price} xu / 1 KC)" to {_sAllLore::*}
+        add "" to {_sAllLore::*}
+        add "&a&l▶ Nhấp để xả toàn bộ kho KC!" to {_sAllLore::*}
+    else:
+        add "&7Giá thu mua: &a{@diamond-price} xu / 1 KC" to {_sAllLore::*}
+        add "&cKhông có Kim Cương thường trong túi!" to {_sAllLore::*}
+    set lore of {_sellAll} to {_sAllLore::*}
+    set slot 31 of {_gui} to {_sellAll}
+
+    # Slot 33: Ví & Nguyên liệu hiện có
+    set {_walIt} to 1 of gold ingot
+    set name of {_walIt} to "&6&l💰 TÀI SẢN CỦA BẠN"
+    delete {_walLore::*}
+    add "&7• Tiền mặt: &a%tlFormatMoney({_bal})% xu" to {_walLore::*}
+    add "&7• Kim Cương thường: &b%tlFormatMoney({_diaCount})% KC &8(= %tlFormatMoney({_allPrice})% xu)" to {_walLore::*}
+    add "&7• Orichalcum (chưa rèn): &d%{_oriUnforged}% thỏi" to {_walLore::*}
+    if {_oriForged} > 0:
+        add "&7• Orichalcum (đã rèn): &e%{_oriForged}% thỏi &8(ưu tiên dùng sau)" to {_walLore::*}
+    set lore of {_walIt} to {_walLore::*}
+    set slot 33 of {_gui} to {_walIt}
+
+    # Chân trang
+    set slot 36 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien"
+    set slot 40 of {_gui} to 1 of barrier named "&c&l✖ ĐÓNG MENU"
+    set slot 44 of {_gui} to 1 of lime dye named "&a&l🔄 LÀM MỚI" with lore "&7Cập nhật trang bị, ví tiền & nguyên liệu"
+
+function tlOpenGUI(p: player):
+    set {_gui} to chest inventory with 5 rows named "{@gui-title}"
+    tlRenderGUI({_p}, {_gui})
+    open {_gui} to {_p}
+
+function tlSendClosedInfo(p: player):
+    set {_pha} to tlCurrentPha()
+    set {_diaCount} to tlCountDiamonds({_p})
+    set {_oriUsable} to tlCountOrichalcum({_p}, {@allow-forged-orichalcum})
+    send "&6══════════════════════════════════════════════════" to {_p}
+    send "{@prefix} &eThợ Tinh Luyện hiện chưa ghé thăm máy chủ!" to {_p}
+    send "&7• Xuất hiện duy nhất vào &6Ngày cuối Mùa Giải &7(Pha 7/7 — Ngày 8 chu kỳ Trăng)." to {_p}
+    send "&7• Hiện tại: &fPha %{_pha}%/7 &8| &7Dự kiến đến sau: &b%tlTimeUntilArrivalText()%" to {_p}
+    send "&7• Thu mua Kim Cương sỉ: &a{@diamond-price} xu / 1 KC &7| Tối đa: &e20 Tầng &7(7.000.000 xu + 35 Orichalcum)" to {_p}
+    send "&7• Kho của bạn: &b%tlFormatMoney({_diaCount})% KC &8| &d%{_oriUsable}% Orichalcum &8| &a%tlFormatMoney(balance of {_p})% xu" to {_p}
+    send "&6══════════════════════════════════════════════════" to {_p}
+    play sound "block.note_block.bass" with volume 0.8 and pitch 0.9 to {_p}
+
+# ========================================================
+# 6. XỬ LÝ TƯƠNG TÁC GUI
+# ========================================================
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+on inventory click:
+    if name of player's current inventory is not "{@gui-title}":
+        stop
+    cancel event
+    if clicked inventory is not set:
+        stop
+    if clicked inventory is player's inventory:
+        stop
+    if click type is not left mouse button:
+        stop
+
+    set {_s} to index of event-slot
+    if {_s} is 36:
+        close inventory of player
+        wait 1 tick
+        make player execute command "/sukien"
+        stop
+    if {_s} is 40:
+        close inventory of player
+        stop
+    if {_s} is 44:
+        if tlIsEventOpen() is not true:
+            close inventory of player
+            tlSendClosedInfo(player)
+            stop
+        tlRenderGUI(player, player's current inventory)
+        play sound "ui.button.click" with volume 0.6 and pitch 1.2 to player
+        stop
+
+    # Kiểm tra lại sự kiện còn mở trước mọi giao dịch
+    if tlIsEventOpen() is not true:
+        close inventory of player
+        send "{@prefix} &cThợ Tinh Luyện đã rời đi vì hết ngày cuối mùa giải!" to player
+        play sound "block.beacon.deactivate" with volume 0.8 and pitch 1.0 to player
+        stop
+
+    # --- THU MUA KIM CƯƠNG SỈ (SLOT 29 / 30 / 31) ---
+    if {_s} is 29 or 30 or 31:
+        set {_have} to tlCountDiamonds(player)
+        if {_have} <= 0:
+            send "{@prefix} &cBạn không có Kim Cương thường nào trong túi đồ!" to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+        set {_want} to 1
+        if {_s} is 30:
+            set {_want} to 64
+        else if {_s} is 31:
+            set {_want} to {_have}
+        if {_have} < {_want}:
+            send "{@prefix} &cBạn chỉ có &b%tlFormatMoney({_have})% KC&c (không đủ %{_want}%)." to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+        set {_sold} to tlRemoveDiamonds(player, {_want})
+        if {_sold} <= 0:
+            send "{@prefix} &cGiao dịch thất bại, vui lòng thử lại!" to player
+            stop
+        set {_earned} to {_sold} * {@diamond-price}
+        add {_earned} to balance of player
+        send "{@prefix} &aĐã bán &b%tlFormatMoney({_sold})% Kim Cương &acho Thợ Tinh Luyện, nhận &6+%tlFormatMoney({_earned})% xu&a!" to player
+        play sound "entity.experience_orb.pickup" with volume 1.0 and pitch 1.25 to player
+        tlRenderGUI(player, player's current inventory)
+        stop
+
+    # --- TINH LUYỆN +1 TẦNG (SLOT 22) ---
+    if {_s} is 22:
+        set {_tool} to player's tool
+        set {_cat} to tlItemCategory({_tool})
+        if {_cat} is "":
+            send "{@prefix} &cHãy cầm trang bị hợp lệ (Kiếm, Cung, Chùy, Giáo, Cúp hoặc Đồ Netherite) trên tay chính!" to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+        if item amount of {_tool} is not 1:
+            send "{@prefix} &cChỉ có thể tinh luyện 1 trang bị đơn lẻ (không xếp chồng)!" to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+
+        set {_curTier} to tlGetRefineTier({_tool})
+        if {_curTier} >= {@max-tier}:
+            send "{@prefix} &eTrang bị này đã đạt mức Tinh Luyện tối đa (Tầng {@max-tier})!" to player
+            play sound "block.note_block.hat" with volume 0.8 and pitch 1.2 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+
+        set {_nextTier} to {_curTier} + 1
+        set {_xuCost} to tlTierXuCost({_nextTier})
+        set {_oriCost} to tlTierOriCost({_nextTier})
+
+        if balance of player < {_xuCost}:
+            send "{@prefix} &cKhông đủ tiền mặt! Cần &e%tlFormatMoney({_xuCost})% xu&c (bạn đang có %tlFormatMoney(balance of player)% xu)." to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+
+        set {_allowForged} to {@allow-forged-orichalcum}
+        if tlCountOrichalcum(player, {_allowForged}) < {_oriCost}:
+            send "{@prefix} &cKhông đủ Orichalcum! Cần &d%{_oriCost}% thỏi Orichalcum&c." to player
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+            tlRenderGUI(player, player's current inventory)
+            stop
+
+        # Trừ nguyên liệu & tiền mặt an toàn
+        if tlRemoveOrichalcum(player, {_oriCost}) is not true:
+            send "{@prefix} &cKhông thể trừ Orichalcum, vui lòng kiểm tra lại túi đồ!" to player
+            stop
+        remove {_xuCost} from balance of player
+
+        # Nâng cấp trang bị trên tay chính
+        set {_upgraded} to tlApplyRefinement({_tool}, {_nextTier})
+        set player's tool to {_upgraded}
+        set {_dispName} to name of {_upgraded}
+        if {_dispName} is not set:
+            set {_dispName} to "%type of {_upgraded}%"
+
+        send "{@prefix} &a&lTHÀNH CÔNG! &fĐã tinh luyện &e%{_dispName}% &flên &6&lTầng %{_nextTier}%/{@max-tier}&f! &8(-%tlFormatMoney({_xuCost})% xu, -%{_oriCost}% Orichalcum)" to player
+        if {_nextTier} is 5 or 10 or 15:
+            play sound "entity.player.levelup" with volume 1.0 and pitch 1.15 to player
+            send title "&6&l✦ TINH LUYỆN TẦNG %{_nextTier}% ✦" with subtitle "&a+%tlFormatMoney({_nextTier} * {@durability-per-tier})% độ bền &7| &b-50%% EXP sửa chữa" to player for 3 seconds
+        else if {_nextTier} >= {@max-tier}:
+            broadcast "&6══════════════════════════════════════════════════"
+            broadcast "{@prefix} &e%player% &fđã tinh luyện thành công trang bị đạt &6&lCỰC HẠN TẦNG {@max-tier}/{@max-tier}&f!"
+            broadcast "&6══════════════════════════════════════════════════"
+            send title "&6&l★ CỰC HẠN TẦNG {@max-tier} ★" with subtitle "&e%player% &fđã hoàn thành tinh luyện tối thượng!" to all players for 4 seconds
+            play sound "ui.toast.challenge_complete" with volume 1.0 and pitch 1.05 to all players
+            play sound "block.anvil.use" with volume 1.0 and pitch 1.2 to player
+        else:
+            play sound "block.anvil.use" with volume 0.9 and pitch 1.15 to player
+
+        tlRenderGUI(player, player's current inventory)
+
+# ========================================================
+# 7. HIỆU ỨNG SÁT THƯƠNG VŨ KHÍ & GIẢM 50% EXP SỬA CHỮA
+# ========================================================
+# Ghi nhận sát thương cộng thêm khi bắn Cung hoặc ném Đinh Ba
+on player shoot bow:
+    set {_tier} to tlGetRefineTier(player's tool)
+    if {_tier} <= 0:
+        set {_tier} to tlGetRefineTier(player's off hand tool)
+    if {_tier} > 0:
+        set number data tag "survival_events:refine_dmg" of event-entity to ({_tier} * {@weapon-dmg-per-tier})
+        set number data tag "survival_events:refine_force" of event-entity to projectile force
+
+on shoot:
+    if shooter is not a player:
+        stop
+    if event-projectile is a trident:
+        set {_t} to 0
+        if shooter's tool is trident:
+            set {_t} to tlGetRefineTier(shooter's tool)
+        else if shooter's off hand tool is trident:
+            set {_t} to tlGetRefineTier(shooter's off hand tool)
+        if {_t} > 0:
+            set number data tag "survival_events:refine_dmg" of event-projectile to ({_t} * {@weapon-dmg-per-tier})
+
+# Chạy ở priority normal để kết hợp mượt với chí mạng 175% của tiemnang.sk (priority high)
+on damage with priority normal:
+    if event is cancelled:
+        stop
+    if victim is not a living entity:
+        stop
+    if damage <= 0:
+        stop
+    if damage cause is thorns:
+        stop
+
+    if attacker is a projectile:
+        set {_projBonus} to number data tag "survival_events:refine_dmg" of attacker
+        if {_projBonus} is set:
+            if {_projBonus} > 0:
+                set {_force} to number data tag "survival_events:refine_force" of attacker
+                if {_force} is set:
+                    add ({_projBonus} * min(1, max(0, {_force}))) to damage
+                else:
+                    add {_projBonus} to damage
+        stop
+
+    if attacker is a player:
+        if damage cause is projectile:
+            stop
+        if tlIsMeleeWeapon(attacker's tool) is true:
+            set {_tier} to tlGetRefineTier(attacker's tool)
+            if {_tier} > 0:
+                add ({_tier} * {@weapon-dmg-per-tier}) to damage
+
+# Giảm 50% EXP khi sửa bằng Mending (mỗi 1 EXP hồi gấp đôi độ bền)
+on item mend:
+    if tlGetRefineTier(event-item) > 0:
+        set {_amt} to the mending repair amount
+        if {_amt} > 0:
+            set the mending repair amount to ({_amt} * 2)
+
+# Giảm 50% cấp độ EXP trên Đe & bảo vệ đồ tinh luyện khỏi mất tag khi đặt nhầm ô 2
+on anvil prepare:
+    set {_inv} to event-inventory
+    set {_t0} to tlGetRefineTier(slot 0 of {_inv})
+    set {_t1} to tlGetRefineTier(slot 1 of {_inv})
+    if {_t1} > 0:
+        set slot 2 of {_inv} to air
+        wait 1 tick
+        if viewers of {_inv} is set:
+            if tlGetRefineTier(slot 1 of {_inv}) > 0:
+                set slot 2 of {_inv} to air
+        stop
+    if {_t0} > 0:
+        if max repair cost of {_inv} < {@anvil-max-repair-cost}:
+            set max repair cost of {_inv} to {@anvil-max-repair-cost}
+        set {_cost} to repair cost of {_inv}
+        if {_cost} is set:
+            if {_cost} > 1:
+                set repair cost of {_inv} to max(1, ceil({_cost} * 0.5))
+
+on inventory click:
+    if event is cancelled:
+        stop
+    if clicked inventory is not set:
+        stop
+    if type of clicked inventory is anvil inventory:
+        if index of event-slot is 2:
+            if tlGetRefineTier(slot 1 of clicked inventory) > 0:
+                cancel event
+                send "{@prefix} &cĐể bảo toàn tầng Tinh Luyện, hãy đặt trang bị Tinh Luyện ở &eô bên trái (ô 1)&c!" to player
+                play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+                stop
+    else if "%type of clicked inventory%" is "grindstone inventory":
+        if index of event-slot is 2:
+            if slot 0 of clicked inventory is not air:
+                if slot 1 of clicked inventory is not air:
+                    if tlGetRefineTier(slot 0 of clicked inventory) > 0:
+                        cancel event
+                        send "{@prefix} &cKhông thể ghép sửa trang bị Tinh Luyện trên Đá Mài vì sẽ mất chỉ số Tinh Luyện!" to player
+                        play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+                        stop
+                    if tlGetRefineTier(slot 1 of clicked inventory) > 0:
+                        cancel event
+                        send "{@prefix} &cKhông thể ghép sửa trang bị Tinh Luyện trên Đá Mài vì sẽ mất chỉ số Tinh Luyện!" to player
+                        play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
+                        stop
+
+on craft:
+    loop items in event-inventory:
+        if tlGetRefineTier(loop-item) > 0:
+            cancel event
+            send "{@prefix} &cKhông thể dùng trang bị đã Tinh Luyện để ghép sửa trên bàn chế tạo!" to player
+            stop
+
+# ========================================================
+# 8. VÒNG LẶP THÔNG BÁO ĐẾN / RỜI ĐI & TỰ ĐÓNG KHI HẾT NGÀY
+# ========================================================
+function tlBroadcastArrive(isManual: boolean):
+    set {_seasonId} to {season::id} ? (tlCurrentCycle() + 1)
+    broadcast "&6══════════════════════════════════════════════════"
+    if {_isManual} is true:
+        broadcast "{@prefix} &6&l✦ THỢ TINH LUYỆN ĐÃ XUẤT HIỆN! &d(Mở bởi Admin) ✦"
+    else:
+        broadcast "{@prefix} &6&l✦ THỢ TINH LUYỆN CUỐI MÙA #%{_seasonId}% ĐÃ GHÉ THĂM! ✦"
+    broadcast "{@prefix} &fThu mua Kim Cương sỉ giá ưu đãi: &a&l{@diamond-price} xu / 1 KC"
+    broadcast "{@prefix} &fTinh luyện tối đa &e20 Tầng &7(+2.000 độ bền, -50%% EXP sửa chữa, tăng sát thương vũ khí)"
+    broadcast "{@prefix} &aGõ &e&l/tinhluyen &ađể giao dịch trước khi hết ngày cuối mùa!"
+    broadcast "&6══════════════════════════════════════════════════"
+    send title "&6&l✦ THỢ TINH LUYỆN ✦" with subtitle "&eGõ /tinhluyen &7| &aThu mua KC {@diamond-price} xu/1" to all players for 5 seconds
+    play sound "block.anvil.use" with volume 1.0 and pitch 1.0 to all players
+    play sound "ui.toast.challenge_complete" with volume 0.8 and pitch 1.15 to all players
+
+function tlBroadcastLeave(isManual: boolean):
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    broadcast "&6══════════════════════════════════════════════════"
+    if {_isManual} is true:
+        broadcast "{@prefix} &eThợ Tinh Luyện đã rời khỏi máy chủ theo lệnh Quản Trị Viên."
+    else:
+        broadcast "{@prefix} &eHết ngày cuối mùa giải — &6&lTHỢ TINH LUYỆN &eđã thu dọn lò rèn và rời đi!"
+        broadcast "{@prefix} &7Hẹn gặp lại vào ngày cuối của Mùa Giải kế tiếp (Pha 7/7)!"
+    broadcast "&6══════════════════════════════════════════════════"
+    play sound "block.beacon.deactivate" with volume 0.8 and pitch 1.0 to all players
+
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    if tlIsEventOpen() is true:
+        set {tinhluyen::was-open} to true
+    else:
+        set {tinhluyen::was-open} to false
+    send "&a[Thợ Tinh Luyện] Đã nạp script! Trạng thái: %tlIsEventOpen()% | Pha: %tlCurrentPha()%/7." to console
+
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+
+every 5 seconds:
+    set {_open} to tlIsEventOpen()
+    set {_cycle} to tlCurrentCycle()
+
+    if {_open} is true:
+        if {tinhluyen::was-open} is not true:
+            set {tinhluyen::was-open} to true
+            if {tinhluyen::force-open} is not true:
+                if {tinhluyen::announced-cycle} is not {_cycle}:
+                    set {tinhluyen::announced-cycle} to {_cycle}
+                    tlBroadcastArrive(false)
+        # Nhắc nhở khi còn ~5 phút thực trước khi hết Pha 7
+        if {tinhluyen::force-open} is not true:
+            if tlCurrentPha() is {@target-pha}:
+                set {_minsLeft} to round(tlHoursLeftToday() * 20 / 24)
+                if {_minsLeft} <= 5:
+                    if {tinhluyen::warned-cycle} is not {_cycle}:
+                        if number of all players > 0:
+                            set {tinhluyen::warned-cycle} to {_cycle}
+                            broadcast "{@prefix} &c⏳ Chỉ còn &e~%{_minsLeft}% phút thực &ctrước khi Thợ Tinh Luyện rời đi! Gõ &a/tinhluyen &cngay!"
+    else:
+        if {tinhluyen::was-open} is true:
+            set {tinhluyen::was-open} to false
+            tlBroadcastLeave(false)
+
+# ========================================================
+# 9. LỆNH /TINHLUYEN & QUẢN TRỊ ADMIN
+# ========================================================
+command /tinhluyen [<text>] [<text>] [<text>]:
+    aliases: /thotinhluyen, /refiner, /ttl
+    trigger:
+        if arg-1 is not set:
+            if sender is not a player:
+                send "{@prefix} Trạng thái: %tlIsEventOpen()% | Pha: %tlCurrentPha()%/7 | Force: %{tinhluyen::force-open} ? false%"
+                stop
+            if tlIsEventOpen() is true:
+                tlOpenGUI(player)
+            else:
+                tlSendClosedInfo(player)
+            stop
+
+        if arg-1 is "info" or "status":
+            if sender is a player:
+                if tlIsEventOpen() is true:
+                    send "{@prefix} &aĐANG MỞ! &7Thời gian còn lại: &b%tlTimeLeftText()% &7— Gõ &e/tinhluyen &7để mở giao diện."
+                else:
+                    tlSendClosedInfo(player)
+            else:
+                send "{@prefix} Mở: %tlIsEventOpen()% | Ngày: %tlCurrentDay()% | Pha: %tlCurrentPha()%/7 | Force: %{tinhluyen::force-open} ? false%"
+            stop
+
+        if arg-1 is not "admin":
+            if sender is a player:
+                if tlIsEventOpen() is true:
+                    tlOpenGUI(player)
+                else:
+                    tlSendClosedInfo(player)
+            else:
+                send "{@prefix} /tinhluyen admin <open|close|info|set|giveori>"
+            stop
+
+        # Khu vực Admin
+        if sender does not have permission "tinhluyen.admin":
+            if sender does not have permission "eventmanager.admin":
+                send "{@prefix} &cBạn không có quyền quản trị Thợ Tinh Luyện!"
+                stop
+
+        set {_act} to arg-2 ? "info"
+        if {_act} is "info" or "status":
+            send "&6--- Thợ Tinh Luyện (Admin) ---"
+            send "&eTrạng thái mở: &f%tlIsEventOpen()% &8| &eForce: &f%{tinhluyen::force-open} ? false%"
+            send "&eNgày: &f%tlCurrentDay()% &8| &ePha: &f%tlCurrentPha()%/7 &8| &eMùa: &f#%{season::id} ? (tlCurrentCycle() + 1)%"
+            send "&eCòn lại hôm nay: &f%tlTimeLeftText()% &8| &eGiá KC: &a{@diamond-price} xu"
+            stop
+
+        if {_act} is "open" or "start":
+            set {tinhluyen::force-open} to true
+            set {tinhluyen::was-open} to true
+            tlBroadcastArrive(true)
+            send "{@prefix} &aĐã bật chế độ mở thủ công Thợ Tinh Luyện!"
+            stop
+
+        if {_act} is "close" or "stop":
+            delete {tinhluyen::force-open}
+            if tlCurrentPha() is {@target-pha}:
+                send "{@prefix} &eĐã tắt cờ mở thủ công, nhưng hôm nay vẫn đang là Pha 7 (ngày cuối mùa) nên sự kiện tự động vẫn mở."
+            else:
+                set {tinhluyen::was-open} to false
+                tlBroadcastLeave(true)
+                send "{@prefix} &aĐã đóng Thợ Tinh Luyện!"
+            stop
+
+        if {_act} is "set":
+            if sender is not a player:
+                send "{@prefix} &cLệnh này chỉ dùng trong game."
+                stop
+            set {_lvl} to arg-3 parsed as number
+            if {_lvl} is not set:
+                send "{@prefix} &e/tinhluyen admin set <0..{@max-tier}>"
+                stop
+            if mod({_lvl}, 1) is not 0:
+                send "{@prefix} &cSố tầng phải là số nguyên từ 0 đến {@max-tier}."
+                stop
+            if {_lvl} < 0:
+                send "{@prefix} &cSố tầng phải từ 0 đến {@max-tier}."
+                stop
+            if {_lvl} > {@max-tier}:
+                send "{@prefix} &cSố tầng phải từ 0 đến {@max-tier}."
+                stop
+            set {_tool} to player's tool
+            if tlItemCategory({_tool}) is "":
+                send "{@prefix} &cTrang bị trên tay chính không hợp lệ!"
+                stop
+            if item amount of {_tool} is not 1:
+                send "{@prefix} &cChỉ cầm 1 vật phẩm đơn lẻ trên tay chính!"
+                stop
+            set player's tool to tlApplyRefinement({_tool}, floor({_lvl}))
+            send "{@prefix} &aĐã đặt tầng Tinh Luyện của trang bị trên tay thành &eTầng %floor({_lvl})%/{@max-tier}&a!"
+            stop
+
+        if {_act} is "giveori":
+            if sender is not a player:
+                send "{@prefix} &cLệnh này chỉ dùng trong game."
+                stop
+            set {_amt} to (arg-3 parsed as number) ? 1
+            set {_amt} to floor(max(1, min(64, {_amt})))
+            set {_ori} to phamchatBuildKimLoai("orichalcum", 1)
+            set item amount of {_ori} to {_amt}
+            if player's inventory can hold {_ori}:
+                give {_ori} to player
+            else:
+                drop {_ori} at location of player
+            send "{@prefix} &aĐã cấp &d%{_amt}%x Orichalcum &ađể test!"
+            stop
+
+        send "{@prefix} &e/tinhluyen admin <open | close | info | set <0..20> | giveori [số lượng]>"

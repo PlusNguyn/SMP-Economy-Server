@@ -1,0 +1,526 @@
+# ==========================================
+# HARD WITHER — BOSS WITHER KHÓ (SỰ KIỆN ĐẶC BIỆT)
+# Kích hoạt: ngay khi một Wither được triệu hồi (on spawn) — chỉ 1 Hard Wither cùng lúc.
+# Cơ chế: Nổ lớn 9x9 khi triệu hồi; 3000 HP; khóa trời đêm 18000 cho tới khi chết;
+#   Kháng cung khi HP < 60%; mỗi 10s lao tới người chơi gần nhất (<=40 block) phá khối quanh điểm lao;
+#   HP < 50%: mỗi 8s triệu hồi 2 Wither Skeleton (giới hạn gần đó);
+#   Mỗi 20s Shockwave gây 50% máu tối đa (sát thương chuẩn, bỏ giáp/kháng cự);
+#   Khi chết: nổ lớn 9x9, trả lại thời gian bình thường, thưởng 30 cấp + 100.000$ + 1 Orichalcum
+#   (túi đầy thì quặng rơi dưới chân Wither).
+# Yêu cầu: Paper 26.3, Skript 2.16.2+, Vault
+# ==========================================
+
+options:
+    prefix: &4&l[Hard Wither]&r
+    time-world: world
+    boss-hp: 3000
+    physical-hp: 1000
+    explosion-force: 4
+    arrow-immune-below: 1800
+    minion-threshold: 1500
+    minion-interval: 8
+    minion-limit: 8
+    minion-radius: 40
+    dash-interval: 10
+    dash-range: 40
+    dash-destroy-radius: 3
+    shockwave-interval: 20
+    shockwave-radius: 15
+    shockwave-percent: 0.5
+    reward-money: 100000
+    reward-levels: 30
+
+# ==========================================
+# 1. BOSS BAR & ĐỒNG BỘ MÁU HIỂN THỊ
+# ==========================================
+function hardwitherUpdateBossBar():
+    set {_boss} to {hardwither::boss}
+    set {_hp} to max(0, round({hardwither::hp} ? 0))
+    if {_boss} is set:
+        if {_boss} is alive:
+            set {_maxPhysical} to max health of {_boss}
+            if {_maxPhysical} > 0:
+                set health of {_boss} to max(0.5, {_maxPhysical} * ({hardwither::hp} / {@boss-hp}))
+
+    set {_shield} to ""
+    if {hardwither::hp} < {@arrow-immune-below}:
+        set {_shield} to ",{text:""  |  KHÁNG CUNG"",color:""aqua"",bold:true}"
+    set {_rage} to ""
+    if {hardwither::hp} < {@minion-threshold}:
+        set {_rage} to ",{text:""  |  CUỒNG NỘ"",color:""gold"",bold:true}"
+    set {_barName} to "[{text:""☠ HARD WITHER ☠  |  "",color:""dark_red"",bold:true},{text:""%{_hp}%/{@boss-hp} HP"",color:""red"",bold:true}%{_shield}%%{_rage}%]"
+    execute console command "minecraft:bossbar set survival_events:hardwither value %{_hp}%"
+    execute console command "minecraft:bossbar set survival_events:hardwither name %{_barName}%"
+    execute console command "minecraft:bossbar set survival_events:hardwither players @a"
+
+# ==========================================
+# 2. LAO TỚI NGƯỜI CHƠI GẦN NHẤT (MỖI 10 GIÂY)
+# ==========================================
+function hardwitherDash():
+    set {_boss} to {hardwither::boss}
+    if {_boss} is not set:
+        stop
+    if {_boss} is not alive:
+        stop
+    set {_from} to location of {_boss}
+    set {_bestDist} to {@dash-range} + 1
+    loop all players in radius {@dash-range} around {_from}:
+        if gamemode of loop-player is survival or adventure:
+            if loop-player is alive:
+                set {_d} to distance between {_from} and location of loop-player
+                if {_d} < {_bestDist}:
+                    set {_bestDist} to {_d}
+                    set {_best} to loop-player
+    if {_best} is not set:
+        stop
+
+    set {_w} to world of {_from}
+    set {_pLoc} to location of {_best}
+    set {_dx} to (x-coordinate of {_from}) - (x-coordinate of {_pLoc})
+    set {_dz} to (z-coordinate of {_from}) - (z-coordinate of {_pLoc})
+    set {_len} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
+    if {_len} > 0.01:
+        set {_lx} to (x-coordinate of {_pLoc}) + (({_dx} / {_len}) * 2.5)
+        set {_lz} to (z-coordinate of {_pLoc}) + (({_dz} / {_len}) * 2.5)
+    else:
+        set {_lx} to (x-coordinate of {_pLoc}) + 2.5
+        set {_lz} to z-coordinate of {_pLoc}
+    set {_ly} to y-coordinate of {_pLoc}
+    set {_land} to location at ({_lx}, {_ly}, {_lz}) in {_w}
+
+    play sound "entity.ender_dragon.flap" with volume 1 and pitch 0.6 at {_from}
+    teleport {_boss} to {_land}
+    play sound "entity.wither.shoot" with volume 1 and pitch 0.5 at {_land}
+
+    # Phá hủy các khối xung quanh điểm lao (trừ khối bất hoại / bảo vệ)
+    loop blocks in radius {@dash-destroy-radius} around {_land}:
+        set {_b} to loop-block
+        set {_bt} to "%type of {_b}%"
+        if {_b} is air:
+            continue
+        if {_bt} is "cave air" or "void air":
+            continue
+        if {_bt} contains "water":
+            continue
+        if {_bt} contains "lava":
+            continue
+        if {_bt} contains "bedrock":
+            continue
+        if {_bt} contains "barrier":
+            continue
+        if {_bt} contains "command":
+            continue
+        if {_bt} contains "jigsaw":
+            continue
+        if {_bt} contains "structure":
+            continue
+        if {_bt} contains "portal":
+            continue
+        if {_bt} contains "gateway":
+            continue
+        if {_bt} contains "obsidian":
+            continue
+        if {_bt} contains "reinforced":
+            continue
+        if {_bt} contains "piston":
+            continue
+        set block at location of {_b} to air
+
+# ==========================================
+# 3. SÓNG XUNG KÍCH (MỖI 20 GIÂY)
+# ==========================================
+function hardwitherShockwave():
+    set {_boss} to {hardwither::boss}
+    if {_boss} is not set:
+        stop
+    if {_boss} is not alive:
+        stop
+    set {_loc} to location of {_boss}
+    loop all players in radius {@shockwave-radius} around {_loc}:
+        if gamemode of loop-player is survival or adventure:
+            if loop-player is alive:
+                set {_dmg} to (max health of loop-player) * {@shockwave-percent}
+                set {_newHp} to (health of loop-player) - {_dmg}
+                send action bar "&4&l☠ SÓNG XUNG KÍCH! &c-%round({_dmg})% HP sát thương chuẩn" to loop-player
+                if {_newHp} <= 0:
+                    kill loop-player
+                else:
+                    set health of loop-player to {_newHp}
+    play sound "entity.wither.shoot" with volume 1 and pitch 0.6 at {_loc}
+    play sound "entity.generic.explode" with volume 0.9 and pitch 0.9 at {_loc}
+
+# ==========================================
+# 4. TRIỆU HỒI WITHER SKELETON KHI HP < 50%
+# ==========================================
+function hardwitherSpawnMinions():
+    set {_hp} to {hardwither::hp} ? 0
+    if {_hp} >= {@minion-threshold}:
+        stop
+    set {_boss} to {hardwither::boss}
+    if {_boss} is not set:
+        stop
+    if {_boss} is not alive:
+        stop
+    set {_loc} to location of {_boss}
+    set {_count} to 0
+    loop all living entities in radius {@minion-radius} around {_loc}:
+        if text data tag "survival_events:hw_minion" of loop-entity is set:
+            add 1 to {_count}
+    if {_count} >= {@minion-limit}:
+        stop
+    set {_toSpawn} to min(2, {@minion-limit} - {_count})
+    loop {_toSpawn} times:
+        set {_sx} to (x-coordinate of {_loc}) + (random integer between -4 and 4)
+        set {_sy} to y-coordinate of {_loc}
+        set {_sz} to (z-coordinate of {_loc}) + (random integer between -4 and 4)
+        set {_spawnLoc} to location at ({_sx}, {_sy}, {_sz}) in world of {_loc}
+        spawn a wither skeleton at {_spawnLoc}
+        set {_m} to last spawned entity
+        if {_m} is set:
+            set persistent data tag "survival_events:hw_minion" of {_m} to "1"
+            set display name of {_m} to "&4Tay Sai Hard Wither"
+
+# ==========================================
+# 5. KÍCH HOẠT KHI WITHER ĐƯỢC TRIỆU HỒI
+# ==========================================
+function hardwitherActivate(boss: entity):
+    if {hardwither::active} is true:
+        stop
+    if {_boss} is not set:
+        stop
+    if {_boss} is not a wither:
+        stop
+
+    set {_loc} to location of {_boss}
+    set {_id} to uuid of {_boss}
+    set {hardwither::active} to true
+    set {hardwither::boss} to {_boss}
+    set {hardwither::uuid} to {_id}
+    set {hardwither::hp} to {@boss-hp}
+    delete {hardwither::dying}
+    delete {hardwither::last-hitter}
+
+    set persistent data tag "survival_events:hardwither" of {_boss} to "1"
+    set display name of {_boss} to "&4&l☠ HARD WITHER ☠"
+    set max health of {_boss} to {@physical-hp}
+    set health of {_boss} to {@physical-hp}
+
+    set {hardwither::next-dash} to now
+    add {@dash-interval} seconds to {hardwither::next-dash}
+    set {hardwither::next-shockwave} to now
+    add {@shockwave-interval} seconds to {hardwither::next-shockwave}
+    set {hardwither::next-minion} to now
+    add {@minion-interval} seconds to {hardwither::next-minion}
+
+    # Chuyển trời thành ban đêm 18000 và giữ nguyên đêm cho tới khi Wither chết
+    set {_tw} to world("{@time-world}")
+    if {_tw} is set:
+        set {hardwither::saved-time} to time of {_tw}
+        execute console command "minecraft:time set 18000"
+        set {hardwither::night-time} to time of {_tw}
+
+    execute console command "minecraft:bossbar add survival_events:hardwither {text:""☠ HARD WITHER ☠"",color:""dark_red""}"
+    execute console command "minecraft:bossbar set survival_events:hardwither color dark_red"
+    execute console command "minecraft:bossbar set survival_events:hardwither max {@boss-hp}"
+    execute console command "minecraft:bossbar set survival_events:hardwither value {@boss-hp}"
+    execute console command "minecraft:bossbar set survival_events:hardwither players @a"
+    hardwitherUpdateBossBar()
+
+    # Vụ nổ lớn khi triệu hồi (force 4 tương đương vùng 9x9)
+    create an explosion of force {@explosion-force} at {_loc}
+
+    set {_bx} to round(x-coordinate of {_loc})
+    set {_by} to round(y-coordinate of {_loc})
+    set {_bz} to round(z-coordinate of {_loc})
+    broadcast "&4══════════════════════════════════════════════════"
+    broadcast "{@prefix} &4&l☠ HARD WITHER ĐÃ XUẤT HIỆN! ☠"
+    broadcast "{@prefix} &fTọa độ: &cX: %{_bx}%, Y: %{_by}%, Z: %{_bz}% &7| &c{@boss-hp} HP"
+    broadcast "{@prefix} &7Cơ chế: &cKháng cung khi HP < 60%% &7| &cLao phá khối mỗi 10s &7| &cSóng xung kích mỗi 20s &7| &cTay sai khi HP < 50%%"
+    broadcast "{@prefix} &cTrời đã chuyển sang đêm 18000 và sẽ giữ nguyên đêm cho tới khi Hard Wither bị hạ!"
+    broadcast "&4══════════════════════════════════════════════════"
+    send title "&4&l☠ HARD WITHER ☠" with subtitle "&c{@boss-hp} HP &7— Hạ gục để nhận &630 cấp, 100.000$ &7và &6Orichalcum!" to all players for 5 seconds
+    play sound "entity.wither.spawn" with volume 1 and pitch 0.8 to all players
+
+# ==========================================
+# 6. HẠ GỤC: NỔ LỚN, TRẢ THỜI GIAN, THƯỞNG
+# ==========================================
+function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: boolean):
+    if {hardwither::active} is not true:
+        stop
+    if {hardwither::dying} is true:
+        stop
+    set {hardwither::dying} to true
+
+    create an explosion of force {@explosion-force} at {_deathLoc}
+
+    set {_rewarded} to false
+    if {_killerUuid} is not "":
+        set {_killer} to {_killerUuid} parsed as offline player
+        if {_killer} is online:
+            add {@reward-money} to balance of {_killer}
+            add {@reward-levels} to level of {_killer}
+            set {_item} to getKimLoai("orichalcum")
+            if {_killer}'s inventory can hold {_item}:
+                give {_item} to {_killer}
+            else:
+                drop {_item} at {_deathLoc}
+                send "{@prefix} &eTúi đồ đã đầy — quặng Orichalcum rơi ngay dưới chân Hard Wither!" to {_killer}
+            set {_rewarded} to true
+            send title "&4&l☠ HẠ GỤC HARD WITHER! ☠" with subtitle "&e+{@reward-levels} cấp &7| &a+{@reward-money}$ &7| &6+1 Orichalcum" to {_killer} for 4 seconds
+            play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_killer}
+        else:
+            drop getKimLoai("orichalcum") at {_deathLoc}
+
+    if {_fromDeathEvent} is not true:
+        drop 1 nether star at {_deathLoc}
+
+    if {_rewarded} is true:
+        broadcast "&4══════════════════════════════════════════════════"
+        broadcast "{@prefix} &4&l☠ %name of {_killer}% ĐÃ HẠ GỤC HARD WITHER! ☠"
+        broadcast "{@prefix} &fPhần thưởng trực tiếp: &b+{@reward-levels} cấp kinh nghiệm &7| &a+{@reward-money}$ &7| &6+1 quặng Orichalcum"
+        broadcast "{@prefix} &7Trời đã trở lại nhịp ngày/đêm bình thường."
+        broadcast "&4══════════════════════════════════════════════════"
+    else:
+        broadcast "&4══════════════════════════════════════════════════"
+        broadcast "{@prefix} &4&lHARD WITHER ĐÃ BỊ HẠ GỤC! &7(không có người chơi nào được ghi công)"
+        broadcast "{@prefix} &7Trời đã trở lại nhịp ngày/đêm bình thường."
+        broadcast "&4══════════════════════════════════════════════════"
+    play sound "entity.wither.death" with volume 1 and pitch 0.8 to all players
+
+    hardwitherCleanup()
+
+# ==========================================
+# 7. DỌN DẸP & KHÔI PHỤC THỜI GIAN
+# ==========================================
+function hardwitherCleanup():
+    set {hardwither::dying} to true
+    if {hardwither::saved-time} is set:
+        set {_tw} to world("{@time-world}")
+        if {_tw} is set:
+            set time of {_tw} to {hardwither::saved-time}
+    loop all living entities:
+        if text data tag "survival_events:hardwither" of loop-entity is set:
+            delete loop-entity
+        else if text data tag "survival_events:hw_minion" of loop-entity is set:
+            delete loop-entity
+    delete boss bar with id "survival_events:hardwither"
+    delete {hardwither::active}
+    delete {hardwither::boss}
+    delete {hardwither::uuid}
+    delete {hardwither::hp}
+    delete {hardwither::saved-time}
+    delete {hardwither::next-dash}
+    delete {hardwither::next-shockwave}
+    delete {hardwither::next-minion}
+    delete {hardwither::night-time}
+    delete {hardwither::last-hitter}
+    delete {hardwither::dying}
+
+on load:
+    hardwitherCleanup()
+
+on unload:
+    loop all living entities:
+        if text data tag "survival_events:hardwither" of loop-entity is set:
+            delete loop-entity
+        else if text data tag "survival_events:hw_minion" of loop-entity is set:
+            delete loop-entity
+    delete boss bar with id "survival_events:hardwither"
+    if {hardwither::saved-time} is set:
+        set {_tw} to world("{@time-world}")
+        if {_tw} is set:
+            set time of {_tw} to {hardwither::saved-time}
+    delete {hardwither::*}
+
+# ==========================================
+# 8. KÍCH HOẠT KHI WITHER ĐƯỢC TRIỆU HỒI
+# ==========================================
+on spawn:
+    if event is cancelled:
+        stop
+    if event-entity is not a wither:
+        stop
+    if {hardwither::active} is true:
+        stop
+    hardwitherActivate(event-entity)
+
+# ==========================================
+# 9. VÒNG LẶP 1 GIÂY: KHÓA ĐÊM, BOSS BAR, MỐC KỸ NĂNG
+# ==========================================
+every 1 second:
+    if {hardwither::active} is not true:
+        stop
+    if {hardwither::dying} is true:
+        stop
+    set {_boss} to {hardwither::boss}
+    if {_boss} is not set:
+        hardwitherCleanup()
+        stop
+    if {_boss} is not alive:
+        hardwitherCleanup()
+        stop
+
+    if {hardwither::night-time} is set:
+        set {_tw} to world("{@time-world}")
+        if {_tw} is set:
+            set time of {_tw} to {hardwither::night-time}
+
+    if {hardwither::next-dash} is not set:
+        set {hardwither::next-dash} to now
+    if now >= {hardwither::next-dash}:
+        set {hardwither::next-dash} to now
+        add {@dash-interval} seconds to {hardwither::next-dash}
+        hardwitherDash()
+
+    if {hardwither::next-shockwave} is not set:
+        set {hardwither::next-shockwave} to now
+    if now >= {hardwither::next-shockwave}:
+        set {hardwither::next-shockwave} to now
+        add {@shockwave-interval} seconds to {hardwither::next-shockwave}
+        hardwitherShockwave()
+
+    if {hardwither::next-minion} is not set:
+        set {hardwither::next-minion} to now
+    if now >= {hardwither::next-minion}:
+        set {hardwither::next-minion} to now
+        add {@minion-interval} seconds to {hardwither::next-minion}
+        hardwitherSpawnMinions()
+
+on join:
+    if {hardwither::active} is true:
+        if {hardwither::dying} is not true:
+            execute console command "minecraft:bossbar set survival_events:hardwither players @a"
+
+# ==========================================
+# 10. NHẬN SÁT THƯƠNG, KHÁNG CUNG & CHẾT
+# ==========================================
+on damage with priority highest:
+    if text data tag "survival_events:hardwither" of victim is not set:
+        stop
+    if {hardwither::dying} is true:
+        cancel event
+        stop
+    if {hardwither::active} is not true:
+        cancel event
+        delete victim
+        stop
+    if uuid of victim is not {hardwither::uuid}:
+        cancel event
+        delete victim
+        stop
+
+    set {_direct} to attacker
+    set {_shooter} to {_direct}
+    set {_fromProjectile} to false
+    if {_direct} is a projectile:
+        set {_fromProjectile} to true
+        set {_shooter} to shooter of {_direct}
+    if {_shooter} is not a player:
+        cancel event
+        stop
+    if gamemode of {_shooter} is not survival or adventure:
+        cancel event
+        stop
+
+    # Kháng cung: vô hiệu hóa sát thương mũi tên / nỏ khi HP dưới 60%
+    if {_fromProjectile} is true:
+        if {hardwither::hp} < {@arrow-immune-below}:
+            set {_ptype} to "%type of {_direct}%"
+            if {_ptype} contains "arrow":
+                cancel event
+                send action bar "&b&lKHIÊN PHẢN XẠ! &7Mũi tên bị vô hiệu khi Hard Wither dưới 60%% HP!" to {_shooter}
+                play sound "item.shield.block" with volume 0.8 and pitch 1.3 to {_shooter}
+                stop
+    if event is cancelled:
+        stop
+
+    set {_hit} to final damage
+    cancel event
+    if {_hit} <= 0:
+        stop
+    set {_hpBefore} to {hardwither::hp} ? 0
+    if {_hpBefore} <= 0:
+        stop
+    set {_dmg} to min({_hpBefore}, {_hit})
+    set {_newHp} to max(0, round(({_hpBefore} - {_dmg}) * 100) / 100)
+    set {hardwither::hp} to {_newHp}
+
+    set {_uuid} to uuid of {_shooter}
+    set {hardwither::last-hitter} to {_uuid}
+
+    send action bar "&4&l☠ HARD WITHER &7- &c%round({_newHp})%/{@boss-hp} HP" to {_shooter}
+    play sound "entity.wither.hurt" with volume 0.7 and pitch 1.2 to {_shooter}
+
+    if {_newHp} <= 0:
+        hardwitherDefeat({_uuid}, location of victim, false)
+        stop
+    hardwitherUpdateBossBar()
+
+on death:
+    if text data tag "survival_events:hardwither" of victim is not set:
+        stop
+    if {hardwither::active} is not true:
+        stop
+    set {_killerUuid} to {hardwither::last-hitter} ? ""
+    set {_k} to attacker
+    if {_k} is a projectile:
+        set {_k} to shooter of {_k}
+    if {_k} is a player:
+        set {_killerUuid} to uuid of {_k}
+    hardwitherDefeat({_killerUuid}, location of victim, true)
+
+# ==========================================
+# 11. LỆNH QUẢN TRỊ /HARDWITHER
+# ==========================================
+command /hardwither [<text>]:
+    aliases: /hw
+    trigger:
+        set {_act} to arg-1 ? "info"
+        if {_act} is "info" or "status":
+            if {hardwither::active} is true:
+                set {_boss} to {hardwither::boss}
+                if {_boss} is set:
+                    set {_loc} to location of {_boss}
+                    set {_bx} to round(x-coordinate of {_loc})
+                    set {_by} to round(y-coordinate of {_loc})
+                    set {_bz} to round(z-coordinate of {_loc})
+                    send "{@prefix} &c&lHARD WITHER ĐANG HOẠT ĐỘNG! &fTọa độ: &eX: %{_bx}%, Y: %{_by}%, Z: %{_bz}%"
+                    send "{@prefix} &fMáu: &c%round({hardwither::hp} ? 0)%/{@boss-hp} HP"
+                    if {hardwither::hp} < {@arrow-immune-below}:
+                        send "{@prefix} &bKháng cung: &aĐANG BẬT &7(HP dưới 60%%)"
+                    if {hardwither::hp} < {@minion-threshold}:
+                        send "{@prefix} &6Cuồng nộ: &aĐANG BẬT &7(HP dưới 50%% — triệu hồi tay sai mỗi 8s)"
+                    send "{@prefix} &7Sóng xung kích mỗi 20s &8| &7Lao phá khối mỗi 10s"
+            else:
+                send "{@prefix} &7Hiện không có Hard Wither nào. Một Wither được triệu hồi sẽ tự biến thành Hard Wither."
+            stop
+        if sender does not have permission "hardwither.admin":
+            if sender does not have permission "eventmanager.admin":
+                send "{@prefix} &cBạn không có quyền quản trị Hard Wither!"
+                stop
+        if {_act} is "spawn":
+            if {hardwither::active} is true:
+                send "{@prefix} &cĐã có Hard Wither đang hoạt động!"
+                stop
+            set {_p} to sender
+            if {_p} is not a player:
+                set {_p} to a random player out of all players
+            if {_p} is not a player:
+                send "{@prefix} &cKhông có người chơi nào để xác định vị trí triệu hồi."
+                stop
+            set {_loc} to location of {_p}
+            set {_ground} to highest solid block at {_loc}
+            if {_ground} is set:
+                set {_loc} to location 1 above {_ground}
+            spawn a wither at {_loc}
+            send "{@prefix} &aĐã triệu hồi Hard Wither."
+            stop
+        if {_act} is "despawn" or "stop" or "kill":
+            if {hardwither::active} is not true:
+                send "{@prefix} &7Hiện không có Hard Wither nào đang hoạt động."
+                stop
+            hardwitherCleanup()
+            broadcast "{@prefix} &eQuản trị viên đã thu hồi Hard Wither."
+            send "{@prefix} &aĐã thu hồi Hard Wither."
+            stop
+        send "{@prefix} &e/hardwither [info | spawn | despawn]"
