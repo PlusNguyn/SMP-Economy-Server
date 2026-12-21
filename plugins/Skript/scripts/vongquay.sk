@@ -1456,12 +1456,16 @@ on quit:
     delete {vq::last-use::%uuid of player%}
 
 on place:
-    if text data tag "survival_events:charm" of player's tool is set:
-        cancel event
-        stop
-    if text data tag "survival_events:charm" of player's off hand tool is set:
-        cancel event
-        stop
+    set {_charmMain} to text data tag "survival_events:charm" of player's tool
+    if {_charmMain} is set:
+        if {_charmMain} is not "reflect_shield":
+            cancel event
+            stop
+    set {_charmOff} to text data tag "survival_events:charm" of player's off hand tool
+    if {_charmOff} is set:
+        if {_charmOff} is not "reflect_shield":
+            cancel event
+            stop
     if text data tag "survival_events:trash" of player's tool is set:
         cancel event
         send "{@prefix} &cKhông thể đặt rác của Bãi Rác Di Động!"
