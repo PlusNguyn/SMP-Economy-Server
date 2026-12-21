@@ -206,6 +206,7 @@ function vqBuildCharmItem(charmId: text) :: item:
         set lore of {_it} to "&7Chuột phải để mở một lần.", "&612%% &7Totem, thỏi Netherite hoặc táo vàng phù phép", "&a33%% &7hoàn tiền bằng giá rương" and "&c55%% &7chậm, mù hoặc đói trong 1–2 phút."
     else if {_charmId} is "guardian":
         set name of {_it} to "&6&l✦ BÙA HỘ MỆNH &7(Tiêu Hao)"
+        set item model of {_it} to "survival_events:bua_ho_menh"
         set lore of {_it} to "&7Hiệu lực: &aTự động kích hoạt khi chết", "&7Giữ lại &etúi đồ, giáp & kinh nghiệm&7.", "" and "&e▶ Mang trong túi hoặc chuột phải để gắn sẵn!"
     else if {_charmId} is "smith":
         set name of {_it} to "&b&l✦ CUỘN RÈN MIỄN PHÍ &7(Tiêu Hao)"
@@ -218,10 +219,12 @@ function vqBuildCharmItem(charmId: text) :: item:
         set lore of {_it} to "&7Chuột phải để dịch chuyển về nhà &e(/home)&7.", "&7Dùng một lần rồi biến mất.", "" and "&8(Cần đặt nhà trước bằng /sethome)"
     else if {_charmId} is "pet_tp":
         set name of {_it} to "&d&l✦ DỊCH CHUYỂN THÚ CƯNG &7(Tiêu Hao)"
+        set item model of {_it} to "survival_events:dich_chuyen_thu_cung"
         set lore of {_it} to "&7Chuột phải vào thú cưng đã thuần hóa để thu hồi", "&7thành trứng thú cưng, sau đó chuột phải xuống", "&7mặt đất để thả ra tại nơi bạn muốn.", "&7Dùng một lần rồi biến mất." and "&8(Chó, mèo, vẹt, ngựa, lừa, la, cáo, ...)"
     else if {_charmId} is "reflect_shield":
-        set name of {_it} to "&6&l✦ KHIÊN PHẢN ĐÒN &7(Vĩnh Viễn)"
-        set lore of {_it} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c50%% &7sát thương gốc lên kẻ tấn công", "" and "&8(Không tiêu hao — chỉ cần mang theo)"
+        set name of {_it} to "&6&l✦ KHIÊN PHẢN ĐÒN"
+        set number data tag "survival_events:reflect-spent" of {_it} to 0
+        set lore of {_it} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền phản còn lại: &c64&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết độ bền phản thì khiên chỉ còn giảm sát thương"
     else:
         set name of {_it} to "&3&l✦ BÙA TĨNH LẶNG &7(Tiêu Hao)"
         set lore of {_it} to "&7Chặn rung động tới Sculk và Warden trong &b5 phút&7." and "&e▶ Chuột phải để kích hoạt!"
@@ -1272,6 +1275,7 @@ on right click on entity:
     set persistent data tag "survival_events:pet_ball" of {_egg} to "1"
     set persistent data tag "survival_events:pet_owner" of {_egg} to "%{_uuid}%"
     set persistent data tag "survival_events:pet_name" of {_egg} to {_petName}
+    set item model of {_egg} to "survival_events:dich_chuyen_thu_cung_active"
     if vqConsumeHeldCharm(player, "pet_tp") is not true:
         stop
     delete event-entity
@@ -1522,14 +1526,8 @@ on death with priority high:
         send "{@prefix} &6&l✦ BÙA HỘ MỆNH ĐÃ KÍCH HOẠT! &aToàn bộ túi đồ và kinh nghiệm của bạn đã được giữ lại!" to {_p}
         play sound "item.totem.use" with volume 1 and pitch 1.1 to {_p}
 
-# --- Khiên Phản Đòn: giảm 50% sát thương nhận vào & phản 50% lên kẻ tấn công ---
-function vqHoldsReflectShield(p: player) :: boolean:
-    if text data tag "survival_events:charm" of {_p}'s tool is "reflect_shield":
-        return true
-    if text data tag "survival_events:charm" of {_p}'s off hand tool is "reflect_shield":
-        return true
-    return false
-
+# --- Khiên Phản Đòn: giảm 50% sát thương nhận vào; phản 30% sát thương gốc lên kẻ tấn công ---
+# Mỗi điểm sát thương phản tốn 1 độ bền; tổng sát thương phản tối đa 64 (= 64 độ bền, lưu ở tag reflect-spent).
 on damage with priority high:
     if event is cancelled:
         stop
@@ -1541,8 +1539,13 @@ on damage with priority high:
         stop
     if gamemode of victim is not survival:
         stop
-    if vqHoldsReflectShield(victim) is not true:
-        stop
+    set {_shield} to victim's tool
+    set {_isMain} to true
+    if text data tag "survival_events:charm" of {_shield} is not "reflect_shield":
+        set {_shield} to victim's off hand tool
+        set {_isMain} to false
+        if text data tag "survival_events:charm" of {_shield} is not "reflect_shield":
+            stop
     set {_vid} to uuid of victim
     if {vq::reflect-busy::%{_vid}%} is true:
         stop
@@ -1557,10 +1560,45 @@ on damage with priority high:
         stop
     if {_src} is not a living entity:
         stop
+    set {_spent} to number data tag "survival_events:reflect-spent" of {_shield}
+    if {_spent} is not set:
+        set {_spent} to 0
+    set {_left} to 64 - {_spent}
+    if {_left} <= 0:
+        stop
+    set {_want} to {_orig} * 0.3
+    set {_cost} to ceil({_want})
+    if {_cost} > {_left}:
+        set {_cost} to {_left}
+        set {_want} to {_left}
+    if {_cost} <= 0:
+        stop
     set {_sid} to uuid of {_src}
     set {vq::reflect-busy::%{_sid}%} to true
-    damage {_src} by ({_orig} * 0.5)
+    damage {_src} by {_want}
     delete {vq::reflect-busy::%{_sid}%}
+    set {_spent} to {_spent} + {_cost}
+    set number data tag "survival_events:reflect-spent" of {_shield} to {_spent}
+    set {_maxD} to max durability of {_shield}
+    set {_curD} to damage value of {_shield}
+    if {_curD} is not set:
+        set {_curD} to 0
+    set {_newD} to {_curD} + {_cost}
+    if {_maxD} > 0 and {_newD} >= {_maxD}:
+        if {_isMain} is true:
+            set victim's tool to air
+        else:
+            set victim's off hand tool to air
+        send "{@prefix} &cKhiên Phản Đòn của bạn đã vỡ sau đòn phản cuối cùng!" to victim
+        play sound "entity.item.break" with volume 1 and pitch 1 to victim
+        stop
+    set damage value of {_shield} to {_newD}
+    set {_remain} to 64 - {_spent}
+    set lore of {_shield} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền phản còn lại: &c%{_remain}%&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết độ bền phản thì khiên chỉ còn giảm sát thương"
+    if {_isMain} is true:
+        set victim's tool to {_shield}
+    else:
+        set victim's off hand tool to {_shield}
 
 # --- Cuộn Rèn Miễn Phí: Sửa đồ / ghép sách trên Đe tốn 0 XP ---
 # Nâng giới hạn trước khi Đe tính kết quả cho hai nguyên liệu.
@@ -1819,11 +1857,48 @@ every 1 second:
             else:
                 send action bar "&3&l🔇 Bùa Tĩnh Lặng: &f%{vq::silence-sec::%{_uuid}%}%s" to {_p}
 
+function vqApplyCharmTextures(p: player) :: number:
+    set {_n} to 0
+    loop integers from 0 to 40:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if {_it} is not air:
+            if text data tag "survival_events:charm" of {_it} is "guardian":
+                set item model of {_it} to "survival_events:bua_ho_menh"
+                set slot loop-value of {_p}'s inventory to {_it}
+                add 1 to {_n}
+            else if text data tag "survival_events:charm" of {_it} is "pet_tp":
+                set item model of {_it} to "survival_events:dich_chuyen_thu_cung"
+                set slot loop-value of {_p}'s inventory to {_it}
+                add 1 to {_n}
+            else if text data tag "survival_events:pet_ball" of {_it} is set:
+                set item model of {_it} to "survival_events:dich_chuyen_thu_cung_active"
+                set slot loop-value of {_p}'s inventory to {_it}
+                add 1 to {_n}
+    set {_ec} to {_p}'s ender chest
+    if {_ec} is set:
+        loop integers from 0 to 26:
+            set {_it} to slot loop-value of {_ec}
+            if {_it} is not air:
+                if text data tag "survival_events:charm" of {_it} is "guardian":
+                    set item model of {_it} to "survival_events:bua_ho_menh"
+                    set slot loop-value of {_ec} to {_it}
+                    add 1 to {_n}
+                else if text data tag "survival_events:charm" of {_it} is "pet_tp":
+                    set item model of {_it} to "survival_events:dich_chuyen_thu_cung"
+                    set slot loop-value of {_ec} to {_it}
+                    add 1 to {_n}
+                else if text data tag "survival_events:pet_ball" of {_it} is set:
+                    set item model of {_it} to "survival_events:dich_chuyen_thu_cung_active"
+                    set slot loop-value of {_ec} to {_it}
+                    add 1 to {_n}
+    return {_n}
+
 every 2 seconds:
     vqEnsureTodayState()
 
 on join:
     vqEnsureTodayState()
+    vqApplyCharmTextures(player)
     set {_uuid} to uuid of player
     vqReapplyPenalties(player)
     if {vq::pending-trash::%{_uuid}%} is true:

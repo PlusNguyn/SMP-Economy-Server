@@ -760,11 +760,11 @@ visual-transaction-limits:
   # The action to take when min/max amount is reached
   # Valid actions are NONE, RENAME, REMOVE
   # RENAME will rename the item buttons, whereas REMOVE will remove the button from the transaction screen for the time the limit is reached
-  action: REMOVE
+  action: NONE
   # If disabled, the ADD/REMOVE buttons will not change (depending on the action specified above) for the initial amount of the item only,
   # where the initial amount is the amount which is preselected when first opening the buy/sell screens
   # When enabled, for example a unstackable item will not show or have renamed ADD/REMOVE buttons even if the user did not click any buttons
-  initial-amount: true
+  initial-amount: false
 
 # Globally enable or disable the feature to use Shift-Right-Click to sell all items
 shift-right-click-sell-all: true
@@ -826,26 +826,40 @@ buy-screen:
 
     2:
       material: orange_stained_glass_pane
-      name: '&6&l-1'
-      stack-size: 1
-      action: REMOVE1
+      name: '&6&l-16'
+      stack-size: 16
+      action: REMOVE16
       slot: 20
 
     3:
+      material: yellow_stained_glass_pane
+      name: '&e&l-1'
+      stack-size: 1
+      action: REMOVE1
+      slot: 21
+
+    4:
       material: light_blue_stained_glass_pane
       name: '&b&l+1'
       stack-size: 1
       action: ADD1
+      slot: 23
+
+    5:
+      material: cyan_stained_glass_pane
+      name: '&3&l+16'
+      stack-size: 16
+      action: ADD16
       slot: 24
 
-    4:
+    6:
       material: blue_stained_glass_pane
       name: '&9&l+64'
       stack-size: 64
       action: ADD64
       slot: 25
 
-    5:
+    7:
       material: lime_wool
       name: '&a&l✔ XÁC NHẬN MUA'
       lore:
@@ -855,17 +869,125 @@ buy-screen:
       slot: 13
       type: CONFIRM
 
-    6:
+    8:
       slot: 22
       type: SELECTED_ITEM
       lore:
       - '&7Số lượng: &e%amount%x'
 
-    7:
+    9:
       material: chest
       name: '%translations-buy-stacks%'
       slot: 31
       action: OPEN_BUY_STACKS
+    filler0:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 0
+    filler1:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 1
+    filler2:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 2
+    filler3:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 3
+    filler4:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 4
+    filler5:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 5
+    filler6:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 6
+    filler7:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 7
+    filler8:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 8
+    filler9:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 9
+    filler10:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 10
+    filler11:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 11
+    filler12:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 12
+    filler14:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 14
+    filler15:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 15
+    filler16:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 16
+    filler17:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 17
+    filler18:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 18
+    filler26:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 26
+    filler27:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 27
+    filler28:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 28
+    filler29:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 29
+    filler30:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 30
+    filler32:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 32
+    filler33:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 33
+    filler34:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 34
+    filler35:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 35
 
 # Sell screen
 sell-screen:
@@ -880,26 +1002,40 @@ sell-screen:
 
     2:
       material: orange_stained_glass_pane
-      name: '&6&l-1'
-      stack-size: 1
-      action: REMOVE1
+      name: '&6&l-16'
+      stack-size: 16
+      action: REMOVE16
       slot: 20
 
     3:
+      material: yellow_stained_glass_pane
+      name: '&e&l-1'
+      stack-size: 1
+      action: REMOVE1
+      slot: 21
+
+    4:
       material: light_blue_stained_glass_pane
       name: '&b&l+1'
       stack-size: 1
       action: ADD1
+      slot: 23
+
+    5:
+      material: cyan_stained_glass_pane
+      name: '&3&l+16'
+      stack-size: 16
+      action: ADD16
       slot: 24
 
-    4:
+    6:
       material: blue_stained_glass_pane
       name: '&9&l+64'
       stack-size: 64
       action: ADD64
       slot: 25
 
-    5:
+    7:
       material: lime_wool
       name: '&a&l✔ XÁC NHẬN BÁN'
       lore:
@@ -909,57 +1045,167 @@ sell-screen:
       slot: 13
       type: CONFIRM
 
-    6:
+    8:
       slot: 22
       type: SELECTED_ITEM
       lore:
       - '&7Số lượng: &e%amount%x'
 
-    7:
+    9:
       material: emerald
       name: '%translations-sell-all%'
       slot: 31
       action: SELL_ALL
+    filler0:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 0
+    filler1:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 1
+    filler2:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 2
+    filler3:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 3
+    filler4:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 4
+    filler5:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 5
+    filler6:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 6
+    filler7:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 7
+    filler8:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 8
+    filler9:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 9
+    filler10:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 10
+    filler11:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 11
+    filler12:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 12
+    filler14:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 14
+    filler15:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 15
+    filler16:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 16
+    filler17:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 17
+    filler18:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 18
+    filler26:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 26
+    filler27:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 27
+    filler28:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 28
+    filler29:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 29
+    filler30:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 30
+    filler32:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 32
+    filler33:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 33
+    filler34:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 34
+    filler35:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 35
 
 # Buy stacks screen
 buy-stacks-screen:
   menu-size: 5
   items:
     1:
-      material: red_stained_glass
+      material: red_stained_glass_pane
       name: '&c&l-32'
       stack-size: 32
       action: REMOVE32
       slot: 19
 
     2:
-      material: orange_stained_glass
+      material: orange_stained_glass_pane
       name: '&6&l-16'
       stack-size: 16
       action: REMOVE16
       slot: 20
 
     3:
-      material: yellow_stained_glass
+      material: yellow_stained_glass_pane
       name: '&e&l-1'
+      stack-size: 1
       action: REMOVE1
       slot: 21
 
     4:
-      material: light_blue_stained_glass
+      material: light_blue_stained_glass_pane
       name: '&b&l+1'
+      stack-size: 1
       action: ADD1
       slot: 23
 
     5:
-      material: cyan_stained_glass
+      material: cyan_stained_glass_pane
       name: '&3&l+16'
       stack-size: 16
       action: ADD16
       slot: 24
 
     6:
-      material: blue_stained_glass
+      material: blue_stained_glass_pane
       name: '&9&l+32'
       stack-size: 32
       action: ADD32
@@ -980,6 +1226,118 @@ buy-stacks-screen:
       type: SELECTED_ITEM
       lore:
       - '&7Số lượng: &e%amount% stack'
+    filler0:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 0
+    filler1:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 1
+    filler2:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 2
+    filler3:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 3
+    filler4:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 4
+    filler5:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 5
+    filler6:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 6
+    filler7:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 7
+    filler8:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 8
+    filler9:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 9
+    filler10:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 10
+    filler11:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 11
+    filler12:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 12
+    filler14:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 14
+    filler15:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 15
+    filler16:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 16
+    filler17:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 17
+    filler18:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 18
+    filler26:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 26
+    filler27:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 27
+    filler28:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 28
+    filler29:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 29
+    filler30:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 30
+    filler31:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 31
+    filler32:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 32
+    filler33:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 33
+    filler34:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 34
+    filler35:
+      material: black_stained_glass_pane
+      name: ' '
+      slot: 35
 
 shopstand-buy-screen:
   menu-size: 1

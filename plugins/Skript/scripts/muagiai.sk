@@ -2434,9 +2434,9 @@ function openSukienGUI(p: player):
     set {_reItem} to 1 of ender eye
     set name of {_reItem} to "&5&l🎲 SỰ KIỆN MAY RỦI"
     if {_active} is "RANDOM_EFFECT":
-        set lore of {_reItem} to "&7Trạng thái: &aĐANG KÍCH HOẠT!", "&7• 1 Buff + 1 Debuff tối đa 2 phút", "" and "&d▶ Click để xem / tẩy Debuff (/mayrui)!"
+        set lore of {_reItem} to "&7Trạng thái: &aĐANG KÍCH HOẠT!", "&7• 1 Buff (10 phút) + 1 Debuff (2 phút)", "" and "&d▶ Click để xem / tẩy Debuff (/mayrui)!"
     else:
-        set lore of {_reItem} to "&7Kích hoạt sau: &d%{_randMin}%p %{_randSec}%s", "&7• 1 Buff + 1 Debuff tối đa 2 phút", "" and "&d▶ Click để mở /mayrui!"
+        set lore of {_reItem} to "&7Kích hoạt sau: &d%{_randMin}%p %{_randSec}%s", "&7• 1 Buff (10 phút) + 1 Debuff (2 phút)", "" and "&d▶ Click để mở /mayrui!"
     set slot 14 of {_gui} to {_reItem}
 
     if {cuocdoi::active::%{_uuid}%} is true:
@@ -2446,7 +2446,7 @@ function openSukienGUI(p: player):
         else:
             set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "" and "&a▶ Click ngay để mở /ren!"
     else:
-        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x100), an toàn, phí 100$/nhát", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
+        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/92/90/88%, phí 5%% giá gốc/nhát, trượt tụt 2–3 bậc không mất phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
 
     # === HÀNG 3 (19, 21, 23, 25): HOẠT ĐỘNG & KINH TẾ ===
     set slot 19 of {_gui} to 1 of chest named "&e&l✈ HÒM THÍNH TIẾP TẾ" with lore "&7Xem tọa độ, khoảng cách & hạng hòm", "" and "&e▶ Click để mở /homthinh"

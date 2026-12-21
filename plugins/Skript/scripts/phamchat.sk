@@ -1,27 +1,30 @@
 # ========================================================
 # KIM LOẠI QUÝ & BỘI THU (thay cho hệ phẩm chất cũ)
-# Vàng -> Mithril (Hiếm)
-# Kim Cương -> Adamantite (Huyền Thoại)
-# Netherite (Ancient Debris) -> Orichalcum (Thần Thoại)
+# Cả 3 quặng (Vàng, Kim Cương, Ancient Debris) đều rơi độc lập cả 3 bậc:
+# Mithril (Hiếm) / Adamantite (Huyền Thoại) / Orichalcum (Thần Thoại) theo bảng rate-* bên dưới.
 # Nông sản & Ngọc Lục Bảo KHÔNG còn phẩm chất.
 # Kim loại nhận được sẽ mở khóa Lò Rèn (/ren) ở cuocdoi.sk.
 # ========================================================
 
 options:
-    # Tỉ lệ gốc (%) mỗi quặng tự nhiên rơi kim loại quý (trước hệ số Bội Thu/May Mắn/Tuần)
-    rate-vang-mithril: 4.0
-    rate-vang-adamantite: 0.35
-    rate-kimcuong-adamantite: 2.5
-    rate-kimcuong-orichalcum: 0.15
-    rate-debris-orichalcum: 1.5
+    # Tỉ lệ gốc (%) mỗi quặng tự nhiên rơi kim loại quý, quay độc lập từng bậc (trước hệ số Bội Thu/May Mắn/Tuần)
+    rate-vang-mithril: 2.0
+    rate-vang-adamantite: 0.25
+    rate-vang-orichalcum: 0.02
+    rate-kimcuong-mithril: 4.0
+    rate-kimcuong-adamantite: 0.6
+    rate-kimcuong-orichalcum: 0.08
+    rate-debris-mithril: 8.0
+    rate-debris-adamantite: 1.5
+    rate-debris-orichalcum: 0.25
 
     # Giá gốc mỗi thỏi (rèn làm tăng giá trị theo hệ số)
-    gia_mithril: 3000
-    gia_adamantite: 10000
-    gia_orichalcum: 30000
+    gia_mithril: 1500
+    gia_adamantite: 5000
+    gia_orichalcum: 10000
 
-    # Hệ số rèn tối đa (khớp cuocdoi.sk: rèn thường 100 bậc x100, rèn đôi x64)
-    heso-ren-toi-da: 100
+    # Hệ số rèn tối đa (khớp cuocdoi.sk: rèn thường 100 bậc x32, rèn đôi x64)
+    heso-ren-toi-da: 64
 
     gui-title: &a&l✦ BỘI THU & KIM LOẠI QUÝ ✦
 
@@ -380,12 +383,11 @@ function phamchatGiveMetal(p: player, loc: location, loai: text):
     set {_item} to phamchatScoreFoundItem({_p}, {_item}, {_tier})
     set {_gia} to getGiaBan({_item})
     if {_loai} is "orichalcum":
-        broadcast "&c══════════════════════════════════════════════════"
-        broadcast "&4&l★ KỲ TÍCH KHAI MỎ! &e%{_p}% &fvừa đào được %name of {_item}% &7(Giá &a%{_gia}%$&7)!"
-        broadcast "&c══════════════════════════════════════════════════"
-        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
-        play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+        # Mốc hiếm nhất khi đào quặng: broadcast log 1 dòng + title/âm thanh cho toàn server.
+        broadcast "&7[&4&lKhai Mỏ&7] &e%{_p}% &7đào được &f%name of {_item}% &7(&a%cuocDoiFormatMoney({_gia})%$&7)!"
         send title "&4&l★ KỲ TÍCH KHAI MỎ ★" with subtitle "&e%{_p}% &fđào được %name of {_item}%!" to all players for 4 seconds
+        play sound "ui.toast.challenge_complete" with volume 0.8 and pitch 1.1 to all players
+        send action bar "&4&l★ Bạn vừa đào được %name of {_item}% &7(&a%{_gia}%$&7)!" to {_p}
     else if {_loai} is "adamantite":
         send action bar "&6&l★ Bạn vừa đào được %name of {_item}% &7(&a%{_gia}%$&7)!" to {_p}
         play sound "entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
@@ -406,16 +408,28 @@ function phamchatDropOreMetal(p: player, loc: location, ore: text):
         set {_r2} to random number between 0 and 100
         if {_r2} <= ({@rate-vang-adamantite} * {_heso}):
             phamchatGiveMetal({_p}, {_loc}, "adamantite")
+        set {_r3} to random number between 0 and 100
+        if {_r3} <= ({@rate-vang-orichalcum} * {_heso}):
+            phamchatGiveMetal({_p}, {_loc}, "orichalcum")
     else if {_ore} is "kimcuong":
         set {_r1} to random number between 0 and 100
-        if {_r1} <= ({@rate-kimcuong-adamantite} * {_heso}):
-            phamchatGiveMetal({_p}, {_loc}, "adamantite")
+        if {_r1} <= ({@rate-kimcuong-mithril} * {_heso}):
+            phamchatGiveMetal({_p}, {_loc}, "mithril")
         set {_r2} to random number between 0 and 100
-        if {_r2} <= ({@rate-kimcuong-orichalcum} * {_heso}):
+        if {_r2} <= ({@rate-kimcuong-adamantite} * {_heso}):
+            phamchatGiveMetal({_p}, {_loc}, "adamantite")
+        set {_r3} to random number between 0 and 100
+        if {_r3} <= ({@rate-kimcuong-orichalcum} * {_heso}):
             phamchatGiveMetal({_p}, {_loc}, "orichalcum")
     else if {_ore} is "debris":
         set {_r1} to random number between 0 and 100
-        if {_r1} <= ({@rate-debris-orichalcum} * {_heso}):
+        if {_r1} <= ({@rate-debris-mithril} * {_heso}):
+            phamchatGiveMetal({_p}, {_loc}, "mithril")
+        set {_r2} to random number between 0 and 100
+        if {_r2} <= ({@rate-debris-adamantite} * {_heso}):
+            phamchatGiveMetal({_p}, {_loc}, "adamantite")
+        set {_r3} to random number between 0 and 100
+        if {_r3} <= ({@rate-debris-orichalcum} * {_heso}):
             phamchatGiveMetal({_p}, {_loc}, "orichalcum")
 
 # ========================================================
@@ -530,8 +544,12 @@ function openPhamChatGUI(p: player):
     set {_heso} to ({boithu::heso} ? 1) * weeklyRareMultiplier() * {_luckMult}
     set {_rMith} to round({@rate-vang-mithril} * {_heso} * 100) / 100
     set {_rAdamVang} to round({@rate-vang-adamantite} * {_heso} * 100) / 100
+    set {_rOriVang} to round({@rate-vang-orichalcum} * {_heso} * 100) / 100
+    set {_rMithKc} to round({@rate-kimcuong-mithril} * {_heso} * 100) / 100
     set {_rAdamKc} to round({@rate-kimcuong-adamantite} * {_heso} * 100) / 100
     set {_rOriKc} to round({@rate-kimcuong-orichalcum} * {_heso} * 100) / 100
+    set {_rMithDebris} to round({@rate-debris-mithril} * {_heso} * 100) / 100
+    set {_rAdamDebris} to round({@rate-debris-adamantite} * {_heso} * 100) / 100
     set {_rOriDebris} to round({@rate-debris-orichalcum} * {_heso} * 100) / 100
 
     set {_hesoShow} to round({_heso} * 100) / 100
@@ -543,9 +561,9 @@ function openPhamChatGUI(p: player):
         add "&7Ngày Mùa Bội Thu: &aĐANG MỞ (x%({boithu::heso} ? 1)% đến 18:00)" to {_statusLore::*}
     else:
         add "&7Trạng thái: &fNgày thường (x1)" to {_statusLore::*}
-    add "&7Quặng Vàng: &bMithril %{_rMith}%%% &7| &6Adamantite %{_rAdamVang}%%%" to {_statusLore::*}
-    add "&7Kim Cương: &6Adamantite %{_rAdamKc}%%% &7| &cOrichalcum %{_rOriKc}%%%" to {_statusLore::*}
-    add "&7Ancient Debris: &cOrichalcum %{_rOriDebris}%%%" to {_statusLore::*}
+    add "&7Quặng Vàng: &bMithril %{_rMith}%%% &7| &6Adamantite %{_rAdamVang}%%% &7| &cOrichalcum %{_rOriVang}%%%" to {_statusLore::*}
+    add "&7Kim Cương: &bMithril %{_rMithKc}%%% &7| &6Adamantite %{_rAdamKc}%%% &7| &cOrichalcum %{_rOriKc}%%%" to {_statusLore::*}
+    add "&7Ancient Debris: &bMithril %{_rMithDebris}%%% &7| &6Adamantite %{_rAdamDebris}%%% &7| &cOrichalcum %{_rOriDebris}%%%" to {_statusLore::*}
     if weeklyIsActive(4) is true:
         add "&b✦ Tuần Lễ Vận May: &a+25%% tỉ lệ rơi kim loại (x1.25)" to {_statusLore::*}
     if {_luck} > 0:
@@ -555,7 +573,7 @@ function openPhamChatGUI(p: player):
     set slot 2 of {_gui} to {_status}
 
     set {_guide} to 1 of book named "&b&lCƠ CHẾ KIM LOẠI QUÝ"
-    set {_guideLore::*} to "&7• Chỉ quặng tự nhiên, chế độ Sinh Tồn, không Silk Touch", "&7• Vàng → &bMithril &7(Hiếm)", "&7• Kim Cương → &6Adamantite &7(Huyền Thoại)", "&7• Ancient Debris → &cOrichalcum &7(Thần Thoại)", "&7• Nông sản & Ngọc Lục Bảo không còn phẩm chất", "&7• Kim loại khóa chế tạo/đặt/trade, chỉ bán /banpc", "&7• Rèn thường: &ey = 1.0 + 0.0099·x² &7(100 bậc, tỉ lệ 98/95/92/90/88%%, phí 100$/nhát)", "&7• Rèn đôi: &ex2 → x64 &7(tỉ lệ 55/50/45/40/35/30%%)" and "&7• Cầm kim loại trên tay, gõ &a/ren &7để rèn"
+    set {_guideLore::*} to "&7• Chỉ quặng tự nhiên, chế độ Sinh Tồn, không Silk Touch", "&7• Vàng, Kim Cương, Ancient Debris đều rơi &bMithril&7/&6Adamantite&7/&cOrichalcum &7theo bảng tỉ lệ phía trên", "&7• Nông sản & Ngọc Lục Bảo không còn phẩm chất", "&7• Kim loại khóa chế tạo/đặt/trade, chỉ bán /banpc", "&7• Rèn thường: &ey = 1.0 + 0.0031·x² &7(100 bậc x32, tỉ lệ 98/95/92/90/88%%, phí 5%% giá gốc/nhát, trượt tụt 2–3 bậc không mất phôi)", "&7• Rèn đôi: &ex2 → x64 &7(tỉ lệ 55/50/45/40/35/30%%)" and "&7• Cầm kim loại trên tay, gõ &a/ren &7để rèn"
     set lore of {_guide} to {_guideLore::*}
     set slot 4 of {_gui} to {_guide}
 
@@ -579,28 +597,28 @@ function openPhamChatGUI(p: player):
 
     set {_mit} to 1 of iron ingot
     set name of {_mit} to getQualityDisplayName("mithril", "hiem")
-    set {_mitLore::*} to "&7Nguồn: &eQuặng Vàng", "&7Giá gốc: &a{@gia_mithril}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_mitLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_mithril}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_mit} to {_mitLore::*}
     set item model of {_mit} to "survival_events:mithril"
     set slot 11 of {_gui} to {_mit}
 
     set {_ada} to 1 of iron ingot
     set name of {_ada} to getQualityDisplayName("adamantite", "huyenthoai")
-    set {_adaLore::*} to "&7Nguồn: &eQuặng Kim Cương", "&7Giá gốc: &a{@gia_adamantite}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_adaLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_adamantite}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ada} to {_adaLore::*}
     set item model of {_ada} to "survival_events:adamantite"
     set slot 13 of {_gui} to {_ada}
 
     set {_ori} to 1 of iron ingot
     set name of {_ori} to getQualityDisplayName("orichalcum", "thanthoai")
-    set {_oriLore::*} to "&7Nguồn: &eAncient Debris", "&7Giá gốc: &a{@gia_orichalcum}$", "&7Rèn thường tối đa: &ex100 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_oriLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_orichalcum}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ori} to {_oriLore::*}
     set item model of {_ori} to "survival_events:orichalcum"
     set slot 15 of {_gui} to {_ori}
 
     set {_forge} to 1 of anvil
     set name of {_forge} to "&6&l⚒ LÒ RÈN KIM LOẠI (/ren)"
-    set lore of {_forge} to "&7Cầm kim loại quý trên tay rồi gõ &a/ren&7.", "&7• Rèn thường: 100 bậc x100, tỉ lệ 98/95/92/90/88%%, phí 100$/nhát", "&7• Rèn đôi: x2 → x64, tỉ lệ 55/50/45/40/35/30%%", "" and "&e▶ Click để mở Lò Rèn!"
+    set lore of {_forge} to "&7Cầm kim loại quý trên tay rồi gõ &a/ren&7.", "&7• Rèn thường: 100 bậc x32, tỉ lệ 98/95/92/90/88%%, phí 5%% giá gốc/nhát, trượt tụt 2–3 bậc không mất phôi", "&7• Rèn đôi: x2 → x64, tỉ lệ 55/50/45/40/35/30%%", "" and "&e▶ Click để mở Lò Rèn!"
     set slot 22 of {_gui} to {_forge}
 
     set slot 27 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"

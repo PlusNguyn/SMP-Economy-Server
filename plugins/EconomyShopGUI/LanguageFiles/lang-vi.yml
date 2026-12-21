@@ -107,10 +107,10 @@ next-page: '&e&lTrang tiếp ▶'
 
 # ShopItem lore
 left-click-buy: '&a● Giá mua: &f%buyPrice%'
-seasonal-buy-price: '\n &a&lGiá mua\n &a■ &f&m%buyPrice%&r &f%seasonalBuyPrice%'
+seasonal-buy-price: \n &a&lGiá mua\n &a■ &f&m%buyPrice%&r &f%seasonalBuyPrice%
 discounted-buy-price: '&a● Giá mua: &c&m%buyPrice%&r &a%discountedPrice%'
 right-click-sell: '&6● Giá bán: &f%sellPrice%'
-seasonal-sell-price: '\n &c&lGiá bán\n &c■ &f&m%sellPrice%&r &f%seasonalSellPrice%'
+seasonal-sell-price: \n &c&lGiá bán\n &c■ &f&m%sellPrice%&r &f%seasonalSellPrice%
 multiplied-sell-price: '&6● Giá bán: &c&m%sellPrice%&r &a%multipliedPrice%'
 shift-right-click-sell-all: '&bShift + Chuột phải: Bán tất cả'
 item-location-in-shop: '&8Phần: %shopsection%, Mục lục: %itemLoc%'

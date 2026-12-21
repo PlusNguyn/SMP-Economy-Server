@@ -1,5 +1,5 @@
 {
-  "description": "Survival SMP - Metal texture control map (mca). Item id/model/texture pairs for phamchat.sk (item model survival_events:<id>). Source PNGs are 16x48 animated strips (3 frames) with .png.mcmeta at frametime 8.",
+  "description": "Survival SMP - Metal texture control map (mca). Item id/model/texture pairs for phamchat.sk (item model survival_events:<id>). Source PNGs are 16x48 animated strips (3 frames) with .png.mcmeta at frametime 8. Charms (vqBuildCharmItem in vongquay.sk) use 16x16 static textures with no .png.mcmeta.",
   "pack_format": 97,
   "namespace": "survival_events",
   "metals": {
@@ -29,6 +29,36 @@
       "texture": "assets/survival_events/textures/item/orichalcum.png",
       "animation": "assets/survival_events/textures/item/orichalcum.png.mcmeta",
       "source_texture": "MagicOres/Orichacum.png"
+    }
+  },
+  "charms": {
+    "bua_ho_menh": {
+      "display": "Bùa Hộ Mệnh [Tiêu Hao]",
+      "charm_id": "guardian",
+      "base_material": "heart_of_the_sea",
+      "item": "assets/survival_events/items/bua_ho_menh.json",
+      "model": "assets/survival_events/models/item/bua_ho_menh.json",
+      "texture": "assets/survival_events/textures/item/bua_ho_menh.png",
+      "source_texture": "Bua ho menh.png"
+    },
+    "dich_chuyen_thu_cung": {
+      "display": "Dịch Chuyển Thú Cưng [Tiêu Hao]",
+      "charm_id": "pet_tp",
+      "base_material": "snowball",
+      "item": "assets/survival_events/items/dich_chuyen_thu_cung.json",
+      "model": "assets/survival_events/models/item/dich_chuyen_thu_cung.json",
+      "texture": "assets/survival_events/textures/item/dich_chuyen_thu_cung.png",
+      "source_texture": "dich chuyen thu cung.png"
+    },
+    "dich_chuyen_thu_cung_active": {
+      "display": "Trứng Thú Cưng (quả cầu đã chứa thú)",
+      "charm_id": "pet_tp (egg state)",
+      "base_material": "spawn egg of species",
+      "item": "assets/survival_events/items/dich_chuyen_thu_cung_active.json",
+      "model": "assets/survival_events/models/item/dich_chuyen_thu_cung_active.json",
+      "texture": "assets/survival_events/textures/item/dich_chuyen_thu_cung_active.png",
+      "source_texture": "active dich chuyen thu cung.png",
+      "notes": "Tag survival_events:pet_ball. Differs from the empty ball only by the green indicator pixels."
     }
   },
   "legacy_removed": {
