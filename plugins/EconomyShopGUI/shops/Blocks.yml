@@ -10,7 +10,7 @@ pages:
         - ''
         - '&a▸ Nhấn để xem'
         section: wood
-        slot: 9
+        slot: 2
       stone:
         material: STONE
         displayname: '&7&l■ Khối đá & xây dựng'
@@ -19,7 +19,7 @@ pages:
         - ''
         - '&a▸ Nhấn để xem'
         section: stone
-        slot: 11
+        slot: 4
       natural:
         material: GRASS_BLOCK
         displayname: '&a&l✿ Khối tự nhiên'
@@ -28,7 +28,7 @@ pages:
         - ''
         - '&a▸ Nhấn để xem'
         section: natural
-        slot: 13
+        slot: 6
       decorative_blocks:
         material: GLASS
         displayname: '&d&l✦ Khối màu & trang trí'
@@ -37,7 +37,7 @@ pages:
         - ''
         - '&a▸ Nhấn để xem'
         section: decorative_blocks
-        slot: 15
+        slot: 12
       copper:
         material: CUT_COPPER
         displayname: '&6&l◆ Họ đồng'
@@ -46,4 +46,4 @@ pages:
         - ''
         - '&a▸ Nhấn để xem'
         section: copper
-        slot: 17
+        slot: 14
