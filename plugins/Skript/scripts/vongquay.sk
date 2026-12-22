@@ -482,7 +482,7 @@ function vqGiveItemSafe(p: player, item: item, label: text):
         give {_item} to {_p}
     else:
         add {_item} to {vq::pending-items::%{_uuid}%::*}
-        send "{@prefix} &eTúi đồ đã đầy — &f%{_label}% &eđược giữ an toàn! Dọn túi rồi gõ &a/vongquay nhan&e để nhận." to {_p}
+        send formatted "{@prefix} &eTúi đồ đã đầy — &f%{_label}% &eđược giữ an toàn! <tooltip:&aNhấp để nhận quà Vòng Quay><run command:/vongquay nhan>&a&n[Nhấn để /vongquay nhan]<reset>" to {_p}
 
 function vqDeliverPending(p: player):
     set {_uuid} to uuid of {_p}
@@ -503,7 +503,7 @@ function vqDeliverPending(p: player):
             add loop-value to {vq::pending-items::%{_uuid}%::*}
         if {_given} > 0:
             send "{@prefix} &aĐã trả một phần vật phẩm từ Vòng Quay vào túi đồ!" to {_p}
-        send "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_rem::*}% món &echờ nhận (&a/vongquay nhan&e)." to {_p}
+        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_rem::*}% món &echờ nhận <tooltip:&aNhấp để nhận quà Vòng Quay><run command:/vongquay nhan>&a&n[/vongquay nhan]<reset>&e." to {_p}
     else if {_given} > 0:
         send "{@prefix} &aĐã nhận toàn bộ vật phẩm Vòng Quay đang chờ vào túi đồ!" to {_p}
 
@@ -721,11 +721,15 @@ function vqBuildCenterButton(p: player) :: item:
         return {_btn}
 
     set {_ticketUsed} to {vq::tickets-cycle::%{_uuid}%} ? 0
-    if {_tickets} > 0 and {_ticketUsed} < {@max-tickets-per-cycle} and ({_plays} + 1) >= {@ticket-first-spin} and ({_plays} + 1) <= {@ticket-last-spin}:
-        set {_btn} to 1 of emerald block
-        set name of {_btn} to "&d&l▶ QUAY MIỄN PHÍ (%{_tickets}% VÉ) ◀"
-        set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Vé dùng được kỳ này: &d%({@max-tickets-per-cycle} - {_ticketUsed})%/{@max-tickets-per-cycle} &8| &7Trong túi: &f%{_tickets}% vé &8(lượt {@ticket-first-spin}–{@ticket-last-spin})", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&d▶ Click để dùng 1 Vé Quay miễn phí!"
-        return {_btn}
+    set {_nextTurn} to {_plays} + 1
+    if {_tickets} > 0:
+        if {_ticketUsed} < {@max-tickets-per-cycle}:
+            if {_nextTurn} >= {@ticket-first-spin}:
+                if {_nextTurn} <= {@ticket-last-spin}:
+                    set {_btn} to 1 of emerald block
+                    set name of {_btn} to "&d&l▶ QUAY MIỄN PHÍ (%{_tickets}% VÉ) ◀"
+                    set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Vé dùng được kỳ này: &d%({@max-tickets-per-cycle} - {_ticketUsed})%/{@max-tickets-per-cycle} &8| &7Trong túi: &f%{_tickets}% vé &8(lượt {@ticket-first-spin}–{@ticket-last-spin})", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&d▶ Click để dùng 1 Vé Quay miễn phí!"
+                    return {_btn}
 
     if {_plays} >= {@max-spins}:
         set {_btn} to 1 of clock
@@ -921,40 +925,49 @@ function vqStartSpin(p: player):
     if {_plays} < {@max-spins}:
         set {_cyclePrice} to vqSpinPrice({_plays})
 
+    set {_usedFreeTicket} to false
+    set {_nextTurn} to {_plays} + 1
+    set {_ticketUsed} to {vq::tickets-cycle::%{_uuid}%} ? 0
     if {_cyclePrice} is 0:
         # Dự phòng nếu có bậc giá 0$: giữ nguyên vé quay cho lượt có phí
         add 1 to {vq::plays::%{_uuid}%}
         delete {vq::spin-used-ticket::%{_uuid}%}
         set {_price} to 0
-    else if {_tickets} > 0 and {_plays} < {@max-spins} and ({_plays} + 1) >= {@ticket-first-spin} and ({_plays} + 1) <= {@ticket-last-spin} and ({vq::tickets-cycle::%{_uuid}%} ? 0) < {@max-tickets-per-cycle}:
-        subtract 1 from {vq::free-tickets::%{_uuid}%}
-        if {vq::free-tickets::%{_uuid}%} <= 0:
-            delete {vq::free-tickets::%{_uuid}%}
-        add 1 to {vq::tickets-cycle::%{_uuid}%}
-        add 1 to {vq::plays::%{_uuid}%}
-        set {vq::spin-used-ticket::%{_uuid}%} to true
-        set {_price} to 0
+        set {_usedFreeTicket} to true
     else if {_plays} >= {@max-spins}:
         send "{@prefix} &cBạn đã dùng hết &e12/12 lượt quay &ckỳ này! Chờ reset sau &e%vqRemainingResetText()%&c." to {_p}
         play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
         stop
     else:
-        set {_price} to {_cyclePrice}
-        if balance of {_p} < {_price}:
-            set {_priceText} to emFormatMoney({_price})
-            send "{@prefix} &cKhông đủ tiền! Lượt %({_plays} + 1)% cần &e%{_priceText}%$&c." to {_p}
-            play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
-            stop
+        if {_tickets} > 0:
+            if {_nextTurn} >= {@ticket-first-spin}:
+                if {_nextTurn} <= {@ticket-last-spin}:
+                    if {_ticketUsed} < {@max-tickets-per-cycle}:
+                        subtract 1 from {vq::free-tickets::%{_uuid}%}
+                        if {vq::free-tickets::%{_uuid}%} <= 0:
+                            delete {vq::free-tickets::%{_uuid}%}
+                        add 1 to {vq::tickets-cycle::%{_uuid}%}
+                        add 1 to {vq::plays::%{_uuid}%}
+                        set {vq::spin-used-ticket::%{_uuid}%} to true
+                        set {_price} to 0
+                        set {_usedFreeTicket} to true
+        if {_usedFreeTicket} is not true:
+            set {_price} to {_cyclePrice}
+            if balance of {_p} < {_price}:
+                set {_priceText} to emFormatMoney({_price})
+                send "{@prefix} &cKhông đủ tiền! Lượt %{_nextTurn}% cần &e%{_priceText}%$&c." to {_p}
+                play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+                stop
 
-        # Trừ tiền có kiểm tra & khóa lượt ngay lập tức trước mọi lệnh wait
-        if emTryCharge({_p}, {_price}, "vongquay_spin") is not true:
-            set {_priceText} to emFormatMoney({_price})
-            send "{@prefix} &cThanh toán không thành công (cần &e%{_priceText}%$&c)!" to {_p}
-            play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
-            stop
-        add 1 to {vq::plays::%{_uuid}%}
-        add {_price} to {vq::spent::%{_uuid}%}
-        delete {vq::spin-used-ticket::%{_uuid}%}
+            # Trừ tiền có kiểm tra & khóa lượt ngay lập tức trước mọi lệnh wait
+            if emTryCharge({_p}, {_price}, "vongquay_spin") is not true:
+                set {_priceText} to emFormatMoney({_price})
+                send "{@prefix} &cThanh toán không thành công (cần &e%{_priceText}%$&c)!" to {_p}
+                play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+                stop
+            add 1 to {vq::plays::%{_uuid}%}
+            add {_price} to {vq::spent::%{_uuid}%}
+            delete {vq::spin-used-ticket::%{_uuid}%}
 
     add 1 to {vq::spin-token::%{_uuid}%}
     if weeklyIsActive(4) is true:

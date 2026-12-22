@@ -266,7 +266,7 @@ function weeklyDeliverPending(p: player):
             add loop-value to {weekly::top-pending-items::%{_uuid}%::*}
             add 1 to {_kept}
     if {_kept} > 0:
-        send "{@prefix} &eTúi đồ không đủ chỗ — còn &c%{_kept}% &ephần quà Top Tuần chờ nhận. Dọn túi rồi dùng &a/sukientuan nhan&e." to {_p}
+        send formatted "{@prefix} &eTúi đồ không đủ chỗ — còn &c%{_kept}% &ephần quà Top Tuần chờ nhận. <tooltip:&aNhấp để nhận quà Top Tuần><run command:/sukientuan nhan>&a&n[Nhấn để /sukientuan nhan]<reset>" to {_p}
     if {_given} > 0:
         send "{@prefix} &aĐã trao &e%{_given}% &aphần quà Top Đóng Góp Tuần vào túi đồ của bạn!" to {_p}
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}

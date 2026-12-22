@@ -9,6 +9,8 @@ options:
     em-chat-broadcast: false
     em-eco-log: true
     em-eco-log-file: economy.log
+    # Trần Quỹ Jackpot Xổ Số cộng dồn (tối đa 1.000.000$ → Độc Đắc tối đa 2.000.000$)
+    em-xoso-pot-cap: 1000000
     em-eco-log-min: 500
 
 function emWorldName() :: text:
@@ -85,6 +87,16 @@ function emLogEco(p: offline player, dir: text, amount: number, source: text):
     set {_amtTxt} to round({_amount})
     log "[%{_ts}%] %{_dir}% | %{_source}% | %{_pname}% | %{_amtTxt}%" to "{@em-eco-log-file}"
 
+function emAddXosoPot(amount: number) :: number:
+    if {_amount} <= 0:
+        return 0
+    set {_cur} to ({xoso::pot} ? 0) + ({xoso::next_pot} ? 0)
+    set {_room} to max(0, {@em-xoso-pot-cap} - {_cur})
+    set {_add} to min({_amount}, {_room})
+    if {_add} > 0:
+        add {_add} to {xoso::next_pot}
+    return {_add}
+
 function emTryCharge(p: player, amount: number, source: text) :: boolean:
     if {_p} is not online:
         return false
@@ -101,6 +113,12 @@ function emTryCharge(p: player, amount: number, source: text) :: boolean:
     if balance of {_p} > {_before} - {_amount} + 0.01:
         return false
     emLogEco({_p}, "OUT", {_amount}, {_source})
+    # Đóng góp Quỹ Jackpot Xổ Số: rèn (cuocdoi_fee) góp 50%, mọi hoạt động tiêu tiền khác góp 10% (trần 1.000.000$).
+    if {_source} is "cuocdoi_fee":
+        set {_potAdd} to round({_amount} * 0.5)
+    else:
+        set {_potAdd} to round({_amount} * 0.1)
+    emAddXosoPot({_potAdd})
     return true
 
 function emGiveMoney(p: offline player, amount: number, source: text):
@@ -108,6 +126,10 @@ function emGiveMoney(p: offline player, amount: number, source: text):
         stop
     add {_amount} to balance of {_p}
     emLogEco({_p}, "IN", {_amount}, {_source})
+    # Bán quặng / kim loại quý (phamchat_sell) góp thêm 50% tương ứng vào Quỹ Jackpot Xổ Số (không trừ tiền người bán, trần 1.000.000$).
+    if {_source} is "phamchat_sell":
+        set {_potAdd} to round({_amount} * 0.5)
+        emAddXosoPot({_potAdd})
 
 function emRecordActivity(p: player):
     if {_p} is not online:
@@ -394,28 +416,45 @@ every 1 second:
 
 function emEnd():
     set {_old} to {em::active}
+    set {_endName} to {em::display-name}
     set {em::active} to "NONE"
     add 1 to {em::token}
     if {_old} is "NEW_MOON":
+        if {_endName} is not set:
+            set {_endName} to "Đêm Trăng Máu"
         cleanupNightBoss()
         delete boss bar with id "survival_events:moon"
         play sound "block.beacon.deactivate" with volume 1 and pitch 1.2 to all players
-        emBroadcast("&e☀ Ánh bình minh đã xua tan bóng tối — Các thực thể bóng đêm tan biến vào hư không…")
-    if {_old} is "FULL_MOON":
-        set {_fmName} to {em::display-name} ? "Chúc Phúc Nguyệt Thần"
-        emBroadcast("&b%{_fmName}% đã kết thúc.")
-    if {_old} is "SUPPLY":
-        if {supply::active} is true:
-            emBroadcast("&e[Hòm Thính] Toàn bộ Hòm Thính còn lại đã được thu hồi.")
+    else if {_old} is "FULL_MOON":
+        if {_endName} is not set:
+            set {_endName} to "Chúc Phúc Nguyệt Thần"
+    else if {_old} is "SUPPLY":
+        if {_endName} is not set:
+            set {_endName} to "Hòm Thính Tiếp Tế"
         cleanupSupplyDrops()
-    if {_old} is "HARVEST" or "FISHING":
+    else if {_old} is "HARVEST":
+        if {_endName} is not set:
+            set {_endName} to "Mùa Bội Thu"
         tatTaiNguyen()
-    if {_old} is "RANDOM_EFFECT":
+    else if {_old} is "FISHING":
+        if {_endName} is not set:
+            set {_endName} to "Hội Câu Cá"
+        tatTaiNguyen()
+    else if {_old} is "RANDOM_EFFECT":
+        if {_endName} is not set:
+            set {_endName} to "Sự Kiện May Rủi"
         clearRandomEffects()
-    if {_old} is "BOUNTY":
+    else if {_old} is "BOUNTY":
+        if {_endName} is not set:
+            set {_endName} to "Truy Nã"
         endBountyEvent()
-    if {_old} is "BUILDERS_DAY":
+    else if {_old} is "BUILDERS_DAY":
+        if {_endName} is not set:
+            set {_endName} to "Ngày Kiến Thiết"
         endBuildersDayEvent()
+    if {_old} is not "NONE":
+        if {_endName} is set:
+            broadcast "&8[&6Sự Kiện&8] &7Sự kiện &e%{_endName}% &7đã kết thúc."
     delete {em::start-day}
     delete {em::moon-mode}
     delete {em::boss-spawned}

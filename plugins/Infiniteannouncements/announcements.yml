@@ -95,8 +95,8 @@ Announcements:
     lines:
       - ""
       - '<center>&d&l✦ KIM LOẠI QUÝ KHI KHAI MỎ ✦</center>'
-      - '<center>&7Đào Vàng, Kim Cương & Ancient Debris có tỉ lệ rơi &bMithril (1.500$)&7,</center>'
-      - '<center>&dAdamantite (5.000$) &7& &6Orichalcum (10.000$) &7— Bán bằng &e/banpc &7hoặc rèn tại &e/ren&7!</center>'
+      - '<center>&7Đào Vàng, Kim Cương & Ancient Debris có tỉ lệ rơi &bMithril (3.000$)&7,</center>'
+      - '<center>&dAdamantite (10.000$) &7& &6Orichalcum (20.000$) &7— Bán bằng &e/banpc &7hoặc rèn tại &e/ren&7!</center>'
       - ""
   10:
     interval: 60
@@ -107,7 +107,7 @@ Announcements:
       - ""
       - '<center>&6&l✦ LÒ RÈN KIM LOẠI QUÝ ✦</center>'
       - '<center>&7Gõ &6/ren &7để nhân giá trị kim loại bằng &aRèn Thường &7(100 bậc x32) hoặc &cRèn Đôi &7(x2→x64)!</center>'
-      - '<center>&7Trên bậc 50 tỉ lệ giảm mạnh, từ bậc 80 có nguy cơ &cVỠ PHÔI&7 — nhớ dùng &bBùa Bảo Hiểm&7!</center>'
+      - '<center>&7Bậc 1–50 &a99% (an toàn)&7, 51–60 chỉ rớt bậc, từ bậc 61 có nguy cơ &cVỠ PHÔI&7 — nhớ dùng &bBùa Bảo Hiểm&7!</center>'
       - ""
   11:
     interval: 60
@@ -117,7 +117,7 @@ Announcements:
     lines:
       - ""
       - '<center>&6&l✦ THỢ TINH LUYỆN CUỐI MÙA ✦</center>'
-      - '<center>&7Vào ngày cuối mùa (&ePha 7/7&7), &6Dân Làng Thợ Rèn &7xuất hiện tại &bspawn&7!</center>'
+      - '<center>&7Vào ngày cuối mùa (&ePha 7/7&7), &6Dân Làng Thợ Rèn &7xuất hiện ngẫu nhiên (&e/tinhluyen &7xem tọa độ)!</center>'
       - '<center>&7Thu mua KC &a500 xu&7, Block KC &a4.500 xu &7& tinh luyện tối đa &eTầng 20 &7(+2.000 độ bền, +10 DMG, -50% EXP).</center>'
       - ""
   12:
@@ -162,7 +162,7 @@ Announcements:
       - ""
       - '<center>&e&l✦ XỔ SỐ MAY MẮN & JACKPOT ✦</center>'
       - '<center>&7Mỗi 10 phút thực mở 1 kỳ &e/xoso &7với giải Độc Đắc &61.000.000$</center>'
-      - '<center>&7cùng &aQuỹ Jackpot Cộng Dồn &7từ các phôi bị vỡ tại Lò Rèn!</center>'
+      - '<center>&7cùng &aQuỹ Jackpot tối đa 1.000.000$ &7(tiêu tiền 10%, rèn & bán quặng 50% → Độc Đắc max 2tr)!</center>'
       - ""
   16:
     interval: 60
@@ -205,8 +205,8 @@ Announcements:
     lines:
       - ""
       - '<center>&4&l✦ THỬ THÁCH HARD WITHER ✦</center>'
-      - '<center>&7Triệu hồi Wither sẽ kích hoạt &cHard Wither &7(3.000 HP, khóa đêm, Sóng Xung Kích)!</center>'
-      - '<center>&7Phần thưởng kết liễu: &a30 cấp XP&7, &e100.000$ &7& &d1 Orichalcum &7— xem tại &c/hardwither&7.</center>'
+      - '<center>&7Triệu hồi Wither sẽ kích hoạt &cHard Wither &7(3.000 HP, giông bão, Sóng Xung Kích)!</center>'
+      - '<center>&7Thưởng kết liễu: &a30 cấp XP&7, &e100.000$ &7& &d1 Orichalcum &8(2 lượt/mùa) &7— xem tại &c/hardwither&7.</center>'
       - ""
   20:
     interval: 60
@@ -284,4 +284,15 @@ Announcements:
       - '<center>&a&l✦ CẦN TRỢ GIÚP & HƯỚNG DẪN? ✦</center>'
       - '<center>&7Xem toàn bộ danh sách lệnh cơ bản bằng &a/help</center>'
       - '<center>&7hoặc mời thêm bạn bè cùng tham gia phiêu lưu nhé!</center>'
+      - ""
+  27:
+    interval: 60
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    worlds: []
+    permission: null
+    lines:
+      - ""
+      - '<center>&5&l✦ THƯƠNG NHÂN CHỢ ĐEN ✦</center>'
+      - '<center>&7Mỗi 2 giờ thực xuất hiện trong &e30 phút &7ngẫu nhiên gần người chơi!</center>'
+      - '<center>&7Gõ &5/choden &7xem tọa độ — đổi &dMảnh Tiềm Năng &7(giới hạn &e1/phiên&7) & săn hàng hiếm!</center>'
       - ""

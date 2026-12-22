@@ -3,8 +3,8 @@
 # ========================================================
 options:
     gui-title: &b&l✦ HỘI CÂU CÁ & CHỢ CÁ ✦
-    price-thuythan-per-kg: 250
-    max-fish-price: 250000
+    price-thuythan-per-kg: 1000
+    max-fish-price: 1000000
     afk-timeout-seconds: 180
     same-spot-afk-limit: 10
 
@@ -168,9 +168,13 @@ function fishProcessCatch(p: player, item: item, isAuto: boolean) :: item:
     set {_roll} to random integer between 1 and 1000000
     set {_pham} to fishTierForRoll({_roll}, fishRateMultiplier({_p}))
     if {_pham} is "thuythan":
-        # 1/100 cá Thủy Thần đạt 1.000 kg trước thưởng cần.
-        set {_size} to random integer between 1 and 100
-        set {_kg} to 150 + 850 * (({_size} / 100) ^ 5)
+        # Nửa phân phối chuẩn |N(0,1)| (CLT: tổng 12 số Uniform(0,1) - 6).
+        # Tập trung gần giá sàn 150 kg (150.000$), tỉ lệ giảm dần về trần 1.000 kg (1.000.000$).
+        set {_sum} to 0
+        loop 12 times:
+            add random number between 0 and 1 to {_sum}
+        set {_z} to abs({_sum} - 6)
+        set {_kg} to 150 + (850 * min(1, {_z} / 3.5))
     else if {_pham} is "thuyquai":
         set {_kg} to random number between 30 and 100
     else if {_pham} is "khonglo":

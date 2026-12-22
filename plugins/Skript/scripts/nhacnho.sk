@@ -38,7 +38,7 @@ function remindCheckPlayer(p: player):
         if size of {mystery::bought::%{_uuid}%::*} > 0:
             set {_seenBian} to true
     if {_seenBian} is false:
-        add "&dCửa Hàng Bí Ẩn &e(/bian)" to {_missing::*}
+        add "<tooltip:&dNhấp để mở Cửa Hàng Bí Ẩn><run command:/bian>&dCửa Hàng Bí Ẩn &e&n[/bian]<reset>" to {_missing::*}
 
     set {_seenVq} to false
     if {remind::seen::vongquay::%{_uuid}%} is {_sid}:
@@ -48,10 +48,10 @@ function remindCheckPlayer(p: player):
             if ({vq::plays::%{_uuid}%} ? 0) > 0:
                 set {_seenVq} to true
     if {_seenVq} is false:
-        add "&6Vòng Quay 12 Ô &e(/vongquay)" to {_missing::*}
+        add "<tooltip:&6Nhấp để mở Vòng Quay 12 Ô><run command:/vongquay>&6Vòng Quay 12 Ô &e&n[/vongquay]<reset>" to {_missing::*}
 
     if {remind::seen::sukien::%{_uuid}%} is not {_sid}:
-        add "&bSự Kiện Mùa &e(/sukien)" to {_missing::*}
+        add "<tooltip:&bNhấp để mở Sự Kiện Mùa><run command:/sukien>&bSự Kiện Mùa &e&n[/sukien]<reset>" to {_missing::*}
 
     if size of {_missing::*} <= 0:
         stop
@@ -63,7 +63,7 @@ function remindCheckPlayer(p: player):
         else:
             set {_list} to "%{_list}%&7, %loop-value%"
     set {remind::last-sent::%{_uuid}%} to now
-    send "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé %{_list}%&7! Mở xem để không bỏ lỡ quà và vật phẩm trong mùa." to {_p}
+    send formatted "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé %{_list}%&7! Nhấp trực tiếp để mở và không bỏ lỡ quà trong mùa." to {_p}
     play sound "block.note_block.chime" with volume 0.5 and pitch 1.2 to {_p}
 
 function remindPruneOldSeason():

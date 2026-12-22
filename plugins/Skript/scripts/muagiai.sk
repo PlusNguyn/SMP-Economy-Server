@@ -682,7 +682,7 @@ function seasonDeliverPending(p: player):
             add loop-value to {season::top-pending-items::%{_uuid}%::*}
             add 1 to {_kept}
     if {_kept} > 0:
-        send "{@prefix} &eTúi đồ không đủ chỗ — còn &c%{_kept}% &ephần quà Top Mùa Giải chờ nhận. Dọn túi rồi dùng &a/muagiai nhan&e." to {_p}
+        send formatted "{@prefix} &eTúi đồ không đủ chỗ — còn &c%{_kept}% &ephần quà Top Mùa Giải chờ nhận. <tooltip:&aNhấp để nhận quà Top Mùa><run command:/muagiai nhan>&a&n[Nhấn để /muagiai nhan]<reset>" to {_p}
     if {_given} > 0:
         send "{@prefix} &aĐã trao &e%{_given}% &aphần quà Top Mùa Giải vào túi đồ của bạn!" to {_p}
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}
@@ -879,7 +879,7 @@ function seasonCheckMilestones(p: player):
                 if {season::notified::%{_uuid}%::%{_tier}%} is not true:
                     set {season::notified::%{_uuid}%::%{_tier}%} to true
                     set {_label} to seasonTierLabel({_tier})
-                    send "{@prefix} &aBạn đã hoàn thành %{_label}%&a! Mở &e/sukien &avà bấm vào biểu tượng Mùa Giải để nhận thưởng." to {_p}
+                    send formatted "{@prefix} &aBạn đã hoàn thành %{_label}%&a! <tooltip:&eNhấp để mở Sự Kiện & nhận thưởng><run command:/sukien>&e&n[Mở /sukien nhận thưởng]<reset>" to {_p}
                     play sound "entity.player.levelup" with volume 0.9 and pitch 1.3 to {_p}
 
 function seasonAddProgress(p: player, amount: number, showBar: boolean):

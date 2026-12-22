@@ -250,9 +250,9 @@ function chodenOfferDefaultStock(key: text) :: number:
     if {_key} is "dark_book_prot4":
         return 3
     if {_key} is "barter_shard_silence":
-        return 3
+        return 1
     if {_key} is "barter_shard_mithril":
-        return 4
+        return 1
     if {_key} is "barter_cheat_silence":
         return 2
     return 2
@@ -485,7 +485,7 @@ function chodenOfferHint(key: text) :: text:
     if {_key} is "sell_music_disc":
         return "&7Chấp nhận mọi loại đĩa nhạc vanilla."
     if {_key} is "sell_mithril_raw":
-        return "&7Cao gấp 2x giá gốc /banpc (1.500$)."
+        return "&7Bằng giá gốc /banpc (3.000$)."
     if {_key} is "sell_bone":
         return "&7Cao gấp 5x giá bán ở Cửa Hàng."
     if {_key} is "buy_mithril":
@@ -493,7 +493,7 @@ function chodenOfferHint(key: text) :: text:
     if {_key} is "buy_mithril_flawed":
         return "&7Phôi Mithril giảm giá từ Chợ Đen."
     if {_key} is "buy_adamantite" or "buy_adamantite_2":
-        return "&7Kim loại quý bậc 2 (giá gốc 5.000$)."
+        return "&7Kim loại quý bậc 2 (giá gốc 10.000$)."
     if {_key} is "buy_orichalcum_1" or "buy_orichalcum_2":
         return "&7Nguyên liệu hiếm nâng cấp Thợ Tinh Luyện."
     if {_key} is "dark_ticket":

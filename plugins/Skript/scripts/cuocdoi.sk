@@ -6,13 +6,16 @@
 #   - Rèn Thường: tăng chậm. Hệ số y = 1.0 + 0.0031 * x^2
 #                 (x = số bậc đã rèn, tối đa 100 bậc -> x32).
 #                 Tỉ lệ giảm mạnh trên bậc 50:
-#                   1–20: 98% | 21–40: 95% | 41–50: 90%
+#                   1–50: 99%
 #                   51–60: 80% | 61–70: 70% | 71–80: 60%
 #                   81–90: 50% | 91–100: 30%
-#                 Mỗi nhát tốn phí tăng dần theo bậc (5% gốc + 3% mỗi 10 bậc), thu cả khi trượt
+#                 Mỗi nhát tốn phí tăng dần theo bậc (3% gốc + 2% mỗi 10 bậc), thu cả khi trượt
 #                 (miễn phí ở phiên test).
-#                 Thất bại: tụt 1–3 bậc; từ bậc 21 trở lên có cơ hội VỠ PHÔI
-#                 (10% khi trượt bậc 21–40, 20% bậc 41–70, 35% bậc 71–100).
+#                 Thất bại:
+#                   - Bậc 1–50: giữ nguyên bậc, không rớt bậc, không vỡ phôi.
+#                   - Bậc 51–60: tụt 1–3 bậc (không dưới 50), không vỡ phôi.
+#                   - Bậc 61–100: có cơ hội VỠ PHÔI khi trượt (15% bậc 61–70, 25% bậc 71–85, 35% bậc 86–100);
+#                     nếu không vỡ thì tụt 1–3 bậc (không dưới 50).
 #   - Rèn Đôi:   x2 -> x4 -> x8 -> x16 -> x32 -> x64 (6 bậc).
 #                 Tỉ lệ 55 / 50 / 45 / 40 / 35 / 30 (%). Miễn phí búa.
 #                 Thất bại VỠ PHÔI (mất trắng).
@@ -30,28 +33,30 @@ options:
 
     # Rèn thường: tối đa 100 bậc (x32), giảm mạnh tỉ lệ trên bậc 50
     max-steps: 100
-    chance-normal-1: 98             # bậc 1–20
-    chance-normal-2: 95             # bậc 21–40
-    chance-normal-3: 90             # bậc 41–50
+    chance-normal-1: 99             # bậc 1–20
+    chance-normal-2: 99             # bậc 21–40
+    chance-normal-3: 99             # bậc 41–50
     chance-normal-4: 80             # bậc 51–60 (giảm mạnh trên 50)
     chance-normal-5: 70             # bậc 61–70
     chance-normal-6: 60             # bậc 71–80
     chance-normal-7: 50             # bậc 81–90
     chance-normal-8: 30             # bậc 91–100
 
-    # Rèn thường trượt: tụt ngẫu nhiên trong khoảng bậc này
+    # Rèn thường trượt: từ bậc 51 trở lên tụt ngẫu nhiên trong khoảng bậc này (sàn 50)
+    normal-drop-from-step: 51
     normal-fail-drop-min: 1
     normal-fail-drop-max: 3
 
-    # Rèn thường vỡ phôi khi trượt từ bậc này trở lên (%)
-    normal-break-from-step: 21
-    normal-break-chance-1: 10       # bậc 21–40 (tỉ lệ vỡ khi trượt)
-    normal-break-chance-2: 20       # bậc 41–70 (tỉ lệ vỡ khi trượt)
-    normal-break-chance-3: 35       # bậc 71–100 (tỉ lệ vỡ khi trượt)
+    # Rèn thường vỡ phôi khi trượt từ bậc này trở lên (%) — dưới/bằng 60 không nổ phôi
+    normal-break-from-step: 61
+    normal-break-chance-1: 15       # bậc 61–70 (tỉ lệ vỡ khi trượt)
+    normal-break-chance-2: 25       # bậc 71–85 (tỉ lệ vỡ khi trượt)
+    normal-break-chance-3: 35       # bậc 86–100 (tỉ lệ vỡ khi trượt)
 
     # Phí mỗi nhát búa Rèn Thường = (normal-fee-rate + normal-fee-step-inc * floor((nextStep - 1)/10)) * giá gốc
-    normal-fee-rate: 0.05
-    normal-fee-step-inc: 0.03
+    # Điều chỉnh để rèn qua bậc 50 luôn có lời rõ rệt (tổng phí ~3.73x giá gốc, bán ở bậc 50 được 8.75x)
+    normal-fee-rate: 0.03
+    normal-fee-step-inc: 0.02
 
     # Rèn đôi: tỉ lệ cho từng bậc kế tiếp (bậc 1 -> 6)
     chance-d1: 55
@@ -121,7 +126,7 @@ function cuocDoiDeliverPending(p: player):
             add loop-value to {cuocdoi::pending-items::%{_uuid}%::*}
         if {_givenCount} > 0:
             send "{@prefix} &aĐã trả &e%{_givenCount}% phôi &atừ Lò Rèn vào túi đồ!" to {_p}
-        send "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% phôi &eđang giữ an toàn. Hãy dọn túi rồi gõ &a/ren nhan&e!" to {_p}
+        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% phôi &eđang giữ an toàn. <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[Nhấn để /ren nhan]<reset>" to {_p}
     else if {_givenCount} > 0:
         send "{@prefix} &aĐã trả toàn bộ &e%{_givenCount}% phôi &atừ Lò Rèn vào túi đồ của bạn!" to {_p}
 
@@ -188,9 +193,9 @@ function cuocDoiNormalChance(nextStep: number) :: number:
 function cuocDoiNormalBreakChance(nextStep: number) :: number:
     if {_nextStep} < {@normal-break-from-step}:
         return 0
-    if {_nextStep} <= 40:
-        return {@normal-break-chance-1}
     if {_nextStep} <= 70:
+        return {@normal-break-chance-1}
+    if {_nextStep} <= 85:
         return {@normal-break-chance-2}
     return {@normal-break-chance-3}
 
@@ -338,7 +343,7 @@ function cuocDoiSendInvite(p: player):
     set {_uuid} to uuid of {_p}
     set {_value} to cuocDoiValue({_uuid})
     set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
-    send "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%emFormatMoney({_value})%$&8) &7— gõ &a/ren&7 để mở Lò Rèn." to {_p}
+    send formatted "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%emFormatMoney({_value})%$&8) &7— <tooltip:&aNhấp để mở Lò Rèn><run command:/ren>&a&n[Mở /ren]<reset>" to {_p}
     play sound "block.anvil.place" with volume 0.9 and pitch 1.3 to {_p}
 
 function cuocDoiEnqueueItem(p: player, unit: item):
@@ -480,12 +485,15 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
         set {_btnLore::*} to "&7Bậc: &e%{_steps}%&7/{@max-steps} &8→ &e%{_nextSteps}%&7/{@max-steps}", "&7Hệ số: &ex%{_multShow}% &8→ &e&lx%{_nextMult}%", "&7Tỉ lệ thành công: &a%{_chance}%%%" and "&7Phí rèn: &e%emFormatMoney({_fee})%$/nhát"
         if {_breakChance} > 0:
             set {_effBreak} to round((100 - {_chance}) * {_breakChance} / 10) / 10
-            add "&7Thất bại: &ftụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc" to {_btnLore::*}
+            add "&7Thất bại: &ftụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc (không dưới 50)" to {_btnLore::*}
             add "&cNguy cơ vỡ khi trượt: &4%{_breakChance}%%% &8(~%{_effBreak}%%%/nhát)" to {_btnLore::*}
             add "&bBảo hiểm: hoàn %{_refPct}%%% giá trị nếu có bùa." to {_btnLore::*}
             set name of {_btn} to "&6&l⚒ RÈN THƯỜNG (&cNguy Cơ Vỡ&6&l)"
+        else if {_nextSteps} >= {@normal-drop-from-step}:
+            add "&7Thất bại: &ftụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc (không dưới 50), không vỡ phôi" to {_btnLore::*}
+            set name of {_btn} to "&e&l⚒ RÈN THƯỜNG (&eRớt Bậc&e&l)"
         else:
-            add "&7Thất bại: &ftụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc, không mất phôi" to {_btnLore::*}
+            add "&7Thất bại: &agiữ nguyên bậc, không rớt bậc, không vỡ phôi" to {_btnLore::*}
             set name of {_btn} to "&a&l⚒ RÈN THƯỜNG (&aAn Toàn&a&l)"
         add "" to {_btnLore::*}
         add "&a▶ Click để đập búa rèn thường!" to {_btnLore::*}
@@ -683,7 +691,10 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
         stop
 
     # ===== THẤT BẠI =====
-    # Rèn Thường trượt: từ bậc {@normal-break-from-step} trở lên có cơ hội vỡ phôi; không vỡ thì tụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc (không xuống dưới 0).
+    # Rèn Thường trượt:
+    #   - Bậc 1–50 (< {@normal-drop-from-step}): giữ nguyên bậc, không rớt bậc, không vỡ phôi.
+    #   - Bậc 51–60: không vỡ phôi, tụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc (sàn 50).
+    #   - Bậc 61–100 (>= {@normal-break-from-step}): có cơ hội vỡ phôi; không vỡ thì tụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc (sàn 50).
     if {_forgeMode} is "normal":
         set {_nextStep} to {_steps} + 1
         set {_breakChance} to cuocDoiNormalBreakChance({_nextStep})
@@ -693,15 +704,28 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             if {_bRoll} <= {_breakChance}:
                 set {_didBreak} to true
         if {_didBreak} is false:
+            if {_nextStep} < {@normal-drop-from-step}:
+                delete {cuocdoi::rolling::%{_uuid}%}
+                if {_p} is online:
+                    set {_multNow} to round(cuocDoiCurrentMult({_uuid}) * 100) / 100
+                    send "{@prefix} &eRèn thường thất bại: &agiữ nguyên bậc &e%{_steps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%emFormatMoney(cuocDoiValue({_uuid}))%$&7 — an toàn tuyệt đối." to {_p}
+                    play sound "block.anvil.land" with volume 0.7 and pitch 1.0 to {_p}
+                    if name of {_p}'s current inventory is "{@gui-title}":
+                        cuocDoiRenderGUI({_p}, {_p}'s current inventory)
+                stop
             set {_drop} to random integer between {@normal-fail-drop-min} and {@normal-fail-drop-max}
-            set {_newSteps} to max(0, {_steps} - {_drop})
+            set {_floorStep} to {@normal-drop-from-step} - 1
+            set {_newSteps} to max({_floorStep}, {_steps} - {_drop})
             set {_lostSteps} to {_steps} - {_newSteps}
             set {cuocdoi::steps::%{_uuid}%} to {_newSteps}
             set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
             delete {cuocdoi::rolling::%{_uuid}%}
             if {_p} is online:
                 set {_multNow} to round(cuocDoiCurrentMult({_uuid}) * 100) / 100
-                send "{@prefix} &cRèn thường thất bại: &7tụt &e%{_lostSteps}% bậc &7(còn &e%{_newSteps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%emFormatMoney(cuocDoiValue({_uuid}))%$&7) — phôi vẫn an toàn." to {_p}
+                if {_lostSteps} > 0:
+                    send "{@prefix} &cRèn thường thất bại: &7tụt &e%{_lostSteps}% bậc &7(còn &e%{_newSteps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%emFormatMoney(cuocDoiValue({_uuid}))%$&7) — phôi vẫn an toàn." to {_p}
+                else:
+                    send "{@prefix} &eRèn thường thất bại: &7giữ ở mốc an toàn &e%{_newSteps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%emFormatMoney(cuocDoiValue({_uuid}))%$&7 — phôi vẫn an toàn." to {_p}
                 play sound "block.anvil.land" with volume 0.9 and pitch 0.8 to {_p}
                 if name of {_p}'s current inventory is "{@gui-title}":
                     cuocDoiRenderGUI({_p}, {_p}'s current inventory)
@@ -723,11 +747,7 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
 
     set {_potAdd} to 0
     if {_wasTest} is not true:
-        set {_minPot} to max(1, round({_lostValue} * 0.1))
-        set {_maxPot} to max({_minPot}, round({_lostValue} * 0.5))
-        set {_potAdd} to random integer between {_minPot} and {_maxPot}
-        if {_potAdd} > 0:
-            add {_potAdd} to {xoso::next_pot}
+        set {_potAdd} to emAddXosoPot(round({_lostValue} * 0.5))
 
     cuocDoiReset({_uuid})
 
@@ -796,7 +816,7 @@ function cuocDoiCashOut(p: player):
             cuocDoiAnnounce("&a%{_p}% &7đã dừng rèn và nhận &f%name of {_item}% &8(&7%{_stopInfo}% &8• &ax%{_multShow}% &8• &a%emFormatMoney({_value})%$&8)")
     else:
         add {_item} to {cuocdoi::pending-items::%{_uuid}%::*}
-        send "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) &eđược giữ an toàn. Dọn túi rồi gõ &a/ren nhan&e!" to {_p}
+        send formatted "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) &eđược giữ an toàn. <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[Nhấn để /ren nhan]<reset>" to {_p}
     play sound "entity.item.pickup" with volume 0.9 and pitch 1.3 to {_p}
     if name of {_p}'s current inventory is "{@gui-title}":
         close inventory of {_p}
@@ -906,9 +926,9 @@ command /ren [<text>] [<text>]:
         if {_locked} is "true":
             send "{@prefix} {@forge-locked-msg}" to player
             if amount of {cuocdoi::pending-items::%uuid of player%::*} > 0:
-                send "{@prefix} &eBạn vẫn có thể gõ &a/ren nhan &eđể nhận lại phôi đang chờ." to player
+                send formatted "{@prefix} &eBạn vẫn có thể <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[/ren nhan]<reset> &eđể nhận lại phôi đang chờ." to player
             if {cuocdoi::active::%uuid of player%} is true:
-                send "{@prefix} &eBạn vẫn có thể gõ &a/ren lay &eđể lấy phôi ra khỏi lò." to player
+                send formatted "{@prefix} &eBạn vẫn có thể <tooltip:&aNhấp để lấy phôi><run command:/ren lay>&a&n[/ren lay]<reset> &eđể lấy phôi ra khỏi lò." to player
             stop
         if arg-1 is not set:
             if {cuocdoi::active::%uuid of player%} is not true:
