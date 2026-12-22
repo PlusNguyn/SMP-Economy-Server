@@ -1,0 +1,84 @@
+# ========================================================
+# PHẦN THƯỞNG ĐÁNH BẠI CUỘC XÂM LƯỢC (RAID)
+#   - Khi người chơi chiến thắng 1 cuộc xâm lược (phát hiện qua thống kê vanilla raid_win)
+#   - Mỗi người chơi chiến thắng nhận ngẫu nhiên 1–3 Vật Phẩm Đặc Biệt không trùng nhau
+#     từ danh sách chung vqSpecialIds() / vqBuildCharmItem() (12 món)
+#   - Cộng thẳng vào túi đồ người chơi (nếu túi đầy thì cất an toàn qua vqGiveItemSafe -> /vongquay nhan)
+#
+# Tương thích: Paper 26.3, Skript 2.16.2+, SkBee 3.26.0 (Statistic)
+# Tích hợp: vongquay.sk (vqSpecialIds, vqBuildCharmItem, vqCharmName, vqGiveItemSafe),
+#           EventManager.sk (emRawBroadcast)
+# ========================================================
+
+options:
+    prefix: &6[Xâm Lược]&r
+    raid-reward-min: 1
+    raid-reward-max: 3
+    raid-max-delta: 5          # Chặn cộng dồn bất thường nếu admin sửa thống kê raid_win
+
+function raidGetWins(p: player) :: number:
+    set {_wins} to raid_win stat of {_p}
+    if {_wins} is not set:
+        return 0
+    return {_wins}
+
+function raidGiveVictoryRewards(p: player):
+    set {_pool::*} to vqSpecialIds()
+    if size of {_pool::*} <= 0:
+        stop
+    set {_count} to random integer between {@raid-reward-min} and {@raid-reward-max}
+    if {_count} > size of {_pool::*}:
+        set {_count} to size of {_pool::*}
+    delete {_names::*}
+    loop {_count} times:
+        set {_pick} to a random element out of {_pool::*}
+        remove {_pick} from {_pool::*}
+        set {_item} to vqBuildCharmItem({_pick})
+        set {_itemName} to vqCharmName({_pick})
+        vqGiveItemSafe({_p}, {_item}, {_itemName})
+        add "&e%{_itemName}%" to {_names::*}
+    set {_summary} to ""
+    loop {_names::*}:
+        if {_summary} is "":
+            set {_summary} to loop-value
+        else:
+            set {_summary} to "%{_summary}%&7, %loop-value%"
+    send "{@prefix} &a&l✦ CHIẾN THẮNG CUỘC XÂM LƯỢC! &7Bạn nhận được &b%{_count}%x Vật Phẩm Đặc Biệt&7: %{_summary}%&7." to {_p}
+    play sound "ui.toast.challenge_complete" with volume 0.9 and pitch 1.15 to {_p}
+    emRawBroadcast("{@prefix} &e%name of {_p}% &7đã đẩy lùi cuộc xâm lược và nhận &b%{_count}%x Vật Phẩm Đặc Biệt &7(%{_summary}%&7)!")
+
+on load:
+    wait 1 tick
+    loop all players:
+        set {_uuid} to uuid of loop-player
+        if {raid::last-wins::%{_uuid}%} is not set:
+            set {raid::last-wins::%{_uuid}%} to raidGetWins(loop-player)
+    send "&a[Raid] Đã nạp phần thưởng đánh bại cuộc xâm lược ({@raid-reward-min}-{@raid-reward-max} Vật Phẩm Đặc Biệt/người chơi)." to console
+
+on join:
+    wait 1 tick
+    if player is online:
+        set {raid::last-wins::%uuid of player%} to raidGetWins(player)
+
+on quit:
+    delete {raid::last-wins::%uuid of player%}
+
+every 1 second:
+    loop all players:
+        set {_p} to loop-player
+        set {_uuid} to uuid of {_p}
+        set {_cur} to raidGetWins({_p})
+        if {raid::last-wins::%{_uuid}%} is not set:
+            set {raid::last-wins::%{_uuid}%} to {_cur}
+        else:
+            set {_last} to {raid::last-wins::%{_uuid}%}
+            if {_cur} < {_last}:
+                set {raid::last-wins::%{_uuid}%} to {_cur}
+            else if {_cur} > {_last}:
+                set {_delta} to {_cur} - {_last}
+                set {raid::last-wins::%{_uuid}%} to {_cur}
+                if {_delta} > {@raid-max-delta}:
+                    send "&e[Raid] Bỏ qua biến động thống kê raid_win bất thường (%{_delta}%) của %name of {_p}%." to console
+                else:
+                    loop {_delta} times:
+                        raidGiveVictoryRewards({_p})

@@ -144,7 +144,7 @@ function mysteryRender(p: player, gui: inventory):
             add "&d✦ Vật phẩm đặc biệt" to lore of {_it}
         else:
             add "&b✧ Gói %item amount of {_it}% vật phẩm" to lore of {_it}
-        add "&7Giá  &6%xosoFormatNumber({_price})%$" to lore of {_it}
+        add "&7Giá  &6%emFormatMoney({_price})%$" to lore of {_it}
         if {_limit} > 0:
             add "&7Còn  &f%{_left}%/%{_limit}% lượt &7trong mùa" to lore of {_it}
         if {_limit} > 0 and {_left} <= 0:
@@ -156,7 +156,7 @@ function mysteryRender(p: player, gui: inventory):
         set persistent data tag "survival_events:offer" of {_it} to "%{season::id}%:%{_key}%:%{_price}%"
         set slot {_slot} of {_gui} to {_it}
     set slot 36 of {_gui} to 1 of arrow named "&d◀  Sự kiện"
-    set slot 40 of {_gui} to 1 of gold ingot named "&6&lVí của bạn  &e%xosoFormatNumber(balance of {_p})%$"
+    set slot 40 of {_gui} to 1 of gold ingot named "&6&lVí của bạn  &e%emFormatMoney(balance of {_p})%$"
     set slot 44 of {_gui} to 1 of barrier named "&cĐóng"
 
 function openMysteryShop(p: player):
@@ -164,6 +164,8 @@ function openMysteryShop(p: player):
     if size of {mystery::slots::*} is not 10:
         send "{@mystery-prefix} &eĐang chờ mùa giải bắt đầu." to {_p}
         stop
+    if {season::id} is set:
+        set {remind::seen::bian::%uuid of {_p}%} to {season::id}
     set {_gui} to chest inventory with 5 rows named "{@mystery-title}"
     mysteryRender({_p}, {_gui})
     open {_gui} to {_p}
@@ -216,16 +218,14 @@ on inventory click:
         send "{@mystery-prefix} &cTúi đồ không đủ chỗ cho gói này."
         stop
     if balance of player < {_price}:
-        send "{@mystery-prefix} &cBạn cần %xosoFormatNumber({_price})%$ để mua."
+        send "{@mystery-prefix} &cBạn cần %emFormatMoney({_price})%$ để mua."
         stop
-    set {_before} to balance of player
-    subtract {_price} from balance of player
-    if balance of player > {_before} - {_price} + 0.01:
+    if emTryCharge(player, {_price}, "bian_buy") is not true:
         send "{@mystery-prefix} &cThanh toán chưa thành công."
         stop
     if {_limit} > 0:
         add 1 to {mystery::bought::%{_uuid}%::%{_key}%}
     give {_it} to player
     mysteryRender(player, player's current inventory)
-    send "{@mystery-prefix} &aĐã mua %{_it}% &7với giá &e%xosoFormatNumber({_price})%$."
+    send "{@mystery-prefix} &aĐã mua %{_it}% &7với giá &e%emFormatMoney({_price})%$."
     play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.3 to player

@@ -4,7 +4,6 @@
 
 options:
     prefix: &8[&e&lHÒM THÍNH&8] &r
-    world: world                # Tên thế giới sinh tồn của bạn
     duration-minutes: 30        # Tự thu hồi hòm còn sót sau 30 phút
     countdown-seconds: 60       # Đếm ngược trước khi rơi (60 giây)
     drop-count: 3               # Số lượng hòm rơi mỗi lần
@@ -151,44 +150,78 @@ function startSupplyDropEvent(w: world):
     send title "&c&l✈ %{_evName}% ĐÃ RƠI ✈" with subtitle "&eGõ &a/homthinh &eđể xem tọa độ ngay!" to all players for 4 seconds
     play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 to all players
 
-# Tìm vị trí an toàn trên mặt đất (tránh nước/dung nham/khối nguy hiểm/công trình)
+# Tìm vị trí an toàn trên mặt đất (ưu tiên chunk đã nạp quanh người chơi để tránh tạo chunk mới trên main thread)
+function supplyCheckSafeSpot(loc: location) :: boolean:
+    if block at {_loc} is not air:
+        return false
+    set {_above} to {_loc}
+    add 1 to y-coordinate of {_above}
+    if block at {_above} is not air:
+        return false
+    loop blocks in radius 4 around {_loc}:
+        if loop-block is chest or trapped chest or barrel or furnace or blast furnace or smoker or hopper or dispenser or dropper or crafting table or enchanting table or anvil or beacon:
+            return false
+        if loop-block is water or lava or cactus or oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or iron bars or torch or wall torch or lantern or soul lantern or rail or powered rail or detector rail or activator rail or white bed or red bed or blue bed or green bed or yellow bed or black bed or shulker box:
+            return false
+    loop {supply::chests::*}:
+        if distance between {_loc} and loop-value is less than 10:
+            return false
+    return true
+
+function supplyCandidateAt(w: world, rx: number, rz: number, requireLoaded: boolean) :: location:
+    set {_check} to location at ({_rx}, 100, {_rz}) in {_w}
+    if {_requireLoaded} is true:
+        if chunk at {_check} is not loaded:
+            stop
+    set {_ground} to highest solid block at {_check}
+    if {_ground} is water or lava or ice or packed ice or blue ice or magma block or cactus or powder snow or chest or trapped chest or barrel:
+        stop
+    if {_ground} is oak leaves or spruce leaves or birch leaves or jungle leaves or acacia leaves or dark oak leaves or mangrove leaves or cherry leaves or azalea leaves or flowering azalea leaves:
+        stop
+    if {_ground} is oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or obsidian:
+        stop
+    if {em::placed::%location of {_ground}%} is true:
+        stop
+    set {_loc} to location of {_ground}
+    add 1 to y-coordinate of {_loc}
+    if supplyCheckSafeSpot({_loc}) is true:
+        return {_loc}
+
 function findSafeDropLocation(w: world) :: location:
-    loop 64 times:
+    # 1) Ưu tiên chunk đã nạp quanh người chơi online (bán kính 64–180 block)
+    set {_players::*} to all players in {_w}
+    if size of {_players::*} > 0:
+        loop 40 times:
+            set {_p} to a random element out of {_players::*}
+            set {_bx} to floor(x-coordinate of location of {_p})
+            set {_bz} to floor(z-coordinate of location of {_p})
+            set {_dx} to random integer between -180 and 180
+            set {_dz} to random integer between -180 and 180
+            if (({_dx} * {_dx}) + ({_dz} * {_dz})) < 4096:
+                continue
+            set {_cand} to supplyCandidateAt({_w}, {_bx} + {_dx}, {_bz} + {_dz}, true)
+            if {_cand} is set:
+                return {_cand}
+    # 2) Dò chunk đã nạp trong phạm vi bản đồ (không tạo chunk mới)
+    loop 32 times:
         set {_rx} to random integer between {@min-coord} and {@max-coord}
         set {_rz} to random integer between {@min-coord} and {@max-coord}
-        set {_check} to location at ({_rx}, 100, {_rz}) in {_w}
-        set {_ground} to highest solid block at {_check}
-        if {_ground} is water or lava or ice or packed ice or blue ice or magma block or cactus or powder snow or chest or trapped chest or barrel:
-            continue
-        if {_ground} is oak leaves or spruce leaves or birch leaves or jungle leaves or acacia leaves or dark oak leaves or mangrove leaves or cherry leaves or azalea leaves or flowering azalea leaves:
-            continue
-        if {_ground} is oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or obsidian:
-            continue
-        if {em::placed::%location of {_ground}%} is true:
-            continue
-        set {_loc} to location of {_ground}
-        add 1 to y-coordinate of {_loc}
-        if block at {_loc} is not air:
-            continue
-        set {_above} to {_loc}
-        add 1 to y-coordinate of {_above}
-        if block at {_above} is not air:
-            continue
-        set {_safe} to true
-        loop blocks in radius 4 around {_loc}:
-            if loop-block is chest or trapped chest or barrel or furnace or blast furnace or smoker or hopper or dispenser or dropper or crafting table or enchanting table or anvil or beacon:
-                set {_safe} to false
-                exit loop
-            if loop-block is water or lava or cactus or oak planks or spruce planks or birch planks or jungle planks or acacia planks or dark oak planks or mangrove planks or cherry planks or cobblestone or stone bricks or bricks or glass or iron bars or torch or wall torch or lantern or soul lantern or rail or powered rail or detector rail or activator rail or white bed or red bed or blue bed or green bed or yellow bed or black bed or shulker box:
-                set {_safe} to false
-                exit loop
-        if {_safe} is not true:
-            continue
-        loop {supply::chests::*}:
-            if distance between {_loc} and loop-value-2 is less than 10:
-                set {_safe} to false
-        if {_safe} is true:
-            return {_loc}
+        set {_cand} to supplyCandidateAt({_w}, {_rx}, {_rz}, true)
+        if {_cand} is set:
+            return {_cand}
+    # 3) Dự phòng tối đa 6 điểm nạp chunk gần người chơi (thay vì 64 điểm khắp map)
+    if size of {_players::*} > 0:
+        loop 6 times:
+            set {_p} to a random element out of {_players::*}
+            set {_bx} to floor(x-coordinate of location of {_p})
+            set {_bz} to floor(z-coordinate of location of {_p})
+            set {_dx} to random integer between -240 and 240
+            set {_dz} to random integer between -240 and 240
+            if (({_dx} * {_dx}) + ({_dz} * {_dz})) < 6400:
+                continue
+            set {_cand} to supplyCandidateAt({_w}, {_bx} + {_dx}, {_bz} + {_dz}, false)
+            if {_cand} is set:
+                return {_cand}
     # Không fallback ghi đè địa hình/rương của người chơi.
 
 # Nạp vật phẩm vào rương (giữ nguyên phẩm hiếm, giảm số lượng tránh lạm phát, không trùng slot)
@@ -456,7 +489,7 @@ on right click on chest:
                     set {_money} to 3000
                 else if {_tier} is 3:
                     set {_money} to 6000
-                add {_money} to balance of player
+                emGiveMoney(player, {_money}, "supplydrop_open")
 
                 play sound "entity.player.levelup" with volume 1 and pitch 1 to player
                 send title "&a&lMỞ KHÓA THÀNH CÔNG!" with subtitle "&7Nhận &e+%{_money}%$ &7— Hãy lấy đồ trong rương!" to player for 3 seconds

@@ -7,7 +7,6 @@
 options:
     prefix: &d[Vòng Quay]&r
     gui-title: &6&l✦ VÒNG QUAY 12 Ô ✦
-    em-world: world
     reset-days: 8               # 1 kỳ = 1 mùa trong game (8 ngày ~2 giờ 40 phút thực)
     max-spins: 12               # Lượt 1-12: 2k..52k (tổng 200k)
     max-tickets-per-cycle: 3    # Tối đa 3 vé miễn phí mỗi kỳ (8 ngày); vé vẫn chiếm 1 lượt nên bậc giá không reset
@@ -53,26 +52,6 @@ function vqCycleTotalPrice() :: number:
     loop integers from 0 to ({@max-spins} - 1):
         add vqSpinPrice(loop-value) to {_sum}
     return {_sum}
-
-function vqFormatNumber(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
 
 function vqWheelSlotIndex(pos: number) :: number:
     if {_pos} is 1:
@@ -192,7 +171,7 @@ function vqBuildCharmItem(charmId: text) :: item:
     if {_charmId} is "golden":
         set {_floor} to round(({mystery::price::golden} ? 60000) * 0.8)
         set persistent data tag "survival_events:ticket_floor" of {_it} to {_floor}
-        set lore of {_it} to "&7Chuột phải mở một kỳ riêng, chỉ 4 giải cao nhất.", "&6Độc Đắc 0,75%% &7• &dSiêu Cấp 2,5%%", "&cHuyền Thoại 6,75%% &7• &bCực Hiếm 90%%" and "&7Nhận từ &e%xosoFormatNumber({_floor})%$ &7đến &61.000.000$&7."
+        set lore of {_it} to "&7Chuột phải mở một kỳ riêng, chỉ 4 giải cao nhất.", "&6Độc Đắc 0,75%% &7• &dSiêu Cấp 2,5%%", "&cHuyền Thoại 6,75%% &7• &bCực Hiếm 90%%" and "&7Nhận từ &e%emFormatMoney({_floor})%$ &7đến &61.000.000$&7."
     else if {_charmId} is "regular":
         set name of {_it} to "&b&l✦ Vé Số Thường"
         set lore of {_it} to "&7Chuột phải mở một kỳ xổ số riêng.", "&7Đủ 7 giải và tỉ lệ như xổ số định kỳ." and "&7Nhận từ &e100$ &7đến &61.000.000$&7."
@@ -203,7 +182,7 @@ function vqBuildCharmItem(charmId: text) :: item:
     else if {_charmId} is "harvest":
         set lore of {_it} to "&7Chuột phải để dùng trong &a30 phút&7.", "&7Thu hoạch cây chín hoặc đào quặng tự nhiên:" and "&e50%% &7rơi thêm một lượt sản vật thường."
     else if {_charmId} is "crate":
-        set lore of {_it} to "&7Chuột phải để mở một lần.", "&612%% &7Totem, thỏi Netherite hoặc táo vàng phù phép", "&a33%% &7hoàn tiền bằng giá rương" and "&c55%% &7chậm, mù hoặc đói trong 1–2 phút."
+        set lore of {_it} to "&7Chuột phải để mở một lần.", "&612%% &7đồ hiếm giá trị cao &8(Elytra, Chùy, Beacon,", "&8  3x Totem/Netherite, 2x Táo Vàng PP, Orichalcum)", "&a33%% &7hoàn tiền bằng giá rương" and "&c55%% &7chậm, mù hoặc đói trong 1–2 phút."
     else if {_charmId} is "guardian":
         set name of {_it} to "&6&l✦ BÙA HỘ MỆNH &7(Tiêu Hao)"
         set item model of {_it} to "survival_events:bua_ho_menh"
@@ -223,8 +202,10 @@ function vqBuildCharmItem(charmId: text) :: item:
         set lore of {_it} to "&7Chuột phải vào thú cưng đã thuần hóa để thu hồi", "&7thành trứng thú cưng, sau đó chuột phải xuống", "&7mặt đất để thả ra tại nơi bạn muốn.", "&7Dùng một lần rồi biến mất." and "&8(Chó, mèo, vẹt, ngựa, lừa, la, cáo, ...)"
     else if {_charmId} is "reflect_shield":
         set name of {_it} to "&6&l✦ KHIÊN PHẢN ĐÒN"
+        set maximum durability of {_it} to 64
+        set damage value of {_it} to 0
         set number data tag "survival_events:reflect-spent" of {_it} to 0
-        set lore of {_it} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền phản còn lại: &c64&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết độ bền phản thì khiên chỉ còn giảm sát thương"
+        set lore of {_it} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền: &c64&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết 64 độ bền thì khiên sẽ vỡ"
     else:
         set name of {_it} to "&3&l✦ BÙA TĨNH LẶNG &7(Tiêu Hao)"
         set lore of {_it} to "&7Chặn rung động tới Sculk và Warden trong &b5 phút&7." and "&e▶ Chuột phải để kích hoạt!"
@@ -371,7 +352,7 @@ function vqCurrentGameCycle() :: number:
 function vqRemainingResetText() :: text:
     set {_day} to max(0, {em::day} ? 0)
     set {_inCycle} to mod({_day}, {@reset-days})
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     set {_hoursLeftToday} to 24
     if {_w} is set:
         set {_time} to time in {_w}
@@ -400,6 +381,7 @@ function vqRollNewDay(announce: boolean):
     delete {vq::win-pos::*}
 
     set {_charms::*} to vqSpecialIds()
+    add "cheat" to {_charms::*}
     set {vq::charm-today} to a random element out of {_charms::*}
 
     set {_rares::*} to "totem", "egapple" and "netherite"
@@ -430,8 +412,8 @@ function vqRollNewDay(announce: boolean):
         set {_cycleId} to {season::id} ? ({_cycle} + 1)
         set {_vpool::*} to "ĐÃ RESET VÒNG QUAY 12 Ô (MÙA #%{_cycleId}%)!", "BÌNH MINH MÙA MỚI — LÀM MỚI VÒNG QUAY 12 Ô!", "SANG MÙA #%{_cycleId}% — XÁO TRỘN LẠI 12 Ô MAY MẮN!", "KHỞI ĐỘNG KỲ QUAY #%{_cycleId}% — MỞ LẠI 12/12 LƯỢT!" and "VÒNG QUAY 12 Ô ĐÃ LÀM MỚI TOÀN SERVER!"
         set {_resetHeadline} to emPickVariant("vq_reset_v2", {_vpool::*})
-        set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
-        set {_totalPriceText} to vqFormatNumber(vqCycleTotalPrice())
+        set {_firstPriceText} to emFormatMoney(vqSpinPrice(0))
+        set {_totalPriceText} to emFormatMoney(vqCycleTotalPrice())
         set {_lines::*} to "&6══════════════════════════════════════════════════", "{@prefix} &e&l%{_resetHeadline}%", "{@prefix} &7Lượt quay đã reset về &a0/12 &7(lượt đầu &e%{_firstPriceText}%$&7, dùng tối đa &d{@max-tickets-per-cycle} vé &7cho lượt {@ticket-first-spin}–{@ticket-last-spin}, tổng &6%{_totalPriceText}%$&7) — Xáo trộn lại cả 12 ô!", "{@prefix} &6• Vật Phẩm Đặc Biệt (Ô 1): &f%vqCharmName({vq::charm-today})% &8| &b• Đồ Quý (Ô 2): &f%vqRareName({vq::rare-today})%", "{@prefix} &7Gõ &a/vongquay &7để thử vận may! (Reset theo mỗi mùa — {@reset-days} ngày game)" and "&6══════════════════════════════════════════════════"
         emAnnounceBlock({_lines::*}, "&6&l✦ LÀM MỚI VÒNG QUAY 12 Ô ✦", "&eKỳ/Mùa #%{_cycleId}% &7— Đã mở lại 12/12 lượt & xáo trộn 12 ô!", "entity.player.levelup")
 
@@ -611,9 +593,9 @@ function vqApplySpinOutcome(uuid: text, pname: text, key: text, charmId: text, r
             set {_cash} to 18000
         else:
             set {_cash} to 25000
-        set {_cashText} to vqFormatNumber({_cash})
+        set {_cashText} to emFormatMoney({_cash})
         set {_offP} to {_uuid} parsed as offline player
-        add {_cash} to balance of {_offP}
+        emGiveMoney({_offP}, {_cash}, "vongquay_reward")
         if {_p} is set:
             send "{@prefix} &a&l+$%{_cashText}% &7— Bạn nhận lại &a%{_cashText}%$ &7vốn từ Vòng Quay!" to {_p}
             play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.3 to {_p}
@@ -691,8 +673,8 @@ function vqBuildCenterButton(p: player) :: item:
     set {_uuid} to uuid of {_p}
     set {_plays} to {vq::plays::%{_uuid}%} ? 0
     set {_spent} to {vq::spent::%{_uuid}%} ? 0
-    set {_spentText} to vqFormatNumber({_spent})
-    set {_maxTotalText} to vqFormatNumber(vqCycleTotalPrice())
+    set {_spentText} to emFormatMoney({_spent})
+    set {_maxTotalText} to emFormatMoney(vqCycleTotalPrice())
     set {_charmText} to vqCharmName({vq::charm-today})
     set {_rareText} to vqRareName({vq::rare-today})
     set {_state} to {vq::spinning::%{_uuid}%}
@@ -761,8 +743,8 @@ function vqBuildCenterButton(p: player) :: item:
         else:
             set {_ticketNote} to " &8(Vé đã dùng {@max-tickets-per-cycle}/{@max-tickets-per-cycle} kỳ này)"
 
-    set {_priceText} to vqFormatNumber({_price})
-    set {_balText} to vqFormatNumber(balance of {_p})
+    set {_priceText} to emFormatMoney({_price})
+    set {_balText} to emFormatMoney(balance of {_p})
     set {_btn} to 1 of emerald block
     set name of {_btn} to "&a&l▶ BẤM ĐỂ QUAY ◀"
     if balance of {_p} >= {_price}:
@@ -838,9 +820,9 @@ function vqRenderGUI(p: player, gui: inventory):
     set slot 22 of {_gui} to vqBuildCenterButton({_p})
 
     # Các ô thông tin & điều hướng ngoài viền
-    set {_maxTotalText} to vqFormatNumber(vqCycleTotalPrice())
-    set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
-    set {_lastPriceText} to vqFormatNumber(vqSpinPrice({@max-spins} - 1))
+    set {_maxTotalText} to emFormatMoney(vqCycleTotalPrice())
+    set {_firstPriceText} to emFormatMoney(vqSpinPrice(0))
+    set {_lastPriceText} to emFormatMoney(vqSpinPrice({@max-spins} - 1))
     set {_ruleBook} to 1 of book
     set name of {_ruleBook} to "&e&l✦ THỂ LỆ VÒNG QUAY 12 Ô ✦"
     set lore of {_ruleBook} to "&7• Tối đa &e12 lượt/mùa &7(Tổng &6%{_maxTotalText}%$&7)", "&7• Lượt 1-12: &e%{_firstPriceText}%$ -> %{_lastPriceText}%$", "&7• Vé quay: tối đa &d{@max-tickets-per-cycle}&7 vé/kỳ, dùng cho &elượt {@ticket-first-spin}–{@ticket-last-spin}&7 &8(vé vẫn tính 1 lượt, bậc giá không reset)", "&7• &aÔ trúng rồi không trúng lại &7trong kỳ (1 mùa)", "&7• Bấm &aQUAY &7để vòng quay chạy & tự giảm tốc", "&7• Trượt quán tính 5-8 ô trước khi chốt (không dừng tay)" and "&7• Tự động reset & thông báo mỗi mùa (&e{@reset-days} ngày game&7)"
@@ -887,6 +869,8 @@ function vqRenderGUI(p: player, gui: inventory):
 
 function openVongQuayGUI(p: player):
     vqEnsureTodayState()
+    if {season::id} is set:
+        set {remind::seen::vongquay::%uuid of {_p}%} to {season::id}
     set {_gui} to chest inventory with 5 rows named "{@gui-title}"
     vqRenderGUI({_p}, {_gui})
     open {_gui} to {_p}
@@ -957,13 +941,17 @@ function vqStartSpin(p: player):
     else:
         set {_price} to {_cyclePrice}
         if balance of {_p} < {_price}:
-            set {_priceText} to vqFormatNumber({_price})
+            set {_priceText} to emFormatMoney({_price})
             send "{@prefix} &cKhông đủ tiền! Lượt %({_plays} + 1)% cần &e%{_priceText}%$&c." to {_p}
             play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
             stop
 
-        # Trừ tiền & khóa lượt ngay lập tức trước mọi lệnh wait
-        subtract {_price} from balance of {_p}
+        # Trừ tiền có kiểm tra & khóa lượt ngay lập tức trước mọi lệnh wait
+        if emTryCharge({_p}, {_price}, "vongquay_spin") is not true:
+            set {_priceText} to emFormatMoney({_price})
+            send "{@prefix} &cThanh toán không thành công (cần &e%{_priceText}%$&c)!" to {_p}
+            play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
+            stop
         add 1 to {vq::plays::%{_uuid}%}
         add {_price} to {vq::spent::%{_uuid}%}
         delete {vq::spin-used-ticket::%{_uuid}%}
@@ -1155,14 +1143,38 @@ function vqConsumeHeldCharm(p: player, expected: text) :: boolean:
 function vqOpenFateCrate(p: player):
     set {_roll} to random integer between 1 and 100
     if {_roll} <= 12:
-        set {_rewards::*} to "totem", "netherite" and "egapple"
+        set {_rewards::*} to "totem3", "netherite3", "egapple2", "beacon", "elytra", "mace" and "orichalcum"
         set {_id} to random element out of {_rewards::*}
-        vqGiveItemSafe({_p}, vqBuildRareItem({_id}), vqRareName({_id}))
-        send "{@prefix} &6Rương Mù: &e%vqRareName({_id})%!" to {_p}
+        if {_id} is "totem3":
+            set {_label} to "3x Totem of Undying"
+            loop 3 times:
+                vqGiveItemSafe({_p}, 1 of totem of undying, "1x Totem of Undying")
+        else:
+            if {_id} is "netherite3":
+                set {_it} to 3 of netherite ingot
+                set {_label} to "3x Thỏi Netherite"
+            else if {_id} is "egapple2":
+                set {_it} to 2 of enchanted golden apple
+                set {_label} to "2x Táo Vàng Phù Phép"
+            else if {_id} is "beacon":
+                set {_it} to 1 of beacon
+                set {_label} to "1x Đèn Hiệu (Beacon)"
+            else if {_id} is "elytra":
+                set {_it} to 1 of elytra
+                set {_label} to "1x Cánh Cứng (Elytra)"
+            else if {_id} is "mace":
+                set {_it} to 1 of mace
+                set {_label} to "1x Chùy (Mace)"
+            else:
+                set {_it} to phamchatBuildKimLoai("orichalcum", 1)
+                set {_label} to "1x Thỏi Orichalcum"
+            vqGiveItemSafe({_p}, {_it}, {_label})
+        send "{@prefix} &6Rương Mù: &e%{_label}%!" to {_p}
+        play sound "ui.toast.challenge_complete" with volume 0.8 and pitch 1.15 to {_p}
     else if {_roll} <= 45:
         set {_cash} to {mystery::price::crate} ? 10000
-        add {_cash} to balance of {_p}
-        send "{@prefix} &aRương Mù hoàn %xosoFormatNumber({_cash})%$!" to {_p}
+        emGiveMoney({_p}, {_cash}, "vongquay_crate")
+        send "{@prefix} &aRương Mù hoàn %emFormatMoney({_cash})%$!" to {_p}
     else:
         set {_seconds} to random integer between 60 and 120
         set {_duration} to ("%{_seconds}% seconds" parsed as timespan)
@@ -1543,7 +1555,7 @@ on death with priority high:
         play sound "item.totem.use" with volume 1 and pitch 1.1 to {_p}
 
 # --- Khiên Phản Đòn: giảm 50% sát thương nhận vào; phản 30% sát thương gốc lên kẻ tấn công ---
-# Mỗi điểm sát thương phản tốn 1 độ bền; tổng sát thương phản tối đa 64 (= 64 độ bền, lưu ở tag reflect-spent).
+# Độ bền tối đa của khiên = 64 và tổng sát thương phản tối đa = 64 (1 sát thương phản = 1 độ bền); hết 64 sẽ vỡ.
 on damage with priority high:
     if event is cancelled:
         stop
@@ -1565,22 +1577,50 @@ on damage with priority high:
     set {_vid} to uuid of victim
     if {vq::reflect-busy::%{_vid}%} is true:
         stop
+    set {_spent} to number data tag "survival_events:reflect-spent" of {_shield}
+    if {_spent} is not set:
+        set {_spent} to 0
+    set {_curD} to damage value of {_shield}
+    if {_curD} is not set:
+        set {_curD} to 0
+    set {_used} to max({_spent}, {_curD})
+    set {_left} to 64 - {_used}
+    if {_left} <= 0:
+        if {_isMain} is true:
+            set victim's tool to air
+        else:
+            set victim's off hand tool to air
+        send "{@prefix} &cKhiên Phản Đòn của bạn đã hết 64 độ bền và bị vỡ!" to victim
+        play sound "entity.item.break" with volume 1 and pitch 1 to victim
+        stop
+    set {_migrated} to false
+    if max durability of {_shield} is not 64:
+        set maximum durability of {_shield} to 64
+        set {_migrated} to true
     set {_orig} to damage
     set damage to damage * 0.5
     set {_src} to attacker
     if {_src} is a projectile:
         set {_src} to shooter of {_src}
     if {_src} is not set:
+        if {_migrated} is true:
+            set damage value of {_shield} to {_used}
+            set lore of {_shield} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền: &c%{_left}%&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết 64 độ bền thì khiên sẽ vỡ"
+            if {_isMain} is true:
+                set victim's tool to {_shield}
+            else:
+                set victim's off hand tool to {_shield}
         stop
     if {_src} is victim:
         stop
     if {_src} is not a living entity:
-        stop
-    set {_spent} to number data tag "survival_events:reflect-spent" of {_shield}
-    if {_spent} is not set:
-        set {_spent} to 0
-    set {_left} to 64 - {_spent}
-    if {_left} <= 0:
+        if {_migrated} is true:
+            set damage value of {_shield} to {_used}
+            set lore of {_shield} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền: &c%{_left}%&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết 64 độ bền thì khiên sẽ vỡ"
+            if {_isMain} is true:
+                set victim's tool to {_shield}
+            else:
+                set victim's off hand tool to {_shield}
         stop
     set {_want} to {_orig} * 0.3
     set {_cost} to ceil({_want})
@@ -1594,13 +1634,8 @@ on damage with priority high:
     damage {_src} by {_want}
     delete {vq::reflect-busy::%{_sid}%}
     set {_spent} to {_spent} + {_cost}
-    set number data tag "survival_events:reflect-spent" of {_shield} to {_spent}
-    set {_maxD} to max durability of {_shield}
-    set {_curD} to damage value of {_shield}
-    if {_curD} is not set:
-        set {_curD} to 0
-    set {_newD} to {_curD} + {_cost}
-    if {_maxD} > 0 and {_newD} >= {_maxD}:
+    set {_newUsed} to {_used} + {_cost}
+    if {_newUsed} >= 64:
         if {_isMain} is true:
             set victim's tool to air
         else:
@@ -1608,9 +1643,10 @@ on damage with priority high:
         send "{@prefix} &cKhiên Phản Đòn của bạn đã vỡ sau đòn phản cuối cùng!" to victim
         play sound "entity.item.break" with volume 1 and pitch 1 to victim
         stop
-    set damage value of {_shield} to {_newD}
-    set {_remain} to 64 - {_spent}
-    set lore of {_shield} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền phản còn lại: &c%{_remain}%&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết độ bền phản thì khiên chỉ còn giảm sát thương"
+    set number data tag "survival_events:reflect-spent" of {_shield} to {_spent}
+    set damage value of {_shield} to {_newUsed}
+    set {_remain} to 64 - {_newUsed}
+    set lore of {_shield} to "&7Cầm trên tay hoặc đeo tay phụ:", "&7• Giảm &a50%% &7sát thương nhận vào", "&7• Phản &c30%% &7sát thương gốc lên kẻ tấn công", "&7• Độ bền: &c%{_remain}%&7/64 &7(1 sát thương phản = 1 độ bền)", "" and "&8Hết 64 độ bền thì khiên sẽ vỡ"
     if {_isMain} is true:
         set victim's tool to {_shield}
     else:
@@ -1725,10 +1761,18 @@ function vqIsSilencedEntity(e: entity) :: boolean:
     return false
 
 on generic game event:
+    if size of {vq::silence-sec::*} <= 0:
+        stop
+    if event-entity is not set:
+        stop
     if vqIsSilencedEntity(event-entity) is true:
         cancel event
 
 on block receive game event:
+    if size of {vq::silence-sec::*} <= 0:
+        stop
+    if event-entity is not set:
+        stop
     if vqIsSilencedEntity(event-entity) is true:
         cancel event
 
@@ -1942,7 +1986,7 @@ function vqRefundInterruptedSpins():
         set {_cost} to {vq::spin-cost::%{_uuid}%} ? 0
         if {_cost} > 0:
             set {_offP} to {_uuid} parsed as offline player
-            add {_cost} to balance of {_offP}
+            emGiveMoney({_offP}, {_cost}, "vongquay_refund")
         if {vq::spin-day::%{_uuid}%} is {vq::day-key}:
             if ({vq::plays::%{_uuid}%} ? 0) > 0:
                 subtract 1 from {vq::plays::%{_uuid}%}

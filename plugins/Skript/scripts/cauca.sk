@@ -3,18 +3,61 @@
 # ========================================================
 options:
     gui-title: &b&l✦ HỘI CÂU CÁ & CHỢ CÁ ✦
+    price-thuythan-per-kg: 250
+    max-fish-price: 250000
+    afk-timeout-seconds: 180
+    same-spot-afk-limit: 10
 
 on load:
     delete {cauca::auto-cd::*}
+    delete {cauca::afk-streak::*}
+    delete {cauca::last-loc::*}
+    delete {cauca::last-yaw::*}
+    delete {cauca::last-pitch::*}
     loop all players:
         if name of loop-player's current inventory is "{@gui-title}":
             close inventory of loop-player
 
 on unload:
     delete {cauca::auto-cd::*}
+    delete {cauca::afk-streak::*}
+    delete {cauca::last-loc::*}
+    delete {cauca::last-yaw::*}
+    delete {cauca::last-pitch::*}
     loop all players:
         if name of loop-player's current inventory is "{@gui-title}":
             close inventory of loop-player
+
+on quit:
+    set {_uuid} to uuid of player
+    delete {cauca::auto-cd::%{_uuid}%}
+    delete {cauca::afk-streak::%{_uuid}%}
+    delete {cauca::last-loc::%{_uuid}%}
+    delete {cauca::last-yaw::%{_uuid}%}
+    delete {cauca::last-pitch::%{_uuid}%}
+
+function fishIsAfkMacro(p: player) :: boolean:
+    set {_uuid} to uuid of {_p}
+    set {_curLoc} to location of {_p}
+    set {_curYaw} to yaw of {_p}
+    set {_curPitch} to pitch of {_p}
+    set {_same} to false
+    if {cauca::last-loc::%{_uuid}%} is set:
+        if world of {cauca::last-loc::%{_uuid}%} is world of {_curLoc}:
+            if distance between {cauca::last-loc::%{_uuid}%} and {_curLoc} < 1:
+                if abs({_curYaw} - ({cauca::last-yaw::%{_uuid}%} ? 0)) < 2:
+                    if abs({_curPitch} - ({cauca::last-pitch::%{_uuid}%} ? 0)) < 2:
+                        set {_same} to true
+    set {cauca::last-loc::%{_uuid}%} to {_curLoc}
+    set {cauca::last-yaw::%{_uuid}%} to {_curYaw}
+    set {cauca::last-pitch::%{_uuid}%} to {_curPitch}
+    if {_same} is true:
+        add 1 to {cauca::afk-streak::%{_uuid}%}
+    else:
+        set {cauca::afk-streak::%{_uuid}%} to 0
+    if ({cauca::afk-streak::%{_uuid}%} ? 0) >= {@same-spot-afk-limit}:
+        return true
+    return false
 
 function fishHasVipRod(p: player) :: boolean:
     if text data tag "survival_events:vip_item" of {_p}'s tool is "fish_rod":
@@ -24,8 +67,7 @@ function fishHasVipRod(p: player) :: boolean:
     return false
 
 function fishRateMultiplier(p: player) :: number:
-    set {_luck} to min(5, max(0, {tiemnang::stat::%uuid of {_p}%::luck} ? 0))
-    set {_mult} to ({cauca::heso} ? 1) * (1 + ({_luck} * 0.06)) * weeklyRareMultiplier()
+    set {_mult} to ({cauca::heso} ? 1) * tiemnangGetLuckMultiplier({_p}) * weeklyRareMultiplier()
     if fishHasVipRod({_p}) is true:
         set {_mult} to {_mult} * 1.25
     if {vq::bait-sec::%uuid of {_p}%} is set:
@@ -59,7 +101,7 @@ function taoCa(loai: text, pham: text, kg: number) :: item:
         set {_ten} to "Cá Nóc"
 
     if {_pham} is "thuythan":
-        set {_gia} to min(1000000, round({_kg} * 1000))
+        set {_gia} to min({@max-fish-price}, round({_kg} * {@price-thuythan-per-kg}))
         set {_tag} to "&6&l★ Thủy Thần ★"
     else if {_pham} is "thuyquai":
         set {_gia} to round({_kg} * 120)
@@ -105,7 +147,7 @@ function fishProcessCatch(p: player, item: item, isAuto: boolean) :: item:
         return air
     set {_hasVipRod} to fishHasVipRod({_p})
     if {_hasVipRod} is true:
-        add 300 to {_p}'s balance
+        emGiveMoney({_p}, 300, "cauca_vip_rod")
         if {_isAuto} is true:
             send action bar "&3&l🎣 Cần Câu Hải Vương (Tự kéo): &a+300$" to {_p}
         else:
@@ -192,6 +234,9 @@ on fish catch with priority highest:
         stop
     set {_entity} to event-entity
     set {_item} to item of {_entity}
+    if fishIsAfkMacro(player) is true:
+        send action bar "&8[Câu Cá] Bạn đứng yên & không xoay góc nhìn quá lâu — di chuyển/xoay góc để nhận cá quý!" to player
+        stop
     set {_caught} to fishProcessCatch(player, {_item}, false)
     if number data tag "survival_events:fish-price" of {_caught} is set:
         set item of {_entity} to {_caught}
@@ -201,6 +246,9 @@ on fish bite:
     if event is cancelled:
         stop
     if player's gamemode is not survival:
+        stop
+    if emIsPlayerActive(player, {@afk-timeout-seconds}) is not true:
+        send action bar "&8[Câu Cá] Bạn đang treo máy — tạm dừng tự kéo Cần Câu Hải Vương!" to player
         stop
     set {_isMainHand} to false
     if text data tag "survival_events:vip_item" of player's tool is "fish_rod":
@@ -233,7 +281,11 @@ on fish bite:
     play sound "entity.fishing_bobber.retrieve" with volume 1 and pitch 1 to player
     play sound "entity.fishing_bobber.splash" with volume 0.7 and pitch 1.1 to player
     set {_baseFish} to fishRollBaseFish()
-    set {_caught} to fishProcessCatch(player, {_baseFish}, true)
+    if fishIsAfkMacro(player) is true:
+        set {_caught} to {_baseFish}
+        send action bar "&8[Câu Cá] Đứng yên & không xoay góc nhìn quá lâu — chỉ nhận cá thường!" to player
+    else:
+        set {_caught} to fishProcessCatch(player, {_baseFish}, true)
     if player's inventory can hold {_caught}:
         give {_caught} to player
     else if number data tag "survival_events:fish-price" of {_caught} is set:
@@ -286,7 +338,7 @@ function fishPriceForPlayer(p: player, it: item) :: number:
     set {_price} to getFishSellPrice({_it})
     if text data tag "survival_events:vip_item" of helmet of {_p} is "merchant_crown":
         add round({_price} * 0.15) to {_price}
-    return min(1000000, {_price})
+    return min({@max-fish-price}, {_price})
 
 function openCauCaGUI(p: player):
     set {_gui} to chest inventory with 3 rows named "{@gui-title}"
@@ -342,7 +394,9 @@ function openCauCaGUI(p: player):
     set slot 10 of {_gui} to 1 of cod named "&b&lĐột Biến" with lore "&7Cân nặng gốc: 2–6 kg" and "&a30$/kg • 60–180$"
     set slot 12 of {_gui} to 1 of salmon named "&a&lKhổng Lồ" with lore "&7Cân nặng gốc: 8–25 kg" and "&a40$/kg • 320–1.000$"
     set slot 14 of {_gui} to 1 of pufferfish named "&d&lThủy Quái" with lore "&7Cân nặng gốc: 30–100 kg" and "&a120$/kg • 3.600–12.000$"
-    set slot 16 of {_gui} to 1 of tropical fish named "&6&l★ Thủy Thần ★" with lore "&7Cân nặng: 150–1.000 kg", "&a1.000$/kg • 150.000–1.000.000$" and "&7Giá bán tối đa kể cả Mũ Chiêu Tài: 1.000.000$"
+    set {_ttMinTxt} to emFormatMoney(150 * {@price-thuythan-per-kg})
+    set {_ttMaxTxt} to emFormatMoney({@max-fish-price})
+    set slot 16 of {_gui} to 1 of tropical fish named "&6&l★ Thủy Thần ★" with lore "&7Cân nặng: 150–1.000 kg", "&a{@price-thuythan-per-kg}$/kg • %{_ttMinTxt}%–%{_ttMaxTxt}%$" and "&7Giá bán tối đa kể cả Mũ Chiêu Tài: %{_ttMaxTxt}%$"
 
     set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
     set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật lại túi cá & kỷ lục"
@@ -409,9 +463,9 @@ command /banca:
         if {_tongca} > 0:
             set {_crownNote} to ""
             if text data tag "survival_events:vip_item" of helmet of player is "merchant_crown":
-                set {_crownNote} to " &6(Mũ Chiêu Tài +15%%, tối đa 1.000.000$/con)"
-            add {_tongtien} to player's balance
-            send "&a&l[Chợ Cá] &fĐã bán &e%{_tongca}% con cá &fvà nhận được &a&l%{_tongtien}%$&f!%{_crownNote}%"
+                set {_crownNote} to " &6(Mũ Chiêu Tài +15%%, tối đa %emFormatMoney({@max-fish-price})%$/con)"
+            emGiveMoney(player, {_tongtien}, "cauca_sell")
+            send "&a&l[Chợ Cá] &fĐã bán &e%{_tongca}% con cá &fvà nhận được &a&l%emFormatMoney({_tongtien})%$&f!%{_crownNote}%"
             play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.2 to player
             if {_s7Pts} > 0:
                 seasonAddProgress(player, {_s7Pts}, true)

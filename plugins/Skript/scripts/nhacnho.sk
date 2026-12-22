@@ -1,0 +1,103 @@
+# ========================================================
+# NHẮC NHỞ TƯƠNG TÁC MÙA GIẢI (/bian, /vongquay, /sukien)
+#   - Nhắc riêng từng người chơi khi chưa mở/tương tác với:
+#       • Cửa Hàng Bí Ẩn (/bian)
+#       • Vòng Quay 12 Ô (/vongquay)
+#       • Sự Kiện Mùa (/sukien)
+#     trong mùa giải hiện tại ({season::id}, chu kỳ 8 ngày game)
+#   - Theo dõi qua biến {remind::seen::bian|vongquay|sukien::%uuid%}
+#     (được đánh dấu khi mở GUI ở bian.sk, vongquay.sk, muagiai.sk)
+#   - Kiểm tra cả lịch sử mua /bian và lượt quay /vongquay trong mùa
+#     để không nhắc lại người chơi đã tương tác từ trước khi nạp script
+#   - Tự giới hạn tần suất (mỗi người tối đa 1 lần / remind-cooldown-minutes phút thực)
+#
+# Tương thích: Paper 26.3, Skript 2.16.2+
+# ========================================================
+
+options:
+    prefix: &e[Nhắc Nhở]&r
+    remind-join-delay: 20           # Giây chờ sau khi vào server trước khi kiểm tra nhắc
+    remind-cooldown-minutes: 20     # Khoảng nghỉ tối thiểu giữa 2 lần nhắc (phút thực, ~1 ngày game)
+
+function remindCheckPlayer(p: player):
+    if {_p} is not online:
+        stop
+    if {season::id} is not set:
+        stop
+    set {_sid} to {season::id}
+    set {_uuid} to uuid of {_p}
+    if {remind::last-sent::%{_uuid}%} is set:
+        if difference between now and {remind::last-sent::%{_uuid}%} < {@remind-cooldown-minutes} minutes:
+            stop
+    delete {_missing::*}
+
+    set {_seenBian} to false
+    if {remind::seen::bian::%{_uuid}%} is {_sid}:
+        set {_seenBian} to true
+    else if {mystery::season} is {_sid}:
+        if size of {mystery::bought::%{_uuid}%::*} > 0:
+            set {_seenBian} to true
+    if {_seenBian} is false:
+        add "&dCửa Hàng Bí Ẩn &e(/bian)" to {_missing::*}
+
+    set {_seenVq} to false
+    if {remind::seen::vongquay::%{_uuid}%} is {_sid}:
+        set {_seenVq} to true
+    else if {season::cycle} is set:
+        if {vq::cycle} is {season::cycle}:
+            if ({vq::plays::%{_uuid}%} ? 0) > 0:
+                set {_seenVq} to true
+    if {_seenVq} is false:
+        add "&6Vòng Quay 12 Ô &e(/vongquay)" to {_missing::*}
+
+    if {remind::seen::sukien::%{_uuid}%} is not {_sid}:
+        add "&bSự Kiện Mùa &e(/sukien)" to {_missing::*}
+
+    if size of {_missing::*} <= 0:
+        stop
+
+    set {_list} to ""
+    loop {_missing::*}:
+        if {_list} is "":
+            set {_list} to loop-value
+        else:
+            set {_list} to "%{_list}%&7, %loop-value%"
+    set {remind::last-sent::%{_uuid}%} to now
+    send "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé %{_list}%&7! Mở xem để không bỏ lỡ quà và vật phẩm trong mùa." to {_p}
+    play sound "block.note_block.chime" with volume 0.5 and pitch 1.2 to {_p}
+
+function remindPruneOldSeason():
+    if {season::id} is not set:
+        stop
+    set {_sid} to {season::id}
+    delete {_delBian::*}
+    loop {remind::seen::bian::*}:
+        if loop-value is not {_sid}:
+            add loop-index to {_delBian::*}
+    loop {_delBian::*}:
+        delete {remind::seen::bian::%loop-value%}
+    delete {_delVq::*}
+    loop {remind::seen::vongquay::*}:
+        if loop-value is not {_sid}:
+            add loop-index to {_delVq::*}
+    loop {_delVq::*}:
+        delete {remind::seen::vongquay::%loop-value%}
+    delete {_delSk::*}
+    loop {remind::seen::sukien::*}:
+        if loop-value is not {_sid}:
+            add loop-index to {_delSk::*}
+    loop {_delSk::*}:
+        delete {remind::seen::sukien::%loop-value%}
+
+on load:
+    send "&a[Nhắc Nhở] Đã nạp hệ thống nhắc tương tác /bian, /vongquay, /sukien (mỗi {@remind-cooldown-minutes} phút/người)." to console
+
+on join:
+    wait {@remind-join-delay} seconds
+    if player is online:
+        remindCheckPlayer(player)
+
+every 1 minute:
+    remindPruneOldSeason()
+    loop all players:
+        remindCheckPlayer(loop-player)

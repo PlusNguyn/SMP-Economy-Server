@@ -1,6 +1,5 @@
 # Night Boss: EventManager là nơi duy nhất tự động triệu hồi.
 options:
-    world: world
     boss-hp: 300
     boss-pair-hp: 450
     boss-dmg: 18
@@ -9,7 +8,9 @@ options:
 
 function cleanupNightBoss():
     set {nightboss::despawning} to true
-    loop all living entities in world("{@world}"):
+    emForceLoadClear("nightboss_1")
+    emForceLoadClear("nightboss_2")
+    loop all living entities in emWorld():
         set {_eid} to uuid of loop-entity
         if text data tag "survival_events:night" of loop-entity is set:
             delete loop-entity
@@ -20,6 +21,10 @@ function cleanupNightBoss():
     delete boss bar with id "survival_events:boss1"
     delete boss bar with id "survival_events:boss2"
     delete {nightboss::entity::*}
+    delete {nightboss::last-loc::*}
+    delete {nightboss::missing-checks::*}
+    delete {nightboss::bar-val::*}
+    delete {nightboss::bar-ts::*}
     delete {nightboss::minions::*}
     delete {nightboss::dmg::*}
     delete {nightboss::total-dmg::*}
@@ -35,7 +40,14 @@ on load:
     cleanupNightBoss()
 on unload:
     set {nightboss::despawning} to true
-    loop all living entities in world("{@world}"):
+    loop 1 and 2:
+        set {_flKey} to "nightboss_%loop-value%"
+        if {em::forceload::%{_flKey}%::dim} is set:
+            execute console command "minecraft:execute in %{em::forceload::%{_flKey}%::dim}% run forceload remove %{em::forceload::%{_flKey}%::x}% %{em::forceload::%{_flKey}%::z}%"
+            delete {em::forceload::%{_flKey}%::*}
+            delete {em::forceload::%{_flKey}%}
+    set {_wn} to {em::world-name} ? "world"
+    loop all living entities in world({_wn}):
         set {_eid} to uuid of loop-entity
         if text data tag "survival_events:night" of loop-entity is set:
             delete loop-entity
@@ -46,6 +58,10 @@ on unload:
     delete boss bar with id "survival_events:boss1"
     delete boss bar with id "survival_events:boss2"
     delete {nightboss::entity::*}
+    delete {nightboss::last-loc::*}
+    delete {nightboss::missing-checks::*}
+    delete {nightboss::bar-val::*}
+    delete {nightboss::bar-ts::*}
     delete {nightboss::minions::*}
     delete {nightboss::dmg::*}
     delete {nightboss::total-dmg::*}
@@ -56,6 +72,13 @@ on unload:
     delete {nightboss::title::*}
     delete {nightboss::pair-name}
     delete {nightboss::despawning}
+
+on join:
+    if size of {nightboss::entity::*} > 0:
+        wait 5 ticks
+        if player is online:
+            loop {nightboss::slot::*}:
+                execute console command "minecraft:bossbar set survival_events:boss%loop-value% players @a"
 
 function nightbossPickName(pair: boolean) :: text:
     if {_pair} is true:
@@ -177,6 +200,10 @@ function spawnNightBoss(w: world, amount: number, pair: boolean):
             stop
         set {_id} to uuid of {_boss}
         set {nightboss::entity::%{_id}%} to {_boss}
+        set {nightboss::last-loc::%{_id}%} to {_loc}
+        set {nightboss::missing-checks::%{_id}%} to 0
+        set {nightboss::bar-val::%{_id}%} to round({_hp})
+        emForceLoadUpdate("nightboss_%{_slot}%", {_loc})
         set {em::boss-spawned} to true
         set {nightboss::slot::%{_id}%} to {_slot}
         set {nightboss::pair::%{_id}%} to {_pair}
@@ -245,8 +272,13 @@ on damage with priority monitor:
     set {_max} to max health of {_boss}
     set {_percent} to round({_hp} / {_max} * 100)
     set {_slot} to {nightboss::slot::%{_id}%}
-    execute console command "minecraft:bossbar set survival_events:boss%{_slot}% value %{_hp}%"
-    execute console command "minecraft:bossbar set survival_events:boss%{_slot}% players @a"
+    set {nightboss::last-loc::%{_id}%} to location of {_boss}
+    set {_nowMs} to unix timestamp of now * 1000
+    if {nightboss::bar-val::%{_id}%} is not {_hp}:
+        if ({_nowMs} - ({nightboss::bar-ts::%{_id}%} ? 0)) >= 400:
+            set {nightboss::bar-val::%{_id}%} to {_hp}
+            set {nightboss::bar-ts::%{_id}%} to {_nowMs}
+            execute console command "minecraft:bossbar set survival_events:boss%{_slot}% value %{_hp}%"
     set {_minions} to 0
     if {_percent} <= 75:
         if {nightboss::milestones::%{_id}%::75} is not set:
@@ -318,12 +350,14 @@ on death:
     if {nightboss::despawning} is true:
         stop
     set {_slot} to {nightboss::slot::%{_id}%}
+    if {_slot} is set:
+        emForceLoadClear("nightboss_%{_slot}%")
     delete boss bar with id "survival_events:boss%{_slot}%"
     set {_killer} to attacker
     if {_killer} is a projectile:
         set {_killer} to shooter of {_killer}
     if {_killer} is a player:
-        add 20000 to balance of {_killer}
+        emGiveMoney({_killer}, 20000, "nightboss_finish")
         # Tổng điểm XP từ level 0 lên 60 = 8670, không cộng 60 level.
         add 8670 to total experience of {_killer}
         set {_killerName} to name of {_killer}
@@ -341,7 +375,7 @@ on death:
         if loop-value >= {@min-dmg-reward}:
             set {_seasonAwarded::%loop-index%} to true
             set {_p} to loop-index parsed as offline player
-            add 5000 to balance of {_p}
+            emGiveMoney({_p}, 5000, "nightboss_part")
             if {_p} is online:
                 send "&a&l✦ THƯỞNG THAM GIA! &7Bạn đã gây &f%round(loop-value)% DMG &7và nhận &e+5.000$&7!" to {_p}
     if {season::theme} is 6:
@@ -360,7 +394,7 @@ on death:
             weeklyAddOfflineContrib({_wuuid}, ({nightboss::names::%{_wuuid}%} ? "Chiến binh"), 20)
     if {_topUUID} is set:
         set {_top} to {_topUUID} parsed as offline player
-        add 30000 to balance of {_top}
+        emGiveMoney({_top}, 30000, "nightboss_top")
         if {_top} is online:
             send "&6&l🏆 TOP SÁT THƯƠNG! &eBạn dẫn đầu (&f%round({_topDamage})% DMG&e) và nhận thêm &a+30.000$&e!" to {_top}
 
@@ -409,6 +443,10 @@ on death:
     emBroadcast("&fĐòn kết liễu: &a%{_killerName}% &8(&e+20.000$ + XP&8) &8| &fTop DMG: &6%{_topName}% &7(%round({_topDamage})% DMG, &a+30.000$&7)")
     emBroadcast("&7Chiến lợi phẩm rơi tại chiến trường: %{_lootDesc}%")
     delete {nightboss::entity::%{_id}%}
+    delete {nightboss::last-loc::%{_id}%}
+    delete {nightboss::missing-checks::%{_id}%}
+    delete {nightboss::bar-val::%{_id}%}
+    delete {nightboss::bar-ts::%{_id}%}
     if {em::active} is "NEW_MOON":
         if {em::boss-spawned} is true:
             if size of {nightboss::entity::*} is 0:
@@ -436,9 +474,9 @@ on death:
     delete {nightboss::title::%{_id}%}
     delete {nightboss::milestones::%{_id}%::*}
 
-# Dọn boss/tay sai trong chunk nạp lại sau khi sự kiện kết thúc, hoặc đồng bộ bossbar nếu boss biến mất bất thường.
+# Dọn boss/tay sai trong chunk nạp lại sau khi sự kiện kết thúc, giữ chunk đang có boss và tránh coi chunk chưa nạp là boss chết.
 every 5 seconds:
-    loop all living entities in world("{@world}"):
+    loop all living entities in emWorld():
         set {_tag} to text data tag "survival_events:night" of loop-entity
         if {_tag} is set:
             if {em::active} is not "NEW_MOON":
@@ -453,15 +491,44 @@ every 5 seconds:
     if {nightboss::despawning} is not true:
         delete {_deadIds::*}
         loop {nightboss::entity::*}:
+            set {_bid} to loop-index
             set {_bent} to loop-value
-            if {_bent} is not alive:
-                add loop-index to {_deadIds::*}
+            set {_lastLoc} to {nightboss::last-loc::%{_bid}%}
+            set {_bslot} to {nightboss::slot::%{_bid}%}
+            if {_lastLoc} is set:
+                if chunk at {_lastLoc} is not loaded:
+                    if {_bslot} is set:
+                        emForceLoadUpdate("nightboss_%{_bslot}%", {_lastLoc})
+                    continue
+            if {_bent} is alive:
+                set {nightboss::last-loc::%{_bid}%} to location of {_bent}
+                set {nightboss::missing-checks::%{_bid}%} to 0
+                if {_bslot} is set:
+                    emForceLoadUpdate("nightboss_%{_bslot}%", {nightboss::last-loc::%{_bid}%})
+                continue
+            set {_rebound} to false
+            loop all living entities in emWorld():
+                if uuid of loop-entity is {_bid}:
+                    set {nightboss::entity::%{_bid}%} to loop-entity
+                    set {nightboss::last-loc::%{_bid}%} to location of loop-entity
+                    set {nightboss::missing-checks::%{_bid}%} to 0
+                    set {_rebound} to true
+                    stop loop
+            if {_rebound} is false:
+                add 1 to {nightboss::missing-checks::%{_bid}%}
+                if {nightboss::missing-checks::%{_bid}%} >= 2:
+                    add {_bid} to {_deadIds::*}
         loop {_deadIds::*}:
             set {_bid} to loop-value
             set {_bslot} to {nightboss::slot::%{_bid}%}
             if {_bslot} is set:
+                emForceLoadClear("nightboss_%{_bslot}%")
                 delete boss bar with id "survival_events:boss%{_bslot}%"
             delete {nightboss::entity::%{_bid}%}
+            delete {nightboss::last-loc::%{_bid}%}
+            delete {nightboss::missing-checks::%{_bid}%}
+            delete {nightboss::bar-val::%{_bid}%}
+            delete {nightboss::bar-ts::%{_bid}%}
             delete {nightboss::dmg::%{_bid}%::*}
             delete {nightboss::slot::%{_bid}%}
             delete {nightboss::pair::%{_bid}%}
@@ -487,6 +554,12 @@ on entity added to world:
         else if {_tag} is "boss":
             if {nightboss::entity::%{_entId}%} is not set:
                 set {_remove} to true
+            else:
+                loop all living entities in radius 3 around {_loc}:
+                    if uuid of loop-entity is {_entId}:
+                        set {nightboss::entity::%{_entId}%} to loop-entity
+                        set {nightboss::last-loc::%{_entId}%} to location of loop-entity
+                        set {nightboss::missing-checks::%{_entId}%} to 0
         else if {_tag} is "minion":
             if {nightboss::minions::%{_entId}%} is not set:
                 set {_remove} to true
@@ -505,7 +578,7 @@ command /nightboss <text>:
             if size of {nightboss::entity::*} > 0:
                 send "&cBoss đang tồn tại."
                 stop
-            spawnNightBoss(world("{@world}"), 1, false)
+            spawnNightBoss(emWorld(), 1, false)
         else if arg-1 is "stop" or "kill":
             cleanupNightBoss()
             send "&aĐã dọn boss."

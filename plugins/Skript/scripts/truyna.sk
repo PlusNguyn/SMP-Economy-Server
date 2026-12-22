@@ -14,27 +14,25 @@ options:
     reward-creeper: 300
     reward-pillager: 400
     reward-enderman: 500
+    dim-tier-1: 20              # Kill 1–20 / giờ: 100% thưởng nóng
+    dim-tier-2: 40              # Kill 21–40 / giờ: 50% thưởng nóng
+    dim-tier-3: 60              # Kill 41–60 / giờ: 25% thưởng nóng | trên 60: 0$
     gui-title: &6&l✦ BẢNG TRUY NÃ TREO THƯỞNG ✦
 
-function bountyFormatNumber(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
+function bountyEnsureHourKey():
+    set {_hk} to now formatted as "yyyy-MM-dd-HH"
+    if {bounty::hour-key} is not {_hk}:
+        set {bounty::hour-key} to {_hk}
+        delete {bounty::hour-kills::*}
+
+function bountyRewardMultiplier(hourKills: number) :: number:
+    if {_hourKills} <= {@dim-tier-1}:
+        return 1
+    if {_hourKills} <= {@dim-tier-2}:
+        return 0.5
+    if {_hourKills} <= {@dim-tier-3}:
+        return 0.25
+    return 0
 
 function getBountyTargetName(id: text) :: text:
     if {_id} is "zombie":
@@ -77,6 +75,7 @@ function cleanupBountyState():
     delete {bounty::target-name}
     delete {bounty::kill-reward}
     delete {bounty::kills::*}
+    delete {bounty::earned::*}
     delete {bounty::names::*}
 
 on load:
@@ -109,8 +108,8 @@ function startBountyEvent():
     set {_evName} to emPickVariant("bounty_start", {_vpool::*})
     set {bounty::event-name} to {_evName}
     set {em::display-name} to {_evName}
-    set {_rewardText} to bountyFormatNumber({_reward})
-    set {_top1Text} to bountyFormatNumber({@top1-money})
+    set {_rewardText} to emFormatMoney({_reward})
+    set {_top1Text} to emFormatMoney({@top1-money})
     emRawBroadcast("&6══════════════════════════════════════════════════")
     emBroadcast("&e&l⚔ %{_evName}% — SĂN TIỀN THƯỞNG! ⚔")
     emBroadcast("&fHội Đồng Thợ Săn treo thưởng nóng cho mỗi &c%{_name}% &fbị tiêu diệt (&a+%{_rewardText}%$ &f/ mục tiêu)!")
@@ -158,15 +157,27 @@ on death:
     if {_killer} is victim:
         stop
 
+    bountyEnsureHourKey()
     set {_uuid} to uuid of {_killer}
-    set {_reward} to {bounty::kill-reward}
-    add {_reward} to balance of {_killer}
+    add 1 to {bounty::hour-kills::%{_uuid}%}
+    set {_hk} to {bounty::hour-kills::%{_uuid}%}
+    set {_mult} to bountyRewardMultiplier({_hk})
+    set {_reward} to round(({bounty::kill-reward} ? 0) * {_mult})
+    if {_reward} > 0:
+        emGiveMoney({_killer}, {_reward}, "bounty_kill")
+        add {_reward} to {bounty::earned::%{_uuid}%}
     add 1 to {bounty::kills::%{_uuid}%}
     set {bounty::names::%{_uuid}%} to name of {_killer}
 
     set {_kills} to {bounty::kills::%{_uuid}%}
-    set {_rewardText} to bountyFormatNumber({_reward})
-    send action bar "&6&l⚔ TRUY NÃ: &e+%{_rewardText}%$ &7(%{bounty::target-name}% &8| &fĐã hạ: &a%{_kills}%&7)" to {_killer}
+    set {_rewardText} to emFormatMoney({_reward})
+    if {_mult} >= 1:
+        send action bar "&6&l⚔ TRUY NÃ: &e+%{_rewardText}%$ &7(%{bounty::target-name}% &8| &fĐã hạ: &a%{_kills}%&7)" to {_killer}
+    else if {_mult} > 0:
+        set {_pctTxt} to round({_mult} * 100)
+        send action bar "&6&l⚔ TRUY NÃ: &e+%{_rewardText}%$ &8(%{_pctTxt}%%% giảm dần giờ %{_hk}%/{@dim-tier-3}) &8| &fĐã hạ: &a%{_kills}%" to {_killer}
+    else:
+        send action bar "&8⚔ TRUY NÃ: +0$ (đạt trần thưởng giờ %{_hk}%/{@dim-tier-3}) | Đã hạ: %{_kills}%" to {_killer}
     play sound "entity.experience_orb.pickup" with volume 0.6 and pitch 1.5 to {_killer}
 
 function endBountyEvent():
@@ -182,16 +193,16 @@ function endBountyEvent():
             set {_topKills} to loop-value
 
     if {_topKills} > 0:
-        set {_top1Text} to bountyFormatNumber({@top1-money})
-        set {_partText} to bountyFormatNumber({@participant-money})
-        set {_xpText} to bountyFormatNumber({@top1-xp})
+        set {_top1Text} to emFormatMoney({@top1-money})
+        set {_partText} to emFormatMoney({@participant-money})
+        set {_xpText} to emFormatMoney({@top1-xp})
         loop {bounty::kills::*}:
             if loop-value is {_topKills}:
                 set {_topUUIDs::%loop-index%} to true
                 set {_tname} to {bounty::names::%loop-index%} ? "Thợ săn"
                 add {_tname} to {_topNames::*}
                 set {_topPlayer} to loop-index parsed as offline player
-                add {@top1-money} to balance of {_topPlayer}
+                emGiveMoney({_topPlayer}, {@top1-money}, "bounty_top1")
                 set {_onlineTop} to loop-index parsed as player
                 if {_onlineTop} is online:
                     add {@top1-xp} to total experience of {_onlineTop}
@@ -200,7 +211,7 @@ function endBountyEvent():
                     add {@top1-xp} to {bounty::pending-xp-points::%loop-index%}
             else if loop-value >= 1:
                 set {_p} to loop-index parsed as offline player
-                add {@participant-money} to balance of {_p}
+                emGiveMoney({_p}, {@participant-money}, "bounty_part")
                 if {_p} is online:
                     send "{@prefix} &aBạn nhận &e%{_partText}%$ &athưởng tham gia Truy Nã (hạ %loop-value% mục tiêu)!" to {_p}
         if {season::theme} is 6:
@@ -247,7 +258,7 @@ on join:
         delete {bounty::pending-xp::%{_uuid}%}
     if {_xp} > 0:
         add {_xp} to total experience of player
-        set {_xpText} to bountyFormatNumber({_xp})
+        set {_xpText} to emFormatMoney({_xp})
         send "{@prefix} &aBạn nhận &e+%{_xpText}% XP &athưởng Top 1 Truy Nã từ đợt trước!" to player
 
 function getBountyMobIcon(id: text) :: item:
@@ -265,7 +276,7 @@ function getBountyMobIcon(id: text) :: item:
 
 function buildBountyMobCard(id: text, title: text) :: item:
     set {_it} to getBountyMobIcon({_id})
-    set {_rewardText} to bountyFormatNumber(getBountyTargetReward({_id}))
+    set {_rewardText} to emFormatMoney(getBountyTargetReward({_id}))
     set name of {_it} to {_title}
     set lore of {_it} to "&7Thưởng nóng: &a+%{_rewardText}%$ / con"
     return {_it}
@@ -281,17 +292,18 @@ function openTruyNaGUI(p: player):
         if {bounty::active} is true:
             set {_active} to true
 
-    set {_top1Text} to bountyFormatNumber({@top1-money})
-    set {_partText} to bountyFormatNumber({@participant-money})
-    set {_xpText} to bountyFormatNumber({@top1-xp})
+    set {_top1Text} to emFormatMoney({@top1-money})
+    set {_partText} to emFormatMoney({@participant-money})
+    set {_xpText} to emFormatMoney({@top1-xp})
     set {_rewardInfo} to 1 of gold ingot
     set name of {_rewardInfo} to "&e&l✦ THÀNH TÍCH & THƯỞNG ✦"
     delete {_rewardLore::*}
     if {_active} is true:
         set {_myKills} to {bounty::kills::%uuid of {_p}%} ? 0
-        set {_myEarnedText} to bountyFormatNumber({_myKills} * ({bounty::kill-reward} ? 0))
+        set {_myEarnedText} to emFormatMoney({bounty::earned::%uuid of {_p}%} ? 0)
         add "&7Mục tiêu đã hạ: &e%{_myKills}% con" to {_rewardLore::*}
         add "&7Tiền nóng đã nhận: &a%{_myEarnedText}%$" to {_rewardLore::*}
+        add "&8(Giảm dần theo giờ: 1–20: 100%%, 21–40: 50%%, 41–60: 25%%, 61+: 0$)" to {_rewardLore::*}
     else:
         add "&7Lịch diễn ra: &fPha 6 (06:00 -> 18:00)" to {_rewardLore::*}
         add "&7Xoay vòng 1:1 với Ngày Kiến Thiết" to {_rewardLore::*}
@@ -303,7 +315,7 @@ function openTruyNaGUI(p: player):
     set slot 2 of {_gui} to {_rewardInfo}
 
     if {_active} is true:
-        set {_killRewardText} to bountyFormatNumber({bounty::kill-reward} ? 0)
+        set {_killRewardText} to emFormatMoney({bounty::kill-reward} ? 0)
         set {_targetItem} to getBountyMobIcon({bounty::target-id})
         set name of {_targetItem} to "&c&l☠ MỤC TIÊU: %{bounty::target-name}%"
         set lore of {_targetItem} to "&7Thưởng nóng mỗi mục tiêu: &a+%{_killRewardText}%$" and "&7Kết thúc lúc: &f18:00 (Hoàng hôn)"
@@ -413,10 +425,10 @@ command /truyna [<text>]:
             if {bounty::active} is not true:
                 send "{@prefix} &7Hiện không có lệnh Truy Nã nào đang diễn ra."
                 stop
-            set {_killRewardText} to bountyFormatNumber({bounty::kill-reward} ? 0)
-            set {_top1Text} to bountyFormatNumber({@top1-money})
-            set {_partText} to bountyFormatNumber({@participant-money})
-            set {_xpText} to bountyFormatNumber({@top1-xp})
+            set {_killRewardText} to emFormatMoney({bounty::kill-reward} ? 0)
+            set {_top1Text} to emFormatMoney({@top1-money})
+            set {_partText} to emFormatMoney({@participant-money})
+            set {_xpText} to emFormatMoney({@top1-xp})
             set {_evName} to {bounty::event-name} ? "TRUY NÃ TREO THƯỞNG HIỆN TẠI"
             send "&6&m----------------------------------------"
             send "&6&l⚔ %{_evName}% ⚔"

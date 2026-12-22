@@ -163,7 +163,7 @@ function bhRenderGUI(p: player, gui: inventory):
         set {_state} to "&aĐang bật &7(đã trả đến hết ngày game &e%{bannhanh::day::%{_uuid}%}%&7)"
     else:
         set {_state} to "&cĐang tắt"
-    set lore of {_info} to "&7Tự động bán các vật phẩm đã chọn ngay khi nhặt vào túi.", "&7Phí thuê: &e%xosoFormatNumber({@rent-price})%$ &7/ 1 ngày game (tự gia hạn khi sang ngày).", "&7Bật/tắt nhanh: &a/bannhanh on &7| &c/bannhanh off", "" and "&7Trạng thái: %{_state}%"
+    set lore of {_info} to "&7Tự động bán các vật phẩm đã chọn ngay khi nhặt vào túi.", "&7Phí thuê: &e%emFormatMoney({@rent-price})%$ &7/ 1 ngày game (tự gia hạn khi sang ngày).", "&7Bật/tắt nhanh: &a/bannhanh on &7| &c/bannhanh off", "" and "&7Trạng thái: %{_state}%"
     set slot 4 of {_gui} to {_info}
     set {_slot} to 10
     set {_keys::*} to bhKeys()
@@ -203,7 +203,7 @@ function bhSellMarked(p: player):
                     add {_amt} to {_cnt}
                     set slot loop-value of {_p}'s inventory to air
     if {_cnt} > 0:
-        add {_total} to balance of {_p}
+        emGiveMoney({_p}, {_total}, "bannhanh_sell")
         send action bar "&a[Bán Nhanh] &7Đã bán &e%{_cnt}% món &7→ &a+%{_total}%$" to {_p}
         play sound "entity.experience_orb.pickup" with volume 0.4 and pitch 1.5 to {_p}
 
@@ -224,13 +224,12 @@ command /bannhanh [<text>]:
                 set {bannhanh::active::%{_uuid}%} to true
                 send "{@prefix} &aĐã bật lại Bán Nhanh Tự Động (ngày hôm nay đã trả phí)." to player
                 stop
-            if balance of player < {@rent-price}:
-                send "{@prefix} &cKhông đủ tiền! Cần &e%xosoFormatNumber({@rent-price})%$ &cđể thuê 1 ngày." to player
+            if emTryCharge(player, {@rent-price}, "bannhanh_rent") is not true:
+                send "{@prefix} &cKhông đủ tiền hoặc thanh toán lỗi! Cần &e%emFormatMoney({@rent-price})%$ &cđể thuê 1 ngày." to player
                 stop
-            subtract {@rent-price} from balance of player
             set {bannhanh::day::%{_uuid}%} to {_today}
             set {bannhanh::active::%{_uuid}%} to true
-            send "{@prefix} &aĐã bật &e&lBÁN NHANH TỰ ĐỘNG&a! Phí &e%xosoFormatNumber({@rent-price})%$&a/ngày game — sẽ tự gia hạn khi sang ngày mới." to player
+            send "{@prefix} &aĐã bật &e&lBÁN NHANH TỰ ĐỘNG&a! Phí &e%emFormatMoney({@rent-price})%$&a/ngày game — sẽ tự gia hạn khi sang ngày mới." to player
             play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.3 to player
             stop
         if arg-1 is "off" or "tat":
@@ -306,13 +305,12 @@ every 2 seconds:
         set {_uuid} to uuid of loop-player
         if {bannhanh::active::%{_uuid}%} is true:
             if ({bannhanh::day::%{_uuid}%} ? -1) < {_today}:
-                if balance of loop-player >= {@rent-price}:
-                    subtract {@rent-price} from balance of loop-player
+                if emTryCharge(loop-player, {@rent-price}, "bannhanh_renew") is true:
                     set {bannhanh::day::%{_uuid}%} to {_today}
-                    send "{@prefix} &aĐã tự động gia hạn thêm 1 ngày (&e%xosoFormatNumber({@rent-price})%$&a)." to loop-player
+                    send "{@prefix} &aĐã tự động gia hạn thêm 1 ngày (&e%emFormatMoney({@rent-price})%$&a)." to loop-player
                 else:
                     delete {bannhanh::active::%{_uuid}%}
-                    send "{@prefix} &cKhông đủ &e%xosoFormatNumber({@rent-price})%$ &cđể gia hạn — Bán Nhanh Tự Động đã tạm ngắt!" to loop-player
+                    send "{@prefix} &cKhông đủ &e%emFormatMoney({@rent-price})%$ &cđể gia hạn — Bán Nhanh Tự Động đã tạm ngắt!" to loop-player
 
 on unload:
     loop all players:

@@ -7,7 +7,6 @@
 
 options:
     prefix: &6[Mùa Giải]&r
-    em-world: world
     gui-title: &6&l✦ SỰ KIỆN & MÙA GIẢI ✦
     schedule-gui-title: &b&l✦ LỊCH CHU KỲ 8 NGÀY ✦
     max-move-step: 160          # Chặn cộng dồn khoảng cách khi dịch chuyển/RTP
@@ -704,7 +703,7 @@ function seasonAwardTopWinners(oldId: number, oldTheme: number):
         set {_offP} to {_uuid} parsed as offline player
         set {_pname} to {season::names::%{_uuid}%} ? (name of {_offP} ? "Người chơi")
         set {_money} to seasonTopMoney({_rank})
-        add {_money} to balance of {_offP}
+        emGiveMoney({_offP}, {_money}, "season_top")
 
         set {_rankLabel} to seasonTopRankLabel({_rank})
         if {_rank} is 1:
@@ -761,7 +760,10 @@ function seasonClearCycleProgress():
 
 function seasonStartNewCycle(cycle: number):
     set {_prevTheme} to {season::theme} ? 0
-    if {season::id} is set:
+    if {season::skip-next-reward} is true:
+        delete {season::skip-next-reward}
+        delete {season::pending-rank-lines::*}
+    else if {season::id} is set:
         seasonAwardTopWinners({season::id}, {_prevTheme})
 
     seasonClearCycleProgress()
@@ -786,7 +788,7 @@ function seasonRemainingText() :: text:
     if {_day} < 0:
         set {_day} to 0
     set {_pha} to mod({_day}, 8)
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     set {_hoursLeftToday} to 24
     if {_w} is set:
         set {_time} to time in {_w}
@@ -810,7 +812,7 @@ function seasonCheckResetReminder():
         stop
     set {_day} to max(0, {em::day} ? 0)
     set {_pha} to mod({_day}, 8)
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     set {_hoursLeftToday} to 24
     if {_w} is set:
         set {_time} to time in {_w}
@@ -919,7 +921,7 @@ function seasonCountEmptySlots(p: player) :: number:
 
 function seasonGiveTierReward(p: player, t: number, tier: number):
     set {_money} to seasonRewardMoney({_t}, {_tier})
-    add {_money} to balance of {_p}
+    emGiveMoney({_p}, {_money}, "season_milestone")
     if {_t} is 1:
         if {_tier} is 1:
             give 4 of golden apple to {_p}
@@ -1292,7 +1294,7 @@ on death:
     if {_t} is 1:
         set {_pts} to 1
         if {em::active} is "NEW_MOON":
-            if name of world of victim is "{@em-world}":
+            if name of world of victim is emWorldName():
                 set {_pts} to 2
         seasonAddProgress({_killer}, {_pts}, true)
         stop
@@ -1300,7 +1302,7 @@ on death:
     # Mùa 6 (Đại Chiến / Huyết Nguyệt): Đêm Trăng Máu/Kinh Hoàng (+5đ), Nether/The End (+2đ)
     set {_pts} to 0
     if {em::active} is "NEW_MOON":
-        if name of world of victim is "{@em-world}":
+        if name of world of victim is emWorldName():
             set {_pts} to 5
     if {_pts} is 0:
         if environment of world of victim is nether or the end:
@@ -2085,7 +2087,7 @@ on death with priority monitor:
         stop
     if text data tag "survival_events:vip_item" of {_killer}'s tool is "hunt_blade":
         set health of {_killer} to min(max health of {_killer}, (health of {_killer}) + 2)
-        add 100 to balance of {_killer}
+        emGiveMoney({_killer}, 100, "vip_hunt_blade")
 
 on experience increase with priority high:
     if text data tag "survival_events:vip_item" of leggings of player is not "alchemy_leggings":
@@ -2334,6 +2336,8 @@ function buildPhaItem(phaIdx: number, currentPha: number, nextPha6: text) :: ite
     return {_it}
 
 function openPhaScheduleGUI(p: player):
+    if {season::id} is set:
+        set {remind::seen::sukien::%uuid of {_p}%} to {season::id}
     set {_gui} to chest inventory with 3 rows named "{@schedule-gui-title}"
     set {_bg} to 1 of gray stained glass pane named " "
     loop integers from 0 to 26:
@@ -2360,6 +2364,8 @@ function openPhaScheduleGUI(p: player):
     open {_gui} to {_p}
 
 function openSukienGUI(p: player):
+    if {season::id} is set:
+        set {remind::seen::sukien::%uuid of {_p}%} to {season::id}
     set {_gui} to chest inventory with 4 rows named "{@gui-title}"
     set {_frame} to 1 of black stained glass pane named " "
     set {_spacer} to 1 of gray stained glass pane named " "
@@ -2424,8 +2430,8 @@ function openSukienGUI(p: player):
     set name of {_xosoItem} to "&6&l🎟 XỔ SỐ MAY MẮN"
     set {_recText} to "Chưa có"
     if {xoso::record::amount} is set:
-        set {_recText} to "%{xoso::record::player}% (%xosoFormatNumber({xoso::record::amount})%$)"
-    set {_potText} to xosoFormatNumber(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
+        set {_recText} to "%{xoso::record::player}% (%emFormatMoney({xoso::record::amount})%$)"
+    set {_potText} to emFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
     set lore of {_xosoItem} to "&7Độc Đắc: &6&l1.000.000$ &7(0.5%%) • Mỗi 10 phút", "&7Jackpot cộng dồn: &e%{_potText}%$", "&7Kỷ lục server: &e%{_recText}%", "" and "&e▶ Click để mở /xoso!"
     set slot 12 of {_gui} to {_xosoItem}
 
@@ -2444,7 +2450,7 @@ function openSukienGUI(p: player):
         else:
             set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "" and "&a▶ Click ngay để mở /ren!"
     else:
-        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/90/65/55/45/35/25%%, phí 5%% giá gốc/nhát, từ bậc 80 có nguy cơ vỡ phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
+        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/90/80/70/60/50/30%%, phí 5%% giá gốc/nhát, từ bậc 80 có nguy cơ vỡ phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
 
     # === HÀNG 3 (19, 21, 23, 25): HOẠT ĐỘNG & KINH TẾ ===
     set slot 19 of {_gui} to 1 of chest named "&e&l✈ HÒM THÍNH TIẾP TẾ" with lore "&7Xem tọa độ, khoảng cách & hạng hòm", "" and "&e▶ Click để mở /homthinh"

@@ -48,7 +48,7 @@ function quickRepairSuggest(p: player, it: item):
             stop
     set {quickrepair::notice::%{_uuid}%::%{_key}%} to now
     set {_label} to name of {_it} ? {_key}
-    send "{@repair-prefix} &f%{_label}% &7còn &c%{_left}% &7độ bền. Sửa đầy &6%xosoFormatNumber({_price})%$ &8• &a<run command:/suado>[Mở /suado]<reset>" to {_p}
+    send "{@repair-prefix} &f%{_label}% &7còn &c%{_left}% &7độ bền. Sửa đầy &6%emFormatMoney({_price})%$ &8• &a<run command:/suado>[Mở /suado]<reset>" to {_p}
 
 every 2 seconds:
     loop all players:
@@ -73,7 +73,7 @@ function quickRepairMenu(p: player):
     loop integers from 0 to 8:
         set slot loop-value of {_gui} to {_pane}
     set slot 4 of {_gui} to 1 of anvil named "&b&lSửa đầy bằng tiền" with lore "&7Chỉ hiện đồ có Sửa Chữa đang thiếu độ bền.", "&7Hàng cuối: giày, quần, áo, mũ, tay phụ." and "&eNhấp trái vào món để trả đúng giá đã ghi."
-    set slot 51 of {_gui} to 1 of gold ingot named "&6Số dư: &e%xosoFormatNumber(balance of {_p})%$"
+    set slot 51 of {_gui} to 1 of gold ingot named "&6Số dư: &e%emFormatMoney(balance of {_p})%$"
     set slot 53 of {_gui} to 1 of barrier named "&cĐóng"
     set {_count} to 0
     loop integers from 0 to 40:
@@ -93,7 +93,7 @@ function quickRepairMenu(p: player):
         set {_left} to {_max} - (damage value of {_it})
         add "&8━━━━━━━━━━━━━━" to lore of {_icon}
         add "&7Độ bền: &e%{_left}%/%{_max}%" to lore of {_icon}
-        add "&a▸ Sửa đầy &8• &6%xosoFormatNumber({_price})%$" to lore of {_icon}
+        add "&a▸ Sửa đầy &8• &6%emFormatMoney({_price})%$" to lore of {_icon}
         set persistent data tag "survival_events:repair_slot" of {_icon} to loop-value
         set persistent data tag "survival_events:repair_price" of {_icon} to {_price}
         set slot {_pos} of {_gui} to {_icon}
@@ -148,19 +148,17 @@ on inventory click:
         stop
     if {_price} <= 0:
         stop
-    set {_before} to balance of player
-    if {_before} < {_price}:
-        send "{@repair-prefix} &cKhông đủ tiền. Cần %xosoFormatNumber({_price})%$."
+    if balance of player < {_price}:
+        send "{@repair-prefix} &cKhông đủ tiền. Cần %emFormatMoney({_price})%$."
         stop
-    subtract {_price} from balance of player
-    if balance of player > {_before} - {_price} + 0.01:
+    if emTryCharge(player, {_price}, "suado_repair") is not true:
         send "{@repair-prefix} &cThanh toán chưa thành công."
         stop
     set damage value of slot {_slot} of player's inventory to 0
     if damage value of slot {_slot} of player's inventory is not 0:
-        add {_price} to balance of player
+        emGiveMoney(player, {_price}, "suado_refund")
         send "{@repair-prefix} &cSửa thất bại, bạn đã được hoàn tiền."
         stop
     close inventory of player
     play sound "block.anvil.use" with volume 0.6 and pitch 1.3 to player
-    send "{@repair-prefix} &aĐã sửa đầy trang bị với &6%xosoFormatNumber({_price})%$&a."
+    send "{@repair-prefix} &aĐã sửa đầy trang bị với &6%emFormatMoney({_price})%$&a."

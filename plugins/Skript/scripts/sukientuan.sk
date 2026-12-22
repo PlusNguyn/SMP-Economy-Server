@@ -7,7 +7,6 @@
 
 options:
     prefix: &b[Sự Kiện Tuần]&r
-    em-world: world
     gui-title: &b&l✦ SỰ KIỆN TUẦN & ĐUA TOP ✦
     max-move-step: 160
     travel-step-blocks: 25
@@ -163,7 +162,7 @@ function weeklyRandomIntervalSeconds() :: number:
 function weeklyRemainingText() :: text:
     set {_day} to max(0, {em::day} ? 0)
     set {_pha} to mod({_day}, 8)
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     set {_hoursLeftToday} to 24
     if {_w} is set:
         set {_time} to time in {_w}
@@ -287,7 +286,7 @@ function weeklyAwardTopWinners(oldId: number, oldTheme: number):
         set {_offP} to {_uuid} parsed as offline player
         set {_pname} to {weekly::names::%{_uuid}%} ? (name of {_offP} ? "Người chơi")
         set {_money} to weeklyTopMoney({_rank})
-        add {_money} to balance of {_offP}
+        emGiveMoney({_offP}, {_money}, "weekly_top")
 
         set {_rankLabel} to weeklyTopRankLabel({_rank})
         if {_rank} is 1:
@@ -337,7 +336,9 @@ function weeklyClearCycleData():
 
 function weeklyStartNewCycle(cycle: number):
     set {_prevTheme} to {weekly::theme} ? 1
-    if {weekly::id} is set:
+    if {weekly::skip-next-reward} is true:
+        delete {weekly::skip-next-reward}
+    else if {weekly::id} is set:
         weeklyAwardTopWinners({weekly::id}, {_prevTheme})
 
     weeklyClearCycleData()
@@ -381,11 +382,11 @@ function weeklyTrackAnvil(p: player):
 function weeklyIsNightOrAltWorld(w: world) :: boolean:
     if environment of {_w} is nether or the end:
         return true
-    if name of {_w} is "{@em-world}":
+    if name of {_w} is emWorldName():
         if {em::active} is "NEW_MOON":
             return true
         set {_time} to time in {_w}
-        if {_time} is not between 6:00 and 17:59:
+        if emTimeToTicks({_time}) >= 12000:
             return true
     return false
 
@@ -689,14 +690,14 @@ on death:
 
     # Tuần 3 (Săn Đêm): rơi thêm tiền + XP & cộng điểm Tuần
     if weeklyIsNightOrAltWorld(world of victim) is true:
-        add 20 to balance of {_killer}
+        emGiveMoney({_killer}, 20, "weekly_hunter")
         drop 4 xp at location of victim
         if {nightboss::entity::%uuid of victim%} is set:
             weeklyAddContrib({_killer}, 25)
         else:
             weeklyAddContrib({_killer}, 2)
     else:
-        add 10 to balance of {_killer}
+        emGiveMoney({_killer}, 10, "weekly_hunter")
         drop 2 xp at location of victim
         weeklyAddContrib({_killer}, 1)
 

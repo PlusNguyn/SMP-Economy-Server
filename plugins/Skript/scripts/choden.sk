@@ -1,0 +1,1148 @@
+# ========================================================
+# THƯƠNG NHÂN CHỢ ĐEN (NPC WANDERING TRADER BẤT TỬ)
+#   - Chu kỳ: Tự động đếm ngược 7.200 giây (2 giờ thực), tạm dừng khi không có người chơi online
+#   - Thời gian tồn tại: 1.800 giây (30 phút thực); hết giờ hoặc khi reload script sẽ tự thu hồi NPC
+#   - Vị trí: Random trên mặt đất trong bán kính 100 block quanh 1 người chơi online (ưu tiên world)
+#   - Tương tác: Nhấp chuột phải vào Wandering Trader để mở GUI (/choden chỉ xem trạng thái & tọa độ)
+#   - Xoay vòng hàng: Mỗi lần xuất hiện tự random 8 mặt hàng thuộc 4 nhóm & reset hạn mức toàn server (Global Stock)
+#
+# Tương thích: Paper 26.3, Skript 2.16.2+, SkBee 3.26.0, Vault + EssentialsX
+# Tích hợp: phamchat.sk (phamchatBuildKimLoai), vongquay.sk (vqBuildFreeTicket, vqBuildCharmItem, vqGiveItemSafe),
+#           tiemnang.sk (tiemnangBuildShardItem), EventManager.sk (emRawBroadcast)
+# ========================================================
+
+options:
+    prefix: &8[&5Chợ Đen&8]&r
+    gui-title: &8&l✦ &5&lTHƯƠNG NHÂN CHỢ ĐEN &8&l✦
+
+    # Chu kỳ & thời gian tồn tại (giây thực)
+    cooldown-seconds: 7200          # 2 giờ thực
+    duration-seconds: 1800          # 30 phút thực
+    warn-seconds: 300               # Nhắc khi còn 5 phút thực
+
+    # NPC Wandering Trader (bất tử, đứng yên)
+    npc-spawn-radius: 100
+    npc-name: &5&l✦ Thương Nhân Chợ Đen ✦
+    npc-tag: survival_events:blackmarket_npc
+    black-crate-tag: survival_events:black_crate
+    offer-tag: survival_events:choden_offer
+
+# ========================================================
+# 1. TIỆN ÍCH ĐỊNH DẠNG & THỜI GIAN
+# ========================================================
+function chodenFormatDuration(sec: number) :: text:
+    set {_s} to max(0, floor({_sec}))
+    set {_h} to floor({_s} / 3600)
+    set {_m} to floor(mod({_s}, 3600) / 60)
+    set {_r} to mod({_s}, 60)
+    if {_h} > 0:
+        return "%{_h}%g %{_m}%p %{_r}%s"
+    if {_m} > 0:
+        return "%{_m}%p %{_r}%s"
+    return "%{_r}%s"
+
+function chodenNpcLocationText() :: text:
+    if {choden::npc-loc} is not set:
+        return "Chưa xác định"
+    set {_loc} to {choden::npc-loc}
+    set {_wName} to name of world of {_loc}
+    set {_x} to floor(x-coordinate of {_loc})
+    set {_y} to floor(y-coordinate of {_loc})
+    set {_z} to floor(z-coordinate of {_loc})
+    return "%{_wName}% (%{_x}%, %{_y}%, %{_z}%)"
+
+# ========================================================
+# 2. VẬT PHẨM HẮC ÁM, RƯƠNG MÙ NÂNG CẤP & HÀM KIỂM TRA TÚI
+# ========================================================
+function chodenBuildBlackCrate() :: item:
+    set {_it} to 1 of ender chest
+    set name of {_it} to "&5&l✦ RƯƠNG MÙ ĐỊNH MỆNH &8[Hắc Ám]"
+    set lore of {_it} to "&7Phiên bản nâng cấp độc quyền từ Chợ Đen.", "&7Chuột phải để mở một lần:", "&635%% &7đồ cực hiếm &8(Elytra, Chùy, Orichalcum, Lá Bài,", "&8  2x Mảnh Tiềm Năng, 4x Netherite, 3x Táo Vàng PP)", "&a35%% &7hoàn &e28.000$ – 42.000$" and "&c30%% &7dính lời nguyền Hắc Ám."
+    set persistent data tag "{@black-crate-tag}" of {_it} to "1"
+    return {_it}
+
+function chodenOpenBlackCrate(p: player):
+    set {_roll} to random integer between 1 and 100
+    if {_roll} <= 35:
+        set {_pool::*} to "elytra", "mace", "orichalcum", "shard2", "cheat", "netherite4" and "egapple3"
+        set {_pick} to random element out of {_pool::*}
+        if {_pick} is "elytra":
+            vqGiveItemSafe({_p}, 1 of elytra, "1x Cánh Cứng (Elytra)")
+            set {_label} to "1x Cánh Cứng (Elytra)"
+        else if {_pick} is "mace":
+            vqGiveItemSafe({_p}, 1 of mace, "1x Chùy (Mace)")
+            set {_label} to "1x Chùy (Mace)"
+        else if {_pick} is "orichalcum":
+            vqGiveItemSafe({_p}, phamchatBuildKimLoai("orichalcum", 1), "1x Thỏi Orichalcum")
+            set {_label} to "1x Thỏi Orichalcum"
+        else if {_pick} is "shard2":
+            vqGiveItemSafe({_p}, tiemnangBuildShardItem(2), "2x Mảnh Tiềm Năng")
+            set {_label} to "2x Mảnh Tiềm Năng"
+        else if {_pick} is "cheat":
+            vqGiveItemSafe({_p}, vqBuildCharmItem("cheat"), "Lá Bài Gian Lận")
+            set {_label} to "1x Lá Bài Gian Lận"
+        else if {_pick} is "netherite4":
+            vqGiveItemSafe({_p}, 4 of netherite ingot, "4x Thỏi Netherite")
+            set {_label} to "4x Thỏi Netherite"
+        else:
+            vqGiveItemSafe({_p}, 3 of enchanted golden apple, "3x Táo Vàng Phù Phép")
+            set {_label} to "3x Táo Vàng Phù Phép"
+        send "{@prefix} &d&l✦ RƯƠNG MÙ HẮC ÁM: &e%{_label}%!" to {_p}
+        play sound "ui.toast.challenge_complete" with volume 0.9 and pitch 1.1 to {_p}
+        emRawBroadcast("{@prefix} &e%name of {_p}% &7vừa mở Rương Mù Hắc Ám trúng &d%{_label}%&7!")
+    else if {_roll} <= 70:
+        set {_cash} to random integer between 28000 and 42000
+        emGiveMoney({_p}, {_cash}, "choden_black_crate")
+        send "{@prefix} &aRương Mù Hắc Ám hoàn lại &e%emFormatMoney({_cash})%$&a!" to {_p}
+        play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.25 to {_p}
+    else:
+        set {_bad} to random integer between 1 and 3
+        if {_bad} is 1:
+            apply wither 1 to {_p} for 10 seconds
+            set {_label} to "Khô Héo I (10s)"
+        else if {_bad} is 2:
+            apply blindness 1 to {_p} for 45 seconds
+            apply slowness 1 to {_p} for 45 seconds
+            set {_label} to "Mù & Chậm (45s)"
+        else:
+            apply hunger 2 to {_p} for 60 seconds
+            set {_label} to "Đói II (60s)"
+        send "{@prefix} &cRương Mù Hắc Ám: Lời nguyền &4%{_label}%&c!" to {_p}
+        play sound "entity.witch.ambient" with volume 0.9 and pitch 0.7 to {_p}
+
+function chodenBuildEnchantedBook(kind: text) :: item:
+    set {_book} to 1 of enchanted book
+    if {_kind} is "mending":
+        add mending 1 to stored enchantments of {_book}
+    else if {_kind} is "sharp5":
+        add sharpness 5 to stored enchantments of {_book}
+    else:
+        add protection 4 to stored enchantments of {_book}
+    return {_book}
+
+function chodenIsRawMithril(it: item) :: boolean:
+    if {_it} is air:
+        return false
+    if text data tag "survival_events:metal" of {_it} is not "mithril":
+        return false
+    set {_mult} to number data tag "survival_events:metal-mult" of {_it}
+    if {_mult} is set:
+        if {_mult} > 1.001:
+            return false
+    return true
+
+function chodenIsMusicDisc(it: item) :: boolean:
+    if {_it} is air:
+        return false
+    if "%type of {_it}%" contains "music disc":
+        return true
+    return false
+
+function chodenIsCommonMobHead(it: item) :: boolean:
+    if {_it} is air:
+        return false
+    if type of {_it} is zombie head or skeleton skull or creeper head or piglin head:
+        return true
+    return false
+
+function chodenItemMatchesReq(it: item, req: text) :: boolean:
+    if {_it} is air:
+        return false
+    if {_req} is "nether_star":
+        if type of {_it} is nether star:
+            if text data tag "survival_events:quality" of {_it} is not set:
+                if text data tag "survival_events:charm" of {_it} is not set:
+                    return true
+        return false
+    if {_req} is "wither_skull":
+        if type of {_it} is wither skeleton skull:
+            return true
+        return false
+    if {_req} is "sniffer_egg":
+        if type of {_it} is sniffer egg:
+            return true
+        return false
+    if {_req} is "mob_head":
+        return chodenIsCommonMobHead({_it})
+    if {_req} is "music_disc":
+        return chodenIsMusicDisc({_it})
+    if {_req} is "bone":
+        if type of {_it} is bone:
+            return true
+        return false
+    if {_req} is "mithril_raw":
+        return chodenIsRawMithril({_it})
+    if {_req} is "silence":
+        if text data tag "survival_events:charm" of {_it} is "silence":
+            return true
+        return false
+    return false
+
+function chodenCountReq(p: player, req: text) :: number:
+    set {_total} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if chodenItemMatchesReq({_it}, {_req}) is true:
+            add item amount of {_it} to {_total}
+    return {_total}
+
+function chodenConsumeReq(p: player, req: text, amount: number) :: boolean:
+    if chodenCountReq({_p}, {_req}) < {_amount}:
+        return false
+    set {_rem} to {_amount}
+    loop integers from 0 to 35:
+        if {_rem} <= 0:
+            stop loop
+        set {_slot} to loop-value
+        set {_it} to slot {_slot} of {_p}'s inventory
+        if chodenItemMatchesReq({_it}, {_req}) is true:
+            set {_stk} to item amount of {_it}
+            set {_take} to min({_stk}, {_rem})
+            subtract {_take} from {_rem}
+            set {_left} to {_stk} - {_take}
+            if {_left} <= 0:
+                set slot {_slot} of {_p}'s inventory to air
+            else:
+                set item amount of {_it} to {_left}
+                set slot {_slot} of {_p}'s inventory to {_it}
+    return true
+
+# ========================================================
+# 3. CẤU HÌNH & XOAY VÒNG 8 MẶT HÀNG CHỢ ĐEN
+# ========================================================
+function chodenOfferDefaultStock(key: text) :: number:
+    if {_key} is "sell_nether_star":
+        return 3
+    if {_key} is "sell_wither_skull":
+        return 6
+    if {_key} is "sell_sniffer_egg":
+        return 4
+    if {_key} is "sell_mob_head":
+        return 8
+    if {_key} is "sell_music_disc":
+        return 8
+    if {_key} is "sell_mithril_raw":
+        return 10
+    if {_key} is "sell_bone":
+        return 10
+    if {_key} is "buy_mithril":
+        return 5
+    if {_key} is "buy_mithril_flawed":
+        return 4
+    if {_key} is "buy_adamantite":
+        return 3
+    if {_key} is "buy_orichalcum_2":
+        return 2
+    if {_key} is "buy_orichalcum_1":
+        return 1
+    if {_key} is "buy_adamantite_2":
+        return 2
+    if {_key} is "dark_ticket":
+        return 3
+    if {_key} is "dark_crate":
+        return 3
+    if {_key} is "dark_insurance":
+        return 3
+    if {_key} is "dark_book_mending":
+        return 3
+    if {_key} is "dark_book_sharp5":
+        return 2
+    if {_key} is "dark_book_prot4":
+        return 3
+    if {_key} is "barter_shard_silence":
+        return 3
+    if {_key} is "barter_shard_mithril":
+        return 4
+    if {_key} is "barter_cheat_silence":
+        return 2
+    return 2
+
+function chodenOfferMode(key: text) :: text:
+    if {_key} starts with "sell_":
+        return "sell"
+    if {_key} starts with "barter_":
+        return "barter"
+    return "buy"
+
+function chodenOfferPrice(key: text) :: number:
+    # Giá thu mua (player nhận tiền) hoặc giá bán (player trả tiền) — đã đối chiếu EconomyShopGUI chống arbitrage
+    if {_key} is "sell_nether_star":
+        return 25000
+    if {_key} is "sell_wither_skull":
+        return 6000
+    if {_key} is "sell_sniffer_egg":
+        return 12000
+    if {_key} is "sell_mob_head":
+        return 2000
+    if {_key} is "sell_music_disc":
+        return 3500
+    if {_key} is "sell_mithril_raw":
+        return 3000
+    if {_key} is "sell_bone":
+        return 400
+    if {_key} is "buy_mithril":
+        return 12000
+    if {_key} is "buy_mithril_flawed":
+        return 9000
+    if {_key} is "buy_adamantite":
+        return 35000
+    if {_key} is "buy_orichalcum_2":
+        return 95000
+    if {_key} is "buy_orichalcum_1":
+        return 85000
+    if {_key} is "buy_adamantite_2":
+        return 65000
+    if {_key} is "dark_ticket":
+        return 3500
+    if {_key} is "dark_crate":
+        return 28000
+    if {_key} is "dark_insurance":
+        return 16000
+    if {_key} is "dark_book_mending":
+        return 10000
+    if {_key} is "dark_book_sharp5":
+        return 5500
+    if {_key} is "dark_book_prot4":
+        return 5500
+    return 0
+
+function chodenOfferReq(key: text) :: text:
+    if {_key} is "sell_nether_star":
+        return "nether_star"
+    if {_key} is "sell_wither_skull":
+        return "wither_skull"
+    if {_key} is "sell_sniffer_egg":
+        return "sniffer_egg"
+    if {_key} is "sell_mob_head":
+        return "mob_head"
+    if {_key} is "sell_music_disc":
+        return "music_disc"
+    if {_key} is "sell_mithril_raw":
+        return "mithril_raw"
+    if {_key} is "sell_bone":
+        return "bone"
+    if {_key} is "barter_shard_silence":
+        return "silence"
+    if {_key} is "barter_shard_mithril":
+        return "mithril_raw"
+    if {_key} is "barter_cheat_silence":
+        return "silence"
+    if {_key} is "barter_cheat_mithril":
+        return "mithril_raw"
+    return ""
+
+function chodenOfferReqAmount(key: text) :: number:
+    if {_key} is "sell_bone":
+        return 32
+    if {_key} is "barter_shard_mithril":
+        return 2
+    if {_key} is "barter_cheat_mithril":
+        return 2
+    return 1
+
+function chodenOfferReqLabel(key: text) :: text:
+    if {_key} is "sell_nether_star":
+        return "1x Nether Star"
+    if {_key} is "sell_wither_skull":
+        return "1x Đầu Wither Skeleton"
+    if {_key} is "sell_sniffer_egg":
+        return "1x Trứng Sniffer"
+    if {_key} is "sell_mob_head":
+        return "1x Đầu Quái Thường"
+    if {_key} is "sell_music_disc":
+        return "1x Đĩa Nhạc bất kỳ"
+    if {_key} is "sell_mithril_raw":
+        return "1x Thỏi Mithril (x1 chưa rèn)"
+    if {_key} is "sell_bone":
+        return "32x Xương"
+    if {_key} is "barter_shard_silence":
+        return "1x Bùa Tĩnh Lặng"
+    if {_key} is "barter_shard_mithril":
+        return "2x Thỏi Mithril (x1 chưa rèn)"
+    if {_key} is "barter_cheat_silence":
+        return "1x Bùa Tĩnh Lặng"
+    if {_key} is "barter_cheat_mithril":
+        return "2x Thỏi Mithril (x1 chưa rèn)"
+    return ""
+
+function chodenOfferRewardItem(key: text) :: item:
+    if {_key} is "buy_mithril" or "buy_mithril_flawed":
+        return phamchatBuildKimLoai("mithril", 1)
+    if {_key} is "buy_adamantite":
+        return phamchatBuildKimLoai("adamantite", 1)
+    if {_key} is "buy_adamantite_2":
+        set {_it} to phamchatBuildKimLoai("adamantite", 1)
+        set item amount of {_it} to 2
+        return {_it}
+    if {_key} is "buy_orichalcum_1" or "buy_orichalcum_2":
+        return phamchatBuildKimLoai("orichalcum", 1)
+    if {_key} is "dark_ticket":
+        return vqBuildFreeTicket(1)
+    if {_key} is "dark_crate":
+        return chodenBuildBlackCrate()
+    if {_key} is "dark_insurance":
+        return vqBuildCharmItem("insurance")
+    if {_key} is "dark_book_mending":
+        return chodenBuildEnchantedBook("mending")
+    if {_key} is "dark_book_sharp5":
+        return chodenBuildEnchantedBook("sharp5")
+    if {_key} is "dark_book_prot4":
+        return chodenBuildEnchantedBook("prot4")
+    if {_key} is "barter_shard_silence" or "barter_shard_mithril":
+        return tiemnangBuildShardItem(1)
+    if {_key} is "barter_cheat_silence" or "barter_cheat_mithril":
+        return vqBuildCharmItem("cheat")
+    return air
+
+function chodenOfferIcon(key: text) :: item:
+    if {_key} is "sell_nether_star":
+        return 1 of nether star named "&a&lThu Mua: Nether Star"
+    if {_key} is "sell_wither_skull":
+        return 1 of wither skeleton skull named "&a&lThu Mua: Đầu Wither Skeleton"
+    if {_key} is "sell_sniffer_egg":
+        return 1 of sniffer egg named "&a&lThu Mua: Trứng Sniffer"
+    if {_key} is "sell_mob_head":
+        return 1 of zombie head named "&a&lThu Mua: Đầu Quái Thường"
+    if {_key} is "sell_music_disc":
+        return 1 of music disc cat named "&a&lThu Mua: Đĩa Nhạc"
+    if {_key} is "sell_mithril_raw":
+        set {_it} to phamchatBuildKimLoai("mithril", 1)
+        set name of {_it} to "&a&lThu Mua: Mithril chưa rèn (x1)"
+        return {_it}
+    if {_key} is "sell_bone":
+        return 32 of bone named "&a&lThu Mua: 32x Xương"
+    if {_key} is "buy_mithril_flawed":
+        set {_it} to phamchatBuildKimLoai("mithril", 1)
+        set name of {_it} to "&b&lPhôi Mithril Lỗi &8(Giá Chợ Đen)"
+        return {_it}
+    if {_key} is "buy_orichalcum_1":
+        set {_it} to phamchatBuildKimLoai("orichalcum", 1)
+        set name of {_it} to "&d&l✦ Orichalcum Độc Bản"
+        return {_it}
+    return chodenOfferRewardItem({_key})
+
+function chodenOfferLabel(key: text) :: text:
+    if {_key} is "buy_mithril":
+        return "1x Thỏi Mithril"
+    if {_key} is "buy_mithril_flawed":
+        return "1x Phôi Mithril (Giá Chợ Đen)"
+    if {_key} is "buy_adamantite":
+        return "1x Thỏi Adamantite"
+    if {_key} is "buy_adamantite_2":
+        return "2x Thỏi Adamantite"
+    if {_key} is "buy_orichalcum_1" or "buy_orichalcum_2":
+        return "1x Thỏi Orichalcum"
+    if {_key} is "dark_ticket":
+        return "1x Vé Quay /vongquay"
+    if {_key} is "dark_crate":
+        return "1x Rương Mù Hắc Ám"
+    if {_key} is "dark_insurance":
+        return "1x Bùa Bảo Hiểm Cược Đôi"
+    if {_key} is "dark_book_mending":
+        return "1x Sách Mending"
+    if {_key} is "dark_book_sharp5":
+        return "1x Sách Sharpness V"
+    if {_key} is "dark_book_prot4":
+        return "1x Sách Protection IV"
+    if {_key} is "barter_shard_silence" or "barter_shard_mithril":
+        return "1x Mảnh Tiềm Năng"
+    if {_key} is "barter_cheat_silence" or "barter_cheat_mithril":
+        return "1x Lá Bài Gian Lận"
+    return chodenOfferReqLabel({_key})
+
+function chodenStockBar(cur: number, max: number) :: text:
+    if {_max} <= 0:
+        return "&8●"
+    set {_cappedMax} to min({_max}, 6)
+    set {_filled} to ceil(({_cur} / {_max}) * {_cappedMax})
+    if {_cur} <= 0:
+        set {_filled} to 0
+    if {_filled} > {_cappedMax}:
+        set {_filled} to {_cappedMax}
+    set {_bar} to "&a"
+    if {_cur} <= 0:
+        set {_bar} to "&c"
+    else if {_filled} <= 1:
+        set {_bar} to "&e"
+    loop {_filled} times:
+        set {_bar} to "%{_bar}%●"
+    set {_empty} to {_cappedMax} - {_filled}
+    if {_empty} > 0:
+        set {_bar} to "%{_bar}%&8"
+        loop {_empty} times:
+            set {_bar} to "%{_bar}%●"
+    return "%{_bar}% &f%{_cur}%/%{_max}%"
+
+function chodenOfferHint(key: text) :: text:
+    if {_key} is "sell_nether_star":
+        return "&7Hạ Wither để nhận Nether Star."
+    if {_key} is "sell_wither_skull":
+        return "&7Cao gấp 4x giá bán ở Cửa Hàng."
+    if {_key} is "sell_sniffer_egg":
+        return "&7Chiến lợi phẩm khảo cổ hiếm."
+    if {_key} is "sell_mob_head":
+        return "&7Nhận Zombie / Skeleton / Creeper / Piglin."
+    if {_key} is "sell_music_disc":
+        return "&7Chấp nhận mọi loại đĩa nhạc vanilla."
+    if {_key} is "sell_mithril_raw":
+        return "&7Cao gấp 2x giá gốc /banpc (1.500$)."
+    if {_key} is "sell_bone":
+        return "&7Cao gấp 5x giá bán ở Cửa Hàng."
+    if {_key} is "buy_mithril":
+        return "&7Dùng để rèn /ren tăng giá trị."
+    if {_key} is "buy_mithril_flawed":
+        return "&7Phôi Mithril giảm giá từ Chợ Đen."
+    if {_key} is "buy_adamantite" or "buy_adamantite_2":
+        return "&7Kim loại quý bậc 2 (giá gốc 5.000$)."
+    if {_key} is "buy_orichalcum_1" or "buy_orichalcum_2":
+        return "&7Nguyên liệu hiếm nâng cấp Thợ Tinh Luyện."
+    if {_key} is "dark_ticket":
+        return "&7Dùng quay miễn phí lượt 1–3 tại /vongquay."
+    if {_key} is "dark_crate":
+        return "&735%% đồ cực hiếm | 35%% hoàn 28–42k$ | 30%% nguyền."
+    if {_key} is "dark_insurance":
+        return "&7Giảm 36%% so với /bian (hoàn 50%% khi vỡ /ren)."
+    if {_key} is "dark_book_mending":
+        return "&7Rẻ hơn 33%% so với Cửa Hàng (15.000$)."
+    if {_key} is "dark_book_sharp5":
+        return "&7Rẻ hơn 31%% so với Cửa Hàng (8.000$)."
+    if {_key} is "dark_book_prot4":
+        return "&7Rẻ hơn 31%% so với Cửa Hàng (8.000$)."
+    if {_key} is "barter_shard_silence" or "barter_shard_mithril":
+        return "&7Thức tỉnh 1 chỉ số /tiemnang miễn phí."
+    if {_key} is "barter_cheat_silence" or "barter_cheat_mithril":
+        return "&7Ép 1 lần đập búa /ren thắng 100%%."
+    return ""
+
+function chodenRollOffers():
+    add 1 to {choden::session}
+    delete {choden::slots::*}
+    delete {choden::stock::*}
+
+    # Hàng 1 (slot 12, 14): Thu mua chiến lợi phẩm (2 món khác nhau)
+    set {_sellPool::*} to "sell_nether_star", "sell_wither_skull", "sell_sniffer_egg", "sell_mob_head", "sell_music_disc", "sell_mithril_raw" and "sell_bone"
+    loop 12 and 14:
+        set {_pick} to random element out of {_sellPool::*}
+        remove {_pick} from {_sellPool::*}
+        set {choden::slots::%loop-value%} to {_pick}
+        set {choden::stock::%loop-value%} to chodenOfferDefaultStock({_pick})
+
+    # Hàng 2 (slot 21, 23): Bán Kim Loại Quý / Phôi lỗi
+    set {_metalMid::*} to "buy_mithril", "buy_mithril_flawed" and "buy_adamantite"
+    set {_m1} to random element out of {_metalMid::*}
+    set {choden::slots::21} to {_m1}
+    set {choden::stock::21} to chodenOfferDefaultStock({_m1})
+
+    set {_metalRare::*} to "buy_adamantite_2", "buy_adamantite_2", "buy_orichalcum_2" and "buy_orichalcum_1"
+    set {_m2} to random element out of {_metalRare::*}
+    set {choden::slots::23} to {_m2}
+    set {choden::stock::23} to chodenOfferDefaultStock({_m2})
+
+    # Hàng 3 (slot 30, 32): Hàng Hắc Ám độc quyền
+    set {_dark1::*} to "dark_ticket" and "dark_crate"
+    set {_d1} to random element out of {_dark1::*}
+    set {choden::slots::30} to {_d1}
+    set {choden::stock::30} to chodenOfferDefaultStock({_d1})
+
+    set {_dark2::*} to "dark_insurance", "dark_book_mending", "dark_book_sharp5" and "dark_book_prot4"
+    set {_d2} to random element out of {_dark2::*}
+    set {choden::slots::32} to {_d2}
+    set {choden::stock::32} to chodenOfferDefaultStock({_d2})
+
+    # Hàng 4 (slot 39, 41): Đổi chác (Bartering)
+    set {_barter1::*} to "barter_shard_silence" and "barter_shard_mithril"
+    set {_b1} to random element out of {_barter1::*}
+    set {choden::slots::39} to {_b1}
+    set {choden::stock::39} to chodenOfferDefaultStock({_b1})
+
+    set {_barter2::*} to "barter_cheat_silence" and "barter_cheat_mithril"
+    set {_b2} to random element out of {_barter2::*}
+    set {choden::slots::41} to {_b2}
+    set {choden::stock::41} to chodenOfferDefaultStock({_b2})
+
+# ========================================================
+# 4. QUẢN LÝ NPC WANDERING TRADER (MIỄN NHIỄM, ĐỨNG YÊN)
+# ========================================================
+function chodenDespawnNPC():
+    loop all worlds:
+        loop all living entities in loop-world:
+            if text data tag "{@npc-tag}" of loop-entity is set:
+                delete loop-entity
+    delete {choden::npc-entity}
+    delete {choden::npc-uuid}
+
+function chodenSpawnNPCAt(loc: location):
+    chodenDespawnNPC()
+    if chunk at {_loc} is not loaded:
+        stop
+    spawn 1 of wandering trader at {_loc}
+    set {_npc} to last spawned entity
+    if {_npc} is not set:
+        stop
+    set {_id} to uuid of {_npc}
+    set persistent data tag "{@npc-tag}" of {_npc} to "1"
+    set display name of {_npc} to "{@npc-name}"
+    set {choden::npc-entity} to {_npc}
+    set {choden::npc-uuid} to {_id}
+    execute console command "minecraft:data merge entity %{_id}% {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,CustomNameVisible:1b,DespawnDelay:2147483647}"
+
+function chodenSyncNPC():
+    if {choden::open} is not true:
+        chodenDespawnNPC()
+        stop
+    if {choden::npc-loc} is not set:
+        stop
+    set {_loc} to {choden::npc-loc}
+    if chunk at {_loc} is not loaded:
+        stop
+    set {_found} to 0
+    delete {_keep}
+    loop all living entities in world of {_loc}:
+        if text data tag "{@npc-tag}" of loop-entity is set:
+            add 1 to {_found}
+            if {_found} is 1:
+                set {_keep} to loop-entity
+            else:
+                delete loop-entity
+    if {_found} <= 0:
+        chodenSpawnNPCAt({_loc})
+    else:
+        set {choden::npc-entity} to {_keep}
+        set {choden::npc-uuid} to uuid of {_keep}
+
+function chodenOpenMarket(preferredName: text, isManual: boolean) :: boolean:
+    delete {_target}
+    if {_preferredName} is not "":
+        if {_preferredName} is not "random":
+            set {_target} to {_preferredName} parsed as player
+    if {_target} is not set:
+        set {_ow} to emWorld()
+        if {_ow} is set:
+            if number of all players in {_ow} > 0:
+                set {_target} to a random player out of all players in {_ow}
+    if {_target} is not set:
+        if number of all players > 0:
+            set {_target} to a random player out of all players
+    if {_target} is not set:
+        return false
+    if {_preferredName} is not "":
+        if {_preferredName} is not "random":
+            set {_loc} to location of {_target}
+        else:
+            set {_loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
+    else:
+        set {_loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
+    set {choden::npc-loc} to {_loc}
+    set {choden::open} to true
+    set {choden::time-left} to {@duration-seconds}
+    set {choden::warned} to false
+    chodenRollOffers()
+    chodenSpawnNPCAt({_loc})
+    set {_locText} to chodenNpcLocationText()
+    emRawBroadcast("&5══════════════════════════════════════════════════")
+    if {_isManual} is true:
+        emRawBroadcast("{@prefix} &d&l✦ THƯƠNG NHÂN CHỢ ĐEN ĐÃ XUẤT HIỆN! &7(Mở bởi Admin)")
+    else:
+        emRawBroadcast("{@prefix} &d&l✦ THƯƠNG NHÂN CHỢ ĐEN ĐÃ LÉN LÚT XUẤT HIỆN! ✦")
+    emRawBroadcast("{@prefix} &7Vị trí: &b%{_locText}% &8| &7Tồn tại: &e%chodenFormatDuration({@duration-seconds})%")
+    emRawBroadcast("{@prefix} &7Hàng hóa xoay vòng ngẫu nhiên & giới hạn &eGlobal Stock&7 — mau đến gặp Wandering Trader!")
+    emRawBroadcast("&5══════════════════════════════════════════════════")
+    send title "&5&l✦ CHỢ ĐEN XUẤT HIỆN ✦" with subtitle "&b%{_locText}% &7| &e30 phút" to all players for 5 seconds
+    play sound "entity.wandering_trader.ambient" with volume 1.0 and pitch 0.9 to all players
+    play sound "block.portal.trigger" with volume 0.5 and pitch 1.3 to all players
+    return true
+
+function chodenCloseMarket(isManual: boolean):
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    chodenDespawnNPC()
+    delete {choden::npc-loc}
+    delete {choden::slots::*}
+    delete {choden::stock::*}
+    set {choden::open} to false
+    set {choden::time-left} to 0
+    set {choden::warned} to false
+    set {choden::next-sec} to {@cooldown-seconds}
+    emRawBroadcast("&5══════════════════════════════════════════════════")
+    if {_isManual} is true:
+        emRawBroadcast("{@prefix} &eThương Nhân Chợ Đen đã rút lui theo lệnh Quản Trị Viên.")
+    else:
+        emRawBroadcast("{@prefix} &eHết thời gian — &5&lThương Nhân Chợ Đen &eđã thu dọn hàng và biến mất!")
+    emRawBroadcast("{@prefix} &7Lần ghé tiếp theo sau &e%chodenFormatDuration({@cooldown-seconds})% &7(chỉ đếm khi có người online).")
+    emRawBroadcast("&5══════════════════════════════════════════════════")
+    play sound "entity.wandering_trader.disappeared" with volume 0.9 and pitch 0.9 to all players
+
+# ========================================================
+# 5. GIAO DIỆN GUI CHỢ ĐEN (6 HÀNG — MỖI NHÓM 1 HÀNG RÕ RÀNG)
+# ========================================================
+function chodenBuildRowStatus(p: player, s1: number, s2: number) :: item:
+    set {_anyStock} to false
+    set {_canDo} to false
+    loop {_s1} and {_s2}:
+        set {_k} to {choden::slots::%loop-value%}
+        set {_st} to {choden::stock::%loop-value%} ? 0
+        if {_k} is set:
+            if {_st} > 0:
+                set {_anyStock} to true
+                set {_mode} to chodenOfferMode({_k})
+                if {_mode} is "buy":
+                    if balance of {_p} >= chodenOfferPrice({_k}):
+                        set {_canDo} to true
+                else:
+                    if chodenCountReq({_p}, chodenOfferReq({_k})) >= chodenOfferReqAmount({_k}):
+                        set {_canDo} to true
+    if {_anyStock} is false:
+        return 1 of red dye named "&c&l✖ Đã hết lượt" with lore "&7Cả 2 ô ở hàng này đã hết" and "&7hạn mức toàn server."
+    if {_canDo} is true:
+        return 1 of lime dye named "&a&l● Sẵn sàng giao dịch" with lore "&7Bạn có thể thực hiện ít nhất" and "&71 ô trong hàng này!"
+    return 1 of gray dye named "&7&l○ Chưa đủ điều kiện" with lore "&7Kiểm tra lại tiền hoặc" and "&7vật phẩm trong túi của bạn."
+
+function chodenRenderGUI(p: player, gui: inventory):
+    set {_dark} to 1 of black stained glass pane named " "
+    set {_purple} to 1 of purple stained glass pane named " "
+    set {_blank} to 1 of gray stained glass pane named " "
+    set {_limePane} to 1 of lime stained glass pane named " "
+    set {_cyanPane} to 1 of light blue stained glass pane named " "
+    set {_magPane} to 1 of magenta stained glass pane named " "
+    set {_goldPane} to 1 of yellow stained glass pane named " "
+
+    loop integers from 0 to 53:
+        set slot loop-value of {_gui} to {_blank}
+    # Khung trên & khung dưới
+    loop 0, 1, 2, 6, 7, 8, 45, 47, 48, 50, 51 and 53:
+        set slot loop-value of {_gui} to {_dark}
+    loop 3 and 5:
+        set slot loop-value of {_gui} to {_purple}
+
+    # Viền màu theo từng hàng danh mục (trái & phải)
+    set slot 9 of {_gui} to {_limePane}
+    set slot 17 of {_gui} to {_limePane}
+    set slot 18 of {_gui} to {_cyanPane}
+    set slot 26 of {_gui} to {_cyanPane}
+    set slot 27 of {_gui} to {_magPane}
+    set slot 35 of {_gui} to {_magPane}
+    set slot 36 of {_gui} to {_goldPane}
+    set slot 44 of {_gui} to {_goldPane}
+
+    # Tiêu đề trung tâm
+    set slot 4 of {_gui} to 1 of ender eye named "&5&l✦ THƯƠNG NHÂN CHỢ ĐEN ✦" with lore "&7Phiên chợ: &f#%{choden::session}%", "&7Còn lại: &e%chodenFormatDuration({choden::time-left} ? 0)%", "&7Vị trí: &b%chodenNpcLocationText()%", "", "&7Mỗi hàng là 1 nhóm giao dịch riêng." and "&8Hạn mức (●) tính chung toàn server."
+
+    # Nhãn đầu mỗi hàng + trạng thái nhanh cuối mỗi hàng
+    set slot 10 of {_gui} to 1 of emerald named "&a&lBÁN ĐỒ LẤY TIỀN" with lore "&7Thu mua chiến lợi phẩm giá cao." and "&a▸ Chọn ô ở hàng này để bán!"
+    set slot 16 of {_gui} to chodenBuildRowStatus({_p}, 12, 14)
+
+    set slot 19 of {_gui} to 1 of iron ingot named "&b&lMUA KIM LOẠI QUÝ" with lore "&7Mithril, Adamantite, Orichalcum." and "&7Số lượng rất ít mỗi phiên chợ."
+    set slot 25 of {_gui} to chodenBuildRowStatus({_p}, 21, 23)
+
+    set slot 28 of {_gui} to 1 of enchanted book named "&d&lHÀNG HẮC ÁM" with lore "&7Vé quay, Rương Mù Hắc Ám," and "&7Bùa Bảo Hiểm & sách hiếm giảm giá."
+    set slot 34 of {_gui} to chodenBuildRowStatus({_p}, 30, 32)
+
+    set slot 37 of {_gui} to 1 of amethyst shard named "&e&lĐỔI CHÁC VẬT PHẨM" with lore "&7Đổi Bùa Tĩnh Lặng hoặc Mithril" and "&7lấy Mảnh Tiềm Năng / Lá Bài Gian Lận."
+    set slot 43 of {_gui} to chodenBuildRowStatus({_p}, 39, 41)
+
+    # Render 8 ô giao dịch
+    loop {choden::slots::*}:
+        set {_slot} to loop-index parsed as integer
+        set {_key} to loop-value
+        set {_stock} to {choden::stock::%{_slot}%} ? 0
+        set {_maxStock} to chodenOfferDefaultStock({_key})
+        set {_mode} to chodenOfferMode({_key})
+        set {_hint} to chodenOfferHint({_key})
+        set {_bal} to balance of {_p}
+        if {_stock} <= 0:
+            set {_it} to 1 of barrier named "&c&l✖ HẾT HÀNG &8(%chodenOfferLabel({_key})%)"
+        else:
+            set {_it} to chodenOfferIcon({_key})
+        delete {_lore::*}
+        if {_mode} is "sell":
+            set {_reqLabel} to chodenOfferReqLabel({_key})
+            set {_price} to chodenOfferPrice({_key})
+            set {_has} to chodenCountReq({_p}, chodenOfferReq({_key}))
+            set {_need} to chodenOfferReqAmount({_key})
+            add "&a&l▸ BÁN LẤY TIỀN" to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Bạn nộp: &f%{_reqLabel}%" to {_lore::*}
+            if {_has} >= {_need}:
+                add "&7Trong túi: &aĐang có %{_has}%" to {_lore::*}
+            else:
+                add "&7Trong túi: &cĐang có %{_has}% &8(thiếu %{_need} - {_has}%)" to {_lore::*}
+            add "&7Bạn nhận: &a&l+%emFormatMoney({_price})%$" to {_lore::*}
+            if {_hint} is not "":
+                add "" to {_lore::*}
+                add {_hint} to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Còn lại: %chodenStockBar({_stock}, {_maxStock})%" to {_lore::*}
+            add "" to {_lore::*}
+            if {_stock} <= 0:
+                add "&c✖ Đã thu mua đủ lượt phiên này" to {_lore::*}
+            else if {_has} < {_need}:
+                add "&c✖ Chưa đủ vật phẩm trong túi" to {_lore::*}
+            else:
+                add "&a&l» NHẤP TRÁI ĐỂ BÁN NGAY" to {_lore::*}
+        else if {_mode} is "buy":
+            set {_price} to chodenOfferPrice({_key})
+            add "&b&l▸ MUA BẰNG TIỀN" to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Bạn nhận: &f%chodenOfferLabel({_key})%" to {_lore::*}
+            add "&7Bạn trả: &6&l%emFormatMoney({_price})%$" to {_lore::*}
+            if {_bal} >= {_price}:
+                add "&7Ví hiện có: &a%emFormatMoney({_bal})%$" to {_lore::*}
+            else:
+                add "&7Ví hiện có: &c%emFormatMoney({_bal})%$ &8(thiếu %emFormatMoney({_price} - {_bal})%$)" to {_lore::*}
+            if {_hint} is not "":
+                add "" to {_lore::*}
+                add {_hint} to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Còn lại: %chodenStockBar({_stock}, {_maxStock})%" to {_lore::*}
+            add "" to {_lore::*}
+            if {_stock} <= 0:
+                add "&c✖ Đã bán hết toàn server" to {_lore::*}
+            else if {_bal} < {_price}:
+                add "&c✖ Chưa đủ tiền trong ví" to {_lore::*}
+            else:
+                add "&a&l» NHẤP TRÁI ĐỂ MUA NGAY" to {_lore::*}
+        else:
+            set {_reqLabel} to chodenOfferReqLabel({_key})
+            set {_has} to chodenCountReq({_p}, chodenOfferReq({_key}))
+            set {_need} to chodenOfferReqAmount({_key})
+            add "&e&l▸ ĐỔI VẬT PHẨM" to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Bạn nộp: &f%{_reqLabel}%" to {_lore::*}
+            if {_has} >= {_need}:
+                add "&7Trong túi: &aĐang có %{_has}%" to {_lore::*}
+            else:
+                add "&7Trong túi: &cĐang có %{_has}% &8(thiếu %{_need} - {_has}%)" to {_lore::*}
+            add "&7Bạn nhận: &e&l%chodenOfferLabel({_key})%" to {_lore::*}
+            if {_hint} is not "":
+                add "" to {_lore::*}
+                add {_hint} to {_lore::*}
+            add "" to {_lore::*}
+            add "&7Còn lại: %chodenStockBar({_stock}, {_maxStock})%" to {_lore::*}
+            add "" to {_lore::*}
+            if {_stock} <= 0:
+                add "&c✖ Đã hết lượt đổi phiên này" to {_lore::*}
+            else if {_has} < {_need}:
+                add "&c✖ Chưa đủ vật phẩm trao đổi" to {_lore::*}
+            else:
+                add "&a&l» NHẤP TRÁI ĐỂ ĐỔI NGAY" to {_lore::*}
+        set lore of {_it} to {_lore::*}
+        set persistent data tag "{@offer-tag}" of {_it} to "%{choden::session}%:%{_slot}%:%{_key}%"
+        set slot {_slot} of {_gui} to {_it}
+
+    # Thanh điều khiển dưới cùng
+    set slot 46 of {_gui} to 1 of compass named "&e&l↻ Làm mới" with lore "&7Cập nhật lại số lượng còn lại" and "&7và trạng thái ví/túi đồ."
+    set slot 49 of {_gui} to 1 of gold ingot named "&6&lVí của bạn" with lore "&7Số dư: &e&l%emFormatMoney(balance of {_p})%$"
+    set slot 52 of {_gui} to 1 of barrier named "&c&l✖ Đóng"
+
+function chodenOpenGUI(p: player):
+    if {choden::open} is not true:
+        send "{@prefix} &7Thương Nhân Chợ Đen hiện không có mặt. Lần ghé kế tiếp sau &e%chodenFormatDuration({choden::next-sec} ? {@cooldown-seconds})%&7." to {_p}
+        stop
+    set {_gui} to chest inventory with 6 rows named "{@gui-title}"
+    chodenRenderGUI({_p}, {_gui})
+    open {_gui} to {_p}
+
+function chodenRefreshAllOpenGUIs():
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            chodenRenderGUI(loop-player, loop-player's current inventory)
+
+# ========================================================
+# 6. SỰ KIỆN BẢO VỆ NPC, MỞ GUI, RƯƠNG HẮC ÁM & GIAO DỊCH
+# ========================================================
+on damage:
+    if text data tag "{@npc-tag}" of victim is set:
+        cancel event
+        stop
+
+on combust:
+    if text data tag "{@npc-tag}" of event-entity is set:
+        cancel event
+
+on entity target:
+    if text data tag "{@npc-tag}" of target is set:
+        cancel event
+
+on death of wandering trader:
+    if text data tag "{@npc-tag}" of victim is set:
+        clear drops
+        delete {choden::npc-entity}
+        delete {choden::npc-uuid}
+
+on entity added to world:
+    if text data tag "{@npc-tag}" of event-entity is set:
+        set {_loc} to location of event-entity
+        set {_entId} to uuid of event-entity
+        wait 1 tick
+        if {choden::open} is not true:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+        else if {_entId} is {choden::npc-uuid}:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    set {choden::npc-entity} to loop-entity
+        else:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+
+on right click on wandering trader:
+    if text data tag "{@npc-tag}" of event-entity is not set:
+        stop
+    cancel event
+    chodenOpenGUI(player)
+
+on right click:
+    if event-entity is set:
+        if text data tag "{@npc-tag}" of event-entity is set:
+            stop
+    set {_used} to false
+    if text data tag "{@black-crate-tag}" of player's tool is "1":
+        cancel event
+        if item amount of player's tool > 1:
+            set item amount of player's tool to (item amount of player's tool) - 1
+        else:
+            set player's tool to air
+        set {_used} to true
+    else if text data tag "{@black-crate-tag}" of player's off hand tool is "1":
+        cancel event
+        if item amount of player's off hand tool > 1:
+            set item amount of player's off hand tool to (item amount of player's off hand tool) - 1
+        else:
+            set player's off hand tool to air
+        set {_used} to true
+    if {_used} is true:
+        chodenOpenBlackCrate(player)
+
+on inventory drag:
+    if name of player's current inventory is "{@gui-title}":
+        cancel event
+
+on inventory click:
+    if name of player's current inventory is not "{@gui-title}":
+        stop
+    cancel event
+    if clicked inventory is not set:
+        stop
+    if clicked inventory is player's inventory:
+        stop
+    if click type is not left mouse button:
+        stop
+    set {_slot} to index of event-slot
+    if {_slot} is 52:
+        close inventory of player
+        stop
+    if {_slot} is 46:
+        chodenRenderGUI(player, player's current inventory)
+        play sound "ui.button.click" with volume 0.5 and pitch 1.2 to player
+        stop
+    if {choden::open} is not true:
+        close inventory of player
+        send "{@prefix} &eThương Nhân Chợ Đen đã rời đi!"
+        stop
+    set {_key} to {choden::slots::%{_slot}%}
+    if {_key} is not set:
+        stop
+    if text data tag "{@offer-tag}" of event-slot is not "%{choden::session}%:%{_slot}%:%{_key}%":
+        close inventory of player
+        send "{@prefix} &ePhiên chợ đã thay đổi, hãy nhấp lại NPC để mở lại."
+        stop
+    set {_stock} to {choden::stock::%{_slot}%} ? 0
+    if {_stock} <= 0:
+        send "{@prefix} &cHạn mức toàn server của ô này đã hết!"
+        play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+        chodenRenderGUI(player, player's current inventory)
+        stop
+
+    set {_mode} to chodenOfferMode({_key})
+    if {_mode} is "sell":
+        set {_req} to chodenOfferReq({_key})
+        set {_need} to chodenOfferReqAmount({_key})
+        set {_price} to chodenOfferPrice({_key})
+        if chodenConsumeReq(player, {_req}, {_need}) is false:
+            send "{@prefix} &cBạn không có đủ &f%chodenOfferReqLabel({_key})% &ctrong túi!"
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+            stop
+        subtract 1 from {choden::stock::%{_slot}%}
+        emGiveMoney(player, {_price}, "choden_sell")
+        send "{@prefix} &aĐã bán &f%chodenOfferReqLabel({_key})% &anhận &e+%emFormatMoney({_price})%$&a! &8(Stock còn: %{choden::stock::%{_slot}%}%)"
+        play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.3 to player
+        chodenRefreshAllOpenGUIs()
+        stop
+
+    if {_mode} is "buy":
+        set {_price} to chodenOfferPrice({_key})
+        set {_reward} to chodenOfferRewardItem({_key})
+        if player's inventory cannot hold {_reward}:
+            send "{@prefix} &cTúi đồ không đủ chỗ để nhận vật phẩm này!"
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+            stop
+        if balance of player < {_price}:
+            send "{@prefix} &cBạn cần &e%emFormatMoney({_price})%$ &cđể mua món này!"
+            play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+            stop
+        if emTryCharge(player, {_price}, "choden_buy") is not true:
+            send "{@prefix} &cThanh toán chưa thành công."
+            stop
+        subtract 1 from {choden::stock::%{_slot}%}
+        give {_reward} to player
+        send "{@prefix} &aĐã mua &e%chodenOfferLabel({_key})% &avới giá &6%emFormatMoney({_price})%$&a! &8(Stock còn: %{choden::stock::%{_slot}%}%)"
+        play sound "entity.experience_orb.pickup" with volume 0.8 and pitch 1.3 to player
+        chodenRefreshAllOpenGUIs()
+        stop
+
+    # Barter mode
+    set {_req} to chodenOfferReq({_key})
+    set {_need} to chodenOfferReqAmount({_key})
+    set {_reward} to chodenOfferRewardItem({_key})
+    if player's inventory cannot hold {_reward}:
+        send "{@prefix} &cTúi đồ không đủ chỗ để nhận vật phẩm đổi!"
+        play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+        stop
+    if chodenConsumeReq(player, {_req}, {_need}) is false:
+        send "{@prefix} &cBạn không có đủ &f%chodenOfferReqLabel({_key})% &ctrong túi!"
+        play sound "block.note_block.bass" with volume 0.8 and pitch 0.7 to player
+        stop
+    subtract 1 from {choden::stock::%{_slot}%}
+    give {_reward} to player
+    send "{@prefix} &dĐã đổi &f%chodenOfferReqLabel({_key})% &dlấy &e%chodenOfferLabel({_key})%&d! &8(Stock còn: %{choden::stock::%{_slot}%}%)"
+    play sound "entity.player.levelup" with volume 0.7 and pitch 1.35 to player
+    chodenRefreshAllOpenGUIs()
+
+# ========================================================
+# 7. VÒNG LẶP ĐẾM NGƯỢC 7.200s / TỒN TẠI 1.800s & LIFECYCLE
+# ========================================================
+on load:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    chodenDespawnNPC()
+    delete {choden::npc-loc}
+    set {choden::open} to false
+    set {choden::time-left} to 0
+    set {choden::warned} to false
+    if {choden::next-sec} is not set:
+        set {choden::next-sec} to {@cooldown-seconds}
+    else if {choden::next-sec} > {@cooldown-seconds}:
+        set {choden::next-sec} to {@cooldown-seconds}
+    else if {choden::next-sec} <= 0:
+        set {choden::next-sec} to {@cooldown-seconds}
+    if {choden::session} is not set:
+        set {choden::session} to 0
+    send "&a[Chợ Đen] Đã nạp script! Chu kỳ: {@cooldown-seconds}s | Tồn tại: {@duration-seconds}s | Còn chờ: %{choden::next-sec}%s." to console
+
+# Không gọi hàm global trong on unload — xóa trực tiếp NPC & đóng GUI
+on unload:
+    loop all players:
+        if name of loop-player's current inventory is "{@gui-title}":
+            close inventory of loop-player
+    loop all worlds:
+        loop all living entities in loop-world:
+            if text data tag "{@npc-tag}" of loop-entity is set:
+                delete loop-entity
+    delete {choden::npc-entity}
+    delete {choden::npc-uuid}
+    delete {choden::npc-loc}
+    set {choden::open} to false
+    set {choden::time-left} to 0
+
+every 1 second:
+    if {choden::open} is true:
+        subtract 1 from {choden::time-left}
+        if {choden::time-left} <= 0:
+            chodenCloseMarket(false)
+            stop
+        if {choden::warned} is not true:
+            if {choden::time-left} <= {@warn-seconds}:
+                set {choden::warned} to true
+                emRawBroadcast("{@prefix} &c⏳ Chỉ còn &e%chodenFormatDuration({choden::time-left})% &ctrước khi Thương Nhân Chợ Đen biến mất! Tọa độ: &b%chodenNpcLocationText()%&c.")
+        if {choden::npc-entity} is not set:
+            chodenSyncNPC()
+        else if {choden::npc-entity} is not alive:
+            chodenSyncNPC()
+        stop
+
+    # Đang chờ mở chợ: chỉ đếm khi có ít nhất 1 người chơi online
+    if number of all players <= 0:
+        stop
+    subtract 1 from {choden::next-sec}
+    if {choden::next-sec} <= 0:
+        if chodenOpenMarket("random", false) is false:
+            set {choden::next-sec} to 60
+
+# ========================================================
+# 8. LỆNH /choden (CHỈ XEM TRẠNG THÁI, TỌA ĐỘ, THỜI GIAN) & ADMIN
+# ========================================================
+command /choden [<text>] [<text>] [<text>]:
+    aliases: /thuongnhanchoden, /blackmarket, /bm
+    trigger:
+        if arg-1 is not set:
+            if {choden::open} is true:
+                send "{@prefix} &aĐANG MỞ! &7Gặp trực tiếp &5Wandering Trader &7tại &b%chodenNpcLocationText()% &7và nhấp chuột phải để giao dịch! &8(Không mở bằng lệnh)"
+                send "{@prefix} &7Thời gian tồn tại còn: &e%chodenFormatDuration({choden::time-left} ? 0)%"
+            else:
+                set {_pause} to ""
+                if number of all players <= 0:
+                    set {_pause} to " &8(đang tạm dừng do không có người online)"
+                send "{@prefix} &7Thương Nhân Chợ Đen hiện không có mặt. Xuất hiện sau: &e%chodenFormatDuration({choden::next-sec} ? {@cooldown-seconds})%%{_pause}%&7."
+            stop
+
+        if arg-1 is "info" or "status":
+            if {choden::open} is true:
+                send "{@prefix} &aĐANG MỞ &8| &7Tọa độ: &b%chodenNpcLocationText()% &8| &7Còn: &e%chodenFormatDuration({choden::time-left} ? 0)% &8| &7Phiên: &f#%{choden::session}%"
+            else:
+                send "{@prefix} &7ĐANG ĐÓNG &8| &7Đếm ngược: &e%chodenFormatDuration({choden::next-sec} ? {@cooldown-seconds})% &8| &7Chu kỳ: {@cooldown-seconds}s / Tồn tại: {@duration-seconds}s"
+            stop
+
+        if arg-1 is "admin":
+            if sender is a player:
+                if player does not have permission "choden.admin":
+                    if player does not have permission "eventmanager.admin":
+                        send "{@prefix} &cBạn không có quyền sử dụng lệnh quản trị này!"
+                        stop
+            if arg-2 is "spawn" or "open" or "summon":
+                set {_mode} to arg-3 ? "random"
+                if {_mode} is "here":
+                    if sender is not a player:
+                        send "{@prefix} &cConsole không dùng được 'here'. Dùng random hoặc tên người chơi."
+                        stop
+                    set {_mode} to name of sender
+                if chodenOpenMarket({_mode}, true) is true:
+                    send "{@prefix} &aĐã triệu hồi Thương Nhân Chợ Đen tại &b%chodenNpcLocationText()%&a!"
+                else:
+                    send "{@prefix} &cKhông tìm thấy người chơi online hợp lệ để triệu hồi!"
+                stop
+            if arg-2 is "close" or "despawn" or "stop":
+                if {choden::open} is not true:
+                    send "{@prefix} &7Chợ Đen hiện đang đóng."
+                    stop
+                chodenCloseMarket(true)
+                send "{@prefix} &aĐã đóng và thu hồi NPC Thương Nhân Chợ Đen."
+                stop
+            if arg-2 is "reroll":
+                if {choden::open} is not true:
+                    send "{@prefix} &cChợ Đen chưa mở!"
+                    stop
+                chodenRollOffers()
+                chodenRefreshAllOpenGUIs()
+                send "{@prefix} &aĐã xoay vòng lại 8 mặt hàng & reset Global Stock!"
+                stop
+            if arg-2 is "setcd":
+                set {_sec} to arg-3 parsed as number
+                if {_sec} is not set:
+                    send "{@prefix} &e/choden admin setcd <giây>"
+                    stop
+                if {_sec} < 1:
+                    set {_sec} to 1
+                set {choden::next-sec} to floor({_sec})
+                send "{@prefix} &aĐã đặt thời gian đếm ngược mở chợ kế tiếp: &e%chodenFormatDuration({choden::next-sec})%&a."
+                stop
+            if arg-2 is "status":
+                send "{@prefix} Mở: %{choden::open} ? false% | Còn: %{choden::time-left} ? 0%s | Chờ: %{choden::next-sec} ? 0%s | NPC: %chodenNpcLocationText()%"
+                stop
+            send "{@prefix} &e/choden admin <spawn [random|here|<tên>] | close | reroll | setcd <giây> | status>"
+            stop
+
+        send "{@prefix} &eDùng /choden để xem trạng thái, tọa độ & thời gian của Thương Nhân Chợ Đen."

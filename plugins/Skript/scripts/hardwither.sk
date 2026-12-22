@@ -2,17 +2,16 @@
 # HARD WITHER — BOSS WITHER KHÓ (SỰ KIỆN ĐẶC BIỆT)
 # Kích hoạt: ngay khi một Wither được triệu hồi (on spawn) — chỉ 1 Hard Wither cùng lúc.
 # Cơ chế: Kích thước x1.5; chỉ dùng thanh máu mặc định của Wither (cập nhật tên theo HP/trạng thái);
-#   Tụ năng lượng 11s đầy thanh boss rồi mới nổ 9x9; 3000 HP; khóa trời đêm 18000 cho tới khi chết;
+#   Tụ năng lượng 11s đầy thanh boss rồi mới nổ 9x9; 3000 HP; bật giông bão (thunder) hạ độ sáng đủ để quái spawn (không đổi giờ sang đêm) cho tới khi chết;
 #   Kháng cung khi HP <= 50%; HP <= 50%: mỗi 8s triệu hồi 2 Wither Skeleton (không đánh ngược boss);
 #   Mỗi 20s Shockwave gây 50% máu tối đa (sát thương chuẩn, bỏ giáp/kháng cự);
-#   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 9x9, trả lại thời gian bình thường,
-#   thưởng 30 cấp + 100.000$ + 1 Orichalcum (túi đầy thì quặng rơi dưới chân Wither).
+#   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 9x9, trả lại thời tiết cũ,
+#   thưởng 30 cấp + 100.000$ + 1 Orichalcum (có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
 # Yêu cầu: Paper 26.3, Skript 2.16.2+, Vault
 # ==========================================
 
 options:
     prefix: &4&l[Hard Wither]&r
-    time-world: world
     boss-hp: 3000
     physical-hp: 1000
     boss-scale: 1.5
@@ -29,6 +28,15 @@ options:
     shockwave-percent: 0.5
     reward-money: 100000
     reward-levels: 30
+    reward-cap-per-season: 2            # Số lượt nhận thưởng lớn tối đa / người / mùa
+    player-reward-cooldown-seconds: 1800 # Hồi chiêu thưởng cá nhân (30 phút)
+    global-reward-cooldown-seconds: 600  # Hồi chiêu thưởng toàn server (10 phút)
+
+function hardwitherEnsureSeason():
+    set {_curS} to {season::id} ? 1
+    if {hardwither::season-id} is not {_curS}:
+        set {hardwither::season-id} to {_curS}
+        delete {hardwither::season-kills::*}
 
 # ==========================================
 # 1. ĐỒNG BỘ MÁU & TÊN HIỂN THỊ TRÊN THANH MÁU WITHER
@@ -37,7 +45,11 @@ function hardwitherUpdateBossBar():
     set {_boss} to {hardwither::boss}
     set {_hp} to max(0, round({hardwither::hp} ? 0))
     if {_boss} is set:
+        if {hardwither::last-loc} is set:
+            if chunk at {hardwither::last-loc} is not loaded:
+                stop
         if {_boss} is alive:
+            set {hardwither::last-loc} to location of {_boss}
             set {_maxPhysical} to max health of {_boss}
             if {_maxPhysical} > 0:
                 set health of {_boss} to max(2, {_maxPhysical} * ({hardwither::hp} / {@boss-hp}))
@@ -128,13 +140,17 @@ function hardwitherActivate(boss: entity):
         stop
 
     set {_id} to uuid of {_boss}
+    set {_loc} to location of {_boss}
     set {hardwither::active} to true
     set {hardwither::charging} to true
     set {hardwither::boss} to {_boss}
     set {hardwither::uuid} to {_id}
+    set {hardwither::last-loc} to {_loc}
+    set {hardwither::missing-checks} to 0
     set {hardwither::hp} to {@boss-hp}
     delete {hardwither::dying}
     delete {hardwither::last-hitter}
+    emForceLoadUpdate("hardwither", {_loc})
 
     set persistent data tag "survival_events:hardwither" of {_boss} to "1"
     set display name of {_boss} to "&4&lHARD WITHER &8| &6&lĐANG TỤ NĂNG LƯỢNG..."
@@ -145,12 +161,12 @@ function hardwitherActivate(boss: entity):
     # Đặt Invul=225 để giữ hoạt ảnh tụ năng lượng suốt 11s (220 ticks) mà không bị nổ sớm kiểu vanilla
     execute console command "minecraft:data merge entity %{_id}% {Invul:225}"
 
-    # Chuyển trời thành ban đêm 18000 và giữ nguyên đêm cho tới khi Wither chết
-    set {_tw} to world("{@time-world}")
+    # Bật giông bão (thunder) để giảm độ sáng thế giới xuống đủ cho quái spawn mà KHÔNG chuyển giờ sang ban đêm
+    set {_tw} to emWorld()
     if {_tw} is set:
-        set {hardwither::saved-time} to time of {_tw}
-        execute console command "minecraft:time set 18000"
-        set {hardwither::night-time} to time of {_tw}
+        set {hardwither::saved-weather} to "%weather in {_tw}%" in lower case
+        set weather in {_tw} to thundering
+        set {hardwither::storm-active} to true
 
     emRawBroadcast("{@prefix} &4&l HARD WITHER ĐÃ XUẤT HIỆN! &7({@boss-hp} HP)")
     send title "&4&l HARD WITHER " with subtitle "&eĐang tụ năng lượng — Mau lùi ra xa!" to all players for 4 seconds
@@ -164,9 +180,17 @@ function hardwitherActivate(boss: entity):
             stop
         if {hardwither::uuid} is not {_id}:
             stop
-        if {_boss} is not alive:
-            hardwitherCleanup()
-            stop
+        if {hardwither::last-loc} is set:
+            if chunk at {hardwither::last-loc} is loaded:
+                if {_boss} is alive:
+                    set {hardwither::last-loc} to location of {_boss}
+                    emForceLoadUpdate("hardwither", {hardwither::last-loc})
+                    set {hardwither::missing-checks} to 0
+                else:
+                    add 1 to {hardwither::missing-checks}
+                    if {hardwither::missing-checks} >= 6:
+                        hardwitherCleanup()
+                        stop
         wait 10 ticks
 
     if {hardwither::active} is not true:
@@ -175,9 +199,11 @@ function hardwitherActivate(boss: entity):
         stop
     if {hardwither::uuid} is not {_id}:
         stop
-    if {_boss} is not alive:
-        hardwitherCleanup()
-        stop
+    if {hardwither::last-loc} is set:
+        if chunk at {hardwither::last-loc} is loaded:
+            if {_boss} is not alive:
+                hardwitherCleanup()
+                stop
 
     # Thanh boss đã đầy: mở khóa AI, kích nổ 9x9 và bắt đầu tính hồi chiêu
     delete {hardwither::charging}
@@ -244,10 +270,26 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
     create an explosion of force {@explosion-force} at {_deathLoc}
 
     set {_rewarded} to false
+    hardwitherEnsureSeason()
+    set {_seasonId} to {season::id} ? 1
+    set {_nowTs} to unix timestamp of now
+    set {_denyReason} to ""
     if {_killerUuid} is not "":
         set {_killer} to {_killerUuid} parsed as offline player
-        if {_killer} is online:
-            add {@reward-money} to balance of {_killer}
+        set {_seasonKills} to {hardwither::season-kills::%{_killerUuid}%} ? 0
+        set {_globalCdLeft} to ({hardwither::global-cd-until} ? 0) - {_nowTs}
+        set {_playerCdLeft} to ({hardwither::player-cd-until::%{_killerUuid}%} ? 0) - {_nowTs}
+        if {_seasonKills} >= {@reward-cap-per-season}:
+            set {_denyReason} to "Bạn đã đạt trần thưởng Hard Wither mùa #%{_seasonId}% (%{_seasonKills}%/{@reward-cap-per-season} lượt)."
+        else if {_playerCdLeft} > 0:
+            set {_denyReason} to "Thưởng cá nhân Hard Wither đang hồi chiêu (%round(max(1, {_playerCdLeft} / 60))% phút còn lại)."
+        else if {_globalCdLeft} > 0:
+            set {_denyReason} to "Thưởng toàn server Hard Wither đang hồi chiêu (%round(max(1, {_globalCdLeft} / 60))% phút còn lại)."
+        else if {_killer} is online:
+            add 1 to {hardwither::season-kills::%{_killerUuid}%}
+            set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
+            set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
+            emGiveMoney({_killer}, {@reward-money}, "hardwither_kill")
             add {@reward-levels} to level of {_killer}
             set {_item} to getKimLoai("orichalcum")
             if {_killer}'s inventory can hold {_item}:
@@ -256,10 +298,16 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
                 drop {_item} at {_deathLoc}
                 send "{@prefix} &eTúi đầy — Orichalcum đã rơi tại chỗ nổ!" to {_killer}
             set {_rewarded} to true
-            send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+{@reward-levels} cấp &7| &a+{@reward-money}$ &7| &6+1 Orichalcum" to {_killer} for 4 seconds
+            send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+{@reward-levels} cấp &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+1 Orichalcum" to {_killer} for 4 seconds
             play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_killer}
         else:
+            add 1 to {hardwither::season-kills::%{_killerUuid}%}
+            set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
+            set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
             drop getKimLoai("orichalcum") at {_deathLoc}
+        if {_denyReason} is not "":
+            if {_killer} is online:
+                send "{@prefix} &e%{_denyReason}% &7(Chỉ nhận Nether Star rơi thường.)" to {_killer}
 
     if {_fromDeathEvent} is not true:
         drop 1 nether star at {_deathLoc}
@@ -273,47 +321,103 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
     hardwitherCleanup()
 
 # ==========================================
-# 6. DỌN DẸP & KHÔI PHỤC THỜI GIAN
+# 6. DỌN DẸP & KHÔI PHỤC THỜI TIẾT
 # ==========================================
 function hardwitherCleanup():
     set {hardwither::dying} to true
-    if {hardwither::saved-time} is set:
-        set {_tw} to world("{@time-world}")
+    emForceLoadClear("hardwither")
+    if {hardwither::saved-weather} is set:
+        set {_tw} to emWorld()
         if {_tw} is set:
-            set time of {_tw} to {hardwither::saved-time}
-    loop all living entities:
-        if text data tag "survival_events:hardwither" of loop-entity is set:
-            delete loop-entity
-        else if text data tag "survival_events:hw_minion" of loop-entity is set:
-            delete loop-entity
+            set {_savedW} to {hardwither::saved-weather}
+            if {_savedW} contains "thunder":
+                set weather in {_tw} to thundering
+            else if {_savedW} contains "rain":
+                set weather in {_tw} to rainy
+            else:
+                set weather in {_tw} to clear
+    loop all worlds:
+        loop all living entities in loop-world:
+            if text data tag "survival_events:hardwither" of loop-entity is set:
+                delete loop-entity
+            else if text data tag "survival_events:hw_minion" of loop-entity is set:
+                delete loop-entity
     delete boss bar with id "survival_events:hardwither"
     delete {hardwither::active}
     delete {hardwither::charging}
     delete {hardwither::boss}
     delete {hardwither::uuid}
+    delete {hardwither::last-loc}
+    delete {hardwither::missing-checks}
     delete {hardwither::hp}
-    delete {hardwither::saved-time}
+    delete {hardwither::saved-weather}
+    delete {hardwither::storm-active}
     delete {hardwither::next-shockwave}
     delete {hardwither::next-minion}
-    delete {hardwither::night-time}
     delete {hardwither::last-hitter}
     delete {hardwither::dying}
 
 on load:
     hardwitherCleanup()
+    hardwitherEnsureSeason()
 
 on unload:
-    loop all living entities:
-        if text data tag "survival_events:hardwither" of loop-entity is set:
-            delete loop-entity
-        else if text data tag "survival_events:hw_minion" of loop-entity is set:
-            delete loop-entity
+    if {em::forceload::hardwither::dim} is set:
+        execute console command "minecraft:execute in %{em::forceload::hardwither::dim}% run forceload remove %{em::forceload::hardwither::x}% %{em::forceload::hardwither::z}%"
+        delete {em::forceload::hardwither::*}
+        delete {em::forceload::hardwither}
+    loop all worlds:
+        loop all living entities in loop-world:
+            if text data tag "survival_events:hardwither" of loop-entity is set:
+                delete loop-entity
+            else if text data tag "survival_events:hw_minion" of loop-entity is set:
+                delete loop-entity
     delete boss bar with id "survival_events:hardwither"
-    if {hardwither::saved-time} is set:
-        set {_tw} to world("{@time-world}")
+    if {hardwither::saved-weather} is set:
+        set {_wn} to {em::world-name} ? "world"
+        set {_tw} to world({_wn})
         if {_tw} is set:
-            set time of {_tw} to {hardwither::saved-time}
-    delete {hardwither::*}
+            set {_savedW} to {hardwither::saved-weather}
+            if {_savedW} contains "thunder":
+                set weather in {_tw} to thundering
+            else if {_savedW} contains "rain":
+                set weather in {_tw} to rainy
+            else:
+                set weather in {_tw} to clear
+    delete {hardwither::active}
+    delete {hardwither::charging}
+    delete {hardwither::boss}
+    delete {hardwither::uuid}
+    delete {hardwither::last-loc}
+    delete {hardwither::missing-checks}
+    delete {hardwither::hp}
+    delete {hardwither::saved-weather}
+    delete {hardwither::storm-active}
+    delete {hardwither::next-shockwave}
+    delete {hardwither::next-minion}
+    delete {hardwither::last-hitter}
+    delete {hardwither::dying}
+
+on entity added to world:
+    set {_tag} to text data tag "survival_events:hardwither" of event-entity
+    if {_tag} is set:
+        set {_entId} to uuid of event-entity
+        set {_loc} to location of event-entity
+        wait 1 tick
+        if {hardwither::active} is not true:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+        else if {_entId} is {hardwither::uuid}:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    set {hardwither::boss} to loop-entity
+                    set {hardwither::last-loc} to location of loop-entity
+                    set {hardwither::missing-checks} to 0
+        else:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
 
 # ==========================================
 # 7. KÍCH HOẠT KHI WITHER ĐƯỢC TRIỆU HỒI
@@ -328,25 +432,46 @@ on spawn:
     hardwitherActivate(event-entity)
 
 # ==========================================
-# 8. VÒNG LẶP 1 GIÂY: KHÓA ĐÊM, MỐC KỸ NĂNG
+# 8. VÒNG LẶP 1 GIÂY: DUY TRÌ GIÔNG BÃO, MỐC KỸ NĂNG
 # ==========================================
 every 1 second:
     if {hardwither::active} is not true:
         stop
     if {hardwither::dying} is true:
         stop
+    if {hardwither::last-loc} is set:
+        if chunk at {hardwither::last-loc} is not loaded:
+            emForceLoadUpdate("hardwither", {hardwither::last-loc})
+            stop
     set {_boss} to {hardwither::boss}
+    if {_boss} is set:
+        if {_boss} is alive:
+            set {hardwither::last-loc} to location of {_boss}
+            emForceLoadUpdate("hardwither", {hardwither::last-loc})
+            set {hardwither::missing-checks} to 0
+        else:
+            delete {_boss}
     if {_boss} is not set:
-        hardwitherCleanup()
-        stop
-    if {_boss} is not alive:
-        hardwitherCleanup()
-        stop
+        if {hardwither::uuid} is set:
+            loop all worlds:
+                loop all living entities in loop-world:
+                    if uuid of loop-entity is {hardwither::uuid}:
+                        set {hardwither::boss} to loop-entity
+                        set {_boss} to loop-entity
+                        set {hardwither::last-loc} to location of loop-entity
+                        set {hardwither::missing-checks} to 0
+                        stop loop
+        if {_boss} is not set:
+            add 1 to {hardwither::missing-checks}
+            if {hardwither::missing-checks} >= 3:
+                hardwitherCleanup()
+            stop
 
-    if {hardwither::night-time} is set:
-        set {_tw} to world("{@time-world}")
+    if {hardwither::storm-active} is true:
+        set {_tw} to emWorld()
         if {_tw} is set:
-            set time of {_tw} to {hardwither::night-time}
+            if weather in {_tw} is not thunder:
+                set weather in {_tw} to thundering
 
     if {hardwither::charging} is true:
         stop
@@ -458,6 +583,7 @@ on damage with priority highest:
 
     set {_uuid} to uuid of {_shooter}
     set {hardwither::last-hitter} to {_uuid}
+    set {hardwither::last-loc} to location of victim
 
     send action bar "&4&l HARD WITHER &7| &c%round({_newHp})%/{@boss-hp} HP &8(&e-%round({_dmg})%&8)" to {_shooter}
 
@@ -501,6 +627,11 @@ command /hardwither [<text>]:
                         send "{@prefix} &bKháng cung &6& Cuồng nộ: &aĐANG BẬT &7(HP <= 50%%)"
             else:
                 send "{@prefix} &7Hiện không có Hard Wither nào."
+            if sender is a player:
+                hardwitherEnsureSeason()
+                set {_sid} to {season::id} ? 1
+                set {_used} to {hardwither::season-kills::%uuid of player%} ? 0
+                send "{@prefix} &7Lượt nhận thưởng mùa #%{_sid}%: &e%{_used}%/{@reward-cap-per-season}"
             stop
         if sender does not have permission "hardwither.admin":
             if sender does not have permission "eventmanager.admin":

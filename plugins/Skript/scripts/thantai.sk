@@ -7,7 +7,6 @@
 
 options:
     prefix: &6[Thần Tài]&r
-    em-world: world
     boss-max-hp: 10000
     gold-pool: 200000
     finisher-bonus: 20000
@@ -20,7 +19,8 @@ options:
 # ==========================================
 function thantaiCleanup(despawnMsg: boolean):
     set {thantai::despawning} to true
-    loop all living entities in world("{@em-world}"):
+    emForceLoadClear("thantai")
+    loop all living entities in emWorld():
         if text data tag "survival_events:thantai" of loop-entity is set:
             delete loop-entity
         else if {thantai::uuid} is set:
@@ -31,8 +31,8 @@ function thantaiCleanup(despawnMsg: boolean):
     if {_despawnMsg} is true:
         if {thantai::active} is true:
             set {_paid} to max(0, {@gold-pool} - ({thantai::pool} ? 0))
-            set {_paidText} to xosoFormatNumber({_paid})
-            set {_remText} to xosoFormatNumber({thantai::pool} ? 0)
+            set {_paidText} to emFormatMoney({_paid})
+            set {_remText} to emFormatMoney({thantai::pool} ? 0)
             emRawBroadcast("&6══════════════════════════════════════════════════")
             emRawBroadcast("{@prefix} &eHết 10 phút — &6&lTHẦN TÀI &eđã thu túi vàng &7(còn &f%{_remText}%$&7) và rời khỏi nhân gian!")
             emRawBroadcast("{@prefix} &7Tổng tiền vàng Thần Tài đã phát đợt này: &a&l%{_paidText}%$&7!")
@@ -43,6 +43,10 @@ function thantaiCleanup(despawnMsg: boolean):
     delete {thantai::entity}
     delete {thantai::uuid}
     delete {thantai::last-loc}
+    delete {thantai::missing-checks}
+    delete {thantai::bar-sig}
+    delete {thantai::bar-last-ts}
+    delete {thantai::bar-players-ts}
     delete {thantai::hp}
     delete {thantai::pool}
     delete {thantai::expires}
@@ -82,20 +86,40 @@ function thantaiTimeFormat(sec: number) :: text:
         return "%{_m}%:0%{_r}%"
     return "%{_m}%:%{_r}%"
 
-function thantaiUpdateBossBar(boss: entity):
+function thantaiUpdateBossBar(boss: entity, force: boolean):
     if {thantai::active} is not true:
         stop
-    set {_poolText} to xosoFormatNumber({thantai::pool} ? 0)
+    set {_nowMs} to unix timestamp of now * 1000
+    if {_force} is not true:
+        if ({thantai::bar-last-ts} ? 0) > 0:
+            if ({_nowMs} - {thantai::bar-last-ts}) < 500:
+                stop
+    set {_poolText} to emFormatMoney({thantai::pool} ? 0)
     set {_hp} to max(0, round({thantai::hp} ? 0))
     set {_sec} to thantaiSecondsLeft()
     set {_timeTxt} to thantaiTimeFormat({_sec})
+    set {_sig} to "%{_hp}%|%{_poolText}%|%{_timeTxt}%"
+    if {_force} is true:
+        set {thantai::bar-last-ts} to {_nowMs}
+        set {thantai::bar-sig} to {_sig}
+        execute console command "minecraft:bossbar set survival_events:thantai value %{_hp}%"
+        execute console command "minecraft:bossbar set survival_events:thantai name [{text:""★ THẦN TÀI GIÁNG TRẦN ★ | Túi: "",color:""gold"",bold:true},{text:""%{_poolText}%$"",color:""yellow"",bold:true},{text:"" | "",color:""dark_gray""},{text:""%{_hp}%/{@boss-max-hp} HP"",color:""red""},{text:"" | "",color:""dark_gray""},{text:""%{_timeTxt}%"",color:""aqua""}]"
+        execute console command "minecraft:bossbar set survival_events:thantai players @a"
+        set {thantai::bar-players-ts} to {_nowMs}
+    else if {thantai::bar-sig} is not {_sig}:
+        set {thantai::bar-last-ts} to {_nowMs}
+        set {thantai::bar-sig} to {_sig}
+        execute console command "minecraft:bossbar set survival_events:thantai value %{_hp}%"
+        execute console command "minecraft:bossbar set survival_events:thantai name [{text:""★ THẦN TÀI GIÁNG TRẦN ★ | Túi: "",color:""gold"",bold:true},{text:""%{_poolText}%$"",color:""yellow"",bold:true},{text:"" | "",color:""dark_gray""},{text:""%{_hp}%/{@boss-max-hp} HP"",color:""red""},{text:"" | "",color:""dark_gray""},{text:""%{_timeTxt}%"",color:""aqua""}]"
+        if ({_nowMs} - ({thantai::bar-players-ts} ? 0)) >= 10000:
+            set {thantai::bar-players-ts} to {_nowMs}
+            execute console command "minecraft:bossbar set survival_events:thantai players @a"
 
-    execute console command "minecraft:bossbar set survival_events:thantai value %{_hp}%"
-    execute console command "minecraft:bossbar set survival_events:thantai name [{text:""★ THẦN TÀI GIÁNG TRẦN ★ | Túi: "",color:""gold"",bold:true},{text:""%{_poolText}%$"",color:""yellow"",bold:true},{text:"" | "",color:""dark_gray""},{text:""%{_hp}%/{@boss-max-hp} HP"",color:""red""},{text:"" | "",color:""dark_gray""},{text:""%{_timeTxt}%"",color:""aqua""}]"
-    execute console command "minecraft:bossbar set survival_events:thantai players @a"
-
-    if {_boss} is alive:
-        if chunk at location of {_boss} is loaded:
+    if {_boss} is set:
+        if {thantai::last-loc} is set:
+            if chunk at {thantai::last-loc} is not loaded:
+                stop
+        if {_boss} is alive:
             set {thantai::last-loc} to location of {_boss}
             set {_maxPhysical} to max health of {_boss}
             if {_hp} > 0:
@@ -106,7 +130,7 @@ function thantaiUpdateBossBar(boss: entity):
 # 2. TRIỆU HỒI & LỊCH MỖI MÙA GIẢI (8 NGÀY)
 # ==========================================
 function thantaiSpawnBoss(manual: boolean) :: boolean:
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     if {_w} is not set:
         return false
     if number of all players in {_w} <= 0:
@@ -128,10 +152,12 @@ function thantaiSpawnBoss(manual: boolean) :: boolean:
     set {thantai::entity} to {_boss}
     set {thantai::uuid} to {_id}
     set {thantai::last-loc} to {_loc}
+    set {thantai::missing-checks} to 0
     set {thantai::hp} to {@boss-max-hp}
     set {thantai::pool} to {@gold-pool}
     set {thantai::expires} to now
     add {@duration-seconds} seconds to {thantai::expires}
+    emForceLoadUpdate("thantai", {_loc})
 
     if {_manual} is not true:
         set {_cycle} to floor(max(0, {em::day} ? 0) / 8)
@@ -159,15 +185,15 @@ function thantaiSpawnBoss(manual: boolean) :: boolean:
     execute console command "minecraft:bossbar add survival_events:thantai {text:""★ THẦN TÀI GIÁNG TRẦN ★"",color:""yellow""}"
     execute console command "minecraft:bossbar set survival_events:thantai color yellow"
     execute console command "minecraft:bossbar set survival_events:thantai max {@boss-max-hp}"
-    thantaiUpdateBossBar({_boss})
+    thantaiUpdateBossBar({_boss}, true)
 
     set {_bx} to round(x-coordinate of {_loc})
     set {_by} to round(y-coordinate of {_loc})
     set {_bz} to round(z-coordinate of {_loc})
     set {_vpool::*} to "THẦN TÀI GIÁNG TRẦN", "KHO VÀNG DI ĐỘNG XUẤT HIỆN", "ĐẠI PHÚ QUÝ GIÁNG THẾ", "CƠN MƯA VÀNG BẮT ĐẦU", "THẦN TÀI GÕ CỬA NHÂN GIAN", "THẦN TÀI HẠ GIỚI", "KIM THẦN XUẤT THẾ", "KHO BÁU CỦA THẦN", "HOÀNG KIM GIÁNG THẾ", "ĐẠI PHÚ THẦN LÂM", "KIM LONG BAN PHÚC", "THIÊN TÀI XUẤT HIỆN", "VƯƠNG GIẢ HOÀNG KIM", "THẦN TÀI BAN LỘC" and "ĐẠI HỘI SĂN VÀNG"
     set {_headline} to emPickVariant("thantai_spawn", {_vpool::*})
-    set {_poolText} to xosoFormatNumber({@gold-pool})
-    set {_bonusText} to xosoFormatNumber({@finisher-bonus})
+    set {_poolText} to emFormatMoney({@gold-pool})
+    set {_bonusText} to emFormatMoney({@finisher-bonus})
 
     emRawBroadcast("&6══════════════════════════════════════════════════")
     emRawBroadcast("{@prefix} &6&l✦ %{_headline}%! ✦")
@@ -188,11 +214,17 @@ function thantaiBuildSukienSlot() :: item:
     set name of {_it} to "&6&l✦ Sự Kiện Đặc Biệt: Thần Tài Giáng Trần ✦"
     delete {_lore::*}
     if {thantai::active} is true:
-        set {_loc} to location of {thantai::entity}
+        set {_loc} to {thantai::last-loc}
+        if {_loc} is set:
+            if chunk at {_loc} is loaded:
+                if {thantai::entity} is alive:
+                    set {_loc} to location of {thantai::entity}
+        else if {thantai::entity} is set:
+            set {_loc} to location of {thantai::entity}
         set {_bx} to round(x-coordinate of {_loc})
         set {_by} to round(y-coordinate of {_loc})
         set {_bz} to round(z-coordinate of {_loc})
-        set {_poolText} to xosoFormatNumber({thantai::pool} ? 0)
+        set {_poolText} to emFormatMoney({thantai::pool} ? 0)
         set {_hp} to max(0, round({thantai::hp} ? 0))
         set {_timeTxt} to thantaiTimeFormat(thantaiSecondsLeft())
         add "&a&l▶ ĐANG XUẤT HIỆN NGAY BÂY GIỜ!" to {_lore::*}
@@ -222,7 +254,12 @@ on load:
 
 on unload:
     set {thantai::despawning} to true
-    loop all living entities in world("{@em-world}"):
+    if {em::forceload::thantai::dim} is set:
+        execute console command "minecraft:execute in %{em::forceload::thantai::dim}% run forceload remove %{em::forceload::thantai::x}% %{em::forceload::thantai::z}%"
+        delete {em::forceload::thantai::*}
+        delete {em::forceload::thantai}
+    set {_wn} to {em::world-name} ? "world"
+    loop all living entities in world({_wn}):
         if text data tag "survival_events:thantai" of loop-entity is set:
             delete loop-entity
         else if {thantai::uuid} is set:
@@ -233,6 +270,10 @@ on unload:
     delete {thantai::entity}
     delete {thantai::uuid}
     delete {thantai::last-loc}
+    delete {thantai::missing-checks}
+    delete {thantai::bar-sig}
+    delete {thantai::bar-last-ts}
+    delete {thantai::bar-players-ts}
     delete {thantai::hp}
     delete {thantai::pool}
     delete {thantai::expires}
@@ -242,24 +283,51 @@ on unload:
     delete {thantai::despawning}
     add 1 to {thantai::round}
 
+on join:
+    if {thantai::active} is true:
+        wait 5 ticks
+        if player is online:
+            if {thantai::active} is true:
+                execute console command "minecraft:bossbar set survival_events:thantai players @a"
+
 every 2 seconds:
     if {thantai::active} is true:
-        if {thantai::entity} is not set:
-            thantaiCleanup(false)
-            stop
-        if {thantai::entity} is not alive:
-            thantaiCleanup(false)
-            stop
         if {thantai::expires} is not set:
             thantaiCleanup(false)
             stop
         if now >= {thantai::expires}:
             thantaiCleanup(true)
             stop
-        thantaiUpdateBossBar({thantai::entity})
+        if {thantai::last-loc} is set:
+            if chunk at {thantai::last-loc} is not loaded:
+                emForceLoadUpdate("thantai", {thantai::last-loc})
+                thantaiUpdateBossBar({thantai::entity}, false)
+                stop
+        set {_boss} to {thantai::entity}
+        if {_boss} is set:
+            if {_boss} is alive:
+                set {thantai::last-loc} to location of {_boss}
+                emForceLoadUpdate("thantai", {thantai::last-loc})
+                set {thantai::missing-checks} to 0
+                thantaiUpdateBossBar({_boss}, false)
+                stop
+        set {_found} to false
+        if {thantai::uuid} is set:
+            loop all living entities in emWorld():
+                if uuid of loop-entity is {thantai::uuid}:
+                    set {thantai::entity} to loop-entity
+                    set {thantai::last-loc} to location of loop-entity
+                    set {thantai::missing-checks} to 0
+                    thantaiUpdateBossBar(loop-entity, false)
+                    set {_found} to true
+                    stop loop
+        if {_found} is false:
+            add 1 to {thantai::missing-checks}
+            if {thantai::missing-checks} >= 3:
+                thantaiCleanup(false)
         stop
 
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     if {_w} is not set:
         stop
     if number of all players in {_w} <= 0:
@@ -284,7 +352,7 @@ every 2 seconds:
                 thantaiSpawnBoss(false)
 
 every 5 seconds:
-    loop all living entities in world("{@em-world}"):
+    loop all living entities in emWorld():
         if text data tag "survival_events:thantai" of loop-entity is set:
             if {thantai::active} is not true:
                 delete loop-entity
@@ -300,7 +368,13 @@ on entity added to world:
             loop all living entities in radius 3 around {_loc}:
                 if uuid of loop-entity is {_entId}:
                     delete loop-entity
-        else if {_entId} is not {thantai::uuid}:
+        else if {_entId} is {thantai::uuid}:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    set {thantai::entity} to loop-entity
+                    set {thantai::last-loc} to location of loop-entity
+                    set {thantai::missing-checks} to 0
+        else:
             loop all living entities in radius 3 around {_loc}:
                 if uuid of loop-entity is {_entId}:
                     delete loop-entity
@@ -404,19 +478,19 @@ on damage with priority highest:
             set {_crownBonus} to round({_totalGain} * 0.15)
             if {_crownBonus} > 0:
                 add {_crownBonus} to {_totalGain}
-                send "{@prefix} &6👑 Mũ Chiêu Tài thưởng thêm &a+%xosoFormatNumber({_crownBonus})%$&6!" to {_shooter}
-        add {_totalGain} to balance of {_shooter}
+                send "{@prefix} &6👑 Mũ Chiêu Tài thưởng thêm &a+%emFormatMoney({_crownBonus})%$&6!" to {_shooter}
+        emGiveMoney({_shooter}, {_totalGain}, "thantai_finish")
         add {_totalGain} to {thantai::earned::%{_suuid}%}
 
-        set {_goldText} to xosoFormatNumber({_gold})
-        set {_bonusText} to xosoFormatNumber({@finisher-bonus})
+        set {_goldText} to emFormatMoney({_gold})
+        set {_bonusText} to emFormatMoney({@finisher-bonus})
         set {_topName} to name of {_shooter}
         set {_topEarned} to 0
         loop {thantai::earned::*}:
             if loop-value > {_topEarned}:
                 set {_topEarned} to loop-value
                 set {_topName} to {thantai::names::%loop-index%} ? "Chiến binh"
-        set {_topText} to xosoFormatNumber({_topEarned})
+        set {_topText} to emFormatMoney({_topEarned})
 
         set {_vpool::*} to "ĐÁNH CẠN TÚI VÀNG THẦN TÀI!", "KHO BÁU 200.000$ ĐÃ CÓ CHỦ!", "VÉT SẠCH VÀNG CỦA THẦN TÀI!", "THẦN TÀI PHÁT LỘC THÀNH CÔNG!" and "TRÚNG ĐẬM TÚI VÀNG THẦN TÀI!"
         set {_winBanner} to emPickVariant("thantai_clear", {_vpool::*})
@@ -442,13 +516,13 @@ on damage with priority highest:
             if {_crownBonus} > 0:
                 add {_crownBonus} to {_gain}
                 set {_crownNote} to " &6(+15%% Mũ)"
-        add {_gain} to balance of {_shooter}
+        emGiveMoney({_shooter}, {_gain}, "thantai_hit")
         add {_gain} to {thantai::earned::%{_suuid}%}
-        set {_goldText} to xosoFormatNumber({_gain})
-        set {_remText} to xosoFormatNumber({thantai::pool})
+        set {_goldText} to emFormatMoney({_gain})
+        set {_remText} to emFormatMoney({thantai::pool})
         send action bar "&6&l💰 THẦN TÀI: &a+%{_goldText}%$%{_crownNote}% &8| &7Túi còn: &e%{_remText}%$ &8(&c%round({_newHp})%/{@boss-max-hp} HP&8)" to {_shooter}
         play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.6 to {_shooter}
-        thantaiUpdateBossBar(victim)
+        thantaiUpdateBossBar(victim, false)
 
 on death:
     if text data tag "survival_events:thantai" of victim is set:
@@ -467,12 +541,18 @@ command /thantai [<text>]:
         set {_act} to arg-1 ? "info"
         if {_act} is "info" or "status":
             if {thantai::active} is true:
-                set {_loc} to location of {thantai::entity}
+                set {_loc} to {thantai::last-loc}
+                if {_loc} is set:
+                    if chunk at {_loc} is loaded:
+                        if {thantai::entity} is alive:
+                            set {_loc} to location of {thantai::entity}
+                else if {thantai::entity} is set:
+                    set {_loc} to location of {thantai::entity}
                 set {_bx} to round(x-coordinate of {_loc})
                 set {_by} to round(y-coordinate of {_loc})
                 set {_bz} to round(z-coordinate of {_loc})
                 send "{@prefix} &6&lTHẦN TÀI ĐANG GIÁNG TRẦN! &fTọa độ: &e&lX: %{_bx}%, Y: %{_by}%, Z: %{_bz}%"
-                send "{@prefix} &fTúi vàng còn: &6&l%xosoFormatNumber({thantai::pool} ? 0)%$ &8| &c%round({thantai::hp} ? 0)%/{@boss-max-hp} HP &8| &bCòn %thantaiTimeFormat(thantaiSecondsLeft())%"
+                send "{@prefix} &fTúi vàng còn: &6&l%emFormatMoney({thantai::pool} ? 0)%$ &8| &c%round({thantai::hp} ? 0)%/{@boss-max-hp} HP &8| &bCòn %thantaiTimeFormat(thantaiSecondsLeft())%"
             else:
                 set {_day} to max(0, {em::day} ? 0)
                 set {_cycle} to floor({_day} / 8)
@@ -492,7 +572,7 @@ command /thantai [<text>]:
             if thantaiSpawnBoss(true) is true:
                 send "{@prefix} &aĐã triệu hồi Boss Thần Tài Giáng Trần!"
             else:
-                send "{@prefix} &cKhông thể triệu hồi (cần ít nhất 1 người chơi trong world {@em-world})."
+                send "{@prefix} &cKhông thể triệu hồi (cần ít nhất 1 người chơi trong world %emWorldName()%)."
             stop
         if {_act} is "despawn" or "stop" or "kill":
             if {thantai::active} is not true:

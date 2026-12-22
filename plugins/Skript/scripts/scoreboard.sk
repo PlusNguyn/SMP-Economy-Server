@@ -1,12 +1,12 @@
 # ==========================================
-# BẢNG SCOREBOARD (SkBee FastBoard) & THÔNG BÁO MÙA/SỰ KIỆN ĐẦU NGÀY (Title)
-#   - Đầu mỗi ngày mới: hiện Title/Subtitle (số mùa, tên mùa, sự kiện hiện tại) khoảng 5 giây — không còn thanh tiến độ BossBar
+# BẢNG SCOREBOARD (SkBee FastBoard) & BOSSBAR MÙA/SỰ KIỆN Ở PHÍA TRÊN
+#   - Thanh BossBar gọn ở trên cùng (số mùa, tên mùa, ngày x/8, sự kiện hiện tại; ẩn phần fill tiến độ bằng value=0) — hiện vĩnh viễn cùng Scoreboard, tắt khi /sb tắt
 #   - Sidebar (FastBoard): Thông tin cá nhân + Mốc mùa giải + Nhiệm vụ hằng ngày (không hiện dòng phần thưởng)
-#   - Nhiệm vụ hằng ngày (reset theo {em::day}):
-#       • Đào 10 khoáng sản tự nhiên (không Silk Touch)
-#       • Hạ 5 quái vật tự nhiên (chặn Spawner)
+#   - Nhiệm vụ hằng ngày (reset theo ngày thực yyyy-MM-dd):
+#       • Đào 20 khoáng sản tự nhiên (không Silk Touch)
+#       • Hạ 10 quái vật tự nhiên (chặn Spawner)
 #       • Di chuyển 1.000 block
-#       • Thưởng khi xong cả 3: 10.000$ + 1x Mithril (vẫn phát thưởng khi hoàn thành)
+#       • Thưởng khi xong cả 3: 10.000$ + 2x Mithril (vẫn phát thưởng khi hoàn thành)
 #   - Lưu ý: Client Minecraft mặc định cố định sidebar ở cạnh phải màn hình và tự vẽ khung nền mờ.
 # Yêu cầu: Paper 26.3, Skript 2.16.2+, SkBee (FastBoard + Statistic), Vault
 # Tích hợp: phamchat.sk (phamchatBuildKimLoai), muagiai.sk (season*), EventManager.sk ({em::*})
@@ -20,14 +20,13 @@ options:
     sb-default-rank: &fMEM
     sb-refresh-seconds: 2
     sb-daily-title-seconds: 5   # Thời lượng hiện Title mùa/sự kiện đầu mỗi ngày (giây)
-    em-world: world
 
     # Nhiệm vụ hằng ngày
-    dq-mine-goal: 10
-    dq-kill-goal: 5
+    dq-mine-goal: 20
+    dq-kill-goal: 10
     dq-move-goal: 1000
     dq-reward-money: 10000
-    dq-reward-mithril: 1
+    dq-reward-mithril: 2
     dq-max-move-step: 160       # Chặn cộng dồn khi RTP / dịch chuyển
 
 function sbFormatCompact(n: number) :: text:
@@ -128,62 +127,68 @@ function sbEventPlainName() :: text:
         return "May Rủi"
     return "Bình thường"
 
-function sbEventColoredName() :: text:
-    if {thantai::active} is true:
-        return "&6&lThần Tài"
-    if {em::active} is "NEW_MOON":
-        if emNightBossAlive() is true:
-            return "&4&lBoss Đêm"
-    if {supply::active} is true:
-        return "&e&lHòm Thính"
-    if {em::active} is "NEW_MOON":
-        if {em::moon-mode} is "HORROR":
-            return "&5&lKinh Hoàng"
-        return "&c&lTrăng Máu"
-    if {em::active} is "FULL_MOON":
-        return "&b&lNguyệt Thần"
-    if {em::active} is "HARVEST":
-        return "&a&lBội Thu"
-    if {em::active} is "FISHING":
-        return "&3&lHội Câu Cá"
-    if {em::active} is "BOUNTY":
-        return "&6&lTruy Nã"
-    if {em::active} is "BUILDERS_DAY":
-        return "&e&lKiến Thiết"
-    if {em::active} is "RANDOM_EFFECT":
-        return "&d&lMay Rủi"
-    return "&fBình thường"
+function sbHudHide(p: player):
+    set {_uuid} to uuid of {_p}
+    set {_id} to "survival_events:hud_%{_uuid}%"
+    delete boss bar with id {_id}
+    delete {sb::hud-bars::%{_uuid}%}
+    delete {sb::hud-sig::%{_uuid}%}
 
-function sbShowDailyTitle():
-    set {_id} to {season::id} ? 1
+function sbHudUpdate(p: player):
+    if {_p} is not online:
+        stop
+    set {_uuid} to uuid of {_p}
+    if {sb::hidden::%{_uuid}%} is true:
+        sbHudHide({_p})
+        stop
+    set {_id} to "survival_events:hud_%{_uuid}%"
+    set {_seasonId} to {season::id} ? 1
+    set {_day} to sbDailyCurrentDay()
+    set {_dayInCycle} to mod({_day}, 8) + 1
     set {_theme} to seasonCurrentThemeName()
     if {_theme} is not set:
-        set {_theme} to "Mùa #%{_id}%"
-    set {_ev} to sbEventColoredName()
-    send title "&6&l✦ Mùa #%{_id}%: &e&l%{_theme}% &6&l✦" with subtitle "&7Sự kiện: %{_ev}%" to all players for {@sb-daily-title-seconds} seconds
+        set {_theme} to "Mùa #%{_seasonId}%"
+    set {_themeClean} to uncolored {_theme}
+    replace all """" with "" in {_themeClean}
+    set {_ev} to sbEventPlainName()
+    set {_sig} to "%{_seasonId}%|%{_dayInCycle}%|%{_themeClean}%|%{_ev}%"
+    if {sb::hud-sig::%{_uuid}%} is {_sig}:
+        stop
+    set {_needCreate} to false
+    if {sb::hud-bars::%{_uuid}%} is not set:
+        set {_needCreate} to true
+    set {sb::hud-bars::%{_uuid}%} to {_id}
+    set {sb::hud-sig::%{_uuid}%} to {_sig}
+    if {_needCreate} is true:
+        delete boss bar with id {_id}
+        execute console command "minecraft:bossbar add %{_id}% {text:""Mùa #%{_seasonId}%"",color:""white""}"
+        execute console command "minecraft:bossbar set %{_id}% max 1"
+        execute console command "minecraft:bossbar set %{_id}% value 0"
+        execute console command "minecraft:bossbar set %{_id}% color white"
+        execute console command "minecraft:bossbar set %{_id}% players %name of {_p}%"
+    execute console command "minecraft:bossbar set %{_id}% value 0"
+    execute console command "minecraft:bossbar set %{_id}% name [{text:""Mùa #%{_seasonId}%: "",color:""gold"",bold:true},{text:""%{_themeClean}%"",color:""yellow""},{text:"" • "",color:""dark_gray""},{text:""Ngày %{_dayInCycle}%/8"",color:""white""},{text:"" • "",color:""dark_gray""},{text:""%{_ev}%"",color:""aqua""}]"
 
 # ==========================================
-# NHIỆM VỤ HẰNG NGÀY (Reset mỗi ngày trong game theo {em::day})
+# NHIỆM VỤ HẰNG NGÀY (Reset theo ngày thực yyyy-MM-dd; BossBar vẫn theo {em::day})
 # ==========================================
 function sbDailyCurrentDay() :: number:
     return floor(max(0, {em::day} ? 0))
 
+function sbDailyQuestKey() :: text:
+    return now formatted as "yyyy-MM-dd"
+
 function sbDailyEnsureDay(announceTitle: boolean):
-    set {_day} to sbDailyCurrentDay()
-    if {sb::dq-day} is not {_day}:
-        set {_hadDay} to false
-        if {sb::dq-day} is set:
-            set {_hadDay} to true
-        set {sb::dq-day} to {_day}
+    set {_today} to sbDailyQuestKey()
+    if {sb::dq-date} is not {_today}:
+        set {sb::dq-date} to {_today}
+        delete {sb::dq-day}
         delete {sb::dq-mine::*}
         delete {sb::dq-kill::*}
         delete {sb::dq-move::*}
         delete {sb::dq-done::*}
         delete {sb::dq-last-loc::*}
         delete {sb::dq-last-world::*}
-        if {_announceTitle} is true:
-            if {_hadDay} is true:
-                sbShowDailyTitle()
 
 function sbDailyCheckReward(p: player):
     set {_uuid} to uuid of {_p}
@@ -199,7 +204,7 @@ function sbDailyCheckReward(p: player):
     if {_move} < {@dq-move-goal}:
         stop
     set {sb::dq-done::%{_uuid}%} to true
-    add {@dq-reward-money} to balance of {_p}
+    emGiveMoney({_p}, {@dq-reward-money}, "daily_quest")
     set {_mithril} to phamchatBuildKimLoai("mithril", 1)
     set item amount of {_mithril} to {@dq-reward-mithril}
     if {_p}'s inventory can hold {_mithril}:
@@ -350,6 +355,7 @@ function sbUpdate(p: player):
     loop integers from {_l} to 15:
         if line loop-value of {_p}'s fastboard is set:
             delete line loop-value of {_p}'s fastboard
+    sbHudUpdate({_p})
 
 command /scoreboard:
     aliases: /sb
@@ -363,6 +369,7 @@ command /scoreboard:
         else:
             set {sb::hidden::%{_uuid}%} to true
             clear player's fastboard
+            sbHudHide(player)
             send "{@prefix} &cĐã tắt bảng Scoreboard." to player
 
 on join:
@@ -372,6 +379,7 @@ on join:
         set {_uuid} to uuid of player
         delete {sb::dq-last-loc::%{_uuid}%}
         delete {sb::dq-last-world::%{_uuid}%}
+        sbHudHide(player)
         if {sb::hidden::%{_uuid}%} is not true:
             sbUpdate(player)
 
@@ -379,11 +387,16 @@ on quit:
     set {_uuid} to uuid of player
     delete {sb::dq-last-loc::%{_uuid}%}
     delete {sb::dq-last-world::%{_uuid}%}
+    sbHudHide(player)
     clear player's fastboard
 
 on load:
     sbDailyEnsureDay(false)
     delete boss bar with id "survival_events:hud"
+    loop {sb::hud-bars::*}:
+        delete boss bar with id loop-value
+    delete {sb::hud-bars::*}
+    delete {sb::hud-sig::*}
     delete {sb::last-hud-sig}
     delete {sb::hud-showing}
     delete {sb::hud-until}
@@ -394,11 +407,16 @@ on load:
         delete {sb::dq-last-world::%{_uuid}%}
         if {sb::hidden::%{_uuid}%} is true:
             clear loop-player's fastboard
+            sbHudHide(loop-player)
         else:
             sbUpdate(loop-player)
 
 on unload:
     delete boss bar with id "survival_events:hud"
+    loop {sb::hud-bars::*}:
+        delete boss bar with id loop-value
+    delete {sb::hud-bars::*}
+    delete {sb::hud-sig::*}
     delete {sb::last-hud-sig}
     delete {sb::hud-showing}
     delete {sb::hud-until}

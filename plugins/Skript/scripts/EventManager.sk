@@ -1,4 +1,4 @@
-# Survival SMP 26.3 - Skript 2.17.2+, Vault + EssentialsX.
+# Survival SMP 26.3 - Skript 2.16.2+, Vault + EssentialsX.
 # Nạp CẢ BỘ bằng /sk reload all. Hàm global nằm trong các file sự kiện.
 options:
     em-world: world
@@ -7,6 +7,322 @@ options:
     em-prefix: &6[Event]&r
     em-gui-title: &4&l✦ QUẢN TRỊ SỰ KIỆN (ADMIN) ✦
     em-chat-broadcast: false
+    em-eco-log: true
+    em-eco-log-file: economy.log
+    em-eco-log-min: 500
+
+function emWorldName() :: text:
+    return "{@em-world}"
+
+function emWorld() :: world:
+    return world("{@em-world}")
+
+function emWorldDimension(w: world) :: text:
+    if {_w} is not set:
+        return "{@em-dimension}"
+    set {_wName} to name of {_w}
+    if {_wName} is "{@em-world}":
+        return "{@em-dimension}"
+    if environment of {_w} is nether:
+        return "minecraft:the_nether"
+    if environment of {_w} is the end:
+        return "minecraft:the_end"
+    return "minecraft:%{_wName}%"
+
+function emFormatMoney(n: number) :: text:
+    set {_val} to round(max(0, {_n}))
+    if {_val} < 1000:
+        return "%{_val}%"
+    set {_res} to ""
+    while {_val} >= 1000:
+        set {_grp} to mod({_val}, 1000)
+        set {_val} to floor({_val} / 1000)
+        if {_grp} < 10:
+            set {_grpTxt} to "00%{_grp}%"
+        else if {_grp} < 100:
+            set {_grpTxt} to "0%{_grp}%"
+        else:
+            set {_grpTxt} to "%{_grp}%"
+        if {_res} is "":
+            set {_res} to {_grpTxt}
+        else:
+            set {_res} to "%{_grpTxt}%.%{_res}%"
+    return "%{_val}%.%{_res}%"
+
+function emTimeToTicks(t: time) :: number:
+    set {_clock::*} to "%{_t}%" split at ":"
+    set {_h} to ({_clock::1} parsed as number) ? 0
+    set {_m} to ({_clock::2} parsed as number) ? 0
+    set {_ticks} to round((({_h} * 60 + {_m}) * 1000 / 60) - 6000)
+    if {_ticks} < 0:
+        add 24000 to {_ticks}
+    return mod({_ticks}, 24000)
+
+function emPhaseFromTime(t: time) :: text:
+    set {_ticks} to emTimeToTicks({_t})
+    if {_ticks} < 12000:
+        return "DAY"
+    if {_ticks} < 13000:
+        return "DUSK"
+    return "NIGHT"
+
+function emLogEco(p: offline player, dir: text, amount: number, source: text):
+    if {_amount} <= 0:
+        stop
+    if {_dir} is "IN":
+        add {_amount} to {em::eco-in::%{_source}%}
+    else:
+        add {_amount} to {em::eco-out::%{_source}%}
+    set {_enabled} to {@em-eco-log}
+    if {_enabled} is not true:
+        stop
+    if {_amount} < {@em-eco-log-min}:
+        stop
+    set {_ts} to now formatted as "yyyy-MM-dd HH:mm:ss"
+    set {_pname} to name of {_p}
+    if {_pname} is not set:
+        set {_pname} to "unknown"
+    set {_amtTxt} to round({_amount})
+    log "[%{_ts}%] %{_dir}% | %{_source}% | %{_pname}% | %{_amtTxt}%" to "{@em-eco-log-file}"
+
+function emTryCharge(p: player, amount: number, source: text) :: boolean:
+    if {_p} is not online:
+        return false
+    if {_amount} < 0:
+        return false
+    if {_amount} is 0:
+        return true
+    set {_before} to balance of {_p}
+    if {_before} is not set:
+        return false
+    if {_before} < {_amount}:
+        return false
+    subtract {_amount} from balance of {_p}
+    if balance of {_p} > {_before} - {_amount} + 0.01:
+        return false
+    emLogEco({_p}, "OUT", {_amount}, {_source})
+    return true
+
+function emGiveMoney(p: offline player, amount: number, source: text):
+    if {_amount} <= 0:
+        stop
+    add {_amount} to balance of {_p}
+    emLogEco({_p}, "IN", {_amount}, {_source})
+
+function emRecordActivity(p: player):
+    if {_p} is not online:
+        stop
+    set {_uuid} to uuid of {_p}
+    set {_nowTs} to unix timestamp of now
+    set {_last} to {em::last-active::%{_uuid}%} ? 0
+    if ({_nowTs} - {_last}) >= 5:
+        set {em::last-active::%{_uuid}%} to {_nowTs}
+
+function emIsPlayerActive(p: player, maxIdleSeconds: number) :: boolean:
+    if {_p} is not online:
+        return false
+    set {_uuid} to uuid of {_p}
+    set {_last} to {em::last-active::%{_uuid}%}
+    if {_last} is not set:
+        return false
+    if ((unix timestamp of now) - {_last}) <= {_maxIdleSeconds}:
+        return true
+    return false
+
+function emForceLoadClear(key: text):
+    if {em::forceload::%{_key}%::dim} is set:
+        set {_dim} to {em::forceload::%{_key}%::dim}
+        set {_cx} to {em::forceload::%{_key}%::x}
+        set {_cz} to {em::forceload::%{_key}%::z}
+        execute console command "minecraft:execute in %{_dim}% run forceload remove %{_cx}% %{_cz}%"
+    delete {em::forceload::%{_key}%::*}
+    delete {em::forceload::%{_key}%}
+
+function emForceLoadUpdate(key: text, loc: location):
+    if {_loc} is not set:
+        stop
+    set {_w} to world of {_loc}
+    if {_w} is not set:
+        stop
+    set {_dim} to emWorldDimension({_w})
+    set {_cx} to floor((x-coordinate of {_loc}) / 16) * 16
+    set {_cz} to floor((z-coordinate of {_loc}) / 16) * 16
+    if {em::forceload::%{_key}%::dim} is {_dim}:
+        if {em::forceload::%{_key}%::x} is {_cx}:
+            if {em::forceload::%{_key}%::z} is {_cz}:
+                stop
+    emForceLoadClear({_key})
+    set {em::forceload::%{_key}%} to true
+    set {em::forceload::%{_key}%::dim} to {_dim}
+    set {em::forceload::%{_key}%::x} to {_cx}
+    set {em::forceload::%{_key}%::z} to {_cz}
+    execute console command "minecraft:execute in %{_dim}% run forceload add %{_cx}% %{_cz}%"
+
+function emIsUnsafeGroundBlock(b: block) :: boolean:
+    if {_b} is not set:
+        return true
+    if {_b} is water or lava or bubble column or ice or packed ice or blue ice or frosted ice or magma block or cactus or powder snow or kelp or kelp plant or seagrass or tall seagrass or lily pad or campfire or soul campfire or sweet berry bush or wither rose or pointed dripstone or fire or soul fire or sugar cane or bamboo:
+        return true
+    set {_btype} to "%type of {_b}%" in lower case
+    if {_btype} contains "leaves":
+        return true
+    if {_btype} contains "water":
+        return true
+    if {_btype} contains "lava":
+        return true
+    return false
+
+function emIsSafeStandBlock(b: block) :: boolean:
+    if {_b} is air:
+        return true
+    if {_b} is water or lava or bubble column or ice or packed ice or blue ice or frosted ice or magma block or cactus or powder snow or kelp or kelp plant or seagrass or tall seagrass or lily pad or campfire or soul campfire or sweet berry bush or wither rose or pointed dripstone or fire or soul fire or cobweb:
+        return false
+    set {_btype} to "%type of {_b}%" in lower case
+    if {_btype} contains "water":
+        return false
+    if {_btype} contains "lava":
+        return false
+    if {_b} is passable:
+        return true
+    return false
+
+function emDryGroundAt(w: world, x: number, z: number, requireLoaded: boolean) :: location:
+    set {_probe} to location at ({_x}, 100, {_z}) in {_w}
+    if {_requireLoaded} is true:
+        if chunk at {_probe} is not loaded:
+            stop
+    set {_ground} to highest solid block at {_probe}
+    if {_ground} is not set:
+        stop
+    if emIsUnsafeGroundBlock({_ground}) is true:
+        stop
+    set {_sx} to floor(x-coordinate of {_ground}) + 0.5
+    set {_sy} to floor(y-coordinate of {_ground}) + 1
+    set {_sz} to floor(z-coordinate of {_ground}) + 0.5
+    set {_spawnLoc} to location({_sx}, {_sy}, {_sz}, {_w}, 0, 0)
+    if emIsSafeStandBlock(block at {_spawnLoc}) is not true:
+        stop
+    if emIsSafeStandBlock(block 1 above {_spawnLoc}) is not true:
+        stop
+    return {_spawnLoc}
+
+function emFindRandomGroundLoc(target: player, maxRadius: number) :: location:
+    set {_w} to world of {_target}
+    set {_baseLoc} to location of {_target}
+    set {_baseX} to floor(x-coordinate of {_baseLoc})
+    set {_baseZ} to floor(z-coordinate of {_baseLoc})
+    set {_rad} to max(16, floor({_maxRadius}))
+    set {_maxDistSq} to {_rad} * {_rad}
+    # 1) Chọn ngẫu nhiên trên đất liền khô ráo trong các chunk đã nạp quanh người chơi
+    loop 48 times:
+        set {_dx} to random integer between (0 - {_rad}) and {_rad}
+        set {_dz} to random integer between (0 - {_rad}) and {_rad}
+        set {_distSq} to ({_dx} * {_dx}) + ({_dz} * {_dz})
+        if {_distSq} > {_maxDistSq}:
+            continue
+        if {_distSq} < 64:
+            continue
+        set {_cand} to emDryGroundAt({_w}, {_baseX} + {_dx}, {_baseZ} + {_dz}, true)
+        if {_cand} is set:
+            return {_cand}
+    # 2) Quét xoắn ốc ra ngoài tìm đất liền gần nhất trong chunk đã nạp
+    set {_cand} to emDryGroundAt({_w}, {_baseX}, {_baseZ}, true)
+    if {_cand} is set:
+        return {_cand}
+    set {_r} to 4
+    while {_r} <= 128:
+        set {_off} to 0 - {_r}
+        while {_off} <= {_r}:
+            set {_cand} to emDryGroundAt({_w}, {_baseX} + {_off}, {_baseZ} - {_r}, true)
+            if {_cand} is set:
+                return {_cand}
+            set {_cand} to emDryGroundAt({_w}, {_baseX} + {_off}, {_baseZ} + {_r}, true)
+            if {_cand} is set:
+                return {_cand}
+            if {_off} > (0 - {_r}):
+                if {_off} < {_r}:
+                    set {_cand} to emDryGroundAt({_w}, {_baseX} - {_r}, {_baseZ} + {_off}, true)
+                    if {_cand} is set:
+                        return {_cand}
+                    set {_cand} to emDryGroundAt({_w}, {_baseX} + {_r}, {_baseZ} + {_off}, true)
+                    if {_cand} is set:
+                        return {_cand}
+            add 4 to {_off}
+        add 4 to {_r}
+    # 3) Trường hợp đang ở giữa biển lớn: dò 8 hướng xa hơn để lên đất liền gần nhất (giới hạn số lần nạp chunk)
+    loop 64, 128 and 192:
+        set {_dist} to loop-value
+        set {_diag} to round({_dist} * 0.7)
+        set {_cand} to emDryGroundAt({_w}, {_baseX} + {_dist}, {_baseZ}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX} - {_dist}, {_baseZ}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX}, {_baseZ} + {_dist}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX}, {_baseZ} - {_dist}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX} + {_diag}, {_baseZ} + {_diag}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX} + {_diag}, {_baseZ} - {_diag}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX} - {_diag}, {_baseZ} + {_diag}, false)
+        if {_cand} is set:
+            return {_cand}
+        set {_cand} to emDryGroundAt({_w}, {_baseX} - {_diag}, {_baseZ} - {_diag}, false)
+        if {_cand} is set:
+            return {_cand}
+    # 4) Fallback cuối cùng: đất liền tại spawn của world đó
+    set {_ws} to spawn location of {_w}
+    set {_cand} to emDryGroundAt({_w}, floor(x-coordinate of {_ws}), floor(z-coordinate of {_ws}), false)
+    if {_cand} is set:
+        return {_cand}
+    return location of {_target}
+
+# Ghi nhận hoạt động thực của người chơi (dùng chung cho chống AFK ở Xổ Số, Câu Cá...)
+on break with priority monitor:
+    if event is not cancelled:
+        emRecordActivity(player)
+
+on place with priority monitor:
+    if event is not cancelled:
+        emRecordActivity(player)
+
+on chat with priority monitor:
+    if event is not cancelled:
+        emRecordActivity(player)
+
+on command:
+    if sender is a player:
+        emRecordActivity(player)
+
+on craft with priority monitor:
+    if event is not cancelled:
+        emRecordActivity(player)
+
+on inventory click with priority monitor:
+    if clicked inventory is set:
+        emRecordActivity(player)
+
+on right click:
+    emRecordActivity(player)
+
+on damage with priority monitor:
+    if event is not cancelled:
+        if attacker is a player:
+            emRecordActivity(attacker)
+
+on fish catch with priority monitor:
+    if event is not cancelled:
+        emRecordActivity(player)
+
+on quit:
+    delete {em::last-active::%uuid of player%}
 
 function emBroadcast(t: text):
     set {_enabled} to {@em-chat-broadcast}
@@ -167,6 +483,10 @@ function emRunDailyCycle():
 
 function emNightBossAlive() :: boolean:
     loop {nightboss::entity::*}:
+        set {_lastLoc} to {nightboss::last-loc::%loop-index%}
+        if {_lastLoc} is set:
+            if chunk at {_lastLoc} is not loaded:
+                return true
         if loop-value is alive:
             return true
     return false
@@ -268,15 +588,18 @@ on load:
     if {em::token} is not set:
         set {em::token} to 0
     set {em::random-interval} to weeklyRandomIntervalSeconds()
+    set {em::world-name} to "{@em-world}"
+    loop {em::forceload::*}:
+        set {_flKey} to loop-index
+        if {em::forceload::%{_flKey}%::dim} is set:
+            execute console command "minecraft:execute in %{em::forceload::%{_flKey}%::dim}% run forceload remove %{em::forceload::%{_flKey}%::x}% %{em::forceload::%{_flKey}%::z}%"
+        delete {em::forceload::%{_flKey}%::*}
+    delete {em::forceload::*}
     set {em::active} to "NONE"
     set {boithu::heso} to 1
     set {cauca::heso} to 1
     set {_load-time} to time in world("{@em-world}")
-    set {em::phase} to "NIGHT"
-    if {_load-time} is between 6:00 and 17:59:
-        set {em::phase} to "DAY"
-    else if {_load-time} is between 18:00 and 18:59:
-        set {em::phase} to "DUSK"
+    set {em::phase} to emPhaseFromTime({_load-time})
     if {em::day} is not set:
         set {_moon} to moon phase of world("{@em-world}")
         set {_phase-day} to 0
@@ -319,17 +642,19 @@ on unload:
     delete {em::moon-mode}
     delete {em::display-name}
     delete boss bar with id "survival_events:moon"
+    loop {em::forceload::*}:
+        set {_flKey} to loop-index
+        if {em::forceload::%{_flKey}%::dim} is set:
+            execute console command "minecraft:execute in %{em::forceload::%{_flKey}%::dim}% run forceload remove %{em::forceload::%{_flKey}%::x}% %{em::forceload::%{_flKey}%::z}%"
+        delete {em::forceload::%{_flKey}%::*}
+    delete {em::forceload::*}
 
 every 1 second:
     set {_w} to world("{@em-world}")
     if {_w} is not set:
         stop
     set {_time} to time in {_w}
-    set {_phase} to "NIGHT"
-    if {_time} is between 6:00 and 17:59:
-        set {_phase} to "DAY"
-    else if {_time} is between 18:00 and 18:59:
-        set {_phase} to "DUSK"
+    set {_phase} to emPhaseFromTime({_time})
     if {em::phase} is not set:
         set {em::phase} to {_phase}
     if {em::phase} is not {_phase}:
@@ -372,15 +697,11 @@ every 1 second:
     if {_phase} is "DAY":
         emRunDailyCycle()
     if {em::active} is "NEW_MOON":
-        set {_clock::*} to "%{_time}%" split at ":"
-        set {_h} to {_clock::1} parsed as number
-        set {_m} to {_clock::2} parsed as number
-        set {_remaining} to 6000 - ({_h} * 1000 + {_m} * 1000 / 60)
-        if {_remaining} < 0:
-            add 24000 to {_remaining}
-        set {_remaining} to min(11000, round({_remaining}))
-        if {em::moonbar-minute} is not {_m}:
-            set {em::moonbar-minute} to {_m}
+        set {_ticks} to emTimeToTicks({_time})
+        set {_remaining} to min(11000, max(0, 24000 - {_ticks}))
+        set {_barStep} to floor({_remaining} / 100)
+        if {em::moonbar-minute} is not {_barStep}:
+            set {em::moonbar-minute} to {_barStep}
             execute console command "minecraft:bossbar set survival_events:moon value %{_remaining}%"
     if {em::active} is "FULL_MOON":
         apply regeneration 1 to all players in world("{@em-world}") for 6 seconds
@@ -541,7 +862,7 @@ on inventory drag:
     if name of player's current inventory is "{@em-gui-title}":
         cancel event
 
-command /event [<text>] [<text>]:
+command /event [<text>] [<text>] [<text>] [<text>]:
     aliases: /eventmanager
     permission: eventmanager.admin
     trigger:
@@ -551,6 +872,25 @@ command /event [<text>] [<text>]:
                 openEventManagerAdminGUI(player)
             else:
                 send "&cLệnh GUI chỉ dùng trong game."
+            stop
+        if {_action} is "eco" or "moneylog":
+            if arg-2 is "reset":
+                delete {em::eco-in::*}
+                delete {em::eco-out::*}
+                send "&a[EventManager] Đã đặt lại bộ đếm thống kê dòng tiền phiên này."
+                stop
+            send "&6--- Thống Kê Dòng Tiền (Phiên Hiện Tại) ---"
+            set {_sumIn} to 0
+            loop {em::eco-in::*}:
+                add loop-value to {_sumIn}
+                send "&a+ IN  &f%loop-index%: &e%emFormatMoney(loop-value)%$"
+            set {_sumOut} to 0
+            loop {em::eco-out::*}:
+                add loop-value to {_sumOut}
+                send "&c- OUT &f%loop-index%: &e%emFormatMoney(loop-value)%$"
+            set {_net} to {_sumIn} - {_sumOut}
+            send "&6Tổng IN: &a%emFormatMoney({_sumIn})%$ &8| &6Tổng OUT: &c%emFormatMoney({_sumOut})%$ &8| &6Ròng: &e%{_net}%$"
+            send "&7Log chi tiết (>= {@em-eco-log-min}$): &fplugins/Skript/logs/{@em-eco-log-file} &8| &7Reset: /eventmanager eco reset"
             stop
         if {_action} is "status":
             set {_pha} to mod({em::day}, 8)
@@ -565,11 +905,11 @@ command /event [<text>] [<text>]:
             stop
         if {_action} is "setday":
             if arg-2 is not set:
-                send "&e/eventmanager setday <ngày Minecraft>"
+                send "&e/eventmanager setday <ngày Minecraft> [confirm] [noreward]"
                 stop
             set {_new-day} to arg-2 parsed as number
             if {_new-day} is not set:
-                send "&e/eventmanager setday <ngày Minecraft>"
+                send "&e/eventmanager setday <ngày Minecraft> [confirm] [noreward]"
                 stop
             if {_new-day} < 0:
                 send "&cSố ngày phải >= 0."
@@ -578,10 +918,37 @@ command /event [<text>] [<text>]:
                 send "&cSố ngày phải là số nguyên (ví dụ: 0, 1, 2...)."
                 stop
             set {_new-day} to floor({_new-day})
+            set {_old-day} to floor(max(0, {em::day} ? 0))
+            set {_old-cycle} to floor({_old-day} / 8)
+            set {_new-cycle} to floor({_new-day} / 8)
+            set {_confirm} to false
+            set {_noReward} to false
+            if arg-3 is "confirm" or "xacnhan":
+                set {_confirm} to true
+            else if arg-3 is "noreward" or "khongthuong" or "silent":
+                set {_noReward} to true
+                set {_confirm} to true
+            if arg-4 is "confirm" or "xacnhan":
+                set {_confirm} to true
+            else if arg-4 is "noreward" or "khongthuong" or "silent":
+                set {_noReward} to true
+                set {_confirm} to true
+            if {_old-cycle} is not {_new-cycle}:
+                if {_confirm} is not true:
+                    send "&c⚠ Đổi ngày từ &e%{_old-day}% &c(chu kỳ &e%{_old-cycle}%&c) sang &e%{_new-day}% &c(chu kỳ &e%{_new-cycle}%&c) sẽ kết thúc Mùa Giải & Tuần Lễ hiện tại!"
+                    send "&e• Trao thưởng Top bình thường: &a/eventmanager setday %{_new-day}% confirm"
+                    send "&e• Chuyển ngày KHÔNG trao thưởng: &6/eventmanager setday %{_new-day}% noreward"
+                    stop
+                if {_noReward} is true:
+                    set {season::skip-next-reward} to true
+                    set {weekly::skip-next-reward} to true
             set {em::day} to {_new-day}
             delete {em::daily-used::*}
             delete {em::moon-seen::*}
-            send "&aĐã đặt số ngày Minecraft thành %{_new-day}% (Pha %mod({_new-day}, 8)%)."
+            if {_noReward} is true:
+                send "&aĐã đặt số ngày Minecraft thành %{_new-day}% (Pha %mod({_new-day}, 8)%) &6[KHÔNG trao thưởng chuyển chu kỳ]&a."
+            else:
+                send "&aĐã đặt số ngày Minecraft thành %{_new-day}% (Pha %mod({_new-day}, 8)%)."
             stop
         if arg-1 is "stop":
             emEnd()
@@ -619,4 +986,4 @@ command /event [<text>] [<text>]:
             emBegin({_t})
             send "&aĐã yêu cầu bắt đầu %{_t}%."
             stop
-        send "&e/eventmanager status | gui | start <tên> | stop | setday <số>"
+        send "&e/eventmanager status | gui | eco [reset] | start <tên> | stop | setday <số> [confirm|noreward]"

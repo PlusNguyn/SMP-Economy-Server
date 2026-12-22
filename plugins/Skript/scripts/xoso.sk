@@ -8,27 +8,19 @@ options:
     interval-minutes: 10        # Chu kỳ quay thưởng (10 phút)
     countdown-seconds: 5        # Đếm ngược trước khi mở thưởng (5 giây)
     min-players: 1              # Số người chơi tối thiểu để chạy
+    afk-timeout-seconds: 300    # Phải có hoạt động thực trong 5 phút gần nhất mới được quay miễn phí
+    max-accounts-per-ip: 1      # Tối đa số tài khoản cùng IP nhận quay miễn phí mỗi kỳ (0 = không giới hạn)
+    daily-free-cap: 24          # Tối đa lượt quay miễn phí / ngày thực (0 = không giới hạn)
     gui-title: &6&l✦ XỔ SỐ MAY MẮN ✦
 
-function xosoFormatNumber(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
+function xosoTodayKey() :: text:
+    return now formatted as "yyyy-MM-dd"
+
+function xosoEnsureDayKey():
+    set {_today} to xosoTodayKey()
+    if {xoso::day-key} is not {_today}:
+        set {xoso::day-key} to {_today}
+        delete {xoso::daily-count::*}
 
 on load:
     loop all players:
@@ -81,7 +73,7 @@ function startLotteryEvent():
     emRawBroadcast("{@prefix}&e&lQUAY THƯỞNG %{_evName}% SẮP BẮT ĐẦU!")
     emRawBroadcast("{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l1.000.000$ &7(Độc Đắc: &e0.5%%&7)!")
     if ({xoso::pot} ? 0) > 0:
-        emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn (từ Lò Rèn): &e&l+%xosoFormatNumber({xoso::pot})%$&7!")
+        emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn (từ Lò Rèn): &e&l+%emFormatMoney({xoso::pot})%$&7!")
     emRawBroadcast("&8&m--------------------------------------------------")
     emRawBroadcast("")
 
@@ -96,16 +88,46 @@ function startLotteryEvent():
             stop
         subtract 1 from {_sec}
 
-    loop all players:
-        rollLotteryFor(loop-player)
+    xosoEnsureDayKey()
+    set {_pool::*} to all players
+    delete {_shuffled::*}
+    while size of {_pool::*} > 0:
+        set {_pickP} to a random element out of {_pool::*}
+        remove {_pickP} from {_pool::*}
+        add {_pickP} to {_shuffled::*}
+    delete {_ipCount::*}
+    set {_maxPerIp} to {@max-accounts-per-ip}
+    set {_dailyCap} to {@daily-free-cap}
+    loop {_shuffled::*}:
+        set {_p} to loop-value
+        if {_p} is not online:
+            continue
+        if emIsPlayerActive({_p}, {@afk-timeout-seconds}) is not true:
+            send action bar "&8[Xổ Số] Bỏ qua kỳ này do bạn đang treo máy (cần hoạt động trong 5p gần nhất)." to {_p}
+            continue
+        set {_uuid} to uuid of {_p}
+        if {_dailyCap} > 0:
+            if ({xoso::daily-count::%{_uuid}%} ? 0) >= {_dailyCap}:
+                send action bar "&8[Xổ Số] Bạn đã dùng hết %{_dailyCap}%/%{_dailyCap}% lượt miễn phí hôm nay (vé vẫn dùng bình thường)." to {_p}
+                continue
+        if {_maxPerIp} > 0:
+            set {_ip} to ip of {_p}
+            if {_ip} is set:
+                if ({_ipCount::%{_ip}%} ? 0) >= {_maxPerIp}:
+                    send action bar "&8[Xổ Số] Bỏ qua kỳ này do đạt giới hạn %{_maxPerIp}% tài khoản/IP mỗi kỳ." to {_p}
+                    continue
+                add 1 to {_ipCount::%{_ip}%}
+        if {_dailyCap} > 0:
+            add 1 to {xoso::daily-count::%{_uuid}%}
+        rollLotteryFor({_p})
 
     set {_carry} to {xoso::pot} ? 0
     if {_carry} > 0:
         add {_carry} to {xoso::next_pot}
         if {_carry} is not {_startPot}:
-            emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn còn lại cho kỳ sau: &e&l%xosoFormatNumber({xoso::next_pot})%$&7!")
+            emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn còn lại cho kỳ sau: &e&l%emFormatMoney({xoso::next_pot})%$&7!")
         else:
-            emRawBroadcast("{@prefix}&6Chưa ai thắng lớn — Quỹ Jackpot Cộng Dồn tiếp tục giữ ở mức &e&l%xosoFormatNumber({xoso::next_pot})%$&7!")
+            emRawBroadcast("{@prefix}&6Chưa ai thắng lớn — Quỹ Jackpot Cộng Dồn tiếp tục giữ ở mức &e&l%emFormatMoney({xoso::next_pot})%$&7!")
     delete {xoso::pot}
     delete {xoso::running}
 
@@ -201,7 +223,12 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         set {_tier} to "&bVÉ THƯỜNG &7• %{_tier}%"
     set {_newRecord} to false
     if {_dryRun} is not true:
-        add {_money} to balance of {_p}
+        set {_src} to "xoso_free"
+        if {_minimum} > 0:
+            set {_src} to "xoso_golden_ticket"
+        else if {_regularTicket} is true:
+            set {_src} to "xoso_regular_ticket"
+        emGiveMoney({_p}, {_money}, {_src})
 
         # Lưu kỷ lục server
         if {xoso::record::amount} is not set:
@@ -213,8 +240,8 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
             set {xoso::record::player} to name of {_p}
             set {_newRecord} to true
 
-    set {_moneyText} to xosoFormatNumber({_money})
-    set {_potText} to xosoFormatNumber({_potBonus})
+    set {_moneyText} to emFormatMoney({_money})
+    set {_potText} to emFormatMoney({_potBonus})
 
     # Thông báo & âm thanh theo hạng giải
     if {_announce} is 2:
@@ -223,30 +250,30 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
         play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
         send title "&6&l★ NỔ RỒI CÁC CHÁU ƠI %{_moneyText}%$ ★" with subtitle "&e%{_p}% &7vừa trúng giải Độc Đắc!" to all players for 5 seconds
-        emRawBroadcast("&6══════════════════════════════════════════════════")
-        emRawBroadcast("&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★")
+        broadcast "&6══════════════════════════════════════════════════"
+        broadcast "&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★"
         if {_potBonus} > 0:
-            emRawBroadcast("&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!")
+            broadcast "&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!"
         else if {_minimum} > 0:
-            emRawBroadcast("&6Vé Hoàng Kim &7• &a&l+1.000.000$ &7(0,75%%)")
+            broadcast "&6Vé Hoàng Kim &7• &a&l+1.000.000$ &7(0,75%%)"
         else:
-            emRawBroadcast("&7Phần thưởng: &a&l+1.000.000$ &7(Tỉ lệ 0.5%%)")
-        emRawBroadcast("&6══════════════════════════════════════════════════")
+            broadcast "&7Phần thưởng: &a&l+1.000.000$ &7(Tỉ lệ 0.5%%)"
+        broadcast "&6══════════════════════════════════════════════════"
         if {_dryRun} is true:
-            emRawBroadcast("&8[TEST] &7Đây là bản test hiệu ứng Jackpot của admin (không cộng tiền thật & không đổi quỹ/kỷ lục).")
+            broadcast "&8[TEST] &7Đây là bản test hiệu ứng Jackpot của admin (không cộng tiền thật & không đổi quỹ/kỷ lục)."
     else if {_announce} is 1:
         play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
         send title "%{_tier}%" with subtitle "&a+%{_moneyText}%$" to {_p} for 3 seconds
         if {_potBonus} > 0:
-            emRawBroadcast("{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!")
+            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!"
         else:
-            emRawBroadcast("{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!")
+            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!"
     else:
         play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.5 to {_p}
         send action bar "&6&lXỔ SỐ: %{_tier}% &8| &a+%{_moneyText}%$" to {_p}
         send "{@prefix}&7Bạn trúng %{_tier}% &7và nhận được &a+%{_moneyText}%$&7!" to {_p}
     if {_newRecord} is true:
-        emRawBroadcast("{@prefix}&6&l🏆 KỶ LỤC XỔ SỐ MỚI! &e%{_p}% &fvừa lập mốc cao nhất server: &a&l%{_moneyText}%$&f!")
+        broadcast "{@prefix}&6&l🏆 KỶ LỤC XỔ SỐ MỚI! &e%{_p}% &fvừa lập mốc cao nhất server: &a&l%{_moneyText}%$&f!"
 
 # 4. GIAO DIỆN GUI & LỆNH XEM THỜI GIAN, KỶ LỤC, ADMIN QUẢN LÝ
 function openXosoGUI(p: player):
@@ -269,13 +296,18 @@ function openXosoGUI(p: player):
     set {_rec} to 1 of nether star
     set name of {_rec} to "&6&l✦ KỶ LỤC SERVER ✦"
     if {xoso::record::amount} is set:
-        set lore of {_rec} to "&7Người trúng lớn nhất: &e%{xoso::record::player}%" and "&7Số tiền: &a&l%xosoFormatNumber({xoso::record::amount})%$"
+        set lore of {_rec} to "&7Người trúng lớn nhất: &e%{xoso::record::player}%" and "&7Số tiền: &a&l%emFormatMoney({xoso::record::amount})%$"
     else:
         set lore of {_rec} to "&7Người trúng lớn nhất: &8Chưa có" and "&7Hãy chờ kỳ quay tiếp theo!"
     set slot 4 of {_gui} to {_rec}
 
+    xosoEnsureDayKey()
     set {_potTotal} to ({xoso::pot} ? 0) + ({xoso::next_pot} ? 0)
-    set slot 6 of {_gui} to 1 of paper named "&b&lQuỹ Jackpot Cộng Dồn & Thể Lệ" with lore "&7• Tự động quay mỗi &e{@interval-minutes} phút thực", "&7• Jackpot cộng dồn (từ rèn hụt): &e&l%xosoFormatNumber({_potTotal})%$", "&8  (Độc Đắc 100%%, Siêu Cấp 50%%, Huyền Thoại 25%% • chưa trúng sẽ giữ sang kỳ sau)" and "&7• Số người tối thiểu: &f{@min-players}"
+    set {_usedToday} to {xoso::daily-count::%uuid of {_p}%} ? 0
+    set {_capTxt} to "Không giới hạn"
+    if {@daily-free-cap} > 0:
+        set {_capTxt} to "%{_usedToday}%/{@daily-free-cap} lượt/ngày thực"
+    set slot 6 of {_gui} to 1 of paper named "&b&lQuỹ Jackpot Cộng Dồn & Thể Lệ" with lore "&7• Tự động quay mỗi &e{@interval-minutes} phút thực", "&7• Yêu cầu hoạt động trong &e5 phút &7gần nhất (tối đa {@max-accounts-per-ip} acc/IP)", "&7• Miễn phí hôm nay: &f%{_capTxt}%", "&7• Jackpot cộng dồn (từ rèn hụt): &e&l%emFormatMoney({_potTotal})%$", "&8  (Độc Đắc 100%%, Siêu Cấp 50%%, Huyền Thoại 25%% • chưa trúng sẽ giữ sang kỳ sau)" and "&7• Số người tối thiểu: &f{@min-players}"
 
     # Bảng 7 hạng giải (Slot 10..16)
     set slot 10 of {_gui} to 1 of coal named "&7Giải Khuyến Khích" with lore "&7Tiền thưởng: &a100$ - 499$" and "&7Tỉ lệ: &f45%%"
@@ -343,7 +375,7 @@ command /xoso [<text>] [<player>]:
                 send "&7Kỳ quay tiếp theo: &aSắp diễn ra..."
 
             if {xoso::record::amount} is set:
-                send "&7Kỷ lục lớn nhất: &e%{xoso::record::player}% &7(&a%xosoFormatNumber({xoso::record::amount})%$&7)"
+                send "&7Kỷ lục lớn nhất: &e%{xoso::record::player}% &7(&a%emFormatMoney({xoso::record::amount})%$&7)"
             else:
                 send "&7Kỷ lục lớn nhất: &8Chưa có"
             send "&8&m----------------------------------------"

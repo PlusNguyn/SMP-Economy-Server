@@ -50,26 +50,6 @@ function tiemnangFormatDec(n: number) :: text:
     set {_dec} to mod({_t}, 10)
     return "%{_sign}%%{_whole}%.%{_dec}%"
 
-function tiemnangFormatMoney(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
-
 function tiemnangFormatMilli(milli: number) :: text:
     set {_m} to round(max(0, {_milli}))
     set {_whole} to floor({_m} / 1000)
@@ -349,16 +329,14 @@ function tiemnangExecuteAwaken(p: player, isFreeShard: boolean) :: boolean:
 
     if {_isFreeShard} is not true:
         set {_cost} to tiemnangGetNextCost({_uuid})
-        if balance of {_p} < {_cost}:
-            send "{@prefix}&cKhông đủ tiền! Cần &e%tiemnangFormatMoney({_cost})%$ &c(hiện có &f%tiemnangFormatMoney(balance of {_p})%$&c)." to {_p}
+        if emTryCharge({_p}, {_cost}, "tiemnang_awaken") is not true:
+            send "{@prefix}&cKhông đủ tiền hoặc thanh toán lỗi! Cần &e%emFormatMoney({_cost})%$ &c(hiện có &f%emFormatMoney(balance of {_p})%$&c)." to {_p}
             play sound "block.note_block.bass" with volume 0.9 and pitch 0.7 to {_p}
             return false
 
-        # Trừ tiền trước khi quay thưởng
-        subtract {_cost} from balance of {_p}
         add 1 to {tiemnang::count::%{_uuid}%}
         add {_cost} to {tiemnang::invested::%{_uuid}%}
-        set {_costSuffix} to "&7Chi phí: &e-%tiemnangFormatMoney({_cost})%$"
+        set {_costSuffix} to "&7Chi phí: &e-%emFormatMoney({_cost})%$"
     else:
         set {_costSuffix} to "&d(Mảnh Tiềm Năng — Miễn phí)"
 
@@ -463,22 +441,24 @@ function tiemnangResetStats(p: player):
         set {tiemnang::reset-confirm::%{_uuid}%} to now
         set {_refundPreview} to round({_invested} * {@refund-rate})
         send "{@prefix}&eBấm nút &cTái Tạo Tiềm Năng &emột lần nữa trong &c{@reset-confirm-seconds}s &eđể xác nhận!" to {_p}
-        send "{@prefix}&7Phí: &c%tiemnangFormatMoney({@reset-fee})%$ &8| &7Hoàn trả (70%%): &a+%tiemnangFormatMoney({_refundPreview})%$" to {_p}
+        send "{@prefix}&7Phí: &c%emFormatMoney({@reset-fee})%$ &8| &7Hoàn trả (70%%): &a+%emFormatMoney({_refundPreview})%$" to {_p}
         play sound "block.note_block.pling" with volume 0.9 and pitch 0.8 to {_p}
         stop
 
     delete {tiemnang::reset-confirm::%{_uuid}%}
     set {_refund} to round({_invested} * {@refund-rate})
     if (balance of {_p} + {_refund}) < {@reset-fee}:
-        send "{@prefix}&cBạn cần &e%tiemnangFormatMoney({@reset-fee})%$ &cđể trả phí Tái Tạo Tiềm Năng (số dư + hoàn trả không đủ)!" to {_p}
+        send "{@prefix}&cBạn cần &e%emFormatMoney({@reset-fee})%$ &cđể trả phí Tái Tạo Tiềm Năng (số dư + hoàn trả không đủ)!" to {_p}
         play sound "block.note_block.bass" with volume 0.9 and pitch 0.7 to {_p}
         stop
 
     set {_net} to {_refund} - {@reset-fee}
     if {_net} >= 0:
-        add {_net} to balance of {_p}
+        emGiveMoney({_p}, {_net}, "tiemnang_reset_refund")
     else:
-        subtract abs({_net}) from balance of {_p}
+        if emTryCharge({_p}, abs({_net}), "tiemnang_reset_fee") is not true:
+            send "{@prefix}&cThanh toán phí Tái Tạo chưa thành công!" to {_p}
+            stop
 
     delete {tiemnang::stat::%{_uuid}%::*}
     delete {tiemnang::count::%{_uuid}%}
@@ -487,7 +467,7 @@ function tiemnangResetStats(p: player):
     tiemnangSyncAttributes({_p})
 
     play sound "entity.generic.extinguish_fire" with volume 0.8 and pitch 1.1 to {_p}
-    send "{@prefix}&aĐã Tái Tạo toàn bộ Tiềm Năng về mức gốc! &8(&c-%tiemnangFormatMoney({@reset-fee})%$ phí &8| &a+%tiemnangFormatMoney({_refund})%$ hoàn trả 70%%&8)" to {_p}
+    send "{@prefix}&aĐã Tái Tạo toàn bộ Tiềm Năng về mức gốc! &8(&c-%emFormatMoney({@reset-fee})%$ phí &8| &a+%emFormatMoney({_refund})%$ hoàn trả 70%%&8)" to {_p}
 
 # ==========================================
 # 5. GIAO DIỆN RƯƠNG 3 HÀNG (/TIEMNANG)
@@ -578,7 +558,7 @@ function tiemnangRenderGUI(p: player, gui: inventory):
     # Slot 4: Hồ sơ tổng quan
     set {_overview} to 1 of nether star
     set name of {_overview} to "&6&l✦ HỒ SƠ TIỀM NĂNG: &e%name of {_p}% &6&l✦"
-    set lore of {_overview} to "&7Số lần đã thức tỉnh: &e%{_count}% lần", "&7Tổng tiền đã đầu tư: &a%tiemnangFormatMoney({_invested})%$", "&7Số dư hiện tại: &a%tiemnangFormatMoney({_bal})%$", "&7Chỉ số đạt giới hạn trần: &b%{_maxedCount}%/6" and "&8Chỉ số vĩnh viễn không mất khi chết hay đổi giáp!"
+    set lore of {_overview} to "&7Số lần đã thức tỉnh: &e%{_count}% lần", "&7Tổng tiền đã đầu tư: &a%emFormatMoney({_invested})%$", "&7Số dư hiện tại: &a%emFormatMoney({_bal})%$", "&7Chỉ số đạt giới hạn trần: &b%{_maxedCount}%/6" and "&8Chỉ số vĩnh viễn không mất khi chết hay đổi giáp!"
     set slot 4 of {_gui} to {_overview}
 
     # Hàng 2 (6 ô trung tâm: 10, 11, 12 | 13 phân cách | 14, 15, 16)
@@ -613,7 +593,7 @@ function tiemnangRenderGUI(p: player, gui: inventory):
             set {_costColor} to "&c"
             set {_cta} to "&c✖ Bạn chưa đủ tiền cho lượt tiếp theo!"
         set name of {_awaken} to "&e&l✦ KÍCH HOẠT THỨC TỈNH TIỀM NĂNG ✦"
-        set lore of {_awaken} to "&7Chi phí lượt tiếp theo: %{_costColor}%%tiemnangFormatMoney({_cost})%$", "&7Số dư hiện tại: &f%tiemnangFormatMoney({_bal})%$", "&7Chỉ số còn trống: &b%{_availCount}%/6 &8(Không trượt)", "", "&7Tỷ lệ xuất hiện bậc:", "&f  • 70%% x1 &7| &b22%% x1.5 &7| &68%% x2", "" and {_cta}
+        set lore of {_awaken} to "&7Chi phí lượt tiếp theo: %{_costColor}%%emFormatMoney({_cost})%$", "&7Số dư hiện tại: &f%emFormatMoney({_bal})%$", "&7Chỉ số còn trống: &b%{_availCount}%/6 &8(Không trượt)", "", "&7Tỷ lệ xuất hiện bậc:", "&f  • 70%% x1 &7| &b22%% x1.5 &7| &68%% x2", "" and {_cta}
     set slot 22 of {_gui} to {_awaken}
 
     # Slot 24: Nút Tái Tạo Tiềm Năng (Reset)
@@ -626,14 +606,14 @@ function tiemnangRenderGUI(p: player, gui: inventory):
     if {_awaitConfirm} is true:
         set {_resetBtn} to 1 of redstone block
         set name of {_resetBtn} to "&c&l⚠ XÁC NHẬN TÁI TẠO TIỀM NĂNG ⚠"
-        set lore of {_resetBtn} to "&cBấm lần nữa để đặt lại toàn bộ chỉ số!", "&7• Phí tái tạo: &c-%tiemnangFormatMoney({@reset-fee})%$", "&7• Hoàn trả 70%% đã đầu tư: &a+%tiemnangFormatMoney({_refund})%$", "&7• Số lần nâng sẽ reset về &e0", "" and "&c&l▶ CLICK LẦN NỮA ĐỂ XÁC NHẬN!"
+        set lore of {_resetBtn} to "&cBấm lần nữa để đặt lại toàn bộ chỉ số!", "&7• Phí tái tạo: &c-%emFormatMoney({@reset-fee})%$", "&7• Hoàn trả 70%% đã đầu tư: &a+%emFormatMoney({_refund})%$", "&7• Số lần nâng sẽ reset về &e0", "" and "&c&l▶ CLICK LẦN NỮA ĐỂ XÁC NHẬN!"
     else:
         set {_resetBtn} to 1 of cauldron
         set name of {_resetBtn} to "&c&l♻ Tái Tạo Tiềm Năng (Reset)"
         if {_count} <= 0:
-            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7và hoàn trả &a70%% &7tổng tiền đã đầu tư.", "&7Phí cố định: &e%tiemnangFormatMoney({@reset-fee})%$", "" and "&8Bạn chưa nâng cấp chỉ số nào."
+            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7và hoàn trả &a70%% &7tổng tiền đã đầu tư.", "&7Phí cố định: &e%emFormatMoney({@reset-fee})%$", "" and "&8Bạn chưa nâng cấp chỉ số nào."
         else:
-            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7để tối ưu hóa lại lộ trình nâng cấp.", "", "&7Tổng đã đầu tư: &e%tiemnangFormatMoney({_invested})%$", "&7Hoàn trả (70%%): &a+%tiemnangFormatMoney({_refund})%$", "&7Phí tái tạo: &c-%tiemnangFormatMoney({@reset-fee})%$", "" and "&e▶ Click để yêu cầu xác nhận!"
+            set lore of {_resetBtn} to "&7Đặt lại toàn bộ chỉ số về mức gốc", "&7để tối ưu hóa lại lộ trình nâng cấp.", "", "&7Tổng đã đầu tư: &e%emFormatMoney({_invested})%$", "&7Hoàn trả (70%%): &a+%emFormatMoney({_refund})%$", "&7Phí tái tạo: &c-%emFormatMoney({@reset-fee})%$", "" and "&e▶ Click để yêu cầu xác nhận!"
     set slot 24 of {_gui} to {_resetBtn}
 
     set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"
@@ -718,7 +698,7 @@ command /tiemnang [<text>] [<text>] [<text>] [<text>]:
             set {_speedTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "speed"))
             set {_luckTxt} to tiemnangFormatDec(tiemnangGetStat({_uuid}, "luck"))
             send "&6--- Tiềm Năng: &e%name of {_target}% &6---"
-            send "&7Lượt nâng: &e%{_cnt}% &8| &7Đã đầu tư: &a%tiemnangFormatMoney({_inv})%$ &8| &7Lượt kế: &e%tiemnangFormatMoney({_nextCost})%$"
+            send "&7Lượt nâng: &e%{_cnt}% &8| &7Đã đầu tư: &a%emFormatMoney({_inv})%$ &8| &7Lượt kế: &e%emFormatMoney({_nextCost})%$"
             send "&7ATK: &c+%{_atkTxt}%/%tiemnangFormatDec({@cap-atk})% &8| &7Crit: &6%{_critTxt}%/%tiemnangFormatDec({@cap-crit})%%%"
             send "&7HP: &4+%{_hpTxt}%/%tiemnangFormatDec({@cap-hp})% &8| &7Armor: &b+%{_armorTxt}%/%tiemnangFormatDec({@cap-armor})%"
             send "&7Speed: &e+%{_speedTxt}%/%tiemnangFormatDec({@cap-speed})%%% &8| &7Luck: &a+%{_luckTxt}%/%tiemnangFormatDec({@cap-luck})%"

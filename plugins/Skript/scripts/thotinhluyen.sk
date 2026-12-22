@@ -18,7 +18,6 @@
 
 options:
     prefix: &6[Thợ Tinh Luyện]&r
-    em-world: world
     gui-title: &6&l✦ &e&lTHỢ TINH LUYỆN &6&l✦
     target-pha: 7                   # Pha 7 = Ngày thứ 8 (cuối mùa giải)
 
@@ -54,26 +53,6 @@ options:
 # ========================================================
 # 1. TIỆN ÍCH ĐỊNH DẠNG, LỊCH TRÌNH & TRẠNG THÁI SỰ KIỆN
 # ========================================================
-function tlFormatMoney(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
-
 function tlFormatDec(n: number) :: text:
     set {_t} to round({_n} * 10)
     set {_whole} to floor({_t} / 10)
@@ -99,7 +78,7 @@ function tlIsEventOpen() :: boolean:
     return false
 
 function tlHoursLeftToday() :: number:
-    set {_w} to world("{@em-world}")
+    set {_w} to emWorld()
     if {_w} is not set:
         return 24
     set {_time} to time in {_w}
@@ -245,8 +224,8 @@ function tlBuildRefineLine(cat: text, tier: number) :: text:
         set {_head} to "&6✦ TL %{_tier}%/{@max-tier}"
     if {_cat} is "weapon":
         set {_dmgBonus} to {_tier} * {@weapon-dmg-per-tier}
-        return "%{_head}% &8| &a+%tlFormatMoney({_durBonus})% bền &c+%tlFormatDec({_dmgBonus})% DMG &b-50%% EXP"
-    return "%{_head}% &8| &a+%tlFormatMoney({_durBonus})% bền &b-50%% EXP"
+        return "%{_head}% &8| &a+%emFormatMoney({_durBonus})% bền &c+%tlFormatDec({_dmgBonus})% DMG &b-50%% EXP"
+    return "%{_head}% &8| &a+%emFormatMoney({_durBonus})% bền &b-50%% EXP"
 
 function tlStripRefineLore(loreLines: texts) :: texts:
     delete {_clean::*}
@@ -553,7 +532,7 @@ function tlNpcLocation() :: location:
     set {_w} to world("{@npc-default-world}")
     if {_w} is set:
         return location({@npc-default-x}, {@npc-default-y}, {@npc-default-z}, {_w}, {@npc-default-yaw}, 0)
-    set {_fallback} to world("{@em-world}")
+    set {_fallback} to emWorld()
     if {_fallback} is set:
         return spawn location of {_fallback}
     return location(0.5, 121, -8.5)
@@ -574,56 +553,13 @@ function tlDespawnNPC():
     delete {tinhluyen::npc-entity}
     delete {tinhluyen::npc-uuid}
 
-function tlFindRandomGroundLoc(target: player) :: location:
-    set {_w} to world of {_target}
-    set {_baseLoc} to location of {_target}
-    set {_baseX} to floor(x-coordinate of {_baseLoc})
-    set {_baseZ} to floor(z-coordinate of {_baseLoc})
-    set {_maxDistSq} to {@npc-spawn-radius} * {@npc-spawn-radius}
-    loop 48 times:
-        set {_dx} to random integer between -{@npc-spawn-radius} and {@npc-spawn-radius}
-        set {_dz} to random integer between -{@npc-spawn-radius} and {@npc-spawn-radius}
-        set {_distSq} to ({_dx} * {_dx}) + ({_dz} * {_dz})
-        if {_distSq} > {_maxDistSq}:
-            continue
-        if {_distSq} < 64:
-            continue
-        set {_probe} to location at ({_baseX} + {_dx}, 100, {_baseZ} + {_dz}) in {_w}
-        if chunk at {_probe} is not loaded:
-            continue
-        set {_ground} to highest solid block at {_probe}
-        if {_ground} is not set:
-            continue
-        if {_ground} is water or lava or ice or packed ice or blue ice or magma block or cactus or powder snow:
-            continue
-        if {_ground} is oak leaves or spruce leaves or birch leaves or jungle leaves or acacia leaves or dark oak leaves or mangrove leaves or cherry leaves or azalea leaves or flowering azalea leaves:
-            continue
-        set {_sx} to floor(x-coordinate of {_ground}) + 0.5
-        set {_sy} to floor(y-coordinate of {_ground}) + 1
-        set {_sz} to floor(z-coordinate of {_ground}) + 0.5
-        set {_spawnLoc} to location({_sx}, {_sy}, {_sz}, {_w}, 0, 0)
-        if block at {_spawnLoc} is air:
-            if block 1 above {_spawnLoc} is air:
-                return {_spawnLoc}
-    set {_fallback} to highest solid block at {_baseLoc}
-    if {_fallback} is set:
-        if {_fallback} is not water or lava or magma block or cactus or powder snow:
-            set {_fx} to floor(x-coordinate of {_fallback}) + 0.5
-            set {_fy} to floor(y-coordinate of {_fallback}) + 1
-            set {_fz} to floor(z-coordinate of {_fallback}) + 0.5
-            set {_cand} to location({_fx}, {_fy}, {_fz}, {_w}, 0, 0)
-            if block at {_cand} is air:
-                if block 1 above {_cand} is air:
-                    return {_cand}
-    return location of {_target}
-
 function tlSpawnNPCRandomNear(preferredName: text) :: boolean:
     delete {_target}
     if {_preferredName} is not "":
         if {_preferredName} is not "random":
             set {_target} to {_preferredName} parsed as player
     if {_target} is not set:
-        set {_ow} to world("{@em-world}")
+        set {_ow} to emWorld()
         if {_ow} is set:
             if number of all players in {_ow} > 0:
                 set {_target} to a random player out of all players in {_ow}
@@ -632,7 +568,7 @@ function tlSpawnNPCRandomNear(preferredName: text) :: boolean:
             set {_target} to a random player out of all players
     if {_target} is not set:
         return false
-    set {tinhluyen::npc-loc} to tlFindRandomGroundLoc({_target})
+    set {tinhluyen::npc-loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
     tlSpawnNPC()
     return true
 
@@ -693,6 +629,24 @@ on death of villager:
         delete {tinhluyen::npc-entity}
         delete {tinhluyen::npc-uuid}
 
+on entity added to world:
+    if text data tag "{@npc-tag}" of event-entity is set:
+        set {_loc} to location of event-entity
+        set {_entId} to uuid of event-entity
+        wait 1 tick
+        if tlIsEventOpen() is not true:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+        else if {_entId} is {tinhluyen::npc-uuid}:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    set {tinhluyen::npc-entity} to loop-entity
+        else:
+            loop all living entities in radius 3 around {_loc}:
+                if uuid of loop-entity is {_entId}:
+                    delete loop-entity
+
 on right click on villager:
     if text data tag "{@npc-tag}" of event-entity is not set:
         stop
@@ -738,10 +692,10 @@ function tlRenderGUI(p: player, gui: inventory):
     add "&7Thời gian ở lại còn: &b%tlTimeLeftText()%" to {_statusLore::*}
     add "" to {_statusLore::*}
     add "&6• Thu mua Kim Cương sỉ: &a&l{@diamond-price} xu / 1 KC" to {_statusLore::*}
-    add "&6• Thu mua Block KC: &a&l%tlFormatMoney({@diamond-block-price})% xu / 1 Block" to {_statusLore::*}
+    add "&6• Thu mua Block KC: &a&l%emFormatMoney({@diamond-block-price})% xu / 1 Block" to {_statusLore::*}
     add "&7  (Cao hơn giá Cửa Hàng 250 xu/KC)" to {_statusLore::*}
     add "&6• Cấp tinh luyện tối đa: &e&lTầng {@max-tier}" to {_statusLore::*}
-    add "&7  Chỉ số cuối: &a+%tlFormatMoney({_maxDurBonus})% độ bền &8| &c+%tlFormatDec({_maxDmgBonus})% DMG &7(vũ khí) &8| &b-50%% EXP" to {_statusLore::*}
+    add "&7  Chỉ số cuối: &a+%emFormatMoney({_maxDurBonus})% độ bền &8| &c+%tlFormatDec({_maxDmgBonus})% DMG &7(vũ khí) &8| &b-50%% EXP" to {_statusLore::*}
     set lore of {_statusIt} to {_statusLore::*}
     set slot 4 of {_gui} to {_statusIt}
 
@@ -805,7 +759,7 @@ function tlRenderGUI(p: player, gui: inventory):
 
             add "" to {_btnLore::*}
             add "&6&lChỉ số sau khi nâng Tầng %{_nextTier}%:" to {_btnLore::*}
-            add "&7• Độ bền tối đa: &a+%tlFormatMoney({_nextDurBonus})% &8(+{@durability-per-tier})" to {_btnLore::*}
+            add "&7• Độ bền tối đa: &a+%emFormatMoney({_nextDurBonus})% &8(+{@durability-per-tier})" to {_btnLore::*}
             if {_cat} is "weapon":
                 set {_nextDmg} to {_nextTier} * {@weapon-dmg-per-tier}
                 add "&7• Sát thương: &c+%tlFormatDec({_nextDmg})% &8(+0.5)" to {_btnLore::*}
@@ -815,9 +769,9 @@ function tlRenderGUI(p: player, gui: inventory):
             add "" to {_btnLore::*}
             add "&e&lChi phí Tầng %{_nextTier}%:" to {_btnLore::*}
             if {_bal} >= {_xuCost}:
-                add "&7• Tiền mặt: &a✔ %tlFormatMoney({_xuCost})% xu" to {_btnLore::*}
+                add "&7• Tiền mặt: &a✔ %emFormatMoney({_xuCost})% xu" to {_btnLore::*}
             else:
-                add "&7• Tiền mặt: &c✖ %tlFormatMoney({_xuCost})% xu &8(Thiếu %tlFormatMoney({_xuCost} - {_bal})%)" to {_btnLore::*}
+                add "&7• Tiền mặt: &c✖ %emFormatMoney({_xuCost})% xu &8(Thiếu %emFormatMoney({_xuCost} - {_bal})%)" to {_btnLore::*}
             if {_oriUsable} >= {_oriCost}:
                 add "&7• Orichalcum: &a✔ %{_oriCost}% thỏi &8(Đang có %{_oriUsable}%)" to {_btnLore::*}
             else:
@@ -847,7 +801,7 @@ function tlRenderGUI(p: player, gui: inventory):
     add "&6• Cấp tinh luyện tối đa: &e&lTầng {@max-tier}" to {_costLore::*}
     add "" to {_costLore::*}
     add "&6&lChỉ số cuối cùng ở Tầng {@max-tier}:" to {_costLore::*}
-    add "&7• Độ bền tối đa: &a+%tlFormatMoney({_maxDurBonus})%" to {_costLore::*}
+    add "&7• Độ bền tối đa: &a+%emFormatMoney({_maxDurBonus})%" to {_costLore::*}
     add "&7• Sát thương (Vũ khí): &c+%tlFormatDec({_maxDmgBonus})%" to {_costLore::*}
     add "&7• Sửa chữa: &b-50%% EXP &8(Đe & Mending)" to {_costLore::*}
     add "" to {_costLore::*}
@@ -866,7 +820,7 @@ function tlRenderGUI(p: player, gui: inventory):
     add "&7  &fhoặc vũ khí chính để tối ưu chi phí." to {_noteLore::*}
     add "&7• &fTích trữ &bKim Cương / Block KC &f& &dOrichalcum" to {_noteLore::*}
     add "&7  &ftrong 7 ngày đầu mùa để sẵn sàng ngày cuối." to {_noteLore::*}
-    add "&7• &fTối đa Tầng {@max-tier}: &a+%tlFormatMoney({_maxDurBonus})% độ bền&f, &c+%tlFormatDec({_maxDmgBonus})% DMG" to {_noteLore::*}
+    add "&7• &fTối đa Tầng {@max-tier}: &a+%emFormatMoney({_maxDurBonus})% độ bền&f, &c+%tlFormatDec({_maxDmgBonus})% DMG" to {_noteLore::*}
     add "&7  &f(vũ khí) và &b-50%% EXP sửa chữa &f(Đe & Mending)." to {_noteLore::*}
     add "&7• &fKhuyên dùng khi săn &cWither Chúa 3.000 HP&f!" to {_noteLore::*}
     add "&8  (Chỉ bán KC/Block thường, không bán đồ đặc biệt)" to {_noteLore::*}
@@ -879,7 +833,7 @@ function tlRenderGUI(p: player, gui: inventory):
     delete {_s1Lore::*}
     add "&7Giá thu mua: &a+{@diamond-price} xu" to {_s1Lore::*}
     if {_diaCount} >= 1:
-        add "&7Đang có: &b%tlFormatMoney({_diaCount})% KC" to {_s1Lore::*}
+        add "&7Đang có: &b%emFormatMoney({_diaCount})% KC" to {_s1Lore::*}
         add "" to {_s1Lore::*}
         add "&a▶ Nhấp để bán 1 Kim Cương!" to {_s1Lore::*}
     else:
@@ -891,9 +845,9 @@ function tlRenderGUI(p: player, gui: inventory):
     set name of {_sell64} to "&b&l💎 BÁN 64 KIM CƯƠNG (1 STACK)"
     set {_price64} to 64 * {@diamond-price}
     delete {_s64Lore::*}
-    add "&7Giá thu mua: &a+%tlFormatMoney({_price64})% xu" to {_s64Lore::*}
+    add "&7Giá thu mua: &a+%emFormatMoney({_price64})% xu" to {_s64Lore::*}
     if {_diaCount} >= 64:
-        add "&7Đang có: &b%tlFormatMoney({_diaCount})% KC" to {_s64Lore::*}
+        add "&7Đang có: &b%emFormatMoney({_diaCount})% KC" to {_s64Lore::*}
         add "" to {_s64Lore::*}
         add "&a▶ Nhấp để bán 64 Kim Cương!" to {_s64Lore::*}
     else:
@@ -906,8 +860,8 @@ function tlRenderGUI(p: player, gui: inventory):
     set {_allDiaPrice} to {_diaCount} * {@diamond-price}
     delete {_sAllLore::*}
     if {_diaCount} > 0:
-        add "&7Số lượng: &b%tlFormatMoney({_diaCount})% Kim Cương" to {_sAllLore::*}
-        add "&7Tổng nhận: &6&l+%tlFormatMoney({_allDiaPrice})% xu" to {_sAllLore::*}
+        add "&7Số lượng: &b%emFormatMoney({_diaCount})% Kim Cương" to {_sAllLore::*}
+        add "&7Tổng nhận: &6&l+%emFormatMoney({_allDiaPrice})% xu" to {_sAllLore::*}
         add "&8(Giá ưu đãi {@diamond-price} xu / 1 KC)" to {_sAllLore::*}
         add "" to {_sAllLore::*}
         add "&a&l▶ Nhấp để xả toàn bộ KC lẻ!" to {_sAllLore::*}
@@ -921,9 +875,9 @@ function tlRenderGUI(p: player, gui: inventory):
     set {_sellBlk1} to 1 of diamond block
     set name of {_sellBlk1} to "&3&l⬛ BÁN 1 BLOCK KIM CƯƠNG"
     delete {_sb1Lore::*}
-    add "&7Giá thu mua: &a+%tlFormatMoney({@diamond-block-price})% xu &8(9 KC × {@diamond-price})" to {_sb1Lore::*}
+    add "&7Giá thu mua: &a+%emFormatMoney({@diamond-block-price})% xu &8(9 KC × {@diamond-price})" to {_sb1Lore::*}
     if {_blkCount} >= 1:
-        add "&7Đang có: &b%tlFormatMoney({_blkCount})% Block KC" to {_sb1Lore::*}
+        add "&7Đang có: &b%emFormatMoney({_blkCount})% Block KC" to {_sb1Lore::*}
         add "" to {_sb1Lore::*}
         add "&a▶ Nhấp để bán 1 Block Kim Cương!" to {_sb1Lore::*}
     else:
@@ -935,9 +889,9 @@ function tlRenderGUI(p: player, gui: inventory):
     set name of {_sellBlk64} to "&3&l⬛ BÁN 64 BLOCK KIM CƯƠNG"
     set {_priceBlk64} to 64 * {@diamond-block-price}
     delete {_sb64Lore::*}
-    add "&7Giá thu mua: &a+%tlFormatMoney({_priceBlk64})% xu" to {_sb64Lore::*}
+    add "&7Giá thu mua: &a+%emFormatMoney({_priceBlk64})% xu" to {_sb64Lore::*}
     if {_blkCount} >= 64:
-        add "&7Đang có: &b%tlFormatMoney({_blkCount})% Block KC" to {_sb64Lore::*}
+        add "&7Đang có: &b%emFormatMoney({_blkCount})% Block KC" to {_sb64Lore::*}
         add "" to {_sb64Lore::*}
         add "&a▶ Nhấp để bán 64 Block Kim Cương!" to {_sb64Lore::*}
     else:
@@ -950,13 +904,13 @@ function tlRenderGUI(p: player, gui: inventory):
     set {_allBlkPrice} to {_blkCount} * {@diamond-block-price}
     delete {_sbAllLore::*}
     if {_blkCount} > 0:
-        add "&7Số lượng: &b%tlFormatMoney({_blkCount})% Block Kim Cương" to {_sbAllLore::*}
-        add "&7Tổng nhận: &6&l+%tlFormatMoney({_allBlkPrice})% xu" to {_sbAllLore::*}
-        add "&8(Giá ưu đãi %tlFormatMoney({@diamond-block-price})% xu / 1 Block)" to {_sbAllLore::*}
+        add "&7Số lượng: &b%emFormatMoney({_blkCount})% Block Kim Cương" to {_sbAllLore::*}
+        add "&7Tổng nhận: &6&l+%emFormatMoney({_allBlkPrice})% xu" to {_sbAllLore::*}
+        add "&8(Giá ưu đãi %emFormatMoney({@diamond-block-price})% xu / 1 Block)" to {_sbAllLore::*}
         add "" to {_sbAllLore::*}
         add "&a&l▶ Nhấp để xả toàn bộ Block KC!" to {_sbAllLore::*}
     else:
-        add "&7Giá thu mua: &a%tlFormatMoney({@diamond-block-price})% xu / 1 Block" to {_sbAllLore::*}
+        add "&7Giá thu mua: &a%emFormatMoney({@diamond-block-price})% xu / 1 Block" to {_sbAllLore::*}
         add "&cKhông có Block Kim Cương thường trong túi!" to {_sbAllLore::*}
     set lore of {_sellBlkAll} to {_sbAllLore::*}
     set slot 33 of {_gui} to {_sellBlkAll}
@@ -965,9 +919,9 @@ function tlRenderGUI(p: player, gui: inventory):
     set {_walIt} to 1 of gold ingot
     set name of {_walIt} to "&6&l💰 TÀI SẢN CỦA BẠN"
     delete {_walLore::*}
-    add "&7• Tiền mặt: &a%tlFormatMoney({_bal})% xu" to {_walLore::*}
-    add "&7• Kim Cương thường: &b%tlFormatMoney({_diaCount})% KC &8(= %tlFormatMoney({_allDiaPrice})% xu)" to {_walLore::*}
-    add "&7• Block KC thường: &b%tlFormatMoney({_blkCount})% Block &8(= %tlFormatMoney({_allBlkPrice})% xu)" to {_walLore::*}
+    add "&7• Tiền mặt: &a%emFormatMoney({_bal})% xu" to {_walLore::*}
+    add "&7• Kim Cương thường: &b%emFormatMoney({_diaCount})% KC &8(= %emFormatMoney({_allDiaPrice})% xu)" to {_walLore::*}
+    add "&7• Block KC thường: &b%emFormatMoney({_blkCount})% Block &8(= %emFormatMoney({_allBlkPrice})% xu)" to {_walLore::*}
     add "&7• Orichalcum (chưa rèn): &d%{_oriUnforged}% thỏi" to {_walLore::*}
     if {_oriForged} > 0:
         add "&7• Orichalcum (đã rèn): &e%{_oriForged}% thỏi &8(ưu tiên dùng sau)" to {_walLore::*}
@@ -993,8 +947,8 @@ function tlSendClosedInfo(p: player):
     send "{@prefix} &eThợ Tinh Luyện hiện chưa ghé thăm máy chủ!" to {_p}
     send "&7• Xuất hiện ngẫu nhiên dưới dạng &6Dân Làng Thợ Rèn &7trên mặt đất trong phạm vi &b{@npc-spawn-radius} block &7gần 1 người chơi vào ngày cuối Mùa Giải (Pha 7/7)." to {_p}
     send "&7• Hiện tại: &fPha %{_pha}%/7 &8| &7Dự kiến đến sau: &b%tlTimeUntilArrivalText()%" to {_p}
-    send "&7• Thu mua: &a{@diamond-price} xu/KC &8| &a%tlFormatMoney({@diamond-block-price})% xu/Block KC &7| Tối đa: &eTầng {@max-tier}" to {_p}
-    send "&7• Kho của bạn: &b%tlFormatMoney({_diaCount})% KC &8| &b%tlFormatMoney({_blkCount})% Block &8| &d%{_oriUsable}% Orichalcum &8| &a%tlFormatMoney(balance of {_p})% xu" to {_p}
+    send "&7• Thu mua: &a{@diamond-price} xu/KC &8| &a%emFormatMoney({@diamond-block-price})% xu/Block KC &7| Tối đa: &eTầng {@max-tier}" to {_p}
+    send "&7• Kho của bạn: &b%emFormatMoney({_diaCount})% KC &8| &b%emFormatMoney({_blkCount})% Block &8| &d%{_oriUsable}% Orichalcum &8| &a%emFormatMoney(balance of {_p})% xu" to {_p}
     send "&6══════════════════════════════════════════════════" to {_p}
     play sound "block.note_block.bass" with volume 0.8 and pitch 0.9 to {_p}
 
@@ -1055,7 +1009,7 @@ on inventory click:
         else if {_s} is 30:
             set {_want} to {_have}
         if {_have} < {_want}:
-            send "{@prefix} &cBạn chỉ có &b%tlFormatMoney({_have})% KC&c (không đủ %{_want}%)." to player
+            send "{@prefix} &cBạn chỉ có &b%emFormatMoney({_have})% KC&c (không đủ %{_want}%)." to player
             play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
             tlRenderGUI(player, player's current inventory)
             stop
@@ -1064,8 +1018,8 @@ on inventory click:
             send "{@prefix} &cGiao dịch thất bại, vui lòng thử lại!" to player
             stop
         set {_earned} to {_sold} * {@diamond-price}
-        add {_earned} to balance of player
-        send "{@prefix} &aĐã bán &b%tlFormatMoney({_sold})% Kim Cương &acho Thợ Tinh Luyện, nhận &6+%tlFormatMoney({_earned})% xu&a!" to player
+        emGiveMoney(player, {_earned}, "thotinhluyen_diamond")
+        send "{@prefix} &aĐã bán &b%emFormatMoney({_sold})% Kim Cương &acho Thợ Tinh Luyện, nhận &6+%emFormatMoney({_earned})% xu&a!" to player
         play sound "entity.experience_orb.pickup" with volume 1.0 and pitch 1.25 to player
         tlRenderGUI(player, player's current inventory)
         stop
@@ -1084,7 +1038,7 @@ on inventory click:
         else if {_s} is 33:
             set {_want} to {_have}
         if {_have} < {_want}:
-            send "{@prefix} &cBạn chỉ có &b%tlFormatMoney({_have})% Block KC&c (không đủ %{_want}%)." to player
+            send "{@prefix} &cBạn chỉ có &b%emFormatMoney({_have})% Block KC&c (không đủ %{_want}%)." to player
             play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
             tlRenderGUI(player, player's current inventory)
             stop
@@ -1093,8 +1047,8 @@ on inventory click:
             send "{@prefix} &cGiao dịch thất bại, vui lòng thử lại!" to player
             stop
         set {_earned} to {_sold} * {@diamond-block-price}
-        add {_earned} to balance of player
-        send "{@prefix} &aĐã bán &b%tlFormatMoney({_sold})% Block Kim Cương &acho Thợ Tinh Luyện, nhận &6+%tlFormatMoney({_earned})% xu&a!" to player
+        emGiveMoney(player, {_earned}, "thotinhluyen_diamond_block")
+        send "{@prefix} &aĐã bán &b%emFormatMoney({_sold})% Block Kim Cương &acho Thợ Tinh Luyện, nhận &6+%emFormatMoney({_earned})% xu&a!" to player
         play sound "entity.experience_orb.pickup" with volume 1.0 and pitch 1.25 to player
         tlRenderGUI(player, player's current inventory)
         stop
@@ -1126,7 +1080,7 @@ on inventory click:
         set {_oriCost} to tlTierOriCost({_nextTier})
 
         if balance of player < {_xuCost}:
-            send "{@prefix} &cKhông đủ tiền mặt! Cần &e%tlFormatMoney({_xuCost})% xu&c (bạn đang có %tlFormatMoney(balance of player)% xu)." to player
+            send "{@prefix} &cKhông đủ tiền mặt! Cần &e%emFormatMoney({_xuCost})% xu&c (bạn đang có %emFormatMoney(balance of player)% xu)." to player
             play sound "block.note_block.bass" with volume 0.8 and pitch 0.8 to player
             tlRenderGUI(player, player's current inventory)
             stop
@@ -1138,11 +1092,14 @@ on inventory click:
             tlRenderGUI(player, player's current inventory)
             stop
 
-        # Trừ nguyên liệu & tiền mặt an toàn
-        if tlRemoveOrichalcum(player, {_oriCost}) is not true:
-            send "{@prefix} &cKhông thể trừ Orichalcum, vui lòng kiểm tra lại túi đồ!" to player
+        # Trừ tiền có kiểm tra trước, rồi mới trừ nguyên liệu (hoàn tiền nếu trừ nguyên liệu lỗi)
+        if emTryCharge(player, {_xuCost}, "thotinhluyen_refine") is not true:
+            send "{@prefix} &cThanh toán không thành công, vui lòng thử lại!" to player
             stop
-        remove {_xuCost} from balance of player
+        if tlRemoveOrichalcum(player, {_oriCost}) is not true:
+            emGiveMoney(player, {_xuCost}, "thotinhluyen_refund")
+            send "{@prefix} &cKhông thể trừ Orichalcum — đã hoàn lại &e%emFormatMoney({_xuCost})% xu&c!" to player
+            stop
 
         # Nâng cấp trang bị trên tay chính
         set {_upgraded} to tlApplyRefinement({_tool}, {_nextTier})
@@ -1151,10 +1108,10 @@ on inventory click:
         if {_dispName} is not set:
             set {_dispName} to "%type of {_upgraded}%"
 
-        send "{@prefix} &a&lTHÀNH CÔNG! &fĐã tinh luyện &e%{_dispName}% &flên &6&lTầng %{_nextTier}%/{@max-tier}&f! &8(-%tlFormatMoney({_xuCost})% xu, -%{_oriCost}% Orichalcum)" to player
+        send "{@prefix} &a&lTHÀNH CÔNG! &fĐã tinh luyện &e%{_dispName}% &flên &6&lTầng %{_nextTier}%/{@max-tier}&f! &8(-%emFormatMoney({_xuCost})% xu, -%{_oriCost}% Orichalcum)" to player
         if {_nextTier} is 5 or 10 or 15:
             play sound "entity.player.levelup" with volume 1.0 and pitch 1.15 to player
-            send title "&6&l✦ TINH LUYỆN TẦNG %{_nextTier}% ✦" with subtitle "&a+%tlFormatMoney({_nextTier} * {@durability-per-tier})% độ bền &7| &b-50%% EXP sửa chữa" to player for 3 seconds
+            send title "&6&l✦ TINH LUYỆN TẦNG %{_nextTier}% ✦" with subtitle "&a+%emFormatMoney({_nextTier} * {@durability-per-tier})% độ bền &7| &b-50%% EXP sửa chữa" to player for 3 seconds
         else if {_nextTier} >= {@max-tier}:
             emRawBroadcast("&6══════════════════════════════════════════════════")
             emRawBroadcast("{@prefix} &e%player% &fđã tinh luyện thành công trang bị đạt &6&lCỰC HẠN TẦNG {@max-tier}/{@max-tier}&f!")
@@ -1293,7 +1250,7 @@ function tlBroadcastArrive(isManual: boolean):
         emRawBroadcast("{@prefix} &6&l✦ THỢ TINH LUYỆN ĐÃ XUẤT HIỆN! &d(Mở bởi Admin) ✦")
     else:
         emRawBroadcast("{@prefix} &6&l✦ THỢ TINH LUYỆN CUỐI MÙA #%{_seasonId}% ĐÃ GHÉ THĂM! ✦")
-    emRawBroadcast("{@prefix} &fThu mua Kim Cương: &a&l{@diamond-price} xu/1 KC &8| &a&l%tlFormatMoney({@diamond-block-price})% xu/1 Block KC")
+    emRawBroadcast("{@prefix} &fThu mua Kim Cương: &a&l{@diamond-price} xu/1 KC &8| &a&l%emFormatMoney({@diamond-block-price})% xu/1 Block KC")
     emRawBroadcast("{@prefix} &fTinh luyện tối đa &eTầng {@max-tier} &7(+2.000 độ bền, +10 DMG vũ khí, -50%% EXP sửa chữa)")
     emRawBroadcast("{@prefix} &aHãy gặp &6Dân Làng Thợ Rèn &atại &b%{_npcLocText}% &ađể giao dịch trước khi hết ngày!")
     emRawBroadcast("&6══════════════════════════════════════════════════")
@@ -1392,7 +1349,7 @@ command /tinhluyen [<text>] [<text>] [<text>]:
                 stop
             if tlIsEventOpen() is true:
                 send "{@prefix} &aĐANG MỞ! &7Hãy gặp trực tiếp &6Dân Làng Thợ Rèn &7tại &b%tlNpcLocationText()% &7và nhấp chuột phải để giao dịch! &8(Không mở bằng lệnh)"
-                send "{@prefix} &7Thời gian ở lại còn: &b%tlTimeLeftText()% &8| &7KC: &a{@diamond-price} xu/1 &8| &7Block KC: &a%tlFormatMoney({@diamond-block-price})% xu/1"
+                send "{@prefix} &7Thời gian ở lại còn: &b%tlTimeLeftText()% &8| &7KC: &a{@diamond-price} xu/1 &8| &7Block KC: &a%emFormatMoney({@diamond-block-price})% xu/1"
             else:
                 tlSendClosedInfo(player)
             stop
@@ -1429,7 +1386,7 @@ command /tinhluyen [<text>] [<text>] [<text>]:
             send "&eTrạng thái mở: &f%tlIsEventOpen()% &8| &eForce: &f%{tinhluyen::force-open} ? false%"
             send "&eNgày: &f%tlCurrentDay()% &8| &ePha: &f%tlCurrentPha()%/7 &8| &eMùa: &f#%{season::id} ? (tlCurrentCycle() + 1)%"
             send "&eVị trí NPC: &b%tlNpcLocationText()%"
-            send "&eCòn lại hôm nay: &f%tlTimeLeftText()% &8| &eGiá KC: &a{@diamond-price} xu &8| &eBlock KC: &a%tlFormatMoney({@diamond-block-price})% xu"
+            send "&eCòn lại hôm nay: &f%tlTimeLeftText()% &8| &eGiá KC: &a{@diamond-price} xu &8| &eBlock KC: &a%emFormatMoney({@diamond-block-price})% xu"
             stop
 
         if {_act} is "setnpc" or "sethere" or "here":

@@ -351,12 +351,10 @@ function cleanseRandomDebuff(p: player):
         else:
             send "{@prefix}&cBạn không có Debuff nào của Sự Kiện May Rủi để tẩy." to {_p}
         stop
-    if balance of {_p} < {@cleanse-cost}:
-        send "{@prefix}&cBạn cần &e{@cleanse-cost}$ &cđể tẩy sạch Debuff (hiện có &f%balance of {_p}%$&c)!" to {_p}
+    if emTryCharge({_p}, {@cleanse-cost}, "randomeffect_cleanse") is not true:
+        send "{@prefix}&cBạn cần &e{@cleanse-cost}$ &cđể tẩy sạch Debuff (hoặc thanh toán lỗi; hiện có &f%balance of {_p}%$&c)!" to {_p}
         play sound "block.note_block.bass" with volume 0.9 and pitch 0.8 to {_p}
         stop
-
-    subtract {@cleanse-cost} from balance of {_p}
     set {_oldDebuff} to {randomeffect::debuff-name::%{_uuid}%}
     removeRandomPotionSafe({_p}, {randomeffect::debuff-type::%{_uuid}%}, {@duration-seconds})
     delete {randomeffect::debuff-type::%{_uuid}%}

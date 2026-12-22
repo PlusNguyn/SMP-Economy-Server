@@ -7,12 +7,12 @@
 #                 (x = số bậc đã rèn, tối đa 100 bậc -> x32).
 #                 Tỉ lệ giảm mạnh trên bậc 50:
 #                   1–20: 98% | 21–40: 95% | 41–50: 90%
-#                   51–60: 65% | 61–70: 55% | 71–80: 45%
-#                   81–90: 35% | 91–100: 25%
-#                 Mỗi nhát tốn phí = 5% giá gốc kim loại, thu cả khi trượt
+#                   51–60: 80% | 61–70: 70% | 71–80: 60%
+#                   81–90: 50% | 91–100: 30%
+#                 Mỗi nhát tốn phí tăng dần theo bậc (5% gốc + 3% mỗi 10 bậc), thu cả khi trượt
 #                 (miễn phí ở phiên test).
-#                 Thất bại: tụt 2–3 bậc; từ bậc 80 trở lên có cơ hội VỠ PHÔI
-#                 (15% khi trượt ở bậc 80–90, 30% khi trượt ở bậc 91–100).
+#                 Thất bại: tụt 1–3 bậc; từ bậc 21 trở lên có cơ hội VỠ PHÔI
+#                 (10% khi trượt bậc 21–40, 20% bậc 41–70, 35% bậc 71–100).
 #   - Rèn Đôi:   x2 -> x4 -> x8 -> x16 -> x32 -> x64 (6 bậc).
 #                 Tỉ lệ 55 / 50 / 45 / 40 / 35 / 30 (%). Miễn phí búa.
 #                 Thất bại VỠ PHÔI (mất trắng).
@@ -33,23 +33,25 @@ options:
     chance-normal-1: 98             # bậc 1–20
     chance-normal-2: 95             # bậc 21–40
     chance-normal-3: 90             # bậc 41–50
-    chance-normal-4: 65             # bậc 51–60 (giảm mạnh trên 50)
-    chance-normal-5: 55             # bậc 61–70
-    chance-normal-6: 45             # bậc 71–80
-    chance-normal-7: 35             # bậc 81–90
-    chance-normal-8: 25             # bậc 91–100
+    chance-normal-4: 80             # bậc 51–60 (giảm mạnh trên 50)
+    chance-normal-5: 70             # bậc 61–70
+    chance-normal-6: 60             # bậc 71–80
+    chance-normal-7: 50             # bậc 81–90
+    chance-normal-8: 30             # bậc 91–100
 
     # Rèn thường trượt: tụt ngẫu nhiên trong khoảng bậc này
-    normal-fail-drop-min: 2
+    normal-fail-drop-min: 1
     normal-fail-drop-max: 3
 
     # Rèn thường vỡ phôi khi trượt từ bậc này trở lên (%)
-    normal-break-from-step: 80
-    normal-break-chance-1: 15       # bậc 80–90 (tỉ lệ vỡ khi trượt)
-    normal-break-chance-2: 30       # bậc 91–100 (tỉ lệ vỡ khi trượt)
+    normal-break-from-step: 21
+    normal-break-chance-1: 10       # bậc 21–40 (tỉ lệ vỡ khi trượt)
+    normal-break-chance-2: 20       # bậc 41–70 (tỉ lệ vỡ khi trượt)
+    normal-break-chance-3: 35       # bậc 71–100 (tỉ lệ vỡ khi trượt)
 
-    # Phí mỗi nhát búa Rèn Thường = tỉ lệ này * giá gốc kim loại (phiên test miễn phí)
+    # Phí mỗi nhát búa Rèn Thường = (normal-fee-rate + normal-fee-step-inc * floor((nextStep - 1)/10)) * giá gốc
     normal-fee-rate: 0.05
+    normal-fee-step-inc: 0.03
 
     # Rèn đôi: tỉ lệ cho từng bậc kế tiếp (bậc 1 -> 6)
     chance-d1: 55
@@ -79,26 +81,6 @@ options:
 # ==========================================
 # 1. ĐỊNH DẠNG, DỌN DẸP & TRẢ PHÔI AN TOÀN
 # ==========================================
-function cuocDoiFormatMoney(n: number) :: text:
-    set {_val} to round(max(0, {_n}))
-    if {_val} < 1000:
-        return "%{_val}%"
-    set {_res} to ""
-    while {_val} >= 1000:
-        set {_grp} to mod({_val}, 1000)
-        set {_val} to floor({_val} / 1000)
-        if {_grp} < 10:
-            set {_grpTxt} to "00%{_grp}%"
-        else if {_grp} < 100:
-            set {_grpTxt} to "0%{_grp}%"
-        else:
-            set {_grpTxt} to "%{_grp}%"
-        if {_res} is "":
-            set {_res} to {_grpTxt}
-        else:
-            set {_res} to "%{_grpTxt}%.%{_res}%"
-    return "%{_val}%.%{_res}%"
-
 # Thông báo log 1 dòng cho toàn server — chỉ gọi ở mốc quan trọng, không gọi ở phiên test.
 function cuocDoiAnnounce(msg: text):
     emRawBroadcast("{@prefix} &7%{_msg}%")
@@ -114,6 +96,8 @@ function cuocDoiReset(uuid: text):
     delete {cuocdoi::scored::%{_uuid}%}
     delete {cuocdoi::item::%{_uuid}%}
     delete {cuocdoi::cheat-used::%{_uuid}%}
+    if text data tag "survival_events:metal-cheat" of {_it} is "1":
+        set {cuocdoi::cheat-used::%{_uuid}%} to true
     delete {cuocdoi::is-test::%{_uuid}%}
     delete {cuocdoi::test-force-win::%{_uuid}%}
     add 1 to {cuocdoi::token::%{_uuid}%}
@@ -144,8 +128,9 @@ function cuocDoiDeliverPending(p: player):
 # Lưu phôi đang rèn + hàng chờ vào kho an toàn (dùng khi thoát/reload).
 function cuocDoiStorePending(uuid: text):
     if {cuocdoi::active::%{_uuid}%} is true:
-        if {cuocdoi::item::%{_uuid}%} is set:
-            add {cuocdoi::item::%{_uuid}%} to {cuocdoi::pending-items::%{_uuid}%::*}
+        if {cuocdoi::is-test::%{_uuid}%} is not true:
+            if {cuocdoi::item::%{_uuid}%} is set:
+                add {cuocdoi::item::%{_uuid}%} to {cuocdoi::pending-items::%{_uuid}%::*}
         cuocDoiReset({_uuid})
     cuocDoiFlushQueueToPending({_uuid})
 
@@ -203,16 +188,21 @@ function cuocDoiNormalChance(nextStep: number) :: number:
 function cuocDoiNormalBreakChance(nextStep: number) :: number:
     if {_nextStep} < {@normal-break-from-step}:
         return 0
-    if {_nextStep} <= 90:
+    if {_nextStep} <= 40:
         return {@normal-break-chance-1}
-    return {@normal-break-chance-2}
+    if {_nextStep} <= 70:
+        return {@normal-break-chance-2}
+    return {@normal-break-chance-3}
 
-# Phí 1 nhát Rèn Thường của phôi đang rèn: {@normal-fee-rate} * giá gốc kim loại.
+# Phí 1 nhát Rèn Thường của phôi đang rèn (tăng dần theo bậc).
 function cuocDoiNormalFee(uuid: text) :: number:
     set {_loai} to {cuocdoi::loai::%{_uuid}%}
     if {_loai} is not set:
         return 0
-    return max(1, round(kimLoaiBasePrice({_loai}) * {@normal-fee-rate}))
+    set {_nextStep} to ({cuocdoi::steps::%{_uuid}%} ? 0) + 1
+    set {_tierIdx} to floor(max(0, {_nextStep} - 1) / 10)
+    set {_rate} to {@normal-fee-rate} + ({@normal-fee-step-inc} * {_tierIdx})
+    return max(1, round(kimLoaiBasePrice({_loai}) * {_rate}))
 
 function cuocDoiDoubleMult(dstep: number) :: number:
     set {_m} to 1
@@ -257,7 +247,14 @@ function cuocDoiBuildItem(uuid: text) :: item:
     if {_scored} is not set:
         set {_scored} to ""
     set {_baseMult} to {cuocdoi::base::%{_uuid}%} ? 1
-    return phamchatBuildKimLoaiFull({_loai}, cuocDoiCurrentMult({_uuid}), {_steps}, {_dstep}, {_track}, {_scored}, {_baseMult})
+    set {_it} to phamchatBuildKimLoaiFull({_loai}, cuocDoiCurrentMult({_uuid}), {_steps}, {_dstep}, {_track}, {_scored}, {_baseMult})
+    if {cuocdoi::cheat-used::%{_uuid}%} is true:
+        set persistent data tag "survival_events:metal-cheat" of {_it} to "1"
+        add "&8✦ Đã dùng Lá Bài Gian Lận (tối đa 1 lá/phôi)" to lore of {_it}
+    if {cuocdoi::is-test::%{_uuid}%} is true:
+        set persistent data tag "survival_events:test-item" of {_it} to "1"
+        add "&c[PHÔI TEST - KHÔNG GIÁ TRỊ]" to lore of {_it}
+    return {_it}
 
 # ==========================================
 # 3. NẠP PHÔI VÀO LÒ
@@ -265,6 +262,8 @@ function cuocDoiBuildItem(uuid: text) :: item:
 function cuocDoiLoadSession(p: player, it: item) :: boolean:
     set {_uuid} to uuid of {_p}
     if {_it} is air:
+        return false
+    if text data tag "survival_events:test-item" of {_it} is set:
         return false
     set {_loai} to text data tag "survival_events:metal" of {_it}
     if {_loai} is not set:
@@ -303,6 +302,8 @@ function cuocDoiLoadSession(p: player, it: item) :: boolean:
     set {cuocdoi::active::%{_uuid}%} to true
     delete {cuocdoi::rolling::%{_uuid}%}
     delete {cuocdoi::cheat-used::%{_uuid}%}
+    if text data tag "survival_events:metal-cheat" of {_it} is "1":
+        set {cuocdoi::cheat-used::%{_uuid}%} to true
     delete {cuocdoi::is-test::%{_uuid}%}
     delete {cuocdoi::test-force-win::%{_uuid}%}
     set {cuocdoi::loai::%{_uuid}%} to {_loai}
@@ -337,7 +338,7 @@ function cuocDoiSendInvite(p: player):
     set {_uuid} to uuid of {_p}
     set {_value} to cuocDoiValue({_uuid})
     set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
-    send "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%cuocDoiFormatMoney({_value})%$&8) &7— gõ &a/ren&7 để mở Lò Rèn." to {_p}
+    send "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%emFormatMoney({_value})%$&8) &7— gõ &a/ren&7 để mở Lò Rèn." to {_p}
     play sound "block.anvil.place" with volume 0.9 and pitch 1.3 to {_p}
 
 function cuocDoiEnqueueItem(p: player, unit: item):
@@ -421,10 +422,6 @@ function cuocDoiStartItem(p: player, item: item, label: text, unitValue: number)
     cuocDoiSendInvite({_p})
     return true
 
-function cuocDoiStartMoney(p: player, money: number, label: text) :: boolean:
-    # Không rèn phần thưởng tiền mặt.
-    return false
-
 # ==========================================
 # 4. GIAO DIỆN LÒ RÈN (/REN)
 # ==========================================
@@ -480,7 +477,7 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
         set {_chance} to min(100, cuocDoiNormalChance({_nextSteps}) + weeklyCuocDoiChanceBonus())
         set {_breakChance} to cuocDoiNormalBreakChance({_nextSteps})
         set {_btn} to 1 of anvil
-        set {_btnLore::*} to "&7Bậc: &e%{_steps}%&7/{@max-steps} &8→ &e%{_nextSteps}%&7/{@max-steps}", "&7Hệ số: &ex%{_multShow}% &8→ &e&lx%{_nextMult}%", "&7Tỉ lệ thành công: &a%{_chance}%%%" and "&7Phí rèn: &e%cuocDoiFormatMoney({_fee})%$/nhát"
+        set {_btnLore::*} to "&7Bậc: &e%{_steps}%&7/{@max-steps} &8→ &e%{_nextSteps}%&7/{@max-steps}", "&7Hệ số: &ex%{_multShow}% &8→ &e&lx%{_nextMult}%", "&7Tỉ lệ thành công: &a%{_chance}%%%" and "&7Phí rèn: &e%emFormatMoney({_fee})%$/nhát"
         if {_breakChance} > 0:
             set {_effBreak} to round((100 - {_chance}) * {_breakChance} / 10) / 10
             add "&7Thất bại: &ftụt {@normal-fail-drop-min}–{@normal-fail-drop-max} bậc" to {_btnLore::*}
@@ -493,9 +490,10 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
         add "" to {_btnLore::*}
         add "&a▶ Click để đập búa rèn thường!" to {_btnLore::*}
         set lore of {_btn} to {_btnLore::*}
-        if {vq::charm-cheat::%{_uuid}%} is true:
-            if {cuocdoi::cheat-used::%{_uuid}%} is not true:
-                add "&6★ Đang kích hoạt: &dLá Bài Gian Lận &a(chắc chắn thành công!)" to lore of {_btn}
+        if {cuocdoi::cheat-used::%{_uuid}%} is true:
+            add "&8(Phôi này đã dùng Lá Bài Gian Lận — tối đa 1 lá/phôi)" to lore of {_btn}
+        else if {vq::charm-cheat::%{_uuid}%} is true:
+            add "&6★ Đang kích hoạt: &dLá Bài Gian Lận &a(chắc chắn thành công!)" to lore of {_btn}
         set slot 11 of {_gui} to {_btn}
 
     # Ô 13: Phôi đang rèn
@@ -587,10 +585,9 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             stop
         set {_fee} to cuocDoiNormalFee({_uuid})
         if {cuocdoi::is-test::%{_uuid}%} is not true:
-            if balance of {_p} < {_fee}:
-                send "{@prefix} &cKhông đủ tiền trả phí Rèn Thường (&e%cuocDoiFormatMoney({_fee})%$&c/nhát)! Hãy dùng Rèn Đôi (miễn phí búa) hoặc bán phôi khác kiếm thêm tiền." to {_p}
+            if emTryCharge({_p}, {_fee}, "cuocdoi_fee") is not true:
+                send "{@prefix} &cKhông đủ tiền hoặc thanh toán lỗi — cần &e%emFormatMoney({_fee})%$&c/nhát Rèn Thường! Hãy dùng Rèn Đôi (miễn phí búa) hoặc bán phôi khác kiếm thêm tiền." to {_p}
                 stop
-            subtract {_fee} from balance of {_p}
         set {_chance} to min(100, cuocDoiNormalChance({_steps} + 1) + weeklyCuocDoiChanceBonus())
     else:
         if {_track} is "normal":
@@ -627,13 +624,15 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
     if {cuocdoi::test-force-win::%{_uuid}%} is true:
         set {_force} to true
         delete {cuocdoi::test-force-win::%{_uuid}%}
-    else if {vq::charm-cheat::%{_uuid}%} is true:
-        if {cuocdoi::cheat-used::%{_uuid}%} is not true:
-            delete {vq::charm-cheat::%{_uuid}%}
-            set {cuocdoi::cheat-used::%{_uuid}%} to true
-            set {_force} to true
-            if {_p} is online:
-                send "&d[Vòng Quay] &6&l✦ LÁ BÀI GIAN LẬN ĐÃ KÍCH HOẠT! &aÉp lần đập búa này thành công!" to {_p}
+    else if {cuocdoi::is-test::%{_uuid}%} is not true:
+        if {vq::charm-cheat::%{_uuid}%} is true:
+            if {cuocdoi::cheat-used::%{_uuid}%} is not true:
+                delete {vq::charm-cheat::%{_uuid}%}
+                set {cuocdoi::cheat-used::%{_uuid}%} to true
+                set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
+                set {_force} to true
+                if {_p} is online:
+                    send "&d[Vòng Quay] &6&l✦ LÁ BÀI GIAN LẬN ĐÃ KÍCH HOẠT! &aÉp lần đập búa này thành công (đã đóng dấu lên phôi)!" to {_p}
 
     if {_force} is true:
         set {_roll} to 0
@@ -656,7 +655,7 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             set {_nowStep} to {_dstep} + 1
         if {_p} is online:
             set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
-            set {_valueTxt} to cuocDoiFormatMoney({_newValue})
+            set {_valueTxt} to emFormatMoney({_newValue})
             if {_forgeMode} is "normal":
                 send "{@prefix} &aRèn thường thành công: &7bậc &e%{_nowStep}%/{@max-steps} &7• hệ số &ex%{_newMult}% &7• &a%{_valueTxt}%$" to {_p}
                 play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.4 to {_p}
@@ -702,7 +701,7 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             delete {cuocdoi::rolling::%{_uuid}%}
             if {_p} is online:
                 set {_multNow} to round(cuocDoiCurrentMult({_uuid}) * 100) / 100
-                send "{@prefix} &cRèn thường thất bại: &7tụt &e%{_lostSteps}% bậc &7(còn &e%{_newSteps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%cuocDoiFormatMoney(cuocDoiValue({_uuid}))%$&7) — phôi vẫn an toàn." to {_p}
+                send "{@prefix} &cRèn thường thất bại: &7tụt &e%{_lostSteps}% bậc &7(còn &e%{_newSteps}%/{@max-steps} &8• &ex%{_multNow}% &8• &a%emFormatMoney(cuocDoiValue({_uuid}))%$&7) — phôi vẫn an toàn." to {_p}
                 play sound "block.anvil.land" with volume 0.9 and pitch 0.8 to {_p}
                 if name of {_p}'s current inventory is "{@gui-title}":
                     cuocDoiRenderGUI({_p}, {_p}'s current inventory)
@@ -717,10 +716,10 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
         if cuocDoiUseInsurance({_p}) is true:
             set {_refund} to round({_lostValue} * {@insurance-refund})
             if {_refund} > 0:
-                add {_refund} to balance of {_p}
+                emGiveMoney({_p}, {_refund}, "cuocdoi_insurance")
                 if {_p} is online:
                     set {_refPct} to round({@insurance-refund} * 100)
-                    send "{@prefix} &aBùa Bảo Hiểm đã hoàn %{_refPct}%%% giá trị phôi: &e+%cuocDoiFormatMoney({_refund})%$&a." to {_p}
+                    send "{@prefix} &aBùa Bảo Hiểm đã hoàn %{_refPct}%%% giá trị phôi: &e+%emFormatMoney({_refund})%$&a." to {_p}
 
     set {_potAdd} to 0
     if {_wasTest} is not true:
@@ -737,12 +736,12 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             close inventory of {_p}
         play sound "entity.item.break" with volume 1 and pitch 0.8 to {_p}
         play sound "entity.villager.no" with volume 0.9 and pitch 0.8 to {_p}
-        set {_potTxt} to cuocDoiFormatMoney({_potAdd})
-        set {_potTotalTxt} to cuocDoiFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
+        set {_potTxt} to emFormatMoney({_potAdd})
+        set {_potTotalTxt} to emFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
         set {_modeName} to "rèn đôi"
         if {_forgeMode} is "normal":
             set {_modeName} to "rèn thường"
-        set {_lostTxt} to cuocDoiFormatMoney({_lostValue})
+        set {_lostTxt} to emFormatMoney({_lostValue})
         if {_wasTest} is true:
             send "{@prefix} &8[Test] &7Phôi &e%{_lostName}% &7đã vỡ (mô phỏng)." to {_p}
         else:
@@ -775,24 +774,29 @@ function cuocDoiCashOut(p: player):
     set {_dstep} to {cuocdoi::dstep::%{_uuid}%} ? 0
     set {_wasTest} to {cuocdoi::is-test::%{_uuid}%}
     cuocDoiReset({_uuid})
+    if {_wasTest} is true:
+        if name of {_p}'s current inventory is "{@gui-title}":
+            close inventory of {_p}
+        send "{@prefix} &8[Test] &aĐã kết thúc phiên test và hủy phôi mô phỏng (không tạo vật phẩm thật)." to {_p}
+        cuocDoiPromoteNext({_p})
+        stop
     if {_item} is not set:
         send "{@prefix} &cCó lỗi khi lấy phôi ra, hãy báo admin!" to {_p}
         stop
     if {_p}'s inventory can hold {_item}:
         give {_item} to {_p}
-        send "{@prefix} &aĐã dừng rèn, nhận &f%name of {_item}% &7(&a%cuocDoiFormatMoney({_value})%$&7) vào túi đồ!" to {_p}
+        send "{@prefix} &aĐã dừng rèn, nhận &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) vào túi đồ!" to {_p}
         # Dừng rèn nhận phôi giá trị lớn mới broadcast log 1 dòng (phiên test thì thôi).
-        if {_wasTest} is not true:
-            if {_value} >= {@announce-value}:
-                set {_stopInfo} to "phôi chưa rèn"
-                if {_track} is "normal":
-                    set {_stopInfo} to "rèn thường bậc %{_steps}%/{@max-steps}"
-                else if {_track} is "double":
-                    set {_stopInfo} to "rèn đôi bậc %{_dstep}%/6"
-                cuocDoiAnnounce("&a%{_p}% &7đã dừng rèn và nhận &f%name of {_item}% &8(&7%{_stopInfo}% &8• &ax%{_multShow}% &8• &a%cuocDoiFormatMoney({_value})%$&8)")
+        if {_value} >= {@announce-value}:
+            set {_stopInfo} to "phôi chưa rèn"
+            if {_track} is "normal":
+                set {_stopInfo} to "rèn thường bậc %{_steps}%/{@max-steps}"
+            else if {_track} is "double":
+                set {_stopInfo} to "rèn đôi bậc %{_dstep}%/6"
+            cuocDoiAnnounce("&a%{_p}% &7đã dừng rèn và nhận &f%name of {_item}% &8(&7%{_stopInfo}% &8• &ax%{_multShow}% &8• &a%emFormatMoney({_value})%$&8)")
     else:
         add {_item} to {cuocdoi::pending-items::%{_uuid}%::*}
-        send "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%cuocDoiFormatMoney({_value})%$&7) &eđược giữ an toàn. Dọn túi rồi gõ &a/ren nhan&e!" to {_p}
+        send "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) &eđược giữ an toàn. Dọn túi rồi gõ &a/ren nhan&e!" to {_p}
     play sound "entity.item.pickup" with volume 0.9 and pitch 1.3 to {_p}
     if name of {_p}'s current inventory is "{@gui-title}":
         close inventory of {_p}
@@ -841,7 +845,7 @@ on join:
         set {_m} to {cuocdoi::pending-money::%{_uuid}%}
         delete {cuocdoi::pending-money::%{_uuid}%}
         if {_m} > 0:
-            add {_m} to balance of player
+            emGiveMoney(player, {_m}, "cuocdoi_pending")
             send "{@prefix} &aBạn nhận lại &e%{_m}%$ &atừ phiên Lò Rèn trước đó!" to player
     cuocDoiDeliverPending(player)
 
@@ -880,12 +884,13 @@ function cuocDoiStartAdminTest(p: player, loai: text, forceWin: boolean):
         send "{@prefix} &cKhông thể tạo phiên test Lò Rèn!" to {_p}
         stop
     set {cuocdoi::is-test::%{_uuid}%} to true
+    set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
     if {_forceWin} is true:
         set {cuocdoi::test-force-win::%{_uuid}%} to true
     openCuocDoiGUI({_p})
 
 command /ren [<text>] [<text>]:
-    aliases: /tinhluyen, /dapdo, /cuocdoi
+    aliases: /dapdo, /cuocdoi
     executable by: players
     trigger:
         if arg-1 is "nhan" or "claim":

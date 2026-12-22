@@ -5,7 +5,6 @@
 
 options:
     prefix: &a[Ngày Kiến Thiết]&r
-    world: world
     surface-min-y: 55
     surface-max-roof-depth: 12
 
@@ -55,7 +54,7 @@ on spawn:
         stop
     if {kienthiet::active} is not true:
         stop
-    if event-world is not world("{@world}"):
+    if event-world is not emWorld():
         stop
     if event-entity is not a monster:
         stop
