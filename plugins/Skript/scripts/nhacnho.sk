@@ -37,9 +37,6 @@ function remindCheckPlayer(p: player):
     else if {mystery::season} is {_sid}:
         if size of {mystery::bought::%{_uuid}%::*} > 0:
             set {_seenBian} to true
-    if {_seenBian} is false:
-        add "<tooltip:&dNhấp để mở Cửa Hàng Bí Ẩn><run command:/bian>&dCửa Hàng Bí Ẩn &e&n[/bian]<reset>" to {_missing::*}
-
     set {_seenVq} to false
     if {remind::seen::vongquay::%{_uuid}%} is {_sid}:
         set {_seenVq} to true
@@ -47,23 +44,25 @@ function remindCheckPlayer(p: player):
         if {vq::cycle} is {season::cycle}:
             if ({vq::plays::%{_uuid}%} ? 0) > 0:
                 set {_seenVq} to true
+
+    set {_any} to false
+    if {_seenBian} is false:
+        set {_any} to true
     if {_seenVq} is false:
-        add "<tooltip:&6Nhấp để mở Vòng Quay 12 Ô><run command:/vongquay>&6Vòng Quay 12 Ô &e&n[/vongquay]<reset>" to {_missing::*}
-
+        set {_any} to true
     if {remind::seen::sukien::%{_uuid}%} is not {_sid}:
-        add "<tooltip:&bNhấp để mở Sự Kiện Mùa><run command:/sukien>&bSự Kiện Mùa &e&n[/sukien]<reset>" to {_missing::*}
-
-    if size of {_missing::*} <= 0:
+        set {_any} to true
+    if {_any} is false:
         stop
 
-    set {_list} to ""
-    loop {_missing::*}:
-        if {_list} is "":
-            set {_list} to loop-value
-        else:
-            set {_list} to "%{_list}%&7, %loop-value%"
     set {remind::last-sent::%{_uuid}%} to now
-    send formatted "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé %{_list}%&7! Nhấp trực tiếp để mở và không bỏ lỡ quà trong mùa." to {_p}
+    send "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé các mục sau (nhấp trực tiếp để mở):" to {_p}
+    if {_seenBian} is false:
+        send formatted " &7• <tooltip:&dNhấp để mở Cửa Hàng Bí Ẩn><run command:/bian>&dCửa Hàng Bí Ẩn &e&n[/bian]<reset>" to {_p}
+    if {_seenVq} is false:
+        send formatted " &7• <tooltip:&6Nhấp để mở Vòng Quay 12 Ô><run command:/vongquay>&6Vòng Quay 12 Ô &e&n[/vongquay]<reset>" to {_p}
+    if {remind::seen::sukien::%{_uuid}%} is not {_sid}:
+        send formatted " &7• <tooltip:&bNhấp để mở Sự Kiện Mùa><run command:/sukien>&bSự Kiện Mùa &e&n[/sukien]<reset>" to {_p}
     play sound "block.note_block.chime" with volume 0.5 and pitch 1.2 to {_p}
 
 function remindPruneOldSeason():
