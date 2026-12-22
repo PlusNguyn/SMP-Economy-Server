@@ -125,7 +125,7 @@ function sbEventPlainName() :: text:
         return "Kiến Thiết"
     if {em::active} is "RANDOM_EFFECT":
         return "May Rủi"
-    return "Bình thường"
+    return "Không có sự kiện"
 
 function sbHudHide(p: player):
     set {_uuid} to uuid of {_p}
@@ -159,14 +159,16 @@ function sbHudUpdate(p: player):
         set {_needCreate} to true
     set {sb::hud-bars::%{_uuid}%} to {_id}
     set {sb::hud-sig::%{_uuid}%} to {_sig}
+    set {_barVal} to 9 - {_dayInCycle}
     if {_needCreate} is true:
         delete boss bar with id {_id}
         execute console command "minecraft:bossbar add %{_id}% {text:""Mùa #%{_seasonId}%"",color:""white""}"
-        execute console command "minecraft:bossbar set %{_id}% max 1"
-        execute console command "minecraft:bossbar set %{_id}% value 0"
-        execute console command "minecraft:bossbar set %{_id}% color white"
+        execute console command "minecraft:bossbar set %{_id}% max 8"
+        execute console command "minecraft:bossbar set %{_id}% value %{_barVal}%"
+        execute console command "minecraft:bossbar set %{_id}% color yellow"
         execute console command "minecraft:bossbar set %{_id}% players %name of {_p}%"
-    execute console command "minecraft:bossbar set %{_id}% value 0"
+    execute console command "minecraft:bossbar set %{_id}% max 8"
+    execute console command "minecraft:bossbar set %{_id}% value %{_barVal}%"
     execute console command "minecraft:bossbar set %{_id}% name [{text:""Mùa #%{_seasonId}%: "",color:""gold"",bold:true},{text:""%{_themeClean}%"",color:""yellow""},{text:"" • "",color:""dark_gray""},{text:""Ngày %{_dayInCycle}%/8"",color:""white""},{text:"" • "",color:""dark_gray""},{text:""%{_ev}%"",color:""aqua""}]"
 
 # ==========================================

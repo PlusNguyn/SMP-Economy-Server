@@ -48,7 +48,7 @@ function quickRepairSuggest(p: player, it: item):
             stop
     set {quickrepair::notice::%{_uuid}%::%{_key}%} to now
     set {_label} to name of {_it} ? {_key}
-    send "{@repair-prefix} &f%{_label}% &7còn &c%{_left}% &7độ bền. Sửa đầy &6%emFormatMoney({_price})%$ &8• &a<run command:/suado>[Mở /suado]<reset>" to {_p}
+    send formatted "{@repair-prefix} &f%{_label}% &7còn &c%{_left}% &7độ bền. Sửa đầy &6%emFormatMoney({_price})%$ &8• &a<run command:/suado>[Mở /suado]<reset>" to {_p}
 
 every 2 seconds:
     loop all players:

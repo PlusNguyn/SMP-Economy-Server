@@ -39,7 +39,7 @@ stats:
       auraskills/anvil_discount:
         modifier: 0.1
       auraskills/max_mana:
-        modifier: 2.0
+        modifier: 4.0
   auraskills/toughness:
     enabled: true
     traits:
@@ -99,7 +99,7 @@ traits:
     base: 1
   auraskills/mana_regen:
     enabled: true
-    base: 0.1
+    base: 1.5
   auraskills/farming_luck:
     enabled: true
   auraskills/foraging_luck:
@@ -118,7 +118,7 @@ traits:
   auraskills/max_mana:
     enabled: true
     allow_overflow: false
-    base: 20
+    base: 60
   auraskills/damage_reduction:
     enabled: true
     formula: -1 * 1.01^(-1 * value) + 1

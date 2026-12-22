@@ -6,5 +6,5 @@ options:
 
 command /store:
 	trigger:
-		send "{@prefix} &7Ghé thăm cửa hàng! <tooltip:&6Nhấp để mở &aStore><link:https://Store.YourNetwork.com>&etại đây." to player
+		send formatted "{@prefix} &7Ghé thăm cửa hàng! <tooltip:&6Nhấp để mở &aStore><link:https://Store.YourNetwork.com>&etại đây.<reset>" to player
 		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

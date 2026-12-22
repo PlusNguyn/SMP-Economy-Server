@@ -5,8 +5,8 @@ mana_abilities:
     value_per_level: 5.0
     base_cooldown: 200
     cooldown_per_level: -5
-    base_mana_cost: 20
-    mana_cost_per_level: 12
+    base_mana_cost: 15
+    mana_cost_per_level: 5
     unlock: 6
     level_up: 6
     max_level: 0
@@ -22,8 +22,8 @@ mana_abilities:
     value_per_level: 5.0
     base_cooldown: 200
     cooldown_per_level: -5
-    base_mana_cost: 20
-    mana_cost_per_level: 12
+    base_mana_cost: 15
+    mana_cost_per_level: 5
     unlock: 6
     level_up: 6
     max_level: 0
@@ -41,8 +41,8 @@ mana_abilities:
     value_per_level: 5.0
     base_cooldown: 200
     cooldown_per_level: -5
-    base_mana_cost: 20
-    mana_cost_per_level: 12
+    base_mana_cost: 15
+    mana_cost_per_level: 5
     unlock: 6
     level_up: 6
     max_level: 0
@@ -56,8 +56,8 @@ mana_abilities:
     value_per_level: 0.5
     base_cooldown: 2
     cooldown_per_level: -0.1
-    base_mana_cost: 5
-    mana_cost_per_level: 2
+    base_mana_cost: 4
+    mana_cost_per_level: 1
     unlock: 6
     level_up: 6
     max_level: 0
@@ -70,8 +70,8 @@ mana_abilities:
     value_per_level: 4.0
     base_cooldown: 200
     cooldown_per_level: -5
-    base_mana_cost: 20
-    mana_cost_per_level: 12
+    base_mana_cost: 15
+    mana_cost_per_level: 5
     unlock: 6
     level_up: 6
     max_level: 0
@@ -87,8 +87,8 @@ mana_abilities:
     value_per_level: 0.1
     base_cooldown: 0
     cooldown_per_level: 0
-    base_mana_cost: 10
-    mana_cost_per_level: 5
+    base_mana_cost: 6
+    mana_cost_per_level: 2
     unlock: 6
     level_up: 6
     max_level: 0
@@ -102,7 +102,7 @@ mana_abilities:
     base_cooldown: 200
     cooldown_per_level: -5
     base_mana_cost: 10
-    mana_cost_per_level: 10
+    mana_cost_per_level: 5
     unlock: 6
     level_up: 6
     max_level: 0
@@ -113,8 +113,8 @@ mana_abilities:
     value_per_level: 5.0
     base_cooldown: 200
     cooldown_per_level: -5
-    base_mana_cost: 20
-    mana_cost_per_level: 12
+    base_mana_cost: 15
+    mana_cost_per_level: 5
     base_duration: 5.0
     duration_per_level: 4.0
     unlock: 6
