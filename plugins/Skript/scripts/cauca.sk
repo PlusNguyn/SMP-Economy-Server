@@ -163,9 +163,9 @@ function fishProcessCatch(p: player, item: item, isAuto: boolean) :: item:
             weeklyAddContrib({_p}, 6)
     if {_pham} is "thuythan" or "thuyquai":
         set {_fishPrice} to getFishSellPrice({_fish})
-        broadcast "&b══════════════════════════════════════════════════"
-        broadcast "&b&l★ KỲ TÍCH NGƯ PHỦ! &e%{_p}% &fvừa kéo lên %name of {_fish}% &fnặng &6%{_kg}% kg &7(Giá &a%{_fishPrice}%$&7)!"
-        broadcast "&b══════════════════════════════════════════════════"
+        emRawBroadcast("&b══════════════════════════════════════════════════")
+        emRawBroadcast("&b&l★ KỲ TÍCH NGƯ PHỦ! &e%{_p}% &fvừa kéo lên %name of {_fish}% &fnặng &6%{_kg}% kg &7(Giá &a%{_fishPrice}%$&7)!")
+        emRawBroadcast("&b══════════════════════════════════════════════════")
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
         play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
         play sound "entity.ender_dragon.growl" with volume 0.5 and pitch 1.3 to {_p}
@@ -176,7 +176,7 @@ function fishProcessCatch(p: player, item: item, isAuto: boolean) :: item:
         set {kylucca::kg} to {_kg}
         set {kylucca::nguoichoi} to name of {_p}
         set {kylucca::tenca} to {_tenHienThi}
-        broadcast "&6&l★ KỶ LỤC CÂU CÁ MỚI! &e%{_p}% &fvừa lập kỷ lục server với &b%{_tenHienThi}% &6%{_kg}% kg!"
+        emRawBroadcast("&6&l★ KỶ LỤC CÂU CÁ MỚI! &e%{_p}% &fvừa lập kỷ lục server với &b%{_tenHienThi}% &6%{_kg}% kg!")
         play sound "entity.player.levelup" with volume 0.9 and pitch 1.3 to all players
     if {_pham} is "thuythan":
         send title "&6&l★ THỦY THẦN GIÁNG THẾ ★" with subtitle "&e%{_p}% &fđã câu được &b%{_tenHienThi}% &6%{_kg}% kg &a(%{_fishPrice}%$)" to all players for 4 seconds

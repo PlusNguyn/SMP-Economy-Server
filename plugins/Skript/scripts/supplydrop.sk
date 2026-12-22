@@ -70,11 +70,11 @@ function startSupplyDropEvent(w: world):
     set {em::display-name} to {_evName}
 
     play sound "entity.ender_dragon.growl" with volume 0.8 and pitch 1.2 to all players
-    broadcast "&e══════════════════════════════════════════════════"
-    broadcast "&e&l✈ SỰ KIỆN %{_evName}% ✈"
-    broadcast "&7Máy bay tiếp tế sẽ thả &e{@drop-count} Hòm Thính &7sau &c{@countdown-seconds} giây&7!"
-    broadcast "&7Khi mở khóa, hãy ở trong phạm vi &e4,5 khối&7. Nhận sát thương từ người chơi khác sẽ ngắt mở khóa."
-    broadcast "&e══════════════════════════════════════════════════"
+    emRawBroadcast("&e══════════════════════════════════════════════════")
+    emRawBroadcast("&e&l✈ SỰ KIỆN %{_evName}% ✈")
+    emRawBroadcast("&7Máy bay tiếp tế sẽ thả &e{@drop-count} Hòm Thính &7sau &c{@countdown-seconds} giây&7!")
+    emRawBroadcast("&7Khi mở khóa, hãy ở trong phạm vi &e4,5 khối&7. Nhận sát thương từ người chơi khác sẽ ngắt mở khóa.")
+    emRawBroadcast("&e══════════════════════════════════════════════════")
     send title "&e&l✈ %{_evName}% ✈" with subtitle "&7{@drop-count} hòm sẽ thả sau &c{@countdown-seconds} giây &7(/homthinh)" to all players for 4 seconds
 
     set {_sec} to {@countdown-seconds}
@@ -84,7 +84,7 @@ function startSupplyDropEvent(w: world):
         if {supply::active} is not true:
             stop
         if {_sec} is 30 or 10:
-            broadcast "{@prefix}&7Hòm thính sẽ rơi xuống sau &e%{_sec}% giây&7!"
+            emRawBroadcast("{@prefix}&7Hòm thính sẽ rơi xuống sau &e%{_sec}% giây&7!")
         if {_sec} <= 5:
             send action bar "&e&l✈ Hòm thính rơi sau: &c&l%{_sec}%s" to all players
             play sound "block.note_block.hat" with volume 1 and pitch 1.5 to all players
@@ -100,7 +100,7 @@ function startSupplyDropEvent(w: world):
 
     set {_vpool::*} to "BÁO ĐỘNG ĐỎ — KHÔNG VẬN THẢ", "TÍN HIỆU TIẾP TẾ — ĐÃ THẢ", "KHO BÁU TRÊN TRỜI — ĐÃ RƠI", "ĐỢT THẢ DÙ KHẨN — ĐÃ HẠ CÁNH" and "CHIẾN DỊCH TIẾP TẾ — ĐÃ RƠI"
     set {_dropBanner} to emPickVariant("supply_drop", {_vpool::*})
-    broadcast "&c══════════════════════════════════════════════════"
+    emRawBroadcast("&c══════════════════════════════════════════════════")
 
     loop {@drop-count} times:
         set {_id} to loop-number
@@ -108,7 +108,7 @@ function startSupplyDropEvent(w: world):
         if {_round} is not {supply::round}:
             stop
         if {_loc} is not set:
-            broadcast "{@prefix}&cKhông tìm được vị trí an toàn cho hòm #%{_id}%."
+            emRawBroadcast("{@prefix}&cKhông tìm được vị trí an toàn cho hòm #%{_id}%.")
             continue
         set {supply::chests::%{_id}%} to {_loc}
 
@@ -138,16 +138,16 @@ function startSupplyDropEvent(w: world):
         set {_x} to round(x-coordinate of {_loc})
         set {_y} to round(y-coordinate of {_loc})
         set {_z} to round(z-coordinate of {_loc})
-        broadcast "&7Hòm #%{_id}% %{_tier_name}%&7: &eX: %{_x}%, Y: %{_y}%, Z: %{_z}%"
+        emRawBroadcast("&7Hòm #%{_id}% %{_tier_name}%&7: &eX: %{_x}%, Y: %{_y}%, Z: %{_z}%")
 
     set {_count} to size of {supply::chests::*}
     if {_count} is 0:
         cleanupSupplyDrops()
-        broadcast "{@prefix}&cĐợt tiếp tế kết thúc vì không có vị trí thả hòm an toàn."
+        emRawBroadcast("{@prefix}&cĐợt tiếp tế kết thúc vì không có vị trí thả hòm an toàn.")
         stop
-    broadcast "&c&l✈ %{_dropBanner}% %{_count}% HÒM TIẾP TẾ! ✈"
-    broadcast "&7Gõ &a/homthinh &7để xem lại tọa độ các hòm còn đồ! (Tự thu hồi sau &e{@duration-minutes} phút&7)"
-    broadcast "&c══════════════════════════════════════════════════"
+    emRawBroadcast("&c&l✈ %{_dropBanner}% %{_count}% HÒM TIẾP TẾ! ✈")
+    emRawBroadcast("&7Gõ &a/homthinh &7để xem lại tọa độ các hòm còn đồ! (Tự thu hồi sau &e{@duration-minutes} phút&7)")
+    emRawBroadcast("&c══════════════════════════════════════════════════")
     send title "&c&l✈ %{_evName}% ĐÃ RƠI ✈" with subtitle "&eGõ &a/homthinh &eđể xem tọa độ ngay!" to all players for 4 seconds
     play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 to all players
 
@@ -275,12 +275,12 @@ every 10 seconds:
 
     if amount of {supply::chests::*} is 0:
         cleanupSupplyDrops()
-        broadcast "{@prefix}&aTất cả Hòm Thính đợt này đã có chủ! Hẹn gặp lại ở đợt tiếp theo."
+        emRawBroadcast("{@prefix}&aTất cả Hòm Thính đợt này đã có chủ! Hẹn gặp lại ở đợt tiếp theo.")
         stop
 
     if difference between now and {supply::started_at} >= {@duration-minutes} minutes:
         cleanupSupplyDrops()
-        broadcast "{@prefix}&eĐã hết thời gian! Các Hòm Thính còn lại đã được thu hồi."
+        emRawBroadcast("{@prefix}&eĐã hết thời gian! Các Hòm Thính còn lại đã được thu hồi.")
         stop
 
     loop {supply::chests::*}:
@@ -382,7 +382,7 @@ on right click on chest:
             set {_tier} to {supply::tier::%{_id}%}
             set {_tier_name} to {supply::name::%{_id}%}
 
-            broadcast "{@prefix}&e%player% &7đang tiến hành mở khóa %{_tier_name}% &7(Hòm #%{_id}%)!"
+            emRawBroadcast("{@prefix}&e%player% &7đang tiến hành mở khóa %{_tier_name}% &7(Hòm #%{_id}%)!")
 
             set {_t} to {@unlock-seconds}
             while {_t} > 0:
@@ -461,13 +461,13 @@ on right click on chest:
                 play sound "entity.player.levelup" with volume 1 and pitch 1 to player
                 send title "&a&lMỞ KHÓA THÀNH CÔNG!" with subtitle "&7Nhận &e+%{_money}%$ &7— Hãy lấy đồ trong rương!" to player for 3 seconds
                 if {_tier} is 3:
-                    broadcast "&6══════════════════════════════════════════════════"
-                    broadcast "{@prefix}&6&l★ ĐOẠT KHO BÁU! &e%player% &fđã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &fvà nhận &e%{_money}%$&f!"
-                    broadcast "&6══════════════════════════════════════════════════"
+                    emRawBroadcast("&6══════════════════════════════════════════════════")
+                    emRawBroadcast("{@prefix}&6&l★ ĐOẠT KHO BÁU! &e%player% &fđã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &fvà nhận &e%{_money}%$&f!")
+                    emRawBroadcast("&6══════════════════════════════════════════════════")
                     play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
                     play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
                 else:
-                    broadcast "{@prefix}&e%player% &ađã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &avà nhận &e%{_money}%$&a!"
+                    emRawBroadcast("{@prefix}&e%player% &ađã mở khóa thành công %{_tier_name}% &7(Hòm #%{_id}%) &avà nhận &e%{_money}%$&a!")
 
                 set {_bestScore} to 0
                 delete {_bestSlot}
@@ -508,7 +508,7 @@ function checkSupplyChestEmpty(id: text):
             close inventory of loop-value
         set block at {_loc} to air
         play sound "block.chest.close" with volume 1 and pitch 1 at {_loc}
-        broadcast "{@prefix}&7Hòm Thính &e#%{_id}% &7đã được lấy sạch đồ và biến mất!"
+        emRawBroadcast("{@prefix}&7Hòm Thính &e#%{_id}% &7đã được lấy sạch đồ và biến mất!")
     delete {supply::chests::%{_id}%}
     delete {supply::tier::%{_id}%}
     delete {supply::name::%{_id}%}
@@ -517,7 +517,7 @@ function checkSupplyChestEmpty(id: text):
     delete {supply::viewer::%{_id}%::*}
     if size of {supply::chests::*} is 0:
         cleanupSupplyDrops()
-        broadcast "{@prefix}&aĐợt Hòm Thính đã kết thúc!"
+        emRawBroadcast("{@prefix}&aĐợt Hòm Thính đã kết thúc!")
     loop all players:
         if name of loop-player's current inventory is "{@gui-title}":
             if {supply::active} is true:

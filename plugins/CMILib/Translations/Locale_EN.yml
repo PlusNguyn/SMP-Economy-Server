@@ -484,128 +484,128 @@ info:
     zombified_piglin: Zombified piglin
   # Avoid adding color codes to the enchant name
   EnchantNames:
-    knockback: Knockback
-    vanishing_curse: Vanishing_Curse
-    multishot: Multishot
-    wind_burst: Wind_Burst
-    aqua_affinity: Aqua_Affinity
-    feather_falling: Feather_Falling
-    power: Power
-    binding_curse: Binding_Curse
-    silk_touch: Silk_Touch
-    projectile_protection: Projectile_Protection
-    unbreaking: Unbreaking
-    smite: Smite
-    flame: Flame
-    punch: Punch
-    frost_walker: Frost_Walker
-    soul_speed: Soul_Speed
-    piercing: Piercing
-    breach: Breach
-    efficiency: Efficiency
-    thorns: Thorns
-    fire_protection: Fire_Protection
-    riptide: Riptide
     sweeping_edge: Sweeping_Edge
-    blast_protection: Blast_Protection
-    impaling: Impaling
-    depth_strider: Depth_Strider
-    respiration: Respiration
-    channeling: Channeling
-    fire_aspect: Fire_Aspect
-    quick_charge: Quick_Charge
-    mending: Mending
-    bane_of_arthropods: Bane_Of_Arthropods
-    luck_of_the_sea: Luck_Of_The_Sea
-    infinity: Infinity
-    swift_sneak: Swift_Sneak
-    lure: Lure
-    density: Density
     protection: Protection
-    sharpness: Sharpness
+    silk_touch: Silk_Touch
+    efficiency: Efficiency
+    flame: Flame
+    riptide: Riptide
+    power: Power
+    thorns: Thorns
+    aqua_affinity: Aqua_Affinity
+    blast_protection: Blast_Protection
+    fire_aspect: Fire_Aspect
+    binding_curse: Binding_Curse
     looting: Looting
-    fortune: Fortune
+    soul_speed: Soul_Speed
+    wind_burst: Wind_Burst
+    fire_protection: Fire_Protection
+    multishot: Multishot
+    infinity: Infinity
     loyalty: Loyalty
+    luck_of_the_sea: Luck_Of_The_Sea
+    lure: Lure
+    projectile_protection: Projectile_Protection
+    piercing: Piercing
+    knockback: Knockback
+    swift_sneak: Swift_Sneak
+    smite: Smite
+    sharpness: Sharpness
+    feather_falling: Feather_Falling
+    vanishing_curse: Vanishing_Curse
+    frost_walker: Frost_Walker
+    density: Density
+    channeling: Channeling
+    respiration: Respiration
     lunge: Lunge
+    bane_of_arthropods: Bane_Of_Arthropods
+    punch: Punch
+    impaling: Impaling
+    breach: Breach
+    mending: Mending
+    fortune: Fortune
+    depth_strider: Depth_Strider
+    quick_charge: Quick_Charge
+    unbreaking: Unbreaking
   PotionEffectAliases:
-    darkness:
-    - Darkness
-    absorption:
-    - Absorption
-    miningfatigue:
-    - Mining fatigue
-    raidomen:
-    - Raid omen
-    instantdamage:
-    - Instant damage
-    windcharged:
-    - Wind charged
-    fireresistance:
-    - Fire resistance
-    badomen:
-    - Bad omen
-    trialomen:
-    - Trial omen
-    waterbreathing:
-    - Water breathing
-    haste:
-    - Haste
-    weakness:
-    - Weakness
-    oozing:
-    - Oozing
-    levitation:
-    - Levitation
-    regeneration:
-    - Regeneration
-    healthboost:
-    - Health boost
-    strength:
-    - Strength
-    jumpboost:
-    - Jump boost
-    wither:
-    - Wither
-    conduitpower:
-    - Conduit power
     nausea:
     - Nausea
-    weaving:
-    - Weaving
-    invisibility:
-    - Invisibility
-    hunger:
-    - Hunger
-    infested:
-    - Infested
-    heroofthevillage:
-    - Hero of the village
-    instanthealth:
-    - Instant health
-    luck:
-    - Luck
-    unluck:
-    - Unluck
-    glowing:
-    - Glowing
+    levitation:
+    - Levitation
+    badomen:
+    - Bad omen
+    weakness:
+    - Weakness
+    raidomen:
+    - Raid omen
+    darkness:
+    - Darkness
     nightvision:
     - Night vision
-    slowness:
-    - Slowness
+    glowing:
+    - Glowing
+    weaving:
+    - Weaving
+    jumpboost:
+    - Jump boost
     saturation:
     - Saturation
-    speed:
-    - Speed
-    resistance:
-    - Resistance
-    dolphinsgrace:
-    - Dolphins grace
+    hunger:
+    - Hunger
     poison:
     - Poison
-    blindness:
-    - Blindness
+    trialomen:
+    - Trial omen
+    dolphinsgrace:
+    - Dolphins grace
+    wither:
+    - Wither
+    instanthealth:
+    - Instant health
+    conduitpower:
+    - Conduit power
+    regeneration:
+    - Regeneration
     slowfalling:
     - Slow falling
+    healthboost:
+    - Health boost
+    slowness:
+    - Slowness
+    absorption:
+    - Absorption
+    haste:
+    - Haste
+    windcharged:
+    - Wind charged
+    invisibility:
+    - Invisibility
+    miningfatigue:
+    - Mining fatigue
+    instantdamage:
+    - Instant damage
+    resistance:
+    - Resistance
+    strength:
+    - Strength
+    fireresistance:
+    - Fire resistance
+    oozing:
+    - Oozing
+    waterbreathing:
+    - Water breathing
+    blindness:
+    - Blindness
+    speed:
+    - Speed
+    heroofthevillage:
+    - Hero of the village
+    unluck:
+    - Unluck
+    luck:
+    - Luck
+    infested:
+    - Infested
 dialog:
   signEditor: Sign Editor
   update: Update

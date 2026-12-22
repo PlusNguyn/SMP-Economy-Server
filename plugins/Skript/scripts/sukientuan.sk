@@ -277,8 +277,8 @@ function weeklyAwardTopWinners(oldId: number, oldTheme: number):
     if size of {_topUUIDs::*} <= 0:
         stop
     set {_wName} to {weekly::alias} ? weeklyThemeName({_oldTheme})
-    broadcast "&b══════════════════════════════════════════════════"
-    broadcast "{@prefix} &e&l★ TỔNG KẾT TOP ĐÓNG GÓP TUẦN #%{_oldId}% &7(%{_wName}%) &e&l★"
+    emRawBroadcast("&b══════════════════════════════════════════════════")
+    emRawBroadcast("{@prefix} &e&l★ TỔNG KẾT TOP ĐÓNG GÓP TUẦN #%{_oldId}% &7(%{_wName}%) &e&l★")
     set {_rank} to 0
     loop {_topUUIDs::*}:
         add 1 to {_rank}
@@ -309,7 +309,7 @@ function weeklyAwardTopWinners(oldId: number, oldTheme: number):
             add 16 of experience bottle to {_items::*}
             add 4 of golden apple to {_items::*}
 
-        broadcast "%{_rankLabel}%&f: &a%{_pname}% &8(&e%{_score}% điểm&8) &7— Thưởng: &6%weeklyTopRewardSummary({_rank})%"
+        emRawBroadcast("%{_rankLabel}%&f: &a%{_pname}% &8(&e%{_score}% điểm&8) &7— Thưởng: &6%weeklyTopRewardSummary({_rank})%")
         set {_onlineP} to {_uuid} parsed as player
         if {_onlineP} is online:
             loop {_items::*}:
@@ -323,7 +323,7 @@ function weeklyAwardTopWinners(oldId: number, oldTheme: number):
             add "&aChúc mừng bạn đạt %{_rankLabel}% &acủa Tuần #%{_oldId}% &f(%{weekly::last-title::%{_uuid}%}%&f) với &e%{_score}% điểm&a! Tiền &6+%{_money}%$ &ađã cộng thẳng, quà vật phẩm đã được trao:" to {weekly::top-pending-msg::%{_uuid}%::*}
             loop {_items::*}:
                 add loop-value-2 to {weekly::top-pending-items::%{_uuid}%::*}
-    broadcast "&b══════════════════════════════════════════════════"
+    emRawBroadcast("&b══════════════════════════════════════════════════")
 
 function weeklyClearCycleData():
     delete {weekly::contrib::*}

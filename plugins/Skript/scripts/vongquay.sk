@@ -1,6 +1,6 @@
 # ==========================================
 # SỰ KIỆN VÒNG QUAY 12 Ô (LUCKY WHEEL)
-# Tối đa 12 lượt/chu kỳ (Lượt 1: 1.000$, Lượt 2: Miễn phí, Lượt 3-12: 2.000$ -> 35.000$, tổng 120.000$)
+# Tối đa 12 lượt/chu kỳ (Lượt 1-12: 2.000$ -> 52.000$, tổng 200.000$; dùng tối đa 3 vé cho 3 lượt đầu 1-3)
 # Reset mỗi mùa trong game (8 ngày, đồng bộ {season::cycle}) | Paper 26.3, Skript 2.16.2+, SkBee, Vault
 # ==========================================
 
@@ -9,9 +9,9 @@ options:
     gui-title: &6&l✦ VÒNG QUAY 12 Ô ✦
     em-world: world
     reset-days: 8               # 1 kỳ = 1 mùa trong game (8 ngày ~2 giờ 40 phút thực)
-    max-spins: 12               # Lượt 1: 1k | Lượt 2: 0$ | Lượt 3-12: 2k..35k (tổng 120k)
-    max-tickets-per-cycle: 1    # Tối đa 1 vé miễn phí mỗi kỳ (8 ngày); vé vẫn chiếm 1 lượt nên bậc giá không reset
-    ticket-first-spin: 3        # Vé chỉ dùng được cho đúng lượt quay thứ 3
+    max-spins: 12               # Lượt 1-12: 2k..52k (tổng 200k)
+    max-tickets-per-cycle: 3    # Tối đa 3 vé miễn phí mỗi kỳ (8 ngày); vé vẫn chiếm 1 lượt nên bậc giá không reset
+    ticket-first-spin: 1        # Vé dùng được cho 3 lượt quay đầu (lượt 1–3)
     ticket-last-spin: 3
     auto-brake-steps: 18        # 18 bước x 2 ticks (1.8s) rồi tự giảm tốc quán tính (không dừng thủ công)
     dur-slowness: 120           # 2 phút (Slowness VI - giảm 90% tốc độ)
@@ -25,28 +25,28 @@ options:
 # ==========================================
 function vqSpinPrice(plays: number) :: number:
     if {_plays} <= 0:
-        return 1000
-    if {_plays} is 1:
-        return 0
-    if {_plays} is 2:
         return 2000
-    if {_plays} is 3:
+    if {_plays} is 1:
         return 3000
-    if {_plays} is 4:
+    if {_plays} is 2:
         return 4000
+    if {_plays} is 3:
+        return 6000
+    if {_plays} is 4:
+        return 8000
     if {_plays} is 5:
-        return 5000
+        return 10000
     if {_plays} is 6:
-        return 7000
+        return 13000
     if {_plays} is 7:
-        return 9000
+        return 16000
     if {_plays} is 8:
-        return 12000
+        return 20000
     if {_plays} is 9:
-        return 17000
+        return 28000
     if {_plays} is 10:
-        return 25000
-    return 35000
+        return 38000
+    return 52000
 
 function vqCycleTotalPrice() :: number:
     set {_sum} to 0
@@ -241,35 +241,35 @@ function vqBuildRareItem(rareId: text) :: item:
 function vqBuildFreeTicket(amount: number) :: item:
     set {_it} to ({_amount} of paper)
     set name of {_it} to "&d&l✦ VÉ QUAY VÒNG QUAY 12 Ô"
-    set lore of {_it} to "&7Mệnh giá: &a1 lượt quay miễn phí &8(Không tốn tiền)", "&7Chỉ dùng cho &elượt quay thứ 3&7, tối đa &e1 vé/kỳ &7(8 ngày).", "" and "&e▶ Nhấp chuột phải để nạp vào /vongquay!"
+    set lore of {_it} to "&7Mệnh giá: &a1 lượt quay miễn phí &8(Không tốn tiền)", "&7Dùng cho &e3 lượt quay đầu (1–3)&7, tối đa &e3 vé/kỳ &7(8 ngày).", "" and "&e▶ Nhấp chuột phải để nạp vào /vongquay!"
     set persistent data tag "survival_events:vq_ticket" of {_it} to "1"
     return {_it}
 
 function vqBuildKeepItem(key: text, variant: number) :: item:
     if {_key} is "o10":
         if {_variant} is 1:
-            return 16 of golden carrot
-        return 16 of cooked beef
+            return 32 of golden carrot
+        return 32 of cooked beef
     if {_key} is "o11":
         if {_variant} is 1:
-            return 8 of ender pearl
-        return 8 of firework rocket
+            return 16 of ender pearl
+        return 16 of firework rocket
     if {_variant} is 1:
-        return 1 of potion of swiftness
-    return 1 of potion of fire resistance
+        return 2 of potion of swiftness
+    return 2 of potion of fire resistance
 
 function vqKeepItemName(key: text, variant: number) :: text:
     if {_key} is "o10":
         if {_variant} is 1:
-            return "16x Cà Rốt Vàng"
-        return "16x Bít Tết"
+            return "32x Cà Rốt Vàng"
+        return "32x Bít Tết"
     if {_key} is "o11":
         if {_variant} is 1:
-            return "8x Ngọc Ender"
-        return "8x Pháo Hoa"
+            return "16x Ngọc Ender"
+        return "16x Pháo Hoa"
     if {_variant} is 1:
-        return "1x Bình Thuốc Tốc Độ"
-    return "1x Bình Thuốc Kháng Lửa"
+        return "2x Bình Thuốc Tốc Độ"
+    return "2x Bình Thuốc Kháng Lửa"
 
 function vqBrakeDelayTicks(stepIdx: number, totalSteps: number) :: number:
     if {_stepIdx} <= 2:
@@ -431,7 +431,8 @@ function vqRollNewDay(announce: boolean):
         set {_vpool::*} to "ĐÃ RESET VÒNG QUAY 12 Ô (MÙA #%{_cycleId}%)!", "BÌNH MINH MÙA MỚI — LÀM MỚI VÒNG QUAY 12 Ô!", "SANG MÙA #%{_cycleId}% — XÁO TRỘN LẠI 12 Ô MAY MẮN!", "KHỞI ĐỘNG KỲ QUAY #%{_cycleId}% — MỞ LẠI 12/12 LƯỢT!" and "VÒNG QUAY 12 Ô ĐÃ LÀM MỚI TOÀN SERVER!"
         set {_resetHeadline} to emPickVariant("vq_reset_v2", {_vpool::*})
         set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
-        set {_lines::*} to "&6══════════════════════════════════════════════════", "{@prefix} &e&l%{_resetHeadline}%", "{@prefix} &7Lượt quay đã reset về &a0/12 &7(lượt đầu &e%{_firstPriceText}%$&7, lượt 2 &aMiễn phí&7) — Xáo trộn lại cả 12 ô!", "{@prefix} &6• Vật Phẩm Đặc Biệt (Ô 1): &f%vqCharmName({vq::charm-today})% &8| &b• Đồ Quý (Ô 2): &f%vqRareName({vq::rare-today})%", "{@prefix} &7Gõ &a/vongquay &7để thử vận may! (Reset theo mỗi mùa — {@reset-days} ngày game)" and "&6══════════════════════════════════════════════════"
+        set {_totalPriceText} to vqFormatNumber(vqCycleTotalPrice())
+        set {_lines::*} to "&6══════════════════════════════════════════════════", "{@prefix} &e&l%{_resetHeadline}%", "{@prefix} &7Lượt quay đã reset về &a0/12 &7(lượt đầu &e%{_firstPriceText}%$&7, dùng tối đa &d{@max-tickets-per-cycle} vé &7cho lượt {@ticket-first-spin}–{@ticket-last-spin}, tổng &6%{_totalPriceText}%$&7) — Xáo trộn lại cả 12 ô!", "{@prefix} &6• Vật Phẩm Đặc Biệt (Ô 1): &f%vqCharmName({vq::charm-today})% &8| &b• Đồ Quý (Ô 2): &f%vqRareName({vq::rare-today})%", "{@prefix} &7Gõ &a/vongquay &7để thử vận may! (Reset theo mỗi mùa — {@reset-days} ngày game)" and "&6══════════════════════════════════════════════════"
         emAnnounceBlock({_lines::*}, "&6&l✦ LÀM MỚI VÒNG QUAY 12 Ô ✦", "&eKỳ/Mùa #%{_cycleId}% &7— Đã mở lại 12/12 lượt & xáo trộn 12 ô!", "entity.player.levelup")
 
 function vqEnsureTodayState():
@@ -536,9 +537,9 @@ function vqApplySpinOutcome(uuid: text, pname: text, key: text, charmId: text, r
         set {_it} to vqBuildCharmItem({_charmId})
         set {_vpool::*} to "KỲ TÍCH VÒNG QUAY!", "VẬN ĐỎ CHÓI LỌI!", "BẢO BỐI XUẤT HIỆN!", "NHÂN PHẨM THƯỢNG THỪA!" and "PHÁT SÁNG VÒNG QUAY!"
         set {_o1Banner} to emPickVariant("vq_o1", {_vpool::*})
-        broadcast "&6══════════════════════════════════════════════════"
-        broadcast "{@prefix} &6&l★ %{_o1Banner}% &e%{_pname}% &fvừa quay trúng &6&lVật Phẩm Đặc Biệt: %{_cName}%&f! ★"
-        broadcast "&6══════════════════════════════════════════════════"
+        emRawBroadcast("&6══════════════════════════════════════════════════")
+        emRawBroadcast("{@prefix} &6&l★ %{_o1Banner}% &e%{_pname}% &fvừa quay trúng &6&lVật Phẩm Đặc Biệt: %{_cName}%&f! ★")
+        emRawBroadcast("&6══════════════════════════════════════════════════")
         play sound "entity.player.levelup" with volume 1 and pitch 1.1 to all players
         if {_p} is set:
             vqGiveItemSafe({_p}, {_it}, {_cName})
@@ -553,9 +554,9 @@ function vqApplySpinOutcome(uuid: text, pname: text, key: text, charmId: text, r
         set {_it} to vqBuildRareItem({_rareId})
         set {_vpool::*} to "TRÚNG LỚN!", "KHO BÁU LỘ DIỆN!", "THẦN TÀI GÕ CỬA!", "LỘC VÀNG RƠI XUỐNG!" and "CHIẾN LỢI PHẨM HIẾM!"
         set {_o2Banner} to emPickVariant("vq_o2", {_vpool::*})
-        broadcast "&b══════════════════════════════════════════════════"
-        broadcast "{@prefix} &b&l★ %{_o2Banner}% &e%{_pname}% &fvừa quay trúng &b&lVật Phẩm Quý: %{_rName}%&f! ★"
-        broadcast "&b══════════════════════════════════════════════════"
+        emRawBroadcast("&b══════════════════════════════════════════════════")
+        emRawBroadcast("{@prefix} &b&l★ %{_o2Banner}% &e%{_pname}% &fvừa quay trúng &b&lVật Phẩm Quý: %{_rName}%&f! ★")
+        emRawBroadcast("&b══════════════════════════════════════════════════")
         play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
         if {_p} is set:
             vqGiveItemSafe({_p}, {_it}, {_rName})
@@ -628,6 +629,18 @@ function vqApplySpinOutcome(uuid: text, pname: text, key: text, charmId: text, r
         set {_v} to {_v12}
     set {_it} to vqBuildKeepItem({_key}, {_v})
     set {_label} to vqKeepItemName({_key}, {_v})
+    if {_key} is "o12":
+        set {_single} to 1 of {_it}
+        if {_p} is set:
+            loop 2 times:
+                vqGiveItemSafe({_p}, {_single}, {_label})
+            send "{@prefix} &aBạn nhận được &e%{_label}% &atừ Vòng Quay!" to {_p}
+            play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.2 to {_p}
+        else:
+            loop 2 times:
+                add {_single} to {vq::pending-items::%{_uuid}%::*}
+            add "&aBạn nhận được &e%{_label}% &atừ lượt quay trước khi thoát game!" to {vq::pending-msg::%{_uuid}%::*}
+        stop
     if {_p} is set:
         vqGiveItemSafe({_p}, {_it}, {_label})
         send "{@prefix} &aBạn nhận được &e%{_label}% &atừ Vòng Quay!" to {_p}
@@ -713,7 +726,7 @@ function vqBuildCenterButton(p: player) :: item:
         add "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}" to {_lore::*}
         add "&7Giá lượt tiếp theo: &a&lMIỄN PHÍ (0$)" to {_lore::*}
         if {_tickets} > 0:
-            add "&7Vé quay miễn phí hiện có: &d%{_tickets}% vé &8(Giữ cho lượt {@ticket-first-spin})" to {_lore::*}
+            add "&7Vé quay miễn phí hiện có: &d%{_tickets}% vé &8(Dùng cho lượt {@ticket-first-spin}–{@ticket-last-spin})" to {_lore::*}
         add "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$" to {_lore::*}
         add "&7Reset sau: &f%{_resetText}%" to {_lore::*}
         add "" to {_lore::*}
@@ -729,7 +742,7 @@ function vqBuildCenterButton(p: player) :: item:
     if {_tickets} > 0 and {_ticketUsed} < {@max-tickets-per-cycle} and ({_plays} + 1) >= {@ticket-first-spin} and ({_plays} + 1) <= {@ticket-last-spin}:
         set {_btn} to 1 of emerald block
         set name of {_btn} to "&d&l▶ QUAY MIỄN PHÍ (%{_tickets}% VÉ) ◀"
-        set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Vé dùng được kỳ này: &d%({@max-tickets-per-cycle} - {_ticketUsed})%/{@max-tickets-per-cycle} &8| &7Trong túi: &f%{_tickets}% vé &8(chỉ lượt {@ticket-first-spin})", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&d▶ Click để dùng 1 Vé Quay miễn phí!"
+        set lore of {_btn} to "&7Ô còn lại kỳ này: &e%{_remSlots}%/12 &8(Không trùng lặp)", "&7Vé dùng được kỳ này: &d%({@max-tickets-per-cycle} - {_ticketUsed})%/{@max-tickets-per-cycle} &8| &7Trong túi: &f%{_tickets}% vé &8(lượt {@ticket-first-spin}–{@ticket-last-spin})", "&7Lượt kỳ này: &e%{_plays}%/{@max-spins}", "&7Tổng đã chi kỳ này: &6%{_spentText}%$ &7/ %{_maxTotalText}%$", "&7Reset sau: &f%{_resetText}%", "", "&e★ Vật phẩm kỳ này:", "&6• Ô 1 (Đặc biệt): &f%{_charmText}%", "&b• Ô 2 (Đồ Quý): &f%{_rareText}%", "" and "&d▶ Click để dùng 1 Vé Quay miễn phí!"
         return {_btn}
 
     if {_plays} >= {@max-spins}:
@@ -742,9 +755,9 @@ function vqBuildCenterButton(p: player) :: item:
     set {_ticketNote} to ""
     if {_tickets} > 0:
         if ({_plays} + 1) < {@ticket-first-spin}:
-            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-first-spin})"
+            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-first-spin}–{@ticket-last-spin})"
         else if ({_plays} + 1) > {@ticket-last-spin}:
-            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-last-spin})"
+            set {_ticketNote} to " &8(Vé chỉ dùng cho lượt {@ticket-first-spin}–{@ticket-last-spin})"
         else:
             set {_ticketNote} to " &8(Vé đã dùng {@max-tickets-per-cycle}/{@max-tickets-per-cycle} kỳ này)"
 
@@ -827,11 +840,10 @@ function vqRenderGUI(p: player, gui: inventory):
     # Các ô thông tin & điều hướng ngoài viền
     set {_maxTotalText} to vqFormatNumber(vqCycleTotalPrice())
     set {_firstPriceText} to vqFormatNumber(vqSpinPrice(0))
-    set {_thirdPriceText} to vqFormatNumber(vqSpinPrice(2))
     set {_lastPriceText} to vqFormatNumber(vqSpinPrice({@max-spins} - 1))
     set {_ruleBook} to 1 of book
     set name of {_ruleBook} to "&e&l✦ THỂ LỆ VÒNG QUAY 12 Ô ✦"
-    set lore of {_ruleBook} to "&7• Tối đa &e12 lượt/mùa &7(Tổng &6%{_maxTotalText}%$&7)", "&7• Lượt 1: &e%{_firstPriceText}%$ &8| &7Lượt 2: &aMiễn phí &8| &7Lượt 3-12: &e%{_thirdPriceText}%$ -> %{_lastPriceText}%$", "&7• Vé quay: tối đa &d{@max-tickets-per-cycle}&7 vé/kỳ, chỉ dùng cho &elượt {@ticket-first-spin}&7 &8(vé vẫn tính 1 lượt, bậc giá không reset)", "&7• &aÔ trúng rồi không trúng lại &7trong kỳ (1 mùa)", "&7• Bấm &aQUAY &7để vòng quay chạy & tự giảm tốc", "&7• Trượt quán tính 5-8 ô trước khi chốt (không dừng tay)" and "&7• Tự động reset & thông báo mỗi mùa (&e{@reset-days} ngày game&7)"
+    set lore of {_ruleBook} to "&7• Tối đa &e12 lượt/mùa &7(Tổng &6%{_maxTotalText}%$&7)", "&7• Lượt 1-12: &e%{_firstPriceText}%$ -> %{_lastPriceText}%$", "&7• Vé quay: tối đa &d{@max-tickets-per-cycle}&7 vé/kỳ, dùng cho &elượt {@ticket-first-spin}–{@ticket-last-spin}&7 &8(vé vẫn tính 1 lượt, bậc giá không reset)", "&7• &aÔ trúng rồi không trúng lại &7trong kỳ (1 mùa)", "&7• Bấm &aQUAY &7để vòng quay chạy & tự giảm tốc", "&7• Trượt quán tính 5-8 ô trước khi chốt (không dừng tay)" and "&7• Tự động reset & thông báo mỗi mùa (&e{@reset-days} ngày game&7)"
     set slot 0 of {_gui} to {_ruleBook}
 
     delete {_statusLore::*}
@@ -926,7 +938,7 @@ function vqStartSpin(p: player):
         set {_cyclePrice} to vqSpinPrice({_plays})
 
     if {_cyclePrice} is 0:
-        # Lượt 2 mặc định miễn phí: giữ nguyên vé quay cho lượt có phí
+        # Dự phòng nếu có bậc giá 0$: giữ nguyên vé quay cho lượt có phí
         add 1 to {vq::plays::%{_uuid}%}
         delete {vq::spin-used-ticket::%{_uuid}%}
         set {_price} to 0

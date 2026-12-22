@@ -108,10 +108,10 @@ function giveDuoNightBossRareBonus() :: text:
                         set {_winnersSummary} to "&e%name of {_p}% &f(%{_bname}%&f)"
                     else:
                         set {_winnersSummary} to "%{_winnersSummary}%&7, &e%name of {_p}% &f(%{_bname}%&f)"
-                    broadcast "&d══════════════════════════════════════════════════"
+                    emRawBroadcast("&d══════════════════════════════════════════════════")
                     emBroadcast("&d&l★ KỲ TÍCH SONG SINH — NỔ BÁU VẬT HIẾM 10%%! ★")
                     emBroadcast("&e%name of {_p}% &fvừa chinh phục Cặp Song Sinh và nhận thẳng vào túi: %{_bname}%&f!")
-                    broadcast "&d══════════════════════════════════════════════════"
+                    emRawBroadcast("&d══════════════════════════════════════════════════")
                     send "&6&l★ KỲ TÍCH! &eBạn nhận được báu vật hiếm 10%%: %{_bname}%&e!" to {_p}
                     play sound "entity.firework_rocket.large_blast" with volume 1 and pitch 1.1 to all players
                     play sound "entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
@@ -398,7 +398,7 @@ on death:
     set {_pairTitle} to {nightboss::pair-name} ? {_bossTitle}
     set {_vpool::*} to "KỲ TÍCH ĐÊM TRĂNG", "CHIẾN THẮNG VANG DỘI", "BÌNH MINH CHIẾN THẮNG", "CHIẾN CÔNG HIỂN HÁCH" and "HUYỀN THOẠI DIỆT BOSS"
     set {_winHeadline} to emPickVariant("boss_win", {_vpool::*})
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     if {_isPair} is true:
         if {_aliveCount} <= 1:
             emBroadcast("&6&l★ %{_winHeadline}%! %{_pairTitle}% ĐÃ BỊ XÓA SỔ HOÀN TOÀN! ★")
@@ -414,7 +414,7 @@ on death:
             if size of {nightboss::entity::*} is 0:
                 set {em::boss-cleared} to true
                 emBroadcast("&aGiấc ngủ đã được mở khóa — Cư dân có thể nghỉ ngơi đến bình minh!")
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
 
     if {_isPair} is true:
         if {_aliveCount} <= 1:

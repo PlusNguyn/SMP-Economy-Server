@@ -33,10 +33,10 @@ function thantaiCleanup(despawnMsg: boolean):
             set {_paid} to max(0, {@gold-pool} - ({thantai::pool} ? 0))
             set {_paidText} to xosoFormatNumber({_paid})
             set {_remText} to xosoFormatNumber({thantai::pool} ? 0)
-            broadcast "&6══════════════════════════════════════════════════"
-            broadcast "{@prefix} &eHết 10 phút — &6&lTHẦN TÀI &eđã thu túi vàng &7(còn &f%{_remText}%$&7) và rời khỏi nhân gian!"
-            broadcast "{@prefix} &7Tổng tiền vàng Thần Tài đã phát đợt này: &a&l%{_paidText}%$&7!"
-            broadcast "&6══════════════════════════════════════════════════"
+            emRawBroadcast("&6══════════════════════════════════════════════════")
+            emRawBroadcast("{@prefix} &eHết 10 phút — &6&lTHẦN TÀI &eđã thu túi vàng &7(còn &f%{_remText}%$&7) và rời khỏi nhân gian!")
+            emRawBroadcast("{@prefix} &7Tổng tiền vàng Thần Tài đã phát đợt này: &a&l%{_paidText}%$&7!")
+            emRawBroadcast("&6══════════════════════════════════════════════════")
             play sound "block.beacon.deactivate" with volume 0.8 and pitch 1.1 to all players
 
     delete {thantai::active}
@@ -169,12 +169,12 @@ function thantaiSpawnBoss(manual: boolean) :: boolean:
     set {_poolText} to xosoFormatNumber({@gold-pool})
     set {_bonusText} to xosoFormatNumber({@finisher-bonus})
 
-    broadcast "&6══════════════════════════════════════════════════"
-    broadcast "{@prefix} &6&l✦ %{_headline}%! ✦"
-    broadcast "{@prefix} &fTọa độ xuất hiện: &e&lX: %{_bx}%, Y: %{_by}%, Z: %{_bz}% &7(gần &e%name of {_nearP}%&7)"
-    broadcast "{@prefix} &fQuỹ vàng: &6&l%{_poolText}%$ &8(&710.000 HP — đánh rơi tiền trực tiếp, kết liễu &e+%{_bonusText}%$&8)"
-    broadcast "{@prefix} &aBoss hiền hòa không đánh trả &7— Tồn tại &e10 phút&7! Hãy chạy tới săn vàng ngay!"
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
+    emRawBroadcast("{@prefix} &6&l✦ %{_headline}%! ✦")
+    emRawBroadcast("{@prefix} &fTọa độ xuất hiện: &e&lX: %{_bx}%, Y: %{_by}%, Z: %{_bz}% &7(gần &e%name of {_nearP}%&7)")
+    emRawBroadcast("{@prefix} &fQuỹ vàng: &6&l%{_poolText}%$ &8(&710.000 HP — đánh rơi tiền trực tiếp, kết liễu &e+%{_bonusText}%$&8)")
+    emRawBroadcast("{@prefix} &aBoss hiền hòa không đánh trả &7— Tồn tại &e10 phút&7! Hãy chạy tới săn vàng ngay!")
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     send title "&6&l★ THẦN TÀI GIÁNG TRẦN ★" with subtitle "&eX: %{_bx}%, Y: %{_by}%, Z: %{_bz}% &7(Quỹ %{_poolText}%$)" to all players for 5 seconds
     play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.15 to all players
     play sound "entity.piglin_brute.ambient" with volume 1 and pitch 0.7 to all players
@@ -420,11 +420,11 @@ on damage with priority highest:
 
         set {_vpool::*} to "ĐÁNH CẠN TÚI VÀNG THẦN TÀI!", "KHO BÁU 200.000$ ĐÃ CÓ CHỦ!", "VÉT SẠCH VÀNG CỦA THẦN TÀI!", "THẦN TÀI PHÁT LỘC THÀNH CÔNG!" and "TRÚNG ĐẬM TÚI VÀNG THẦN TÀI!"
         set {_winBanner} to emPickVariant("thantai_clear", {_vpool::*})
-        broadcast "&6══════════════════════════════════════════════════"
-        broadcast "{@prefix} &6&l★ %{_winBanner}% ★"
-        broadcast "{@prefix} &e%name of {_shooter}% &ftung đòn kết liễu vét sạch túi vàng (&a+%{_goldText}%$ &f+ &6&l+%{_bonusText}%$ kết liễu&f)!"
-        broadcast "{@prefix} &7Người thu được nhiều tiền nhất đợt này: &e%{_topName}% &7(&a%{_topText}%$&7)"
-        broadcast "&6══════════════════════════════════════════════════"
+        emRawBroadcast("&6══════════════════════════════════════════════════")
+        emRawBroadcast("{@prefix} &6&l★ %{_winBanner}% ★")
+        emRawBroadcast("{@prefix} &e%name of {_shooter}% &ftung đòn kết liễu vét sạch túi vàng (&a+%{_goldText}%$ &f+ &6&l+%{_bonusText}%$ kết liễu&f)!")
+        emRawBroadcast("{@prefix} &7Người thu được nhiều tiền nhất đợt này: &e%{_topName}% &7(&a%{_topText}%$&7)")
+        emRawBroadcast("&6══════════════════════════════════════════════════")
         send title "&6&l★ KẾT LIỄU THẦN TÀI ★" with subtitle "&e%name of {_shooter}% &fnhận thưởng kết liễu &a+%{_bonusText}%$!" to all players for 4 seconds
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.2 to all players
         play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
@@ -499,7 +499,7 @@ command /thantai [<text>]:
                 send "{@prefix} &7Hiện không có Boss Thần Tài nào đang hoạt động."
                 stop
             thantaiCleanup(false)
-            broadcast "{@prefix} &eQuản trị viên đã kết thúc sự kiện Thần Tài."
+            emRawBroadcast("{@prefix} &eQuản trị viên đã kết thúc sự kiện Thần Tài.")
             send "{@prefix} &aĐã thu hồi Boss Thần Tài."
             stop
         if {_act} is "resetcycle":

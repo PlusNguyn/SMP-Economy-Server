@@ -26,11 +26,11 @@ function startBuildersDayEvent():
     set {_evName} to emPickVariant("builders", {_vpool::*})
     set {kienthiet::event-name} to {_evName}
     set {em::display-name} to {_evName}
-    broadcast "&a══════════════════════════════════════════════════"
+    emRawBroadcast("&a══════════════════════════════════════════════════")
     emBroadcast("&a&l✦ %{_evName}% — NGÀY BÌNH YÊN XÂY DỰNG ✦")
     emBroadcast("&fToàn thể cư dân được ban tặng Đào Nhanh I, Tăng Tốc I & giảm tiêu hao thể lực suốt ban ngày!")
     emBroadcast("&eHãy tận dụng thời cơ để mở rộng lãnh địa và hoàn thiện công trình của bạn!")
-    broadcast "&a══════════════════════════════════════════════════"
+    emRawBroadcast("&a══════════════════════════════════════════════════")
     send title "&a&l%{_evName}%" with subtitle "&fĐào Nhanh I, Tăng Tốc I & hồi thể lực suốt ban ngày!" to all players for 4 seconds
     play sound "block.beacon.activate" with volume 0.9 and pitch 1.2 to all players
 

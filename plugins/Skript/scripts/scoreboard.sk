@@ -1,9 +1,15 @@
 # ==========================================
-# BẢNG SCOREBOARD BÊN PHẢI (SkBee FastBoard)
-# Đồng bộ trực tiếp Mùa Giải, Sự Kiện & Tiến Độ Cày Cuốc
-# Không hiện domain | Bật/tắt cá nhân bằng /sb (hoặc /scoreboard)
-# Yêu cầu: Paper 26.3, Skript 2.17.2+, SkBee (FastBoard + Statistic), Vault
-# Lưu ý: Tắt mục scoreboard trong plugins/TAB/config.yml để tránh xung đột.
+# BẢNG SCOREBOARD (SkBee FastBoard) & THÔNG BÁO MÙA/SỰ KIỆN ĐẦU NGÀY (Title)
+#   - Đầu mỗi ngày mới: hiện Title/Subtitle (số mùa, tên mùa, sự kiện hiện tại) khoảng 5 giây — không còn thanh tiến độ BossBar
+#   - Sidebar (FastBoard): Thông tin cá nhân + Mốc mùa giải + Nhiệm vụ hằng ngày (không hiện dòng phần thưởng)
+#   - Nhiệm vụ hằng ngày (reset theo {em::day}):
+#       • Đào 10 khoáng sản tự nhiên (không Silk Touch)
+#       • Hạ 5 quái vật tự nhiên (chặn Spawner)
+#       • Di chuyển 1.000 block
+#       • Thưởng khi xong cả 3: 10.000$ + 1x Mithril (vẫn phát thưởng khi hoàn thành)
+#   - Lưu ý: Client Minecraft mặc định cố định sidebar ở cạnh phải màn hình và tự vẽ khung nền mờ.
+# Yêu cầu: Paper 26.3, Skript 2.16.2+, SkBee (FastBoard + Statistic), Vault
+# Tích hợp: phamchat.sk (phamchatBuildKimLoai), muagiai.sk (season*), EventManager.sk ({em::*})
 # ==========================================
 
 options:
@@ -13,6 +19,16 @@ options:
     sb-show-kd: false           # Đổi thành true nếu muốn hiện thêm dòng K/D
     sb-default-rank: &fMEM
     sb-refresh-seconds: 2
+    sb-daily-title-seconds: 5   # Thời lượng hiện Title mùa/sự kiện đầu mỗi ngày (giây)
+    em-world: world
+
+    # Nhiệm vụ hằng ngày
+    dq-mine-goal: 10
+    dq-kill-goal: 5
+    dq-move-goal: 1000
+    dq-reward-money: 10000
+    dq-reward-mithril: 1
+    dq-max-move-step: 160       # Chặn cộng dồn khi RTP / dịch chuyển
 
 function sbFormatCompact(n: number) :: text:
     if {_n} < 0:
@@ -60,14 +76,6 @@ function sbPlaytimeText(p: player) :: text:
     set {_hours} to floor({_ticks} / 72000)
     return "%{_hours}%h"
 
-function sbSeasonCycleText() :: text:
-    set {_id} to {season::id} ? 1
-    set {_day} to {em::day} ? 0
-    if {_day} < 0:
-        set {_day} to 0
-    set {_d} to mod(floor({_day}), 8) + 1
-    return "&6#%{_id}% &8(&f%{_d}%/8&8)"
-
 function sbMilestoneLine(p: player) :: text:
     set {_uuid} to uuid of {_p}
     set {_t} to {season::theme} ? 1
@@ -94,7 +102,33 @@ function sbMilestoneLine(p: player) :: text:
             return "&7Mốc: &a%{_ch}%&7/&f%{_chGoal}% rương %{_tag}%"
     return "&7Mốc: &e%sbFormatCompact({_cur})%&7/&f%sbFormatCompact({_goal})% %{_tag}%"
 
-function sbEventLine() :: text:
+function sbEventPlainName() :: text:
+    if {thantai::active} is true:
+        return "Thần Tài"
+    if {em::active} is "NEW_MOON":
+        if emNightBossAlive() is true:
+            return "Boss Đêm"
+    if {supply::active} is true:
+        return "Hòm Thính"
+    if {em::active} is "NEW_MOON":
+        if {em::moon-mode} is "HORROR":
+            return "Kinh Hoàng"
+        return "Trăng Máu"
+    if {em::active} is "FULL_MOON":
+        return "Nguyệt Thần"
+    if {em::active} is "HARVEST":
+        return "Bội Thu"
+    if {em::active} is "FISHING":
+        return "Hội Câu Cá"
+    if {em::active} is "BOUNTY":
+        return "Truy Nã"
+    if {em::active} is "BUILDERS_DAY":
+        return "Kiến Thiết"
+    if {em::active} is "RANDOM_EFFECT":
+        return "May Rủi"
+    return "Bình thường"
+
+function sbEventColoredName() :: text:
     if {thantai::active} is true:
         return "&6&lThần Tài"
     if {em::active} is "NEW_MOON":
@@ -107,18 +141,155 @@ function sbEventLine() :: text:
             return "&5&lKinh Hoàng"
         return "&c&lTrăng Máu"
     if {em::active} is "FULL_MOON":
-        return "&bNguyệt Thần"
+        return "&b&lNguyệt Thần"
     if {em::active} is "HARVEST":
-        return "&aBội Thu"
+        return "&a&lBội Thu"
     if {em::active} is "FISHING":
-        return "&3Hội Câu Cá"
+        return "&3&lHội Câu Cá"
     if {em::active} is "BOUNTY":
-        return "&6Truy Nã"
+        return "&6&lTruy Nã"
     if {em::active} is "BUILDERS_DAY":
-        return "&eKiến Thiết"
+        return "&e&lKiến Thiết"
     if {em::active} is "RANDOM_EFFECT":
-        return "&dMay Rủi"
+        return "&d&lMay Rủi"
     return "&fBình thường"
+
+function sbShowDailyTitle():
+    set {_id} to {season::id} ? 1
+    set {_theme} to seasonCurrentThemeName()
+    if {_theme} is not set:
+        set {_theme} to "Mùa #%{_id}%"
+    set {_ev} to sbEventColoredName()
+    send title "&6&l✦ Mùa #%{_id}%: &e&l%{_theme}% &6&l✦" with subtitle "&7Sự kiện: %{_ev}%" to all players for {@sb-daily-title-seconds} seconds
+
+# ==========================================
+# NHIỆM VỤ HẰNG NGÀY (Reset mỗi ngày trong game theo {em::day})
+# ==========================================
+function sbDailyCurrentDay() :: number:
+    return floor(max(0, {em::day} ? 0))
+
+function sbDailyEnsureDay(announceTitle: boolean):
+    set {_day} to sbDailyCurrentDay()
+    if {sb::dq-day} is not {_day}:
+        set {_hadDay} to false
+        if {sb::dq-day} is set:
+            set {_hadDay} to true
+        set {sb::dq-day} to {_day}
+        delete {sb::dq-mine::*}
+        delete {sb::dq-kill::*}
+        delete {sb::dq-move::*}
+        delete {sb::dq-done::*}
+        delete {sb::dq-last-loc::*}
+        delete {sb::dq-last-world::*}
+        if {_announceTitle} is true:
+            if {_hadDay} is true:
+                sbShowDailyTitle()
+
+function sbDailyCheckReward(p: player):
+    set {_uuid} to uuid of {_p}
+    if {sb::dq-done::%{_uuid}%} is true:
+        stop
+    set {_mine} to {sb::dq-mine::%{_uuid}%} ? 0
+    set {_kill} to {sb::dq-kill::%{_uuid}%} ? 0
+    set {_move} to floor({sb::dq-move::%{_uuid}%} ? 0)
+    if {_mine} < {@dq-mine-goal}:
+        stop
+    if {_kill} < {@dq-kill-goal}:
+        stop
+    if {_move} < {@dq-move-goal}:
+        stop
+    set {sb::dq-done::%{_uuid}%} to true
+    add {@dq-reward-money} to balance of {_p}
+    set {_mithril} to phamchatBuildKimLoai("mithril", 1)
+    set item amount of {_mithril} to {@dq-reward-mithril}
+    if {_p}'s inventory can hold {_mithril}:
+        give {_mithril} to {_p}
+    else:
+        drop {_mithril} at location of {_p}
+        send "{@prefix} &eTúi đồ đầy — &b{@dq-reward-mithril}x Quặng Mithril &eđã rơi ngay dưới chân bạn!" to {_p}
+    send "&6══════════════════════════════════════════════════" to {_p}
+    send "{@prefix} &a&l✔ HOÀN THÀNH NHIỆM VỤ HẰNG NGÀY!" to {_p}
+    send "{@prefix} &7Phần thưởng: &a+10.000$ &7+ &b{@dq-reward-mithril}x Mithril&7!" to {_p}
+    send "&6══════════════════════════════════════════════════" to {_p}
+    send title "&a&l✔ XONG NHIỆM VỤ NGÀY" with subtitle "&e+10.000$ &7| &b+{@dq-reward-mithril}x Mithril" to {_p} for 3 seconds
+    play sound "entity.player.levelup" with volume 1.0 and pitch 1.2 to {_p}
+
+function sbDailyTrackMove(p: player):
+    if {_p} is not online:
+        stop
+    if gamemode of {_p} is not survival:
+        stop
+    set {_uuid} to uuid of {_p}
+    if {sb::dq-done::%{_uuid}%} is true:
+        stop
+    if ({sb::dq-move::%{_uuid}%} ? 0) >= {@dq-move-goal}:
+        stop
+    set {_wName} to name of world of {_p}
+    set {_curLoc} to location of {_p}
+    if {sb::dq-last-world::%{_uuid}%} is {_wName}:
+        if {sb::dq-last-loc::%{_uuid}%} is set:
+            set {_dist} to distance between {sb::dq-last-loc::%{_uuid}%} and {_curLoc}
+            if {_dist} > 0:
+                if {_dist} <= {@dq-max-move-step}:
+                    set {_newMove} to min({@dq-move-goal}, ({sb::dq-move::%{_uuid}%} ? 0) + {_dist})
+                    set {sb::dq-move::%{_uuid}%} to {_newMove}
+                    if {_newMove} >= {@dq-move-goal}:
+                        sbDailyCheckReward({_p})
+    set {sb::dq-last-world::%{_uuid}%} to {_wName}
+    set {sb::dq-last-loc::%{_uuid}%} to {_curLoc}
+
+on break with priority monitor:
+    if event is cancelled:
+        stop
+    if player's gamemode is not survival:
+        stop
+    sbDailyEnsureDay(true)
+    set {_uuid} to uuid of player
+    if {sb::dq-done::%{_uuid}%} is true:
+        stop
+    if ({sb::dq-mine::%{_uuid}%} ? 0) >= {@dq-mine-goal}:
+        stop
+    set {_loc} to location of event-block
+    if {em::placed::%{_loc}%} is true:
+        stop
+    if player's tool is enchanted with silk touch:
+        stop
+    if size of drops of event-block using player's tool is 0:
+        stop
+    if event-block is coal ore or deepslate coal ore or iron ore or deepslate iron ore or copper ore or deepslate copper ore or gold ore or deepslate gold ore or redstone ore or deepslate redstone ore or lapis ore or deepslate lapis ore or diamond ore or deepslate diamond ore or emerald ore or deepslate emerald ore or nether quartz ore or nether gold ore or ancient debris:
+        set {_newMine} to min({@dq-mine-goal}, ({sb::dq-mine::%{_uuid}%} ? 0) + 1)
+        set {sb::dq-mine::%{_uuid}%} to {_newMine}
+        if {_newMine} >= {@dq-mine-goal}:
+            sbDailyCheckReward(player)
+
+on death:
+    if victim is not a monster:
+        stop
+    if {nightboss::entity::%uuid of victim%} is set:
+        stop
+    if text data tag "survival_events:thantai" of victim is set:
+        stop
+    if text data tag "survival_events:spawner" of victim is set:
+        stop
+    set {_killer} to attacker
+    if {_killer} is a projectile:
+        set {_killer} to shooter of {_killer}
+    if {_killer} is not a player:
+        stop
+    if {_killer} is victim:
+        stop
+    if gamemode of {_killer} is not survival:
+        stop
+    sbDailyEnsureDay(true)
+    set {_uuid} to uuid of {_killer}
+    if {sb::dq-done::%{_uuid}%} is true:
+        stop
+    if ({sb::dq-kill::%{_uuid}%} ? 0) >= {@dq-kill-goal}:
+        stop
+    set {_newKill} to min({@dq-kill-goal}, ({sb::dq-kill::%{_uuid}%} ? 0) + 1)
+    set {sb::dq-kill::%{_uuid}%} to {_newKill}
+    if {_newKill} >= {@dq-kill-goal}:
+        sbDailyCheckReward({_killer})
 
 function sbUpdate(p: player):
     if {_p} is not online:
@@ -129,6 +300,10 @@ function sbUpdate(p: player):
     set {_bal} to balance of {_p}
     if {_bal} is not set:
         set {_bal} to 0
+    set {_mine} to {sb::dq-mine::%{_uuid}%} ? 0
+    set {_kill} to {sb::dq-kill::%{_uuid}%} ? 0
+    set {_move} to floor({sb::dq-move::%{_uuid}%} ? 0)
+
     set {_l} to 1
     set title of {_p}'s fastboard to "{@sb-title}"
     set line {_l} of {_p}'s fastboard to "{@sb-divider}"
@@ -149,13 +324,26 @@ function sbUpdate(p: player):
             set {_d} to 0
         set line {_l} of {_p}'s fastboard to "&7K/D: &f%{_k}% &8/ &c%{_d}%"
         add 1 to {_l}
-    set line {_l} of {_p}'s fastboard to ""
-    add 1 to {_l}
-    set line {_l} of {_p}'s fastboard to "&7Mùa: %sbSeasonCycleText()%"
-    add 1 to {_l}
     set line {_l} of {_p}'s fastboard to sbMilestoneLine({_p})
     add 1 to {_l}
-    set line {_l} of {_p}'s fastboard to "&7Sự kiện: %sbEventLine()%"
+    set line {_l} of {_p}'s fastboard to ""
+    add 1 to {_l}
+    set line {_l} of {_p}'s fastboard to "&6&lNhiệm vụ ngày:"
+    add 1 to {_l}
+    if {_mine} >= {@dq-mine-goal}:
+        set line {_l} of {_p}'s fastboard to "&7• Đào quặng: &a✔ %{_mine}%/{@dq-mine-goal}"
+    else:
+        set line {_l} of {_p}'s fastboard to "&7• Đào quặng: &e%{_mine}%&7/{@dq-mine-goal}"
+    add 1 to {_l}
+    if {_kill} >= {@dq-kill-goal}:
+        set line {_l} of {_p}'s fastboard to "&7• Hạ quái: &a✔ %{_kill}%/{@dq-kill-goal}"
+    else:
+        set line {_l} of {_p}'s fastboard to "&7• Hạ quái: &e%{_kill}%&7/{@dq-kill-goal}"
+    add 1 to {_l}
+    if {_move} >= {@dq-move-goal}:
+        set line {_l} of {_p}'s fastboard to "&7• Di chuyển: &a✔ %{_move}%/{@dq-move-goal}"
+    else:
+        set line {_l} of {_p}'s fastboard to "&7• Di chuyển: &e%{_move}%&7/{@dq-move-goal}"
     add 1 to {_l}
     set line {_l} of {_p}'s fastboard to "{@sb-divider}"
     add 1 to {_l}
@@ -180,26 +368,45 @@ command /scoreboard:
 on join:
     wait 5 ticks
     if player is online:
+        sbDailyEnsureDay(false)
         set {_uuid} to uuid of player
+        delete {sb::dq-last-loc::%{_uuid}%}
+        delete {sb::dq-last-world::%{_uuid}%}
         if {sb::hidden::%{_uuid}%} is not true:
             sbUpdate(player)
 
 on quit:
+    set {_uuid} to uuid of player
+    delete {sb::dq-last-loc::%{_uuid}%}
+    delete {sb::dq-last-world::%{_uuid}%}
     clear player's fastboard
 
 on load:
+    sbDailyEnsureDay(false)
+    delete boss bar with id "survival_events:hud"
+    delete {sb::last-hud-sig}
+    delete {sb::hud-showing}
+    delete {sb::hud-until}
     wait 1 tick
     loop all players:
         set {_uuid} to uuid of loop-player
+        delete {sb::dq-last-loc::%{_uuid}%}
+        delete {sb::dq-last-world::%{_uuid}%}
         if {sb::hidden::%{_uuid}%} is true:
             clear loop-player's fastboard
         else:
             sbUpdate(loop-player)
 
 on unload:
+    delete boss bar with id "survival_events:hud"
+    delete {sb::last-hud-sig}
+    delete {sb::hud-showing}
+    delete {sb::hud-until}
     loop all players:
         clear loop-player's fastboard
 
 every {@sb-refresh-seconds} seconds:
+    sbDailyEnsureDay(true)
     loop all players:
+        sbDailyTrackMove(loop-player)
         sbUpdate(loop-player)

@@ -111,11 +111,11 @@ function startBountyEvent():
     set {em::display-name} to {_evName}
     set {_rewardText} to bountyFormatNumber({_reward})
     set {_top1Text} to bountyFormatNumber({@top1-money})
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     emBroadcast("&e&l⚔ %{_evName}% — SĂN TIỀN THƯỞNG! ⚔")
     emBroadcast("&fHội Đồng Thợ Săn treo thưởng nóng cho mỗi &c%{_name}% &fbị tiêu diệt (&a+%{_rewardText}%$ &f/ mục tiêu)!")
     emBroadcast("&eQuỹ thưởng tối cao &6&l%{_top1Text}%$ &eđang chờ đợi Thợ Săn dẫn đầu vào hoàng hôn hôm nay (18:00)!")
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     send title "&6&l%{_evName}%" with subtitle "&eMục tiêu: &c%{_name}% &7(+%{_rewardText}%$/con)" to all players for 4 seconds
     play sound "entity.ender_dragon.growl" with volume 0.7 and pitch 1.3 to all players
 
@@ -224,10 +224,10 @@ function endBountyEvent():
         set {_vpool::*} to "THỢ SĂN VĨ ĐẠI", "BẬC THẦY SĂN BẮN", "HUYỀN THOẠI TRUY NÃ", "CHIẾN THẦN TIỀN THƯỞNG" and "VUA SĂN QUÁI VẬT"
         set {_hunterTitle} to emPickVariant("bounty_win", {_vpool::*})
         set {_evName} to {bounty::event-name} ? "TRUY NÃ"
-        broadcast "&6══════════════════════════════════════════════════"
+        emRawBroadcast("&6══════════════════════════════════════════════════")
         emBroadcast("&6&l★ TỔNG KẾT %{_evName}%: &eChúc mừng &a%{_joinedTop}% &eđoạt danh hiệu &6%{_hunterTitle}% &7(%{_topKills}% mục tiêu) &evà nhận &a%{_top1Text}%$ &7(+%{_xpText}% XP)! ★")
         emBroadcast("&7Tất cả thợ săn tham gia còn lại đều nhận &a%{_partText}%$ &7thưởng khích lệ!")
-        broadcast "&6══════════════════════════════════════════════════"
+        emRawBroadcast("&6══════════════════════════════════════════════════")
         send title "&6&l★ %{_hunterTitle}% ★" with subtitle "&a%{_joinedTop}% &7(%{_topKills}% mục tiêu — &e+%{_top1Text}%$&7)" to all players for 4 seconds
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
         play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players

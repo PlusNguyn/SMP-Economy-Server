@@ -689,12 +689,13 @@ function seasonDeliverPending(p: player):
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}
 
 function seasonAwardTopWinners(oldId: number, oldTheme: number):
+    delete {season::pending-rank-lines::*}
     set {_topUUIDs::*} to seasonGetTopUUIDs(3)
     if size of {_topUUIDs::*} <= 0:
         stop
     set {_themeName} to {season::alias} ? seasonThemeName({_oldTheme})
-    broadcast "&6══════════════════════════════════════════════════"
-    broadcast "{@prefix} &e&l★ TỔNG KẾT ĐUA TOP MÙA GIẢI #%{_oldId}% &7(%{_themeName}%) &e&l★"
+    add "&6══════════════════════════════════════════════════" to {season::pending-rank-lines::*}
+    add "{@prefix} &e&l★ TỔNG KẾT ĐUA TOP MÙA GIẢI #%{_oldId}% &7(%{_themeName}%) &e&l★" to {season::pending-rank-lines::*}
     set {_rank} to 0
     loop {_topUUIDs::*}:
         add 1 to {_rank}
@@ -726,13 +727,11 @@ function seasonAwardTopWinners(oldId: number, oldTheme: number):
         else:
             add 16 of experience bottle to {_items::*}
 
-        broadcast "%{_rankLabel}%&f: &a%{_pname}% &8(&e%{_score}% điểm&8) &7— Thưởng: &6%seasonTopRewardSummary({_rank})%"
+        add "%{_rankLabel}%&f: &a%{_pname}% &8(&e%{_score}% điểm&8) &7— Thưởng: &6%seasonTopRewardSummary({_rank})%" to {season::pending-rank-lines::*}
         set {_onlineP} to {_uuid} parsed as player
         if {_onlineP} is online:
             loop {_items::*}:
                 seasonGiveItemSafe({_onlineP}, loop-value-2)
-            send "{@prefix} &aChúc mừng bạn đạt %{_rankLabel}% &acủa Mùa #%{_oldId}% &f(%{season::last-title::%{_uuid}%}%&f)!" to {_onlineP}
-            send "{@prefix} &ePhần thưởng: &f%seasonTopRewardSummary({_rank})%" to {_onlineP}
             play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.15 to {_onlineP}
             if amount of {season::top-pending-items::%{_uuid}%::*} > 0:
                 seasonDeliverPending({_onlineP})
@@ -740,7 +739,7 @@ function seasonAwardTopWinners(oldId: number, oldTheme: number):
             add "&aChúc mừng bạn đạt %{_rankLabel}% &acủa Mùa #%{_oldId}% &f(%{season::last-title::%{_uuid}%}%&f) với &e%{_score}% điểm&a! Tiền &6+%{_money}%$ &ađã cộng thẳng, quà vật phẩm đã được trao:" to {season::top-pending-msg::%{_uuid}%::*}
             loop {_items::*}:
                 add loop-value-2 to {season::top-pending-items::%{_uuid}%::*}
-    broadcast "&6══════════════════════════════════════════════════"
+    add "&6══════════════════════════════════════════════════" to {season::pending-rank-lines::*}
 
 function seasonClearCycleProgress():
     delete {season::progress::*}
@@ -778,10 +777,9 @@ function seasonStartNewCycle(cycle: number):
 
     set {_name} to {season::alias}
     set {_sub} to {season::subtitle}
-    set {_hint} to seasonThemeGoalHint({season::theme})
-
-    set {_lines::*} to "&6══════════════════════════════════════════════════", "{@prefix} &e&lMÙA GIẢI #%{season::id}% ĐÃ KHỞI TRANH: &6&l%{_name}% &7(%{_sub}%)", "{@prefix} &fNhiệm vụ: &e%{_hint}%", "{@prefix} &7Mở &a/sukien &7để theo dõi tiến độ 8 ngày và nhận thưởng 4 mốc (tới Kim Cương)!" and "&6══════════════════════════════════════════════════"
-    emAnnounceBlock({_lines::*}, "&6&lMÙA GIẢI #%{season::id}%", "&e%{_name}% &7— %{_sub}%", "ui.toast.challenge_complete")
+    set {_rankLines::*} to {season::pending-rank-lines::*}
+    delete {season::pending-rank-lines::*}
+    emAnnounceTitleOnly("&6&lMÙA GIẢI #%{season::id}%", "&e%{_name}% &7— %{_sub}%", "ui.toast.challenge_complete", {_rankLines::*})
 
 function seasonRemainingText() :: text:
     set {_day} to {em::day} ? 0
@@ -829,19 +827,19 @@ function seasonCheckResetReminder():
     if {_realMins} <= 1:
         if {season::warn::%{_id}%::1m} is not set:
             set {season::warn::%{_id}%::1m} to true
-            broadcast "{@prefix} &c⏳ Mùa Giải #%{_id}% sắp reset sau &e~1 phút thực&c! Hoàn tất nhiệm vụ trước khi mùa mới bắt đầu."
+            emRawBroadcast("{@prefix} &c⏳ Mùa Giải #%{_id}% sắp reset sau &e~1 phút thực&c! Hoàn tất nhiệm vụ trước khi mùa mới bắt đầu.")
     else if {_realMins} <= 20:
         if {season::warn::%{_id}%::1d} is not set:
             set {season::warn::%{_id}%::1d} to true
-            broadcast "{@prefix} &e⏳ Mùa Giải #%{_id}% còn &61 ngày &egame (&f~20 phút thực&e) trước khi reset."
+            emRawBroadcast("{@prefix} &e⏳ Mùa Giải #%{_id}% còn &61 ngày &egame (&f~20 phút thực&e) trước khi reset.")
     else if {_realMins} <= 40:
         if {season::warn::%{_id}%::2d} is not set:
             set {season::warn::%{_id}%::2d} to true
-            broadcast "{@prefix} &e⏳ Mùa Giải #%{_id}% còn &62 ngày &egame (&f~40 phút thực&e) trước khi reset."
+            emRawBroadcast("{@prefix} &e⏳ Mùa Giải #%{_id}% còn &62 ngày &egame (&f~40 phút thực&e) trước khi reset.")
     else if {_realMins} <= 80:
         if {season::warn::%{_id}%::4d} is not set:
             set {season::warn::%{_id}%::4d} to true
-            broadcast "{@prefix} &e⏳ Mùa Giải #%{_id}% còn &64 ngày &egame (&f~80 phút thực&e) trước khi reset."
+            emRawBroadcast("{@prefix} &e⏳ Mùa Giải #%{_id}% còn &64 ngày &egame (&f~80 phút thực&e) trước khi reset.")
 
 function seasonProgressBar(cur: number, max: number) :: text:
     if {_max} <= 0:
@@ -2446,7 +2444,7 @@ function openSukienGUI(p: player):
         else:
             set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "" and "&a▶ Click ngay để mở /ren!"
     else:
-        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/92/90/88%, phí 5%% giá gốc/nhát, trượt tụt 2–3 bậc không mất phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
+        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/90/65/55/45/35/25%%, phí 5%% giá gốc/nhát, từ bậc 80 có nguy cơ vỡ phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
 
     # === HÀNG 3 (19, 21, 23, 25): HOẠT ĐỘNG & KINH TẾ ===
     set slot 19 of {_gui} to 1 of chest named "&e&l✈ HÒM THÍNH TIẾP TẾ" with lore "&7Xem tọa độ, khoảng cách & hạng hòm", "" and "&e▶ Click để mở /homthinh"
@@ -2540,18 +2538,18 @@ on inventory click:
                         send "{@prefix} &aĐã nhận thưởng %{_label}%&a: &e%seasonRewardDesc({_t}, {_tier})%" to player
                         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to player
                         if {_tier} is 3:
-                            broadcast "&6══════════════════════════════════════════════════"
-                            broadcast "{@prefix} &6&l★ CHINH PHỤC MỐC VÀNG MÙA #%{season::id}%! &e%player% &fđã đạt %{_label}% &7(%seasonCurrentThemeName()%)! ★"
-                            broadcast "{@prefix} &fPhần thưởng: &e%seasonRewardDesc({_t}, {_tier})%"
-                            broadcast "&6══════════════════════════════════════════════════"
+                            emRawBroadcast("&6══════════════════════════════════════════════════")
+                            emRawBroadcast("{@prefix} &6&l★ CHINH PHỤC MỐC VÀNG MÙA #%{season::id}%! &e%player% &fđã đạt %{_label}% &7(%seasonCurrentThemeName()%)! ★")
+                            emRawBroadcast("{@prefix} &fPhần thưởng: &e%seasonRewardDesc({_t}, {_tier})%")
+                            emRawBroadcast("&6══════════════════════════════════════════════════")
                             send title "&6&l★ CHINH PHỤC MỐC VÀNG ★" with subtitle "&e%player% &fđã đạt %{_label}%!" to all players for 4 seconds
                             play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to all players
                             play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
                         else if {_tier} is 4:
-                            broadcast "&b══════════════════════════════════════════════════"
-                            broadcast "{@prefix} &b&l💎 HUYỀN THOẠI MÙA GIẢI #%{season::id}%! &e%player% &fđã chạm %{_label}% &7(%seasonCurrentThemeName()%)! 💎"
-                            broadcast "{@prefix} &fPhần thưởng cực VIP: &e%seasonRewardDesc({_t}, {_tier})%"
-                            broadcast "&b══════════════════════════════════════════════════"
+                            emRawBroadcast("&b══════════════════════════════════════════════════")
+                            emRawBroadcast("{@prefix} &b&l💎 HUYỀN THOẠI MÙA GIẢI #%{season::id}%! &e%player% &fđã chạm %{_label}% &7(%seasonCurrentThemeName()%)! 💎")
+                            emRawBroadcast("{@prefix} &fPhần thưởng cực VIP: &e%seasonRewardDesc({_t}, {_tier})%")
+                            emRawBroadcast("&b══════════════════════════════════════════════════")
                             send title "&b&l💎 CHINH PHỤC MỐC KIM CƯƠNG 💎" with subtitle "&e%player% &fđã nhận thưởng cực VIP!" to all players for 5 seconds
                             play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.0 to all players
                             play sound "entity.ender_dragon.growl" with volume 0.7 and pitch 1.2 to all players

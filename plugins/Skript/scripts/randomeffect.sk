@@ -134,9 +134,9 @@ function startRandomEffectEvent():
     set {em::display-name} to {_evName}
     set {randomeffect::end} to now
     add 125 seconds to {randomeffect::end}
-    broadcast "&d══════════════════════════════════════════════════"
-    broadcast "&d&l✦ %{_evName}% ĐANG XOAY CHUYỂN! %{_subName}% sắp giáng xuống sau 5 giây... ✦"
-    broadcast "&d══════════════════════════════════════════════════"
+    emRawBroadcast("&d══════════════════════════════════════════════════")
+    emRawBroadcast("&d&l✦ %{_evName}% ĐANG XOAY CHUYỂN! %{_subName}% sắp giáng xuống sau 5 giây... ✦")
+    emRawBroadcast("&d══════════════════════════════════════════════════")
     set {_count} to 5
     loop 5 times:
         if {_round} is not {randomeffect::round}:

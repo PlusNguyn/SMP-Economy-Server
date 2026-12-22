@@ -1,0 +1,96 @@
+# ========================================================
+# CÂN BẰNG SỨC MẠNH WARDEN
+#   - Máu tối đa: 1.000 HP (500 tim — gấp đôi vanilla 500 HP, nằm trong giới hạn spigot.yml 1024.0)
+#   - Sát thương gây lên người chơi: x2 (áp dụng cho cả đòn cận chiến & Sonic Boom)
+#   - Phần thưởng khi người chơi hạ gục Warden:
+#       • 5% rơi Bùa Tĩnh Lặng (vqBuildCharmItem("silence"))
+#       • 10% rơi 1x Thỏi Orichalcum (phamchatBuildKimLoai("orichalcum", 1))
+#
+# Tương thích: Paper 26.3, Skript 2.16.2+, SkBee 3.26.0
+# Tích hợp: vongquay.sk (vqBuildCharmItem), phamchat.sk (phamchatBuildKimLoai)
+# ========================================================
+
+options:
+    prefix: &3[Warden]&r
+    warden-max-hearts: 500          # 500 tim = 1.000 HP (gấp đôi vanilla 500 HP)
+    warden-tag: survival_events:warden_buffed
+    player-dmg-mult: 2              # x2 sát thương Warden gây lên người chơi
+    drop-silence-chance: 5          # 5% rơi Bùa Tĩnh Lặng
+    drop-orichalcum-chance: 10      # 10% rơi 1x Thỏi Orichalcum
+
+function wardenApplyBalance(w: entity):
+    if {_w} is not set:
+        stop
+    if {_w} is not a warden:
+        stop
+    if text data tag "{@warden-tag}" of {_w} is "1":
+        stop
+    set persistent data tag "{@warden-tag}" of {_w} to "1"
+    set {_oldMax} to max health of {_w}
+    set {_oldHp} to health of {_w}
+    set max health of {_w} to {@warden-max-hearts}
+    if {_oldMax} > 0:
+        set {_ratio} to max(0.01, min(1, {_oldHp} / {_oldMax}))
+        set health of {_w} to ({@warden-max-hearts} * {_ratio})
+    else:
+        set health of {_w} to {@warden-max-hearts}
+
+on spawn of warden:
+    wardenApplyBalance(event-entity)
+
+on load:
+    loop all worlds:
+        loop all living entities in loop-world:
+            if loop-entity is a warden:
+                wardenApplyBalance(loop-entity)
+    send "&a[Warden] Đã nạp cấu hình cân bằng (1.000 HP, x2 DMG lên người chơi, 5%% Bùa Tĩnh Lặng, 10%% Orichalcum)." to console
+
+# Đảm bảo Warden tồn tại từ trước (hoặc mới nạp chunk) cũng được áp dụng cân bằng
+on damage of warden with priority low:
+    wardenApplyBalance(victim)
+
+# Nhân đôi sát thương Warden gây lên người chơi (cả cận chiến lẫn Sonic Boom)
+on damage of player with priority normal:
+    if event is cancelled:
+        stop
+    if damage <= 0:
+        stop
+    if attacker is not a warden:
+        stop
+    wardenApplyBalance(attacker)
+    set damage to damage * {@player-dmg-mult}
+
+# Rơi vật phẩm hiếm khi người chơi tiêu diệt Warden
+on death of warden:
+    set {_killer} to attacker
+    if {_killer} is a projectile:
+        set {_killer} to shooter of {_killer}
+    if {_killer} is not a player:
+        stop
+    set {_dropLoc} to location of victim
+
+    set {_gotSilence} to false
+    chance of {@drop-silence-chance}%:
+        set {_silenceItem} to vqBuildCharmItem("silence")
+        drop {_silenceItem} at {_dropLoc}
+        set {_gotSilence} to true
+
+    set {_gotOri} to false
+    chance of {@drop-orichalcum-chance}%:
+        set {_oriItem} to phamchatBuildKimLoai("orichalcum", 1)
+        drop {_oriItem} at {_dropLoc}
+        set {_gotOri} to true
+
+    if {_gotSilence} is true:
+        send "{@prefix} &b&l✦ CHIẾN LỢI PHẨM! &7Warden vừa đánh rơi &3&lBùa Tĩnh Lặng&7!" to {_killer}
+        play sound "ui.toast.challenge_complete" with volume 0.9 and pitch 1.2 to {_killer}
+    if {_gotOri} is true:
+        send "{@prefix} &6&l✦ CHIẾN LỢI PHẨM! &7Warden vừa đánh rơi &d&l1x Thỏi Orichalcum&7!" to {_killer}
+        play sound "entity.player.levelup" with volume 1.0 and pitch 1.15 to {_killer}
+    if {_gotSilence} is true:
+        if {_gotOri} is true:
+            emRawBroadcast("{@prefix} &e%name of {_killer}% &7đã hạ gục Warden, làm rơi &3&lBùa Tĩnh Lặng &7& &d&lThỏi Orichalcum&7!")
+        else:
+            emRawBroadcast("{@prefix} &e%name of {_killer}% &7đã hạ gục Warden, làm rơi &3&lBùa Tĩnh Lặng&7!")
+    else if {_gotOri} is true:
+        emRawBroadcast("{@prefix} &e%name of {_killer}% &7đã hạ gục Warden, làm rơi &d&lThỏi Orichalcum&7!")

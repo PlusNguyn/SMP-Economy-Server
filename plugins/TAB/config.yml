@@ -25,7 +25,7 @@ header-footer:
       - '&a&lSINH TỒN &f&lMÁY CHỦ'
       - ''
       footer:
-      - ''                                         '
+      - '&a&m                                                      '
 tablist-name-formatting:
   enabled: true
   disable-condition: '%world%=disabledworld|%server%=disabledserver'

@@ -384,7 +384,7 @@ function phamchatGiveMetal(p: player, loc: location, loai: text):
     set {_gia} to getGiaBan({_item})
     if {_loai} is "orichalcum":
         # Mốc hiếm nhất khi đào quặng: broadcast log 1 dòng + title/âm thanh cho toàn server.
-        broadcast "&7[&4&lKhai Mỏ&7] &e%{_p}% &7đào được &f%name of {_item}% &7(&a%cuocDoiFormatMoney({_gia})%$&7)!"
+        emRawBroadcast("&7[&4&lKhai Mỏ&7] &e%{_p}% &7đào được &f%name of {_item}% &7(&a%cuocDoiFormatMoney({_gia})%$&7)!")
         send title "&4&l★ KỲ TÍCH KHAI MỎ ★" with subtitle "&e%{_p}% &fđào được %name of {_item}%!" to all players for 4 seconds
         play sound "ui.toast.challenge_complete" with volume 0.8 and pitch 1.1 to all players
         send action bar "&4&l★ Bạn vừa đào được %name of {_item}% &7(&a%{_gia}%$&7)!" to {_p}
@@ -573,7 +573,7 @@ function openPhamChatGUI(p: player):
     set slot 2 of {_gui} to {_status}
 
     set {_guide} to 1 of book named "&b&lCƠ CHẾ KIM LOẠI QUÝ"
-    set {_guideLore::*} to "&7• Chỉ quặng tự nhiên, chế độ Sinh Tồn, không Silk Touch", "&7• Vàng, Kim Cương, Ancient Debris đều rơi &bMithril&7/&6Adamantite&7/&cOrichalcum &7theo bảng tỉ lệ phía trên", "&7• Nông sản & Ngọc Lục Bảo không còn phẩm chất", "&7• Kim loại khóa chế tạo/đặt/trade, chỉ bán /banpc", "&7• Rèn thường: &ey = 1.0 + 0.0031·x² &7(100 bậc x32, tỉ lệ 98/95/92/90/88%%, phí 5%% giá gốc/nhát, trượt tụt 2–3 bậc không mất phôi)", "&7• Rèn đôi: &ex2 → x64 &7(tỉ lệ 55/50/45/40/35/30%%)" and "&7• Cầm kim loại trên tay, gõ &a/ren &7để rèn"
+    set {_guideLore::*} to "&7• Chỉ quặng tự nhiên, chế độ Sinh Tồn, không Silk Touch", "&7• Vàng, Kim Cương, Ancient Debris đều rơi &bMithril&7/&6Adamantite&7/&cOrichalcum &7theo bảng tỉ lệ phía trên", "&7• Nông sản & Ngọc Lục Bảo không còn phẩm chất", "&7• Kim loại khóa chế tạo/đặt/trade, chỉ bán /banpc", "&7• Rèn thường: &ey = 1.0 + 0.0031·x² &7(100 bậc x32, tỉ lệ 98/95/90/65/55/45/35/25%%, phí 5%% giá gốc/nhát, từ bậc 80 có nguy cơ vỡ phôi)", "&7• Rèn đôi: &ex2 → x64 &7(tỉ lệ 55/50/45/40/35/30%%)" and "&7• Cầm kim loại trên tay, gõ &a/ren &7để rèn"
     set lore of {_guide} to {_guideLore::*}
     set slot 4 of {_gui} to {_guide}
 

@@ -59,7 +59,7 @@ function mysteryEnsureSeason():
     loop all players:
         if name of loop-player's current inventory is "{@mystery-title}":
             close inventory of loop-player
-    broadcast "{@mystery-prefix} &dMùa #%{season::id}% &8◆ &6%vqCharmName({_slots::11})% &7và &6%vqCharmName({_slots::15})% &7đang bán tại &e/bian&7."
+    emRawBroadcast("{@mystery-prefix} &dMùa #%{season::id}% &8◆ &6%vqCharmName({_slots::11})% &7và &6%vqCharmName({_slots::15})% &7đang bán tại &e/bian&7.")
 
 function mysteryLimit(key: text) :: number:
     if {_key} is "rockets":

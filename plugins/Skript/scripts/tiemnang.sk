@@ -402,7 +402,7 @@ function tiemnangExecuteAwaken(p: player, isFreeShard: boolean) :: boolean:
     if {_tier} is 3:
         launch ball large colored yellow, orange and red fading to white at location of {_p} with duration 0
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.1 to {_p}
-        broadcast "{@prefix}&6&l★ THĂNG HOA (x2)! &e%{_p}% &fvừa thức tỉnh được &a%{_gainTxt}% %{_sName}% &8(&e%{_newTxt}%&7/&f%{_capTxt}%&8)%{_cappedNote}%&f!"
+        emRawBroadcast("{@prefix}&6&l★ THĂNG HOA (x2)! &e%{_p}% &fvừa thức tỉnh được &a%{_gainTxt}% %{_sName}% &8(&e%{_newTxt}%&7/&f%{_capTxt}%&8)%{_cappedNote}%&f!")
         send action bar "&6&l★ THĂNG HOA (x2)! &a%{_gainTxt}% %{_sName}%" to {_p}
     else if {_tier} is 2:
         play sound "entity.player.levelup" with volume 1 and pitch 1.45 to {_p}

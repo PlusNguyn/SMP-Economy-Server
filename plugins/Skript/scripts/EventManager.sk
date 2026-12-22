@@ -6,9 +6,17 @@ options:
     em-random-seconds: 7200
     em-prefix: &6[Event]&r
     em-gui-title: &4&l✦ QUẢN TRỊ SỰ KIỆN (ADMIN) ✦
+    em-chat-broadcast: false
 
 function emBroadcast(t: text):
-    broadcast "{@em-prefix} %{_t}%"
+    set {_enabled} to {@em-chat-broadcast}
+    if {_enabled} is true:
+        broadcast "{@em-prefix} %{_t}%"
+
+function emRawBroadcast(t: text):
+    set {_enabled} to {@em-chat-broadcast}
+    if {_enabled} is true:
+        broadcast {_t}
 
 function emPickVariant(key: text, pool: texts) :: text:
     set {_candidates::*} to {_pool::*}
@@ -30,17 +38,35 @@ function emAnnounceBlock(lines: texts, title: text, sub: text, sound: text):
     set {announce::block::%{_id}%::sound} to {_sound}
     add {_id} to {announce::queue::*}
 
+# Xếp thông báo chỉ hiện Title/Subtitle trên màn hình (không in chat), tùy chọn gửi chat sau khi Title kết thúc.
+function emAnnounceTitleOnly(title: text, sub: text, sound: text, postLines: texts):
+    add 1 to {announce::seq}
+    set {_id} to {announce::seq}
+    set {announce::block::%{_id}%::title} to {_title}
+    set {announce::block::%{_id}%::sub} to {_sub}
+    set {announce::block::%{_id}%::sound} to {_sound}
+    if size of {_postLines::*} > 0:
+        set {announce::block::%{_id}%::post::*} to {_postLines::*}
+    add {_id} to {announce::queue::*}
+
 every 1 second:
     if {announce::until} is set:
         if now < {announce::until}:
             stop
         delete {announce::until}
+        if size of {announce::pending-post::*} > 0:
+            loop {announce::pending-post::*}:
+                emRawBroadcast(loop-value)
+            delete {announce::pending-post::*}
     if size of {announce::queue::*} is 0:
         stop
     set {_id} to first element of {announce::queue::*}
     remove {_id} from {announce::queue::*}
-    loop {announce::block::%{_id}%::lines::*}:
-        broadcast loop-value
+    if size of {announce::block::%{_id}%::lines::*} > 0:
+        loop {announce::block::%{_id}%::lines::*}:
+            emRawBroadcast(loop-value)
+    if size of {announce::block::%{_id}%::post::*} > 0:
+        set {announce::pending-post::*} to {announce::block::%{_id}%::post::*}
     send title "%{announce::block::%{_id}%::title}%" with subtitle "%{announce::block::%{_id}%::sub}%" to all players for 4 seconds
     play sound "%{announce::block::%{_id}%::sound}%" with volume 0.9 and pitch 1.1 to all players
     delete {announce::block::%{_id}%::*}
@@ -157,7 +183,7 @@ function emBegin(t: text):
         set {em::moon-mode} to "BLOOD"
         chance of 25%:
             set {em::moon-mode} to "HORROR"
-        broadcast "&4══════════════════════════════════════════════════"
+        emRawBroadcast("&4══════════════════════════════════════════════════")
         set {_nmChance} to 25
         if weeklyIsActive(4) is true:
             set {_nmChance} to 40
@@ -187,7 +213,7 @@ function emBegin(t: text):
         else:
             set {_sleep} to "&aĐêm nay không có boss. Bạn có thể ngủ."
         emBroadcast({_sleep})
-        broadcast "&4══════════════════════════════════════════════════"
+        emRawBroadcast("&4══════════════════════════════════════════════════")
         send title "&4&l%{_titleMain}%" with subtitle "%{_sleep}%" to all players for 4 seconds
         play sound "entity.wither.spawn" with volume 0.8 and pitch 0.7 to all players
         execute console command "minecraft:bossbar add survival_events:moon {text:""☠ Đếm ngược đến bình minh ☠"",color:""red""}"
@@ -199,10 +225,10 @@ function emBegin(t: text):
         set {_vpool::*} to "CHÚC PHÚC NGUYỆT THẦN", "ÁNH TRĂNG HUYỀN DIỆU", "ÂN ĐIỂN MẶT TRĂNG", "ĐÊM BẠC AN LÀNH", "NGUYỆT QUANG HỘ MỆNH", "ÂN ĐIỂN ÁNH TRĂNG", "NGUYỆT THẦN BAN PHƯỚC", "PHÚC LÀNH VẦNG NGUYỆT", "THÁNH ÂN NGUYỆT GIỚI", "ÁNH SÁNG BẤT DIỆT", "GIAO ƯỚC ÁNH TRĂNG", "PHƯỚC LỘC THIÊN NGUYỆT", "KHÚC CA NGUYỆT THẦN" and "ĐÊM CỦA THẦN LINH"
         set {_evName} to emPickVariant("fullmoon", {_vpool::*})
         set {em::display-name} to {_evName}
-        broadcast "&b══════════════════════════════════════════════════"
+        emRawBroadcast("&b══════════════════════════════════════════════════")
         emBroadcast("&b&l✦ %{_evName}% — PHƯỚC LÀNH TRĂNG TRÒN ✦")
         emBroadcast("&fHồi Phục I, Kháng Cự I & Sức Mạnh I cho toàn thể chiến binh từ đêm nay đến hết ngày mai!")
-        broadcast "&b══════════════════════════════════════════════════"
+        emRawBroadcast("&b══════════════════════════════════════════════════")
         send title "&b&l%{_evName}%" with subtitle "&fPhước lành kéo dài đến hết ngày mai!" to all players for 4 seconds
         play sound "block.beacon.activate" with volume 1 and pitch 1.2 to all players
     if {_t} is "SUPPLY":
@@ -232,6 +258,7 @@ on load:
     delete {em::scheduled::*}
     delete {announce::queue::*}
     delete {announce::block::*}
+    delete {announce::pending-post::*}
     delete {announce::until}
     delete {em::display-name}
     if {em::random-timer} is not set:

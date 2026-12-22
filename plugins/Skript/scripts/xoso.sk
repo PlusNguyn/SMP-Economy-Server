@@ -76,14 +76,14 @@ function startLotteryEvent():
 
     set {_vpool::*} to "XỔ SỐ MAY MẮN", "GIỜ VÀNG MỞ THƯỞNG", "VÒNG QUAY SỐ VÀNG", "CẦU MAY TÀI LỘC", "KỲ QUAY THẦN TÀI", "ĐẠI HỘI ĐỘC ĐẮC", "VẬN MAY TRIỆU ĐÔ", "GIẤC MƠ TRIỆU PHÚ", "KHO BÁU ĐỊNH MỆNH", "THẦN TÀI GỌI TÊN", "CƠN SỐT VÀNG", "VÒNG QUAY TRIỆU PHÚ", "ĐẠI TIỆC TIỀN THƯỞNG", "KỲ TÍCH ĐỘC ĐẮC" and "TÀI LỘC THIÊN BAN"
     set {_evName} to emPickVariant("lottery", {_vpool::*})
-    broadcast ""
-    broadcast "&8&m--------------------------------------------------"
-    broadcast "{@prefix}&e&lQUAY THƯỞNG %{_evName}% SẮP BẮT ĐẦU!"
-    broadcast "{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l1.000.000$ &7(Độc Đắc: &e0.5%%&7)!"
+    emRawBroadcast("")
+    emRawBroadcast("&8&m--------------------------------------------------")
+    emRawBroadcast("{@prefix}&e&lQUAY THƯỞNG %{_evName}% SẮP BẮT ĐẦU!")
+    emRawBroadcast("{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l1.000.000$ &7(Độc Đắc: &e0.5%%&7)!")
     if ({xoso::pot} ? 0) > 0:
-        broadcast "{@prefix}&6Quỹ Jackpot Cộng Dồn (từ Lò Rèn): &e&l+%xosoFormatNumber({xoso::pot})%$&7!"
-    broadcast "&8&m--------------------------------------------------"
-    broadcast ""
+        emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn (từ Lò Rèn): &e&l+%xosoFormatNumber({xoso::pot})%$&7!")
+    emRawBroadcast("&8&m--------------------------------------------------")
+    emRawBroadcast("")
 
     set {_sec} to {@countdown-seconds}
     while {_sec} > 0:
@@ -103,9 +103,9 @@ function startLotteryEvent():
     if {_carry} > 0:
         add {_carry} to {xoso::next_pot}
         if {_carry} is not {_startPot}:
-            broadcast "{@prefix}&6Quỹ Jackpot Cộng Dồn còn lại cho kỳ sau: &e&l%xosoFormatNumber({xoso::next_pot})%$&7!"
+            emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn còn lại cho kỳ sau: &e&l%xosoFormatNumber({xoso::next_pot})%$&7!")
         else:
-            broadcast "{@prefix}&6Chưa ai thắng lớn — Quỹ Jackpot Cộng Dồn tiếp tục giữ ở mức &e&l%xosoFormatNumber({xoso::next_pot})%$&7!"
+            emRawBroadcast("{@prefix}&6Chưa ai thắng lớn — Quỹ Jackpot Cộng Dồn tiếp tục giữ ở mức &e&l%xosoFormatNumber({xoso::next_pot})%$&7!")
     delete {xoso::pot}
     delete {xoso::running}
 
@@ -223,30 +223,30 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
         play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
         send title "&6&l★ NỔ RỒI CÁC CHÁU ƠI %{_moneyText}%$ ★" with subtitle "&e%{_p}% &7vừa trúng giải Độc Đắc!" to all players for 5 seconds
-        broadcast "&6══════════════════════════════════════════════════"
-        broadcast "&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★"
+        emRawBroadcast("&6══════════════════════════════════════════════════")
+        emRawBroadcast("&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★")
         if {_potBonus} > 0:
-            broadcast "&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!"
+            emRawBroadcast("&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!")
         else if {_minimum} > 0:
-            broadcast "&6Vé Hoàng Kim &7• &a&l+1.000.000$ &7(0,75%%)"
+            emRawBroadcast("&6Vé Hoàng Kim &7• &a&l+1.000.000$ &7(0,75%%)")
         else:
-            broadcast "&7Phần thưởng: &a&l+1.000.000$ &7(Tỉ lệ 0.5%%)"
-        broadcast "&6══════════════════════════════════════════════════"
+            emRawBroadcast("&7Phần thưởng: &a&l+1.000.000$ &7(Tỉ lệ 0.5%%)")
+        emRawBroadcast("&6══════════════════════════════════════════════════")
         if {_dryRun} is true:
-            broadcast "&8[TEST] &7Đây là bản test hiệu ứng Jackpot của admin (không cộng tiền thật & không đổi quỹ/kỷ lục)."
+            emRawBroadcast("&8[TEST] &7Đây là bản test hiệu ứng Jackpot của admin (không cộng tiền thật & không đổi quỹ/kỷ lục).")
     else if {_announce} is 1:
         play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
         send title "%{_tier}%" with subtitle "&a+%{_moneyText}%$" to {_p} for 3 seconds
         if {_potBonus} > 0:
-            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!"
+            emRawBroadcast("{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!")
         else:
-            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!"
+            emRawBroadcast("{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!")
     else:
         play sound "entity.experience_orb.pickup" with volume 0.7 and pitch 1.5 to {_p}
         send action bar "&6&lXỔ SỐ: %{_tier}% &8| &a+%{_moneyText}%$" to {_p}
         send "{@prefix}&7Bạn trúng %{_tier}% &7và nhận được &a+%{_moneyText}%$&7!" to {_p}
     if {_newRecord} is true:
-        broadcast "{@prefix}&6&l🏆 KỶ LỤC XỔ SỐ MỚI! &e%{_p}% &fvừa lập mốc cao nhất server: &a&l%{_moneyText}%$&f!"
+        emRawBroadcast("{@prefix}&6&l🏆 KỶ LỤC XỔ SỐ MỚI! &e%{_p}% &fvừa lập mốc cao nhất server: &a&l%{_moneyText}%$&f!")
 
 # 4. GIAO DIỆN GUI & LỆNH XEM THỜI GIAN, KỶ LỤC, ADMIN QUẢN LÝ
 function openXosoGUI(p: player):

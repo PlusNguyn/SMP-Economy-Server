@@ -14,14 +14,14 @@ function batTaiNguyen(loai: text, heso: number):
     set {em::display-name} to {_name}
     set {_vpool::*} to "THIÊN THỜI ĐỊA LỢI", "PHÚC LỘC ĐẦY TRÀN", "HÀO QUANG TÀI NGUYÊN", "THỜI CƠ VÀNG" and "MÙA VÀNG THỊNH VƯỢNG"
     set {_banner} to emPickVariant("resource_banner", {_vpool::*})
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     emBroadcast("&e&l★ %{_banner}% — %{_name}% x%{_heso}%! ★")
     if {_loai} is "FISHING":
         set {_bonus} to "&bĐột Biến, Khổng Lồ, Thủy Quái x%{_heso}% &7• &6Thủy Thần 0,5%% cố định"
     else:
         set {_bonus} to "&aTỉ lệ quặng và nông sản phẩm chất tăng x%{_heso}%"
     emBroadcast("%{_bonus}% &7(đến 18:00)")
-    broadcast "&6══════════════════════════════════════════════════"
+    emRawBroadcast("&6══════════════════════════════════════════════════")
     send title "&6&l%{_name}% x%{_heso}%" with subtitle "%{_bonus}%" to all players for 4 seconds
     play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
 
