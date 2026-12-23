@@ -33,6 +33,8 @@ options:
 
     # Rèn thường: tối đa 100 bậc (x32), giảm mạnh tỉ lệ trên bậc 50
     max-steps: 100
+    # Hệ số rèn tối đa (khớp phamchat.sk: heso-ren-toi-da: 64)
+    max-mult: 64
     chance-normal-1: 99             # bậc 1–20
     chance-normal-2: 99             # bậc 21–40
     chance-normal-3: 99             # bậc 41–50
@@ -80,6 +82,19 @@ options:
     # Từ bậc Rèn Đôi này trở lên rèn thành công sẽ broadcast
     announce-double-from: 5
 
+    # Quà toàn server & thưởng thêm cho người rèn tại các mốc cận tối đa (Rèn Thường bậc 90 / Rèn Đôi x32)
+    # và tối đa (Rèn Thường bậc 100 / Rèn Đôi x64).
+    # Giữ quy tắc chống lạm phát của bản cũ: phôi Hiếm (Mithril) không phát quà; Huyền Thoại x1; Thần Thoại nhân gift-mythic-mult.
+    server-gift-normal-90: 10000    # Mốc cận tối đa (Rèn Thường bậc 90): quà mỗi người chơi online
+    forger-bonus-normal-90: 50000   # Mốc cận tối đa (Rèn Thường bậc 90): thưởng thêm riêng cho người rèn
+    server-gift-double-32: 20000    # Mốc cận tối đa (Rèn Đôi bậc 5 / x32): quà mỗi người chơi online
+    forger-bonus-double-32: 100000  # Mốc cận tối đa (Rèn Đôi bậc 5 / x32): thưởng thêm riêng cho người rèn
+    server-gift-normal: 25000       # Mốc 1 (Rèn Thường bậc 100 / x64): quà mỗi người chơi online
+    forger-bonus-normal: 100000     # Mốc 1: thưởng thêm riêng cho người rèn
+    server-gift-double: 50000       # Mốc 2 (Rèn Đôi bậc 6 / x64): quà mỗi người chơi online
+    forger-bonus-double: 200000     # Mốc 2: thưởng thêm riêng cho người rèn
+    gift-mythic-mult: 2             # Hệ số nhân quà khi phôi là Thần Thoại (Orichalcum)
+
     # Phôi sự kiện (Hòm Thính) chỉ được chuyển thành kim loại nếu giá trị >= mức này
     convert-min-value: 3000
 
@@ -89,6 +104,139 @@ options:
 # Thông báo log 1 dòng cho toàn server — chỉ gọi ở mốc quan trọng, không gọi ở phiên test.
 function cuocDoiAnnounce(msg: text):
     emRawBroadcast("{@prefix} &7%{_msg}%")
+
+# Tính quà toàn server & thưởng thêm cho người rèn ở 2 mốc tối đa.
+# Phôi Hiếm (Mithril) không phát quà để tránh lạm phát; Huyền Thoại x1; Thần Thoại x{@gift-mythic-mult}.
+function cuocDoiCalcServerGift(forgeMode: text, loai: text) :: number:
+    set {_tier} to kimLoaiTier({_loai})
+    if {_tier} is "hiem":
+        return 0
+    set {_amt} to {@server-gift-double}
+    if {_forgeMode} is "normal":
+        set {_amt} to {@server-gift-normal}
+    if {_tier} is "thanthoai":
+        set {_amt} to {_amt} * {@gift-mythic-mult}
+    return {_amt}
+
+function cuocDoiCalcForgerBonus(forgeMode: text, loai: text) :: number:
+    set {_tier} to kimLoaiTier({_loai})
+    if {_tier} is "hiem":
+        return 0
+    set {_amt} to {@forger-bonus-double}
+    if {_forgeMode} is "normal":
+        set {_amt} to {@forger-bonus-normal}
+    if {_tier} is "thanthoai":
+        set {_amt} to {_amt} * {@gift-mythic-mult}
+    return {_amt}
+
+# Hiệu ứng ăn mừng bùng nổ toàn server + phát quà khi phôi chạm mốc tối đa (Rèn Đôi x64 / Rèn Thường bậc 100).
+# Broadcast trực tiếp để luôn hiển thị kể cả khi em-chat-broadcast trong EventManager.sk đang tắt.
+function cuocDoiCelebrateMax(p: player, forgeMode: text, loai: text, itemName: text, nowStep: number, multShow: number, valueTxt: text):
+    set {_pName} to name of {_p}
+    set {_gift} to cuocDoiCalcServerGift({_forgeMode}, {_loai})
+    set {_bonus} to cuocDoiCalcForgerBonus({_forgeMode}, {_loai})
+    set {_giftTxt} to emFormatMoney({_gift})
+    set {_bonusTxt} to emFormatMoney({_bonus})
+    broadcast ""
+    broadcast "&6&l══════════════════════════════════════════════════"
+    if {_forgeMode} is "normal":
+        broadcast "&e&l  ★ ĐỈNH CAO LÒ RÈN — RÈN THƯỜNG TỐI ĐA! ★"
+        broadcast "{@prefix} &e%{_pName}% &fđã rèn thường thành công &f%{_itemName}% &flên &e&lx%{_multShow}% &8(&a%{_valueTxt}%$&8) &7[bậc %{_nowStep}%/{@max-steps}]&f!"
+        if {_gift} > 0:
+            broadcast "{@prefix} &d&l🎁 QUÀ TOÀN SERVER (Mốc Rèn Thường): &a+%{_giftTxt}%$ &fcho mọi người chơi online!"
+            send title "&e&l★ BẬC THẦY RÈN ĐÚC ★" with subtitle "&e%{_pName}% &fđạt đỉnh rèn thường — Toàn server &a+%{_giftTxt}%$!" to all players for 5 seconds
+        else:
+            send title "&e&l★ BẬC THẦY RÈN ĐÚC ★" with subtitle "&e%{_pName}% &fđạt đỉnh rèn thường %{_itemName}% &7(&ex%{_multShow}%&7)!" to all players for 5 seconds
+    else:
+        broadcast "&c&l  ★ KỲ TÍCH LÒ RÈN — RÈN ĐÔI TỐI ĐA x{@max-mult}! ★"
+        broadcast "{@prefix} &e%{_pName}% &fđã rèn đôi thành công &f%{_itemName}% &flên &e&lx%{_multShow}% &8(&a%{_valueTxt}%$&8) &7[bậc %{_nowStep}%/6]&f!"
+        if {_gift} > 0:
+            broadcast "{@prefix} &d&l🎁 QUÀ TOÀN SERVER (Mốc Rèn Đôi x{@max-mult}): &a+%{_giftTxt}%$ &fcho mọi người chơi online!"
+            send title "&6&l★ HUYỀN THOẠI LÒ RÈN ★" with subtitle "&e%{_pName}% &fđập đôi &6&lx%{_multShow}% &f— Toàn server &a+%{_giftTxt}%$!" to all players for 5 seconds
+        else:
+            send title "&6&l★ HUYỀN THOẠI LÒ RÈN ★" with subtitle "&e%{_pName}% &fđập đôi %{_itemName}% &elên &6&lx%{_multShow}%&f!" to all players for 5 seconds
+    broadcast "&6&l══════════════════════════════════════════════════"
+    broadcast ""
+    if {_gift} > 0:
+        loop all players:
+            emGiveMoney(loop-player, {_gift}, "cuocdoi_server_gift")
+            send "{@prefix} &d🎁 Bạn nhận được &a+%{_giftTxt}%$ &dquà toàn server từ kỳ tích rèn đúc của &e%{_pName}%&d!" to loop-player
+    if {_bonus} > 0:
+        if {_p} is online:
+            emGiveMoney({_p}, {_bonus}, "cuocdoi_forger_bonus")
+            send "{@prefix} &6★ Thưởng thêm riêng cho người rèn: &a+%{_bonusTxt}%$&6!" to {_p}
+    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.0 to all players
+    play sound "entity.firework_rocket.large_blast" with volume 1 and pitch 1.1 to all players
+    play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+    if {_p} is online:
+        set {_loc} to location of {_p}
+        launch ball large colored yellow, orange and red fading to white at {_loc} with duration 0
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.8 1.0 0.8 0.35 80 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:end_rod ~ ~1.2 ~ 0.9 1.0 0.9 0.08 40 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:flame ~ ~1.0 ~ 0.7 0.8 0.7 0.05 35 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:firework ~ ~1.5 ~ 1.0 1.0 1.0 0.15 45 force"
+        wait 8 ticks
+        if {_p} is online:
+            launch ball large colored aqua, purple and white fading to yellow at location of {_p} with duration 0
+            execute console command "minecraft:execute at %{_pName}% run particle minecraft:totem_of_undying ~ ~1.4 ~ 1.0 1.0 1.0 0.4 60 force"
+            wait 8 ticks
+            if {_p} is online:
+                launch ball large colored lime, yellow and white fading to orange at location of {_p} with duration 0
+                execute console command "minecraft:execute at %{_pName}% run particle minecraft:firework ~ ~1.6 ~ 1.1 1.1 1.1 0.18 50 force"
+
+# Hiệu ứng ăn mừng + phát quà toàn server ở mốc cận tối đa (Rèn Thường bậc 90 / Rèn Đôi x32).
+# Mỗi phôi chỉ nhận quà mốc này 1 lần (đóng dấu survival_events:metal-giftmid) để tránh rớt bậc rồi leo lại farm quà.
+function cuocDoiCelebrateMid(p: player, forgeMode: text, loai: text, itemName: text, nowStep: number, multShow: number, valueTxt: text):
+    set {_pName} to name of {_p}
+    set {_tier} to kimLoaiTier({_loai})
+    set {_gift} to 0
+    set {_bonus} to 0
+    if {_tier} is not "hiem":
+        if {_forgeMode} is "normal":
+            set {_gift} to {@server-gift-normal-90}
+            set {_bonus} to {@forger-bonus-normal-90}
+        else:
+            set {_gift} to {@server-gift-double-32}
+            set {_bonus} to {@forger-bonus-double-32}
+        if {_tier} is "thanthoai":
+            set {_gift} to {_gift} * {@gift-mythic-mult}
+            set {_bonus} to {_bonus} * {@gift-mythic-mult}
+    set {_giftTxt} to emFormatMoney({_gift})
+    set {_bonusTxt} to emFormatMoney({_bonus})
+    broadcast ""
+    broadcast "&e&l══════════════════════════════════════════════════"
+    if {_forgeMode} is "normal":
+        broadcast "&a&l  ✦ ĐẠI THÀNH TỰU LÒ RÈN — RÈN THƯỜNG BẬC 90! ✦"
+        broadcast "{@prefix} &e%{_pName}% &fvừa rèn thường đạt mốc &e%{_nowStep}%/{@max-steps} &f(%{_itemName}% &8• &ex%{_multShow}% &8• &a%{_valueTxt}%$&f)!"
+        if {_gift} > 0:
+            broadcast "{@prefix} &d&l🎁 QUÀ TOÀN SERVER (Mốc bậc 90): &a+%{_giftTxt}%$ &fcho mọi người chơi online!"
+            send title "&a&l✦ MỐC BẬC 90 ✦" with subtitle "&e%{_pName}% &frèn thường bậc 90 — Toàn server &a+%{_giftTxt}%$!" to all players for 4 seconds
+        else:
+            send title "&a&l✦ MỐC BẬC 90 ✦" with subtitle "&e%{_pName}% &frèn thường đạt bậc 90 %{_itemName}%!" to all players for 4 seconds
+    else:
+        broadcast "&b&l  ✦ ĐẠI THÀNH TỰU LÒ RÈN — RÈN ĐÔI x32! ✦"
+        broadcast "{@prefix} &e%{_pName}% &fvừa rèn đôi đạt mốc &b&lx%{_multShow}% &f(%{_itemName}% &8• &a%{_valueTxt}%$&f) &7[bậc %{_nowStep}%/6]&f!"
+        if {_gift} > 0:
+            broadcast "{@prefix} &d&l🎁 QUÀ TOÀN SERVER (Mốc Rèn Đôi x32): &a+%{_giftTxt}%$ &fcho mọi người chơi online!"
+            send title "&b&l✦ MỐC RÈN ĐÔI x32 ✦" with subtitle "&e%{_pName}% &fđập đôi &bx%{_multShow}% &f— Toàn server &a+%{_giftTxt}%$!" to all players for 4 seconds
+        else:
+            send title "&b&l✦ MỐC RÈN ĐÔI x32 ✦" with subtitle "&e%{_pName}% &fđập đôi %{_itemName}% &blên x%{_multShow}%!" to all players for 4 seconds
+    broadcast "&e&l══════════════════════════════════════════════════"
+    broadcast ""
+    if {_gift} > 0:
+        loop all players:
+            emGiveMoney(loop-player, {_gift}, "cuocdoi_server_gift_mid")
+            send "{@prefix} &d🎁 Bạn nhận được &a+%{_giftTxt}%$ &dquà toàn server từ cột mốc rèn đúc của &e%{_pName}%&d!" to loop-player
+    if {_bonus} > 0:
+        if {_p} is online:
+            emGiveMoney({_p}, {_bonus}, "cuocdoi_forger_bonus_mid")
+            send "{@prefix} &6★ Thưởng thêm riêng cho người rèn: &a+%{_bonusTxt}%$&6!" to {_p}
+    play sound "entity.firework_rocket.large_blast" with volume 0.9 and pitch 1.15 to all players
+    play sound "entity.firework_rocket.twinkle" with volume 0.9 and pitch 1.2 to all players
+    if {_p} is online:
+        launch ball large colored aqua, yellow and white fading to lime at location of {_p} with duration 0
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:end_rod ~ ~1.2 ~ 0.8 0.9 0.8 0.08 35 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:firework ~ ~1.4 ~ 0.9 0.9 0.9 0.14 35 force"
 
 function cuocDoiReset(uuid: text):
     delete {cuocdoi::active::%{_uuid}%}
@@ -101,6 +249,7 @@ function cuocDoiReset(uuid: text):
     delete {cuocdoi::scored::%{_uuid}%}
     delete {cuocdoi::item::%{_uuid}%}
     delete {cuocdoi::cheat-used::%{_uuid}%}
+    delete {cuocdoi::giftmid-used::%{_uuid}%}
     if text data tag "survival_events:metal-cheat" of {_it} is "1":
         set {cuocdoi::cheat-used::%{_uuid}%} to true
     delete {cuocdoi::is-test::%{_uuid}%}
@@ -126,7 +275,7 @@ function cuocDoiDeliverPending(p: player):
             add loop-value to {cuocdoi::pending-items::%{_uuid}%::*}
         if {_givenCount} > 0:
             send "{@prefix} &aĐã trả &e%{_givenCount}% phôi &atừ Lò Rèn vào túi đồ!" to {_p}
-        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% phôi &eđang giữ an toàn. <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[Nhấn để /ren nhan]<reset>" to {_p}
+        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_remaining::*}% phôi &eđang giữ an toàn. <hover:show_text:'<green>Nhấp để nhận phôi'><click:run_command:'/ren nhan'>&a&n[Nhấn để /ren nhan]</click></hover><reset>" to {_p}
     else if {_givenCount} > 0:
         send "{@prefix} &aĐã trả toàn bộ &e%{_givenCount}% phôi &atừ Lò Rèn vào túi đồ của bạn!" to {_p}
 
@@ -256,6 +405,8 @@ function cuocDoiBuildItem(uuid: text) :: item:
     if {cuocdoi::cheat-used::%{_uuid}%} is true:
         set persistent data tag "survival_events:metal-cheat" of {_it} to "1"
         add "&8✦ Đã dùng Lá Bài Gian Lận (tối đa 1 lá/phôi)" to lore of {_it}
+    if {cuocdoi::giftmid-used::%{_uuid}%} is true:
+        set persistent data tag "survival_events:metal-giftmid" of {_it} to "1"
     if {cuocdoi::is-test::%{_uuid}%} is true:
         set persistent data tag "survival_events:test-item" of {_it} to "1"
         add "&c[PHÔI TEST - KHÔNG GIÁ TRỊ]" to lore of {_it}
@@ -309,6 +460,9 @@ function cuocDoiLoadSession(p: player, it: item) :: boolean:
     delete {cuocdoi::cheat-used::%{_uuid}%}
     if text data tag "survival_events:metal-cheat" of {_it} is "1":
         set {cuocdoi::cheat-used::%{_uuid}%} to true
+    delete {cuocdoi::giftmid-used::%{_uuid}%}
+    if text data tag "survival_events:metal-giftmid" of {_it} is "1":
+        set {cuocdoi::giftmid-used::%{_uuid}%} to true
     delete {cuocdoi::is-test::%{_uuid}%}
     delete {cuocdoi::test-force-win::%{_uuid}%}
     set {cuocdoi::loai::%{_uuid}%} to {_loai}
@@ -343,7 +497,7 @@ function cuocDoiSendInvite(p: player):
     set {_uuid} to uuid of {_p}
     set {_value} to cuocDoiValue({_uuid})
     set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
-    send formatted "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%emFormatMoney({_value})%$&8) &7— <tooltip:&aNhấp để mở Lò Rèn><run command:/ren>&a&n[Mở /ren]<reset>" to {_p}
+    send formatted "{@prefix} &7Phôi &f%{_itemName}% &7đã vào lò &8(&a%emFormatMoney({_value})%$&8) &7— <hover:show_text:'<green>Nhấp để mở Lò Rèn'><click:run_command:'/ren'>&a&n[Mở /ren]</click></hover><reset>" to {_p}
     play sound "block.anvil.place" with volume 0.9 and pitch 1.3 to {_p}
 
 function cuocDoiEnqueueItem(p: player, unit: item):
@@ -475,7 +629,9 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
     if {_track} is "double":
         set slot 11 of {_gui} to 1 of gray stained glass pane named "&8RÈN THƯỜNG (ĐÃ KHÓA)" with lore "&7Kim loại này đang rèn theo chế độ &cRèn Đôi&7."
     else if {_steps} >= {@max-steps}:
-        set slot 11 of {_gui} to 1 of anvil named "&a&l⚒ RÈN THƯỜNG — TỐI ĐA" with lore "&7Đã đạt &e{@max-steps} bậc&7.", "&7Hệ số tối đa: &e&lx%round(cuocDoiNormalMult({@max-steps}) * 100) / 100%", "", and "&8Hãy lấy ra hoặc bán bằng /banpc."
+        set slot 11 of {_gui} to 1 of anvil named "&a&l⚒ RÈN THƯỜNG — TỐI ĐA" with lore "&7Đã đạt &e{@max-steps} bậc&7.", "&7Hệ số tối đa: &e&lx%{_multShow}%", "", and "&8Đã khóa rèn — hãy lấy ra hoặc bán bằng /banpc."
+    else if {_mult} >= {@max-mult}:
+        set slot 11 of {_gui} to 1 of anvil named "&a&l⚒ RÈN THƯỜNG — TỐI ĐA" with lore "&7Đã đạt hệ số tối đa &e&lx{@max-mult}&7.", "&7Bậc hiện tại: &e%{_steps}%/{@max-steps}", "", and "&8Đã khóa rèn — hãy lấy ra hoặc bán bằng /banpc."
     else:
         set {_nextSteps} to {_steps} + 1
         set {_nextMult} to round(cuocDoiNormalMult({_nextSteps}) * 100) / 100
@@ -511,7 +667,9 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
     if {_track} is "normal":
         set slot 15 of {_gui} to 1 of gray stained glass pane named "&8RÈN ĐÔI (ĐÃ KHÓA)" with lore "&7Kim loại này đang rèn theo chế độ &aRèn Thường&7."
     else if {_dstep} >= 6:
-        set slot 15 of {_gui} to 1 of nether star named "&c&l⚒ RÈN ĐÔI — TỐI ĐA" with lore "&7Đã đạt &e6 bậc&7.", "&7Hệ số tối đa: &e&lx64", "", and "&8Hãy lấy ra hoặc bán bằng /banpc."
+        set slot 15 of {_gui} to 1 of nether star named "&c&l⚒ RÈN ĐÔI — TỐI ĐA" with lore "&7Đã đạt &e6 bậc&7.", "&7Hệ số tối đa: &e&lx%{_multShow}%", "", and "&8Đã khóa rèn — hãy lấy ra hoặc bán bằng /banpc."
+    else if {_mult} >= {@max-mult}:
+        set slot 15 of {_gui} to 1 of nether star named "&c&l⚒ RÈN ĐÔI — TỐI ĐA" with lore "&7Đã đạt hệ số tối đa &e&lx{@max-mult}&7.", "&7Bậc hiện tại: &e%{_dstep}%/6", "", and "&8Đã khóa rèn — hãy lấy ra hoặc bán bằng /banpc."
     else:
         set {_nextD} to {_dstep} + 1
         set {_nextDMult} to cuocDoiDoubleMult({_nextD})
@@ -584,12 +742,17 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
     set {_loai} to {cuocdoi::loai::%{_uuid}%}
     set {_name} to getQualityPlainName({_loai}, kimLoaiTier({_loai}))
 
+    set {_curMult} to cuocDoiCurrentMult({_uuid})
+
     if {_forgeMode} is "normal":
         if {_track} is "double":
             send "{@prefix} &cKim loại này đã chọn &4Rèn Đôi&c — không thể rèn thường!" to {_p}
             stop
         if {_steps} >= {@max-steps}:
-            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa&e của Rèn Thường!" to {_p}
+            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa ({@max-steps})&e của Rèn Thường — đã khóa rèn!" to {_p}
+            stop
+        if {_curMult} >= {@max-mult}:
+            send "{@prefix} &eKim loại này đã đạt &6hệ số tối đa (x{@max-mult})&e — đã khóa rèn!" to {_p}
             stop
         set {_fee} to cuocDoiNormalFee({_uuid})
         if {cuocdoi::is-test::%{_uuid}%} is not true:
@@ -602,7 +765,10 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
             send "{@prefix} &cKim loại này đã chọn &aRèn Thường&c — không thể rèn đôi!" to {_p}
             stop
         if {_dstep} >= 6:
-            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa&e của Rèn Đôi!" to {_p}
+            send "{@prefix} &eKim loại này đã đạt &6bậc tối đa (6/6)&e của Rèn Đôi — đã khóa rèn!" to {_p}
+            stop
+        if {_curMult} >= {@max-mult}:
+            send "{@prefix} &eKim loại này đã đạt &6hệ số tối đa (x{@max-mult})&e — đã khóa rèn!" to {_p}
             stop
         set {_chance} to min(100, cuocDoiDoubleChance({_dstep} + 1) + weeklyCuocDoiChanceBonus())
 
@@ -661,26 +827,24 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
         set {_nowStep} to {_steps} + 1
         if {_forgeMode} is not "normal":
             set {_nowStep} to {_dstep} + 1
+        set {_isMaxMilestone} to false
         if {_p} is online:
             set {_itemName} to name of {cuocdoi::item::%{_uuid}%}
             set {_valueTxt} to emFormatMoney({_newValue})
             if {_forgeMode} is "normal":
                 send "{@prefix} &aRèn thường thành công: &7bậc &e%{_nowStep}%/{@max-steps} &7• hệ số &ex%{_newMult}% &7• &a%{_valueTxt}%$" to {_p}
                 play sound "entity.experience_orb.pickup" with volume 1 and pitch 1.4 to {_p}
+                if {_nowStep} >= {@max-steps}:
+                    set {_isMaxMilestone} to true
+                else if {_newMult} >= {@max-mult}:
+                    set {_isMaxMilestone} to true
             else:
                 send "{@prefix} &aRèn đôi thành công: &7bậc &e%{_nowStep}%/6 &7• hệ số &ex%{_newMult}% &7• &a%{_valueTxt}%$" to {_p}
                 play sound "entity.player.levelup" with volume 1 and pitch 1.3 to {_p}
-            # Chỉ broadcast log 1 dòng ở mốc cuối; phiên test không bao giờ broadcast.
-            if {cuocdoi::is-test::%{_uuid}%} is not true:
-                if {_forgeMode} is "normal":
-                    if {_nowStep} is {@announce-normal-step-1} or {@announce-normal-step-2}:
-                        cuocDoiAnnounce("&e%{_p}% &7rèn thường đạt mốc &e%{_nowStep}%/{@max-steps} &7bậc &8• &f%{_itemName}% &8• &ax%{_newMult}% &8• &a%{_valueTxt}%$")
-                        if {_nowStep} is {@announce-normal-step-2}:
-                            play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
-                else if {_nowStep} >= {@announce-double-from}:
-                    cuocDoiAnnounce("&e%{_p}% &7rèn đôi đạt mốc bậc &e%{_nowStep}%/6 &8• &f%{_itemName}% &8• &ax%{_newMult}% &8• &a%{_valueTxt}%$")
-                    if {_nowStep} >= 6:
-                        play sound "ui.toast.challenge_complete" with volume 1 and pitch 1 to all players
+                if {_nowStep} >= 6:
+                    set {_isMaxMilestone} to true
+                else if {_newMult} >= {@max-mult}:
+                    set {_isMaxMilestone} to true
         if {cuocdoi::is-test::%{_uuid}%} is not true:
             if weeklyIsActive(4) is true:
                 if {_p} is online:
@@ -688,6 +852,30 @@ function cuocDoiForgeStep(p: player, forgeMode: text):
         if {_p} is online:
             if name of {_p}'s current inventory is "{@gui-title}":
                 cuocDoiRenderGUI({_p}, {_p}'s current inventory)
+            # Chỉ ăn mừng / broadcast ở mốc quan trọng; phiên test không bao giờ broadcast.
+            if {cuocdoi::is-test::%{_uuid}%} is not true:
+                if {_isMaxMilestone} is true:
+                    cuocDoiCelebrateMax({_p}, {_forgeMode}, {_loai}, {_itemName}, {_nowStep}, {_newMult}, {_valueTxt})
+                else if {_forgeMode} is "normal":
+                    if {_nowStep} >= 90:
+                        if {cuocdoi::giftmid-used::%{_uuid}%} is not true:
+                            set {cuocdoi::giftmid-used::%{_uuid}%} to true
+                            set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
+                            cuocDoiCelebrateMid({_p}, "normal", {_loai}, {_itemName}, {_nowStep}, {_newMult}, {_valueTxt})
+                    else if {_nowStep} is {@announce-normal-step-1}:
+                        cuocDoiAnnounce("&e%{_p}% &7rèn thường đạt mốc &e%{_nowStep}%/{@max-steps} &7bậc &8• &f%{_itemName}% &8• &ax%{_newMult}% &8• &a%{_valueTxt}%$")
+                else if {_nowStep} >= {@announce-double-from}:
+                    if {cuocdoi::giftmid-used::%{_uuid}%} is not true:
+                        set {cuocdoi::giftmid-used::%{_uuid}%} to true
+                        set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
+                        cuocDoiCelebrateMid({_p}, "double", {_loai}, {_itemName}, {_nowStep}, {_newMult}, {_valueTxt})
+                    else:
+                        cuocDoiAnnounce("&e%{_p}% &7rèn đôi đạt mốc bậc &e%{_nowStep}%/6 &8• &f%{_itemName}% &8• &ax%{_newMult}% &8• &a%{_valueTxt}%$")
+                else if {_newMult} >= 32:
+                    if {cuocdoi::giftmid-used::%{_uuid}%} is not true:
+                        set {cuocdoi::giftmid-used::%{_uuid}%} to true
+                        set {cuocdoi::item::%{_uuid}%} to cuocDoiBuildItem({_uuid})
+                        cuocDoiCelebrateMid({_p}, "double", {_loai}, {_itemName}, {_nowStep}, {_newMult}, {_valueTxt})
         stop
 
     # ===== THẤT BẠI =====
@@ -816,7 +1004,7 @@ function cuocDoiCashOut(p: player):
             cuocDoiAnnounce("&a%{_p}% &7đã dừng rèn và nhận &f%name of {_item}% &8(&7%{_stopInfo}% &8• &ax%{_multShow}% &8• &a%emFormatMoney({_value})%$&8)")
     else:
         add {_item} to {cuocdoi::pending-items::%{_uuid}%::*}
-        send formatted "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) &eđược giữ an toàn. <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[Nhấn để /ren nhan]<reset>" to {_p}
+        send formatted "{@prefix} &eTúi đồ đã đầy — phôi &f%name of {_item}% &7(&a%emFormatMoney({_value})%$&7) &eđược giữ an toàn. <hover:show_text:'<green>Nhấp để nhận phôi'><click:run_command:'/ren nhan'>&a&n[Nhấn để /ren nhan]</click></hover><reset>" to {_p}
     play sound "entity.item.pickup" with volume 0.9 and pitch 1.3 to {_p}
     if name of {_p}'s current inventory is "{@gui-title}":
         close inventory of {_p}
@@ -926,9 +1114,9 @@ command /ren [<text>] [<text>]:
         if {_locked} is "true":
             send "{@prefix} {@forge-locked-msg}" to player
             if amount of {cuocdoi::pending-items::%uuid of player%::*} > 0:
-                send formatted "{@prefix} &eBạn vẫn có thể <tooltip:&aNhấp để nhận phôi><run command:/ren nhan>&a&n[/ren nhan]<reset> &eđể nhận lại phôi đang chờ." to player
+                send formatted "{@prefix} &eBạn vẫn có thể <hover:show_text:'<green>Nhấp để nhận phôi'><click:run_command:'/ren nhan'>&a&n[/ren nhan]</click></hover><reset> &eđể nhận lại phôi đang chờ." to player
             if {cuocdoi::active::%uuid of player%} is true:
-                send formatted "{@prefix} &eBạn vẫn có thể <tooltip:&aNhấp để lấy phôi><run command:/ren lay>&a&n[/ren lay]<reset> &eđể lấy phôi ra khỏi lò." to player
+                send formatted "{@prefix} &eBạn vẫn có thể <hover:show_text:'<green>Nhấp để lấy phôi'><click:run_command:'/ren lay'>&a&n[/ren lay]</click></hover><reset> &eđể lấy phôi ra khỏi lò." to player
             stop
         if arg-1 is not set:
             if {cuocdoi::active::%uuid of player%} is not true:

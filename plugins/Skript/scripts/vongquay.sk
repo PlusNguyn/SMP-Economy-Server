@@ -482,7 +482,7 @@ function vqGiveItemSafe(p: player, item: item, label: text):
         give {_item} to {_p}
     else:
         add {_item} to {vq::pending-items::%{_uuid}%::*}
-        send formatted "{@prefix} &eTúi đồ đã đầy — &f%{_label}% &eđược giữ an toàn! <tooltip:&aNhấp để nhận quà Vòng Quay><run command:/vongquay nhan>&a&n[Nhấn để /vongquay nhan]<reset>" to {_p}
+        send formatted "{@prefix} &eTúi đồ đã đầy — &f%{_label}% &eđược giữ an toàn! <hover:show_text:'<green>Nhấp để nhận quà Vòng Quay'><click:run_command:'/vongquay nhan'>&a&n[Nhấn để /vongquay nhan]</click></hover><reset>" to {_p}
 
 function vqDeliverPending(p: player):
     set {_uuid} to uuid of {_p}
@@ -503,7 +503,7 @@ function vqDeliverPending(p: player):
             add loop-value to {vq::pending-items::%{_uuid}%::*}
         if {_given} > 0:
             send "{@prefix} &aĐã trả một phần vật phẩm từ Vòng Quay vào túi đồ!" to {_p}
-        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_rem::*}% món &echờ nhận <tooltip:&aNhấp để nhận quà Vòng Quay><run command:/vongquay nhan>&a&n[/vongquay nhan]<reset>&e." to {_p}
+        send formatted "{@prefix} &eTúi đồ chưa đủ chỗ — vẫn còn &c%size of {_rem::*}% món &echờ nhận <hover:show_text:'<green>Nhấp để nhận quà Vòng Quay'><click:run_command:'/vongquay nhan'>&a&n[/vongquay nhan]</click></hover><reset>&e." to {_p}
     else if {_given} > 0:
         send "{@prefix} &aĐã nhận toàn bộ vật phẩm Vòng Quay đang chờ vào túi đồ!" to {_p}
 

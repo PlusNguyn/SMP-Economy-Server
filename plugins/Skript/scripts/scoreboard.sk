@@ -2,7 +2,7 @@
 # BẢNG SCOREBOARD (SkBee FastBoard) & BOSSBAR MÙA/SỰ KIỆN Ở PHÍA TRÊN
 #   - Thanh BossBar gọn ở trên cùng (số mùa, tên mùa, ngày x/8, sự kiện hiện tại; ẩn phần fill tiến độ bằng value=0) — hiện vĩnh viễn cùng Scoreboard, tắt khi /sb tắt
 #   - Sidebar (FastBoard): Thông tin cá nhân + Mốc mùa giải + Nhiệm vụ hằng ngày (không hiện dòng phần thưởng)
-#   - Nhiệm vụ hằng ngày (reset theo ngày thực yyyy-MM-dd):
+#   - Nhiệm vụ hằng ngày (reset theo ngày trong game {em::day}):
 #       • Đào 20 khoáng sản tự nhiên (không Silk Touch)
 #       • Hạ 10 quái vật tự nhiên (chặn Spawner)
 #       • Di chuyển 1.000 block
@@ -172,19 +172,16 @@ function sbHudUpdate(p: player):
     execute console command "minecraft:bossbar set %{_id}% name [{text:""Mùa #%{_seasonId}%: "",color:""gold"",bold:true},{text:""%{_themeClean}%"",color:""yellow""},{text:"" • "",color:""dark_gray""},{text:""Ngày %{_dayInCycle}%/8"",color:""white""},{text:"" • "",color:""dark_gray""},{text:""%{_ev}%"",color:""aqua""}]"
 
 # ==========================================
-# NHIỆM VỤ HẰNG NGÀY (Reset theo ngày thực yyyy-MM-dd; BossBar vẫn theo {em::day})
+# NHIỆM VỤ HẰNG NGÀY (Reset mỗi ngày trong game theo {em::day})
 # ==========================================
 function sbDailyCurrentDay() :: number:
     return floor(max(0, {em::day} ? 0))
 
-function sbDailyQuestKey() :: text:
-    return now formatted as "yyyy-MM-dd"
-
 function sbDailyEnsureDay(announceTitle: boolean):
-    set {_today} to sbDailyQuestKey()
-    if {sb::dq-date} is not {_today}:
-        set {sb::dq-date} to {_today}
-        delete {sb::dq-day}
+    set {_day} to sbDailyCurrentDay()
+    if {sb::dq-day} is not {_day}:
+        set {sb::dq-day} to {_day}
+        delete {sb::dq-date}
         delete {sb::dq-mine::*}
         delete {sb::dq-kill::*}
         delete {sb::dq-move::*}

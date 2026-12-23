@@ -7,5 +7,5 @@ options:
 command /tutorial:
 	aliases: /server, /community, /dc
 	trigger:
-		send formatted "{@prefix} &7Bạn cần hướng dẫn bảo vệ đất? <tooltip:&6Nhấp để mở &cYou&fTube><link:https://youtu.be/VDsjXB-BaE0?list=PL6diNfcl9_VzUvUvQWrDsQfYoSs3Oizly>&etại đây.<reset>" to player
+		send formatted "{@prefix} &7Bạn cần hướng dẫn bảo vệ đất? <hover:show_text:'<gold>Nhấp để mở <red>You<white>Tube'><click:open_url:'https://youtu.be/VDsjXB-BaE0?list=PL6diNfcl9_VzUvUvQWrDsQfYoSs3Oizly'>&etại đây.</click></hover><reset>" to player
 		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

@@ -58,11 +58,11 @@ function remindCheckPlayer(p: player):
     set {remind::last-sent::%{_uuid}%} to now
     send "{@prefix} &7Mùa &f#%{_sid}%&7: Bạn chưa ghé các mục sau (nhấp trực tiếp để mở):" to {_p}
     if {_seenBian} is false:
-        send formatted " &7• <tooltip:&dNhấp để mở Cửa Hàng Bí Ẩn><run command:/bian>&dCửa Hàng Bí Ẩn &e&n[/bian]<reset>" to {_p}
+        send formatted " &7• <hover:show_text:'<light_purple>Nhấp để mở Cửa Hàng Bí Ẩn'><click:run_command:'/bian'>&dCửa Hàng Bí Ẩn &e&n[/bian]</click></hover><reset>" to {_p}
     if {_seenVq} is false:
-        send formatted " &7• <tooltip:&6Nhấp để mở Vòng Quay 12 Ô><run command:/vongquay>&6Vòng Quay 12 Ô &e&n[/vongquay]<reset>" to {_p}
+        send formatted " &7• <hover:show_text:'<gold>Nhấp để mở Vòng Quay 12 Ô'><click:run_command:'/vongquay'>&6Vòng Quay 12 Ô &e&n[/vongquay]</click></hover><reset>" to {_p}
     if {remind::seen::sukien::%{_uuid}%} is not {_sid}:
-        send formatted " &7• <tooltip:&bNhấp để mở Sự Kiện Mùa><run command:/sukien>&bSự Kiện Mùa &e&n[/sukien]<reset>" to {_p}
+        send formatted " &7• <hover:show_text:'<aqua>Nhấp để mở Sự Kiện Mùa'><click:run_command:'/sukien'>&bSự Kiện Mùa &e&n[/sukien]</click></hover><reset>" to {_p}
     play sound "block.note_block.chime" with volume 0.5 and pitch 1.2 to {_p}
 
 function remindPruneOldSeason():
