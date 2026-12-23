@@ -17,9 +17,9 @@
 options:
     prefix: &e[Nhắc Nhở]&r
     remind-join-delay: 20           # Giây chờ sau khi vào server trước khi kiểm tra nhắc
-    remind-cooldown-minutes: 20     # Khoảng nghỉ tối thiểu giữa 2 lần nhắc (phút thực, ~1 ngày game)
+    remind-min-gap-seconds: 15      # Chống gửi trùng khi đổi ngày & bắt đầu sự kiện sát nhau
 
-function remindCheckPlayer(p: player):
+function remindCheckPlayer(p: player, force: boolean):
     if {_p} is not online:
         stop
     if {season::id} is not set:
@@ -27,8 +27,12 @@ function remindCheckPlayer(p: player):
     set {_sid} to {season::id}
     set {_uuid} to uuid of {_p}
     if {remind::last-sent::%{_uuid}%} is set:
-        if difference between now and {remind::last-sent::%{_uuid}%} < {@remind-cooldown-minutes} minutes:
-            stop
+        if {_force} is true:
+            if difference between now and {remind::last-sent::%{_uuid}%} < {@remind-min-gap-seconds} seconds:
+                stop
+        else:
+            if difference between now and {remind::last-sent::%{_uuid}%} < 20 minutes:
+                stop
     delete {_missing::*}
 
     set {_seenBian} to false
@@ -89,14 +93,42 @@ function remindPruneOldSeason():
         delete {remind::seen::sukien::%loop-value%}
 
 on load:
-    send "&a[Nhắc Nhở] Đã nạp hệ thống nhắc tương tác /bian, /vongquay, /sukien (mỗi {@remind-cooldown-minutes} phút/người)." to console
+    set {remind::last-day} to {em::day} ? 0
+    set {remind::last-phase} to {em::phase} ? "DAY"
+    set {remind::last-event-token} to {em::token} ? 0
+    send "&a[Nhắc Nhở] Đã nạp hệ thống nhắc tương tác /bian, /vongquay, /sukien (vào game, cuối ngày & khi có sự kiện mới)." to console
 
 on join:
     wait {@remind-join-delay} seconds
     if player is online:
-        remindCheckPlayer(player)
+        remindCheckPlayer(player, false)
 
-every 1 minute:
+every 5 seconds:
     remindPruneOldSeason()
-    loop all players:
-        remindCheckPlayer(loop-player)
+    set {_curDay} to {em::day} ? 0
+    set {_curPhase} to {em::phase} ? "DAY"
+    set {_curToken} to {em::token} ? 0
+    set {_trigger} to false
+
+    # 1) Sang ngày mới
+    if {remind::last-day} is not {_curDay}:
+        set {remind::last-day} to {_curDay}
+        set {_trigger} to true
+
+    # 2) Cuối ngày (bước sang hoàng hôn / đêm)
+    if {_curPhase} is "NIGHT":
+        if {remind::last-phase} is not "NIGHT":
+            if {remind::endday-sent} is not {_curDay}:
+                set {remind::endday-sent} to {_curDay}
+                set {_trigger} to true
+    set {remind::last-phase} to {_curPhase}
+
+    # 3) Khi có sự kiện mới bắt đầu
+    if {remind::last-event-token} is not {_curToken}:
+        set {remind::last-event-token} to {_curToken}
+        if {em::active} is not "NONE":
+            set {_trigger} to true
+
+    if {_trigger} is true:
+        loop all players:
+            remindCheckPlayer(loop-player, true)

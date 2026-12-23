@@ -28,6 +28,8 @@ options:
     dq-reward-money: 10000
     dq-reward-mithril: 2
     dq-max-move-step: 160       # Chặn cộng dồn khi RTP / dịch chuyển
+    dq-tribute-chance: 35       # Xác suất xuất hiện thêm mục Cống Phẩm mỗi ngày (%)
+    dq-tribute-reward-adamantite: 1
 
 function sbFormatCompact(n: number) :: text:
     if {_n} < 0:
@@ -188,6 +190,147 @@ function sbDailyEnsureDay(announceTitle: boolean):
         delete {sb::dq-done::*}
         delete {sb::dq-last-loc::*}
         delete {sb::dq-last-world::*}
+        delete {sb::dq-tribute-active}
+        delete {sb::dq-tribute-id}
+        delete {sb::dq-tribute-label}
+        delete {sb::dq-tribute-amount}
+        delete {sb::dq-tribute-done::*}
+        set {_tRoll} to random integer between 1 and 100
+        if {_tRoll} <= {@dq-tribute-chance}:
+            set {_pick} to random integer between 1 and 9
+            if {_pick} is 1:
+                set {sb::dq-tribute-id} to "diamond"
+                set {sb::dq-tribute-label} to "3 Kim Cương"
+                set {sb::dq-tribute-amount} to 3
+            else if {_pick} is 2:
+                set {sb::dq-tribute-id} to "coal"
+                set {sb::dq-tribute-label} to "32 Than"
+                set {sb::dq-tribute-amount} to 32
+            else if {_pick} is 3:
+                set {sb::dq-tribute-id} to "iron"
+                set {sb::dq-tribute-label} to "16 Sắt"
+                set {sb::dq-tribute-amount} to 16
+            else if {_pick} is 4:
+                set {sb::dq-tribute-id} to "gold"
+                set {sb::dq-tribute-label} to "12 Vàng"
+                set {sb::dq-tribute-amount} to 12
+            else if {_pick} is 5:
+                set {sb::dq-tribute-id} to "copper"
+                set {sb::dq-tribute-label} to "32 Đồng"
+                set {sb::dq-tribute-amount} to 32
+            else if {_pick} is 6:
+                set {sb::dq-tribute-id} to "redstone"
+                set {sb::dq-tribute-label} to "48 Redstone"
+                set {sb::dq-tribute-amount} to 48
+            else if {_pick} is 7:
+                set {sb::dq-tribute-id} to "lapis"
+                set {sb::dq-tribute-label} to "32 Lapis"
+                set {sb::dq-tribute-amount} to 32
+            else if {_pick} is 8:
+                set {sb::dq-tribute-id} to "emerald"
+                set {sb::dq-tribute-label} to "8 Ngọc LB"
+                set {sb::dq-tribute-amount} to 8
+            else:
+                set {sb::dq-tribute-id} to "wheat"
+                set {sb::dq-tribute-label} to "32 Lúa Mì"
+                set {sb::dq-tribute-amount} to 32
+            set {sb::dq-tribute-active} to true
+            if {_announceTitle} is true:
+                send "{@prefix} &d&l✦ CỐNG PHẨM NGÀY MỚI: &e%{sb::dq-tribute-label}% &7— có đủ trong túi sẽ tự động thu & nhận &b+{@dq-tribute-reward-adamantite} Adamantite&7!" to all players
+
+function sbTributeItemMatches(it: item, id: text) :: boolean:
+    if {_it} is not set:
+        return false
+    if {_it} is air:
+        return false
+    if text data tag "survival_events:metal" of {_it} is set:
+        return false
+    if text data tag "survival_events:escrow" of {_it} is set:
+        return false
+    if text data tag "survival_events:vip_item" of {_it} is set:
+        return false
+    if {_id} is "diamond":
+        if {_it} is diamond:
+            return true
+    else if {_id} is "coal":
+        if {_it} is coal:
+            return true
+    else if {_id} is "iron":
+        if {_it} is iron ingot:
+            return true
+    else if {_id} is "gold":
+        if {_it} is gold ingot:
+            return true
+    else if {_id} is "copper":
+        if {_it} is copper ingot:
+            return true
+    else if {_id} is "redstone":
+        if {_it} is redstone:
+            return true
+    else if {_id} is "lapis":
+        if {_it} is lapis lazuli:
+            return true
+    else if {_id} is "emerald":
+        if {_it} is emerald:
+            return true
+    else if {_id} is "wheat":
+        if {_it} is wheat:
+            return true
+    return false
+
+function sbTributeCount(p: player, id: text) :: number:
+    set {_total} to 0
+    loop integers from 0 to 35:
+        set {_it} to slot loop-value of {_p}'s inventory
+        if sbTributeItemMatches({_it}, {_id}) is true:
+            add item amount of {_it} to {_total}
+    return {_total}
+
+function sbTributeRemove(p: player, id: text, amount: number):
+    set {_left} to {_amount}
+    loop integers from 0 to 35:
+        if {_left} <= 0:
+            stop
+        set {_it} to slot loop-value of {_p}'s inventory
+        if sbTributeItemMatches({_it}, {_id}) is true:
+            set {_amt} to item amount of {_it}
+            if {_amt} <= {_left}:
+                set slot loop-value of {_p}'s inventory to air
+                subtract {_amt} from {_left}
+            else:
+                set item amount of {_it} to ({_amt} - {_left})
+                set slot loop-value of {_p}'s inventory to {_it}
+                set {_left} to 0
+
+function sbDailyCheckTribute(p: player):
+    if {_p} is not online:
+        stop
+    if gamemode of {_p} is not survival:
+        stop
+    if {sb::dq-tribute-active} is not true:
+        stop
+    set {_uuid} to uuid of {_p}
+    if {sb::dq-tribute-done::%{_uuid}%} is true:
+        stop
+    set {_tid} to {sb::dq-tribute-id}
+    set {_req} to {sb::dq-tribute-amount} ? 0
+    if {_req} <= 0:
+        stop
+    if sbTributeCount({_p}, {_tid}) < {_req}:
+        stop
+    set {_label} to {sb::dq-tribute-label} ? "Vật phẩm"
+    sbTributeRemove({_p}, {_tid}, {_req})
+    set {sb::dq-tribute-done::%{_uuid}%} to true
+    set {_adam} to phamchatBuildKimLoai("adamantite", 1)
+    set item amount of {_adam} to {@dq-tribute-reward-adamantite}
+    if {_p}'s inventory can hold {_adam}:
+        give {_adam} to {_p}
+    else:
+        drop {_adam} at location of {_p}
+        send "{@prefix} &eTúi đồ đầy — &b{@dq-tribute-reward-adamantite}x Adamantite &eđã rơi ngay dưới chân bạn!" to {_p}
+    send "{@prefix} &a&l✔ ĐÃ HOÀN THÀNH CỐNG PHẨM: &f%{_label}% &7→ tự động thu & nhận &b+{@dq-tribute-reward-adamantite}x Adamantite&a!" to {_p}
+    send title "&a&l✔ XONG CỐNG PHẨM" with subtitle "&b+{@dq-tribute-reward-adamantite}x Adamantite" to {_p} for 3 seconds
+    play sound "entity.player.levelup" with volume 1.0 and pitch 1.25 to {_p}
 
 function sbDailyCheckReward(p: player):
     set {_uuid} to uuid of {_p}
@@ -349,6 +492,13 @@ function sbUpdate(p: player):
     else:
         set line {_l} of {_p}'s fastboard to "&7• Di chuyển: &e%{_move}%&7/{@dq-move-goal}"
     add 1 to {_l}
+    if {sb::dq-tribute-active} is true:
+        set {_tLabel} to {sb::dq-tribute-label} ? "Cống phẩm"
+        if {sb::dq-tribute-done::%{_uuid}%} is true:
+            set line {_l} of {_p}'s fastboard to "&7• Cống phẩm: &a✔ %{_tLabel}%"
+        else:
+            set line {_l} of {_p}'s fastboard to "&7• Cống phẩm: &d%{_tLabel}%"
+        add 1 to {_l}
     set line {_l} of {_p}'s fastboard to "{@sb-divider}"
     add 1 to {_l}
     loop integers from {_l} to 15:
@@ -426,4 +576,5 @@ every {@sb-refresh-seconds} seconds:
     sbDailyEnsureDay(true)
     loop all players:
         sbDailyTrackMove(loop-player)
+        sbDailyCheckTribute(loop-player)
         sbUpdate(loop-player)

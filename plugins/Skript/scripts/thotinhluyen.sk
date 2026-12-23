@@ -554,21 +554,23 @@ function tlDespawnNPC():
     delete {tinhluyen::npc-uuid}
 
 function tlSpawnNPCRandomNear(preferredName: text) :: boolean:
+    set {_ow} to emWorld()
+    if {_ow} is not set:
+        return false
     delete {_target}
     if {_preferredName} is not "":
         if {_preferredName} is not "random":
-            set {_target} to {_preferredName} parsed as player
+            set {_cand} to {_preferredName} parsed as player
+            if {_cand} is set:
+                if world of {_cand} is {_ow}:
+                    set {_target} to {_cand}
     if {_target} is not set:
-        set {_ow} to emWorld()
-        if {_ow} is set:
-            if number of all players in {_ow} > 0:
-                set {_target} to a random player out of all players in {_ow}
-    if {_target} is not set:
-        if number of all players > 0:
-            set {_target} to a random player out of all players
-    if {_target} is not set:
-        return false
-    set {tinhluyen::npc-loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
+        if number of all players in {_ow} > 0:
+            set {_target} to a random player out of all players in {_ow}
+    if {_target} is set:
+        set {tinhluyen::npc-loc} to emFindRandomGroundAt(location of {_target}, {@npc-spawn-radius})
+    else:
+        set {tinhluyen::npc-loc} to emFindRandomGroundAt(spawn location of {_ow}, {@npc-spawn-radius})
     tlSpawnNPC()
     return true
 
@@ -1300,16 +1302,14 @@ every 5 seconds:
             set {tinhluyen::was-open} to true
             if {tinhluyen::force-open} is not true:
                 if {tinhluyen::announced-cycle} is not {_cycle}:
-                    if number of all players > 0:
-                        if tlSpawnNPCRandomNear("random") is true:
-                            set {tinhluyen::announced-cycle} to {_cycle}
-                            tlBroadcastArrive(false)
-        else if {tinhluyen::force-open} is not true:
-            if {tinhluyen::announced-cycle} is not {_cycle}:
-                if number of all players > 0:
                     if tlSpawnNPCRandomNear("random") is true:
                         set {tinhluyen::announced-cycle} to {_cycle}
                         tlBroadcastArrive(false)
+        else if {tinhluyen::force-open} is not true:
+            if {tinhluyen::announced-cycle} is not {_cycle}:
+                if tlSpawnNPCRandomNear("random") is true:
+                    set {tinhluyen::announced-cycle} to {_cycle}
+                    tlBroadcastArrive(false)
         if {tinhluyen::announced-cycle} is {_cycle}:
             if {tinhluyen::npc-entity} is not set:
                 tlSyncNPC()

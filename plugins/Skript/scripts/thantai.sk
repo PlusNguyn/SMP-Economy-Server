@@ -13,6 +13,13 @@ options:
     duration-seconds: 600       # 10 phút thực
     min-attack-cooldown: 0.85   # Chặn auto-click đánh liên hoàn chưa hồi chiêu
     boss-scale: 2.5
+    bonus-50-percent: 0.2       # +20% vàng khi HP <= 50% trong 5s
+    bonus-10-percent: 0.5       # +50% vàng khi HP <= 10% trong 5s
+    bonus-duration-seconds: 5
+    knockback-interval: 20      # Hất văng người chơi mỗi 20s
+    knockback-radius: 10
+    knockback-speed: 1.8
+    knockback-up: 0.75
 
 # ==========================================
 # 1. DỌN DẸP & HÀM TIỆN ÍCH
@@ -53,8 +60,42 @@ function thantaiCleanup(despawnMsg: boolean):
     delete {thantai::earned::*}
     delete {thantai::dmg::*}
     delete {thantai::names::*}
+    delete {thantai::bonus50-triggered}
+    delete {thantai::bonus50-until}
+    delete {thantai::bonus10-triggered}
+    delete {thantai::bonus10-until}
+    delete {thantai::next-knockback}
     delete {thantai::despawning}
     add 1 to {thantai::round}
+
+function thantaiGoldBonusPct() :: number:
+    set {_nowTs} to unix timestamp of now
+    if ({thantai::bonus10-until} ? 0) >= {_nowTs}:
+        return {@bonus-10-percent}
+    if ({thantai::bonus50-until} ? 0) >= {_nowTs}:
+        return {@bonus-50-percent}
+    return 0
+
+function thantaiKnockback(boss: entity):
+    if {_boss} is not set:
+        stop
+    if {_boss} is not alive:
+        stop
+    set {_loc} to location of {_boss}
+    set {_id} to uuid of {_boss}
+    set {_hitAny} to false
+    loop all players in radius {@knockback-radius} around {_loc}:
+        if gamemode of loop-player is survival or adventure:
+            if loop-player is alive:
+                set {_hitAny} to true
+                set {_dir} to direction from {_loc} to location of loop-player
+                push loop-player {_dir} at speed {@knockback-speed}
+                push loop-player upwards at speed {@knockback-up}
+                send action bar "&6&l✦ HẤT VĂNG! &eThần Tài vung túi vàng đẩy lùi bạn!" to loop-player
+    if {_hitAny} is true:
+        play sound "entity.iron_golem.attack" with volume 1.0 and pitch 0.7 at {_loc}
+        play sound "entity.generic.explode" with volume 0.7 and pitch 1.1 at {_loc}
+        execute console command "minecraft:execute at %{_id}% run particle minecraft:explosion ~ ~1 ~ 1.5 0.5 1.5 0 6 force"
 
 function thantaiFindSafeSpawnLoc(w: world, nearP: player) :: location:
     loop 16 times:
@@ -157,6 +198,12 @@ function thantaiSpawnBoss(manual: boolean) :: boolean:
     set {thantai::pool} to {@gold-pool}
     set {thantai::expires} to now
     add {@duration-seconds} seconds to {thantai::expires}
+    set {thantai::next-knockback} to now
+    add {@knockback-interval} seconds to {thantai::next-knockback}
+    delete {thantai::bonus50-triggered}
+    delete {thantai::bonus50-until}
+    delete {thantai::bonus10-triggered}
+    delete {thantai::bonus10-until}
     emForceLoadUpdate("thantai", {_loc})
 
     if {_manual} is not true:
@@ -280,6 +327,11 @@ on unload:
     delete {thantai::earned::*}
     delete {thantai::dmg::*}
     delete {thantai::names::*}
+    delete {thantai::bonus50-triggered}
+    delete {thantai::bonus50-until}
+    delete {thantai::bonus10-triggered}
+    delete {thantai::bonus10-until}
+    delete {thantai::next-knockback}
     delete {thantai::despawning}
     add 1 to {thantai::round}
 
@@ -309,6 +361,13 @@ every 2 seconds:
                 set {thantai::last-loc} to location of {_boss}
                 emForceLoadUpdate("thantai", {thantai::last-loc})
                 set {thantai::missing-checks} to 0
+                if {thantai::next-knockback} is not set:
+                    set {thantai::next-knockback} to now
+                    add {@knockback-interval} seconds to {thantai::next-knockback}
+                else if now >= {thantai::next-knockback}:
+                    set {thantai::next-knockback} to now
+                    add {@knockback-interval} seconds to {thantai::next-knockback}
+                    thantaiKnockback({_boss})
                 thantaiUpdateBossBar({_boss}, false)
                 stop
         set {_found} to false
@@ -474,6 +533,12 @@ on damage with priority highest:
         set {_gold} to {_poolBefore}
         set {thantai::pool} to 0
         set {_totalGain} to {_gold} + {@finisher-bonus}
+        set {_phasePct} to thantaiGoldBonusPct()
+        if {_phasePct} > 0:
+            set {_phaseBonus} to round({_totalGain} * {_phasePct})
+            if {_phaseBonus} > 0:
+                add {_phaseBonus} to {_totalGain}
+                send "{@prefix} &6✦ Thưởng máu thấp (+%round({_phasePct} * 100)%%%): &a+%emFormatMoney({_phaseBonus})%$&6!" to {_shooter}
         if text data tag "survival_events:vip_item" of helmet of {_shooter} is "merchant_crown":
             set {_crownBonus} to round({_totalGain} * 0.15)
             if {_crownBonus} > 0:
@@ -505,17 +570,38 @@ on damage with priority highest:
 
         thantaiCleanup(false)
     else:
+        # Kích hoạt mốc tăng vàng 5s khi HP lần đầu xuống <= 50% hoặc <= 10%
+        set {_nowTs} to unix timestamp of now
+        if {_newHp} <= ({@boss-max-hp} * 0.5):
+            if {thantai::bonus50-triggered} is not true:
+                set {thantai::bonus50-triggered} to true
+                set {thantai::bonus50-until} to {_nowTs} + {@bonus-duration-seconds}
+                emRawBroadcast("{@prefix} &6&l✦ CƠN MƯA VÀNG +20%%! &eThần Tài dưới 50%% HP — đánh trong &f{@bonus-duration-seconds} giây &eđể nhận thêm &a+20%% vàng&e!")
+                play sound "entity.player.levelup" with volume 1 and pitch 1.2 at location of victim
+        if {_newHp} <= ({@boss-max-hp} * 0.1):
+            if {thantai::bonus10-triggered} is not true:
+                set {thantai::bonus10-triggered} to true
+                set {thantai::bonus10-until} to {_nowTs} + {@bonus-duration-seconds}
+                emRawBroadcast("{@prefix} &6&l★ BÙNG NỔ HOÀNG KIM +50%%! &eThần Tài dưới 10%% HP — đánh trong &f{@bonus-duration-seconds} giây &eđể nhận thêm &a+50%% vàng&e!")
+                play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.2 at location of victim
+
         # Tính phần quỹ còn lại theo HP để không cộng dồn sai số làm tròn.
         set {_remainingGold} to round({@gold-pool} * {_newHp} / {@boss-max-hp})
         set {_gold} to max(0, {_poolBefore} - {_remainingGold})
         subtract {_gold} from {thantai::pool}
         set {_gain} to {_gold}
         set {_crownNote} to ""
+        set {_phasePct} to thantaiGoldBonusPct()
+        if {_phasePct} > 0:
+            set {_phaseBonus} to round({_gold} * {_phasePct})
+            if {_phaseBonus} > 0:
+                add {_phaseBonus} to {_gain}
+                set {_crownNote} to "%{_crownNote}% &e(+%round({_phasePct} * 100)%%% vàng)"
         if text data tag "survival_events:vip_item" of helmet of {_shooter} is "merchant_crown":
             set {_crownBonus} to round({_gold} * 0.15)
             if {_crownBonus} > 0:
                 add {_crownBonus} to {_gain}
-                set {_crownNote} to " &6(+15%% Mũ)"
+                set {_crownNote} to "%{_crownNote}% &6(+15%% Mũ)"
         emGiveMoney({_shooter}, {_gain}, "thantai_hit")
         add {_gain} to {thantai::earned::%{_suuid}%}
         set {_goldText} to emFormatMoney({_gain})

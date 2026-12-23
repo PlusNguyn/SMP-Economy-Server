@@ -228,14 +228,15 @@ function emDryGroundAt(w: world, x: number, z: number, requireLoaded: boolean) :
         stop
     return {_spawnLoc}
 
-function emFindRandomGroundLoc(target: player, maxRadius: number) :: location:
-    set {_w} to world of {_target}
-    set {_baseLoc} to location of {_target}
+function emFindRandomGroundAt(baseLoc: location, maxRadius: number) :: location:
+    set {_w} to world of {_baseLoc}
+    if {_w} is not set:
+        set {_w} to emWorld()
     set {_baseX} to floor(x-coordinate of {_baseLoc})
     set {_baseZ} to floor(z-coordinate of {_baseLoc})
     set {_rad} to max(16, floor({_maxRadius}))
     set {_maxDistSq} to {_rad} * {_rad}
-    # 1) Chọn ngẫu nhiên trên đất liền khô ráo trong các chunk đã nạp quanh người chơi
+    # 1) Chọn ngẫu nhiên trên đất liền khô ráo trong các chunk đã nạp quanh vị trí gốc
     loop 48 times:
         set {_dx} to random integer between (0 - {_rad}) and {_rad}
         set {_dz} to random integer between (0 - {_rad}) and {_rad}
@@ -304,7 +305,10 @@ function emFindRandomGroundLoc(target: player, maxRadius: number) :: location:
     set {_cand} to emDryGroundAt({_w}, floor(x-coordinate of {_ws}), floor(z-coordinate of {_ws}), false)
     if {_cand} is set:
         return {_cand}
-    return location of {_target}
+    return {_baseLoc}
+
+function emFindRandomGroundLoc(target: player, maxRadius: number) :: location:
+    return emFindRandomGroundAt(location of {_target}, {_maxRadius})
 
 # Ghi nhận hoạt động thực của người chơi (dùng chung cho chống AFK ở Xổ Số, Câu Cá...)
 on break with priority monitor:
@@ -595,9 +599,14 @@ function emBegin(t: text):
     if {_t} is "HARVEST" or "FISHING":
         set {_multi} to 2
         set {_x3Chance} to 25
+        set {_x4Chance} to 10
         if weeklyIsActive(4) is true:
-            set {_x3Chance} to 50
-        chance of {_x3Chance}%:
+            set {_x3Chance} to 45
+            set {_x4Chance} to 20
+        set {_mRoll} to random integer between 1 and 100
+        if {_mRoll} <= {_x4Chance}:
+            set {_multi} to 4
+        else if {_mRoll} <= ({_x4Chance} + {_x3Chance}):
             set {_multi} to 3
         batTaiNguyen({_t}, {_multi})
     if {_t} is "RANDOM_EFFECT":

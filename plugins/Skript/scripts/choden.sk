@@ -611,27 +611,23 @@ function chodenSyncNPC():
         set {choden::npc-uuid} to uuid of {_keep}
 
 function chodenOpenMarket(preferredName: text, isManual: boolean) :: boolean:
+    set {_ow} to emWorld()
+    if {_ow} is not set:
+        return false
     delete {_target}
     if {_preferredName} is not "":
         if {_preferredName} is not "random":
-            set {_target} to {_preferredName} parsed as player
+            set {_cand} to {_preferredName} parsed as player
+            if {_cand} is set:
+                if world of {_cand} is {_ow}:
+                    set {_target} to {_cand}
     if {_target} is not set:
-        set {_ow} to emWorld()
-        if {_ow} is set:
-            if number of all players in {_ow} > 0:
-                set {_target} to a random player out of all players in {_ow}
-    if {_target} is not set:
-        if number of all players > 0:
-            set {_target} to a random player out of all players
-    if {_target} is not set:
-        return false
-    if {_preferredName} is not "":
-        if {_preferredName} is not "random":
-            set {_loc} to location of {_target}
-        else:
-            set {_loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
+        if number of all players in {_ow} > 0:
+            set {_target} to a random player out of all players in {_ow}
+    if {_target} is set:
+        set {_loc} to emFindRandomGroundAt(location of {_target}, {@npc-spawn-radius})
     else:
-        set {_loc} to emFindRandomGroundLoc({_target}, {@npc-spawn-radius})
+        set {_loc} to emFindRandomGroundAt(spawn location of {_ow}, {@npc-spawn-radius})
     set {choden::npc-loc} to {_loc}
     set {choden::open} to true
     set {choden::time-left} to {@duration-seconds}

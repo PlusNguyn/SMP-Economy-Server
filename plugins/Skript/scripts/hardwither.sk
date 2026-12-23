@@ -3,10 +3,11 @@
 # Kích hoạt: ngay khi một Wither được triệu hồi (on spawn) — chỉ 1 Hard Wither cùng lúc.
 # Cơ chế: Kích thước x1.8; chỉ dùng thanh máu mặc định của Wither (cập nhật tên theo HP/trạng thái);
 #   Tụ năng lượng 11s đầy thanh boss rồi mới nổ 11x11; 3000 HP; bật giông bão (thunder) hạ độ sáng đủ để quái spawn (không đổi giờ sang đêm) cho tới khi chết;
-#   Kháng cung khi HP <= 50%; HP <= 50%: mỗi 8s triệu hồi 2 Wither Skeleton (không đánh ngược boss);
+#   Kháng cung khi HP <= 50%; HP <= 50%: mỗi 5s triệu hồi 3 Wither Skeleton (không đánh ngược boss);
 #   Mỗi 20s Shockwave gây 50% máu tối đa (sát thương chuẩn, bỏ giáp/kháng cự);
+#   Con thứ 2 trong cùng mùa có HP và ATK x1,5 con đầu tiên (4500 HP);
 #   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 11x11, trả lại thời tiết cũ,
-#   thưởng tham gia (gây >= 100 sát thương): 1.395 XP (tương đương 30 cấp) + 100.000$ + 1 Orichalcum;
+#   thưởng tham gia (gây >= 100 sát thương): 1.395 XP (tương đương 30 cấp) + 100.000$ + 2 Orichalcum;
 #   kết liễu nhận thêm 465 XP + 50.000$ (có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
 # Yêu cầu: Paper 26.3, Skript 2.16.2+, Vault
 # ==========================================
@@ -14,20 +15,23 @@
 options:
     prefix: &4&l[Hard Wither]&r
     boss-hp: 3000
+    second-boss-mult: 1.5
     physical-hp: 1000
     boss-scale: 1.8
     explosion-force: 5
     charge-steps: 22
     death-steps: 20
-    arrow-immune-below: 1500
-    minion-threshold: 1500
-    minion-interval: 8
-    minion-limit: 8
+    arrow-immune-percent: 0.5
+    minion-threshold-percent: 0.5
+    minion-interval: 5
+    minion-per-wave: 3
+    minion-limit: 9
     minion-radius: 40
     shockwave-interval: 20
     shockwave-radius: 15
     shockwave-percent: 0.5
     reward-money: 100000
+    reward-orichalcum: 2
     reward-xp: 1395                       # Kinh nghiệm tương đương 30 cấp (cấp 0 -> 30)
     min-participation-damage: 100         # Sát thương tối thiểu để nhận thưởng tham gia
     killer-bonus-money: 50000             # Tiền thưởng thêm cho người kết liễu
@@ -41,6 +45,7 @@ function hardwitherEnsureSeason():
     if {hardwither::season-id} is not {_curS}:
         set {hardwither::season-id} to {_curS}
         delete {hardwither::season-kills::*}
+        delete {hardwither::season-spawned}
 
 # ==========================================
 # 1. ĐỒNG BỘ MÁU & TÊN HIỂN THỊ TRÊN THANH MÁU WITHER
@@ -48,6 +53,9 @@ function hardwitherEnsureSeason():
 function hardwitherUpdateBossBar():
     set {_boss} to {hardwither::boss}
     set {_hp} to max(0, round({hardwither::hp} ? 0))
+    set {_maxHp} to {hardwither::max-hp} ? {@boss-hp}
+    set {_arrowLine} to {_maxHp} * {@arrow-immune-percent}
+    set {_minionLine} to {_maxHp} * {@minion-threshold-percent}
     if {_boss} is set:
         if {hardwither::last-loc} is set:
             if chunk at {hardwither::last-loc} is not loaded:
@@ -56,11 +64,13 @@ function hardwitherUpdateBossBar():
             set {hardwither::last-loc} to location of {_boss}
             set {_maxPhysical} to max health of {_boss}
             if {_maxPhysical} > 0:
-                set health of {_boss} to max(2, {_maxPhysical} * ({hardwither::hp} / {@boss-hp}))
-            set {_status} to "&4&lHARD WITHER &8| &c%{_hp}%/{@boss-hp} HP"
-            if {hardwither::hp} <= {@arrow-immune-below}:
+                set health of {_boss} to max(2, {_maxPhysical} * ({hardwither::hp} / {_maxHp}))
+            set {_status} to "&4&lHARD WITHER &8| &c%{_hp}%/%{_maxHp}% HP"
+            if ({hardwither::hp-mult} ? 1) > 1:
+                set {_status} to "&4&lHARD WITHER x%{hardwither::hp-mult}% &8| &c%{_hp}%/%{_maxHp}% HP"
+            if {hardwither::hp} <= {_arrowLine}:
                 set {_status} to "%{_status}% &8| &b&lKHÁNG CUNG"
-            if {hardwither::hp} <= {@minion-threshold}:
+            if {hardwither::hp} <= {_minionLine}:
                 set {_status} to "%{_status}% &8| &6&lCUỒNG NỘ"
             set display name of {_boss} to {_status}
 
@@ -92,7 +102,8 @@ function hardwitherShockwave():
 # ==========================================
 function hardwitherSpawnMinions():
     set {_hp} to {hardwither::hp} ? 0
-    if {_hp} > {@minion-threshold}:
+    set {_maxHp} to {hardwither::max-hp} ? {@boss-hp}
+    if {_hp} > ({_maxHp} * {@minion-threshold-percent}):
         stop
     set {_boss} to {hardwither::boss}
     if {_boss} is not set:
@@ -118,7 +129,7 @@ function hardwitherSpawnMinions():
                     set {_bestDist} to {_d}
                     set {_nearest} to loop-player
 
-    set {_toSpawn} to min(2, {@minion-limit} - {_count})
+    set {_toSpawn} to min({@minion-per-wave}, {@minion-limit} - {_count})
     loop {_toSpawn} times:
         set {_sx} to (x-coordinate of {_loc}) + (random integer between -4 and 4)
         set {_sy} to y-coordinate of {_loc}
@@ -143,6 +154,14 @@ function hardwitherActivate(boss: entity):
     if {_boss} is not a wither:
         stop
 
+    hardwitherEnsureSeason()
+    add 1 to {hardwither::season-spawned}
+    set {_spawnIdx} to {hardwither::season-spawned} ? 1
+    set {_mult} to 1
+    if {_spawnIdx} >= 2:
+        set {_mult} to {@second-boss-mult}
+    set {_maxHp} to round({@boss-hp} * {_mult})
+
     set {_id} to uuid of {_boss}
     set {_loc} to location of {_boss}
     set {hardwither::active} to true
@@ -151,7 +170,11 @@ function hardwitherActivate(boss: entity):
     set {hardwither::uuid} to {_id}
     set {hardwither::last-loc} to {_loc}
     set {hardwither::missing-checks} to 0
-    set {hardwither::hp} to {@boss-hp}
+    set {hardwither::spawn-index} to {_spawnIdx}
+    set {hardwither::hp-mult} to {_mult}
+    set {hardwither::atk-mult} to {_mult}
+    set {hardwither::max-hp} to {_maxHp}
+    set {hardwither::hp} to {_maxHp}
     delete {hardwither::dying}
     delete {hardwither::last-hitter}
     delete {hardwither::damage::*}
@@ -173,7 +196,10 @@ function hardwitherActivate(boss: entity):
         set weather in {_tw} to thundering
         set {hardwither::storm-active} to true
 
-    emRawBroadcast("{@prefix} &4&l HARD WITHER ĐÃ XUẤT HIỆN! &7({@boss-hp} HP)")
+    if {_mult} > 1:
+        emRawBroadcast("{@prefix} &4&l HARD WITHER #%{_spawnIdx}% (CƯỜNG HÓA x%{_mult}% HP & ATK) ĐÃ XUẤT HIỆN! &7(%{_maxHp}% HP)")
+    else:
+        emRawBroadcast("{@prefix} &4&l HARD WITHER ĐÃ XUẤT HIỆN! &7(%{_maxHp}% HP)")
     send title "&4&l HARD WITHER " with subtitle "&eĐang tụ năng lượng — Mau lùi ra xa!" to all players for 4 seconds
     play sound "entity.wither.spawn" with volume 1 and pitch 0.8 to all players
 
@@ -312,21 +338,25 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
                     set {_rewardedAny} to true
                     emGiveMoney({_p}, {@reward-money}, "hardwither_kill")
                     execute console command "minecraft:experience add %name of {_p}% %{_partXp}% points"
-                    set {_item} to getKimLoai("orichalcum")
-                    if {_p}'s inventory can hold {_item}:
-                        give {_item} to {_p}
-                    else:
-                        drop {_item} at {_deathLoc}
+                    set {_droppedAny} to false
+                    loop {@reward-orichalcum} times:
+                        set {_item} to getKimLoai("orichalcum")
+                        if {_p}'s inventory can hold {_item}:
+                            give {_item} to {_p}
+                        else:
+                            drop {_item} at {_deathLoc}
+                            set {_droppedAny} to true
+                    if {_droppedAny} is true:
                         send "{@prefix} &eTúi đầy — Orichalcum đã rơi tại chỗ nổ!" to {_p}
                     if {_pUuid} is {_killerUuid}:
                         emGiveMoney({_p}, {@killer-bonus-money}, "hardwither_lasthit")
                         execute console command "minecraft:experience add %name of {_p}% %{_bonusXp}% points"
-                        send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+%emFormatMoney({_totalXp})% XP &7| &a+%emFormatMoney({_totalMoney})%$ &7| &6+1 Orichalcum" to {_p} for 4 seconds
-                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+1 Orichalcum&a!" to {_p}
+                        send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+%emFormatMoney({_totalXp})% XP &7| &a+%emFormatMoney({_totalMoney})%$ &7| &6+{@reward-orichalcum} Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+{@reward-orichalcum} Orichalcum&a!" to {_p}
                         send "{@prefix} &6&lĐòn kết liễu! &aNhận thêm: &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({@killer-bonus-money})%$&a!" to {_p}
                     else:
-                        send title "&4&l THAM GIA HẠ HARD WITHER! " with subtitle "&e+%emFormatMoney({_partXp})% XP &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+1 Orichalcum" to {_p} for 4 seconds
-                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+1 Orichalcum&a!" to {_p}
+                        send title "&4&l THAM GIA HẠ HARD WITHER! " with subtitle "&e+%emFormatMoney({_partXp})% XP &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+{@reward-orichalcum} Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+{@reward-orichalcum} Orichalcum&a!" to {_p}
                     play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_p}
 
     # Trường hợp người kết liễu gây dưới 100 sát thương nhưng vẫn hợp lệ nhận thưởng kết liễu
@@ -397,6 +427,10 @@ function hardwitherCleanup():
     delete {hardwither::uuid}
     delete {hardwither::last-loc}
     delete {hardwither::missing-checks}
+    delete {hardwither::spawn-index}
+    delete {hardwither::hp-mult}
+    delete {hardwither::atk-mult}
+    delete {hardwither::max-hp}
     delete {hardwither::hp}
     delete {hardwither::saved-weather}
     delete {hardwither::storm-active}
@@ -439,6 +473,10 @@ on unload:
     delete {hardwither::uuid}
     delete {hardwither::last-loc}
     delete {hardwither::missing-checks}
+    delete {hardwither::spawn-index}
+    delete {hardwither::hp-mult}
+    delete {hardwither::atk-mult}
+    delete {hardwither::max-hp}
     delete {hardwither::hp}
     delete {hardwither::saved-weather}
     delete {hardwither::storm-active}
@@ -569,8 +607,20 @@ on damage:
         stop
 
 # ==========================================
-# 10. NHẬN SÁT THƯƠNG, KHÁNG CUNG 50% & CHẾT
+# 10. NHẬN SÁT THƯƠNG, KHÁNG CUNG 50%, CƯỜNG HÓA ATK & CHẾT
 # ==========================================
+on damage with priority high:
+    if {hardwither::active} is not true:
+        stop
+    set {_atkMult} to {hardwither::atk-mult} ? 1
+    if {_atkMult} <= 1:
+        stop
+    set {_src} to attacker
+    if {_src} is a projectile:
+        set {_src} to shooter of {_src}
+    if text data tag "survival_events:hardwither" of {_src} is set:
+        set damage to (damage * {_atkMult})
+
 on damage with priority highest:
     if text data tag "survival_events:hardwither" of victim is not set:
         stop
@@ -603,8 +653,9 @@ on damage with priority highest:
         stop
 
     # Kháng cung: vô hiệu hóa mũi tên / nỏ / đinh ba khi HP <= 50% như Wither thường
+    set {_maxHp} to {hardwither::max-hp} ? {@boss-hp}
     if {_fromProjectile} is true:
-        if {hardwither::hp} <= {@arrow-immune-below}:
+        if {hardwither::hp} <= ({_maxHp} * {@arrow-immune-percent}):
             set {_ptype} to "%type of {_direct}%"
             if {_ptype} contains "arrow":
                 cancel event
@@ -637,7 +688,7 @@ on damage with priority highest:
     add {_dmg} to {hardwither::damage::%{_uuid}%}
     set {_totalDmg} to {hardwither::damage::%{_uuid}%}
 
-    send action bar "&4&l HARD WITHER &7| &c%round({_newHp})%/{@boss-hp} HP &8(&e-%round({_dmg})% &7| Tổng: &a%round({_totalDmg})%&8)" to {_shooter}
+    send action bar "&4&l HARD WITHER &7| &c%round({_newHp})%/%{_maxHp}% HP &8(&e-%round({_dmg})% &7| Tổng: &a%round({_totalDmg})%&8)" to {_shooter}
 
     if {_newHp} <= 0:
         cancel event
@@ -672,10 +723,11 @@ command /hardwither [<text>]:
             if {hardwither::active} is true:
                 set {_boss} to {hardwither::boss}
                 if {_boss} is set:
-                    send "{@prefix} &fMáu: &c%round({hardwither::hp} ? 0)%/{@boss-hp} HP"
+                    set {_maxHp} to {hardwither::max-hp} ? {@boss-hp}
+                    send "{@prefix} &fMáu: &c%round({hardwither::hp} ? 0)%/%{_maxHp}% HP &7(Con thứ %{hardwither::spawn-index} ? 1% mùa này, x%{hardwither::hp-mult} ? 1% HP/ATK)"
                     if {hardwither::charging} is true:
                         send "{@prefix} &eTrạng thái: Đang tụ năng lượng"
-                    else if {hardwither::hp} <= {@arrow-immune-below}:
+                    else if {hardwither::hp} <= ({_maxHp} * {@arrow-immune-percent}):
                         send "{@prefix} &bKháng cung &6& Cuồng nộ: &aĐANG BẬT &7(HP <= 50%%)"
             else:
                 send "{@prefix} &7Hiện không có Hard Wither nào."

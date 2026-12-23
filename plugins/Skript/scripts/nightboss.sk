@@ -5,6 +5,11 @@ options:
     boss-dmg: 18
     boss-scale: 2.2
     min-dmg-reward: 20
+    true-hit-interval: 10
+    true-hit-radius: 10
+    true-hit-max-percent: 0.5
+    newmoon-mob-mult: 1.5
+    newmoon-mob-speed-bonus: 0.5
 
 function cleanupNightBoss():
     set {nightboss::despawning} to true
@@ -25,6 +30,7 @@ function cleanupNightBoss():
     delete {nightboss::missing-checks::*}
     delete {nightboss::bar-val::*}
     delete {nightboss::bar-ts::*}
+    delete {nightboss::next-true-hit::*}
     delete {nightboss::minions::*}
     delete {nightboss::dmg::*}
     delete {nightboss::total-dmg::*}
@@ -62,6 +68,7 @@ on unload:
     delete {nightboss::missing-checks::*}
     delete {nightboss::bar-val::*}
     delete {nightboss::bar-ts::*}
+    delete {nightboss::next-true-hit::*}
     delete {nightboss::minions::*}
     delete {nightboss::dmg::*}
     delete {nightboss::total-dmg::*}
@@ -203,6 +210,8 @@ function spawnNightBoss(w: world, amount: number, pair: boolean):
         set {nightboss::last-loc::%{_id}%} to {_loc}
         set {nightboss::missing-checks::%{_id}%} to 0
         set {nightboss::bar-val::%{_id}%} to round({_hp})
+        set {nightboss::next-true-hit::%{_id}%} to now
+        add {@true-hit-interval} seconds to {nightboss::next-true-hit::%{_id}%}
         emForceLoadUpdate("nightboss_%{_slot}%", {_loc})
         set {em::boss-spawned} to true
         set {nightboss::slot::%{_id}%} to {_slot}
@@ -233,6 +242,70 @@ function spawnNightBoss(w: world, amount: number, pair: boolean):
         strike lightning effect at {_loc}
         play sound "entity.ender_dragon.growl" with volume 0.9 and pitch 0.7 to all players
         emBroadcast("&4&l☠ %{_name}% &cđã giáng trần gần &e%{_p}%&c! X:%round(x-coordinate of {_loc})% Y:%round(y-coordinate of {_loc})% Z:%round(z-coordinate of {_loc})%")
+
+function nightbossTrueHit(boss: entity):
+    if {_boss} is not set:
+        stop
+    if {_boss} is not alive:
+        stop
+    set {_loc} to location of {_boss}
+    delete {_target}
+    set {_bestDist} to {@true-hit-radius} + 1
+    loop all players in radius {@true-hit-radius} around {_loc}:
+        if gamemode of loop-player is survival or adventure:
+            if loop-player is alive:
+                set {_d} to distance between {_loc} and location of loop-player
+                if {_d} < {_bestDist}:
+                    set {_bestDist} to {_d}
+                    set {_target} to loop-player
+    if {_target} is not set:
+        stop
+    set {_rawHearts} to {@boss-dmg} / 2
+    set {_capHearts} to (max health of {_target}) * {@true-hit-max-percent}
+    set {_trueHearts} to min({_rawHearts}, {_capHearts})
+    set {_newHp} to (health of {_target}) - {_trueHearts}
+    set {_hpShown} to round({_trueHearts} * 2)
+    send action bar "&4&l☠ XUYÊN GIÁP! &c-%{_hpShown}% HP sát thương chuẩn (tối đa 50%% máu)" to {_target}
+    play sound "entity.player.attack.crit" with volume 1.0 and pitch 0.7 at location of {_target}
+    play sound "entity.wither.hurt" with volume 0.8 and pitch 0.6 at location of {_target}
+    set {_tid} to uuid of {_target}
+    execute console command "minecraft:execute at %{_tid}% run particle minecraft:damage_indicator ~ ~1 ~ 0.35 0.5 0.35 0.05 8 force"
+    if {_newHp} <= 0:
+        kill {_target}
+    else:
+        set health of {_target} to {_newHp}
+
+on spawn:
+    if event is cancelled:
+        stop
+    if {em::active} is not "NEW_MOON":
+        stop
+    if spawn reason is not natural:
+        stop
+    if event-entity is not a monster:
+        stop
+    if world of event-entity is not emWorld():
+        stop
+    if text data tag "survival_events:night" of event-entity is set:
+        stop
+    if text data tag "survival_events:hardwither" of event-entity is set:
+        stop
+    if text data tag "survival_events:thantai" of event-entity is set:
+        stop
+    set {_mid} to uuid of event-entity
+    set persistent data tag "survival_events:newmoon_mob" of event-entity to "1"
+    execute console command "minecraft:attribute %{_mid}% minecraft:movement_speed modifier add survival_events:newmoon_speed {@newmoon-mob-speed-bonus} add_multiplied_base"
+
+on damage with priority high:
+    if {em::active} is not "NEW_MOON":
+        stop
+    if victim is not a player:
+        stop
+    set {_src} to attacker
+    if {_src} is a projectile:
+        set {_src} to shooter of {_src}
+    if text data tag "survival_events:newmoon_mob" of {_src} is "1":
+        set damage to (damage * {@newmoon-mob-mult})
 
 on damage with priority highest:
     if {nightboss::entity::%uuid of victim%} is set:
@@ -447,6 +520,7 @@ on death:
     delete {nightboss::missing-checks::%{_id}%}
     delete {nightboss::bar-val::%{_id}%}
     delete {nightboss::bar-ts::%{_id}%}
+    delete {nightboss::next-true-hit::%{_id}%}
     if {em::active} is "NEW_MOON":
         if {em::boss-spawned} is true:
             if size of {nightboss::entity::*} is 0:
@@ -473,6 +547,27 @@ on death:
     delete {nightboss::pair::%{_id}%}
     delete {nightboss::title::%{_id}%}
     delete {nightboss::milestones::%{_id}%::*}
+
+every 1 second:
+    if size of {nightboss::entity::*} <= 0:
+        stop
+    if {nightboss::despawning} is true:
+        stop
+    loop {nightboss::entity::*}:
+        set {_bid} to loop-index
+        set {_boss} to loop-value
+        if {_boss} is set:
+            if {nightboss::last-loc::%{_bid}%} is set:
+                if chunk at {nightboss::last-loc::%{_bid}%} is not loaded:
+                    continue
+            if {_boss} is alive:
+                if {nightboss::next-true-hit::%{_bid}%} is not set:
+                    set {nightboss::next-true-hit::%{_bid}%} to now
+                    add {@true-hit-interval} seconds to {nightboss::next-true-hit::%{_bid}%}
+                else if now >= {nightboss::next-true-hit::%{_bid}%}:
+                    set {nightboss::next-true-hit::%{_bid}%} to now
+                    add {@true-hit-interval} seconds to {nightboss::next-true-hit::%{_bid}%}
+                    nightbossTrueHit({_boss})
 
 # Dọn boss/tay sai trong chunk nạp lại sau khi sự kiện kết thúc, giữ chunk đang có boss và tránh coi chunk chưa nạp là boss chết.
 every 5 seconds:
@@ -529,6 +624,7 @@ every 5 seconds:
             delete {nightboss::missing-checks::%{_bid}%}
             delete {nightboss::bar-val::%{_bid}%}
             delete {nightboss::bar-ts::%{_bid}%}
+            delete {nightboss::next-true-hit::%{_bid}%}
             delete {nightboss::dmg::%{_bid}%::*}
             delete {nightboss::slot::%{_bid}%}
             delete {nightboss::pair::%{_bid}%}
