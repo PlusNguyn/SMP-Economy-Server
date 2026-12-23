@@ -9,7 +9,7 @@ options:
     rent-price: 20000
 
 function bhKeys() :: texts:
-    return "cobblestone", "stone", "deepslate", "diorite", "andesite", "granite", "tuff", "netherrack", "dirt", "gravel", "coal", "raw_copper", "raw_iron", "raw_gold", "lapis", "redstone" and "quartz"
+    return "cobblestone", "stone", "deepslate", "diorite", "andesite", "granite", "tuff", "netherrack", "blackstone", "basalt", "dirt", "gravel", "coal", "raw_copper", "raw_iron", "raw_gold", "lapis", "redstone" and "quartz"
 
 function bhKey(it: item) :: text:
     if {_it} is cobblestone:
@@ -28,6 +28,10 @@ function bhKey(it: item) :: text:
         return "tuff"
     if {_it} is netherrack:
         return "netherrack"
+    if {_it} is blackstone:
+        return "blackstone"
+    if {_it} is basalt:
+        return "basalt"
     if {_it} is dirt:
         return "dirt"
     if {_it} is gravel:
@@ -49,7 +53,7 @@ function bhKey(it: item) :: text:
     return ""
 
 function bhPrice(key: text) :: number:
-    if {_key} is "cobblestone" or "stone" or "deepslate" or "diorite" or "andesite" or "granite" or "tuff" or "netherrack" or "dirt":
+    if {_key} is "cobblestone" or "stone" or "deepslate" or "diorite" or "andesite" or "granite" or "tuff" or "netherrack" or "blackstone" or "basalt" or "dirt":
         return 0.5
     if {_key} is "gravel":
         return 1
@@ -84,6 +88,10 @@ function bhName(key: text) :: text:
         return "Đá Tuff"
     if {_key} is "netherrack":
         return "Đá Netherrack"
+    if {_key} is "blackstone":
+        return "Đá Đen"
+    if {_key} is "basalt":
+        return "Đá Basalt"
     if {_key} is "dirt":
         return "Đất"
     if {_key} is "gravel":
@@ -119,6 +127,10 @@ function bhItem(key: text) :: item:
         return 1 of tuff
     if {_key} is "netherrack":
         return 1 of netherrack
+    if {_key} is "blackstone":
+        return 1 of blackstone
+    if {_key} is "basalt":
+        return 1 of basalt
     if {_key} is "dirt":
         return 1 of dirt
     if {_key} is "gravel":
@@ -278,7 +290,7 @@ on inventory click:
                 set {_idx} to {_s} - 11
     if {_idx} is 0:
         if {_s} >= 28:
-            if {_s} <= 30:
+            if {_s} <= 34:
                 set {_idx} to {_s} - 13
     if {_idx} <= 0:
         stop

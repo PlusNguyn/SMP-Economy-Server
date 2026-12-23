@@ -1,12 +1,13 @@
 # ==========================================
 # HARD WITHER — BOSS WITHER KHÓ (SỰ KIỆN ĐẶC BIỆT)
 # Kích hoạt: ngay khi một Wither được triệu hồi (on spawn) — chỉ 1 Hard Wither cùng lúc.
-# Cơ chế: Kích thước x1.5; chỉ dùng thanh máu mặc định của Wither (cập nhật tên theo HP/trạng thái);
-#   Tụ năng lượng 11s đầy thanh boss rồi mới nổ 9x9; 3000 HP; bật giông bão (thunder) hạ độ sáng đủ để quái spawn (không đổi giờ sang đêm) cho tới khi chết;
+# Cơ chế: Kích thước x1.8; chỉ dùng thanh máu mặc định của Wither (cập nhật tên theo HP/trạng thái);
+#   Tụ năng lượng 11s đầy thanh boss rồi mới nổ 11x11; 3000 HP; bật giông bão (thunder) hạ độ sáng đủ để quái spawn (không đổi giờ sang đêm) cho tới khi chết;
 #   Kháng cung khi HP <= 50%; HP <= 50%: mỗi 8s triệu hồi 2 Wither Skeleton (không đánh ngược boss);
 #   Mỗi 20s Shockwave gây 50% máu tối đa (sát thương chuẩn, bỏ giáp/kháng cự);
-#   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 9x9, trả lại thời tiết cũ,
-#   thưởng 30 cấp + 100.000$ + 1 Orichalcum (có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
+#   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 11x11, trả lại thời tiết cũ,
+#   thưởng tham gia (gây >= 100 sát thương): 1.395 XP (tương đương 30 cấp) + 100.000$ + 1 Orichalcum;
+#   kết liễu nhận thêm 465 XP + 50.000$ (có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
 # Yêu cầu: Paper 26.3, Skript 2.16.2+, Vault
 # ==========================================
 
@@ -14,8 +15,8 @@ options:
     prefix: &4&l[Hard Wither]&r
     boss-hp: 3000
     physical-hp: 1000
-    boss-scale: 1.5
-    explosion-force: 4
+    boss-scale: 1.8
+    explosion-force: 5
     charge-steps: 22
     death-steps: 20
     arrow-immune-below: 1500
@@ -27,10 +28,13 @@ options:
     shockwave-radius: 15
     shockwave-percent: 0.5
     reward-money: 100000
-    reward-levels: 30
-    reward-cap-per-season: 2            # Số lượt nhận thưởng lớn tối đa / người / mùa
-    player-reward-cooldown-seconds: 1800 # Hồi chiêu thưởng cá nhân (30 phút)
-    global-reward-cooldown-seconds: 600  # Hồi chiêu thưởng toàn server (10 phút)
+    reward-xp: 1395                       # Kinh nghiệm tương đương 30 cấp (cấp 0 -> 30)
+    min-participation-damage: 100         # Sát thương tối thiểu để nhận thưởng tham gia
+    killer-bonus-money: 50000             # Tiền thưởng thêm cho người kết liễu
+    killer-bonus-xp: 465                  # XP thưởng thêm cho người kết liễu
+    reward-cap-per-season: 2              # Số lượt nhận thưởng lớn tối đa / người / mùa
+    player-reward-cooldown-seconds: 1800  # Hồi chiêu thưởng cá nhân (30 phút)
+    global-reward-cooldown-seconds: 600   # Hồi chiêu thưởng toàn server (10 phút)
 
 function hardwitherEnsureSeason():
     set {_curS} to {season::id} ? 1
@@ -150,6 +154,7 @@ function hardwitherActivate(boss: entity):
     set {hardwither::hp} to {@boss-hp}
     delete {hardwither::dying}
     delete {hardwither::last-hitter}
+    delete {hardwither::damage::*}
     emForceLoadUpdate("hardwither", {_loc})
 
     set persistent data tag "survival_events:hardwither" of {_boss} to "1"
@@ -205,7 +210,7 @@ function hardwitherActivate(boss: entity):
                 hardwitherCleanup()
                 stop
 
-    # Thanh boss đã đầy: mở khóa AI, kích nổ 9x9 và bắt đầu tính hồi chiêu
+    # Thanh boss đã đầy: mở khóa AI, kích nổ 11x11 và bắt đầu tính hồi chiêu
     delete {hardwither::charging}
     execute console command "minecraft:data merge entity %{_id}% {Invul:0}"
     set health of {_boss} to {@physical-hp}
@@ -269,51 +274,94 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
 
     create an explosion of force {@explosion-force} at {_deathLoc}
 
-    set {_rewarded} to false
     hardwitherEnsureSeason()
     set {_seasonId} to {season::id} ? 1
     set {_nowTs} to unix timestamp of now
-    set {_denyReason} to ""
-    if {_killerUuid} is not "":
-        set {_killer} to {_killerUuid} parsed as offline player
-        set {_seasonKills} to {hardwither::season-kills::%{_killerUuid}%} ? 0
-        set {_globalCdLeft} to ({hardwither::global-cd-until} ? 0) - {_nowTs}
-        set {_playerCdLeft} to ({hardwither::player-cd-until::%{_killerUuid}%} ? 0) - {_nowTs}
-        if {_seasonKills} >= {@reward-cap-per-season}:
-            set {_denyReason} to "Bạn đã đạt trần thưởng Hard Wither mùa #%{_seasonId}% (%{_seasonKills}%/{@reward-cap-per-season} lượt)."
-        else if {_playerCdLeft} > 0:
-            set {_denyReason} to "Thưởng cá nhân Hard Wither đang hồi chiêu (%round(max(1, {_playerCdLeft} / 60))% phút còn lại)."
-        else if {_globalCdLeft} > 0:
-            set {_denyReason} to "Thưởng toàn server Hard Wither đang hồi chiêu (%round(max(1, {_globalCdLeft} / 60))% phút còn lại)."
-        else if {_killer} is online:
-            add 1 to {hardwither::season-kills::%{_killerUuid}%}
-            set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
-            set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
-            emGiveMoney({_killer}, {@reward-money}, "hardwither_kill")
-            add {@reward-levels} to level of {_killer}
-            set {_item} to getKimLoai("orichalcum")
-            if {_killer}'s inventory can hold {_item}:
-                give {_item} to {_killer}
+    set {_rewardedAny} to false
+    set {_globalCdLeft} to ({hardwither::global-cd-until} ? 0) - {_nowTs}
+    set {_globalAllowed} to true
+    if {_globalCdLeft} > 0:
+        set {_globalAllowed} to false
+
+    set {_partXp} to {@reward-xp}
+    set {_bonusXp} to {@killer-bonus-xp}
+    set {_totalXp} to {@reward-xp} + {@killer-bonus-xp}
+    set {_totalMoney} to {@reward-money} + {@killer-bonus-money}
+
+    # Thưởng cho tất cả người chơi tham gia gây >= min-participation-damage sát thương
+    loop {hardwither::damage::*}:
+        set {_pUuid} to loop-index
+        set {_pDmg} to loop-value
+        if {_pDmg} >= {@min-participation-damage}:
+            set {_p} to {_pUuid} parsed as offline player
+            if {_globalAllowed} is not true:
+                if {_p} is online:
+                    send "{@prefix} &eThưởng toàn server Hard Wither đang hồi chiêu (%round(max(1, {_globalCdLeft} / 60))% phút còn lại). &7(Chỉ nhận Nether Star rơi thường.)" to {_p}
             else:
-                drop {_item} at {_deathLoc}
-                send "{@prefix} &eTúi đầy — Orichalcum đã rơi tại chỗ nổ!" to {_killer}
-            set {_rewarded} to true
-            send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+{@reward-levels} cấp &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+1 Orichalcum" to {_killer} for 4 seconds
-            play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_killer}
-        else:
-            add 1 to {hardwither::season-kills::%{_killerUuid}%}
-            set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
-            set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
-            drop getKimLoai("orichalcum") at {_deathLoc}
-        if {_denyReason} is not "":
-            if {_killer} is online:
-                send "{@prefix} &e%{_denyReason}% &7(Chỉ nhận Nether Star rơi thường.)" to {_killer}
+                set {_seasonKills} to {hardwither::season-kills::%{_pUuid}%} ? 0
+                set {_playerCdLeft} to ({hardwither::player-cd-until::%{_pUuid}%} ? 0) - {_nowTs}
+                if {_seasonKills} >= {@reward-cap-per-season}:
+                    if {_p} is online:
+                        send "{@prefix} &eBạn đã đạt trần thưởng Hard Wither mùa #%{_seasonId}% (%{_seasonKills}%/{@reward-cap-per-season} lượt). &7(Chỉ nhận Nether Star rơi thường.)" to {_p}
+                else if {_playerCdLeft} > 0:
+                    if {_p} is online:
+                        send "{@prefix} &eThưởng cá nhân Hard Wither đang hồi chiêu (%round(max(1, {_playerCdLeft} / 60))% phút còn lại). &7(Chỉ nhận Nether Star rơi thường.)" to {_p}
+                else if {_p} is online:
+                    add 1 to {hardwither::season-kills::%{_pUuid}%}
+                    set {hardwither::player-cd-until::%{_pUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
+                    set {_rewardedAny} to true
+                    emGiveMoney({_p}, {@reward-money}, "hardwither_kill")
+                    execute console command "minecraft:experience add %name of {_p}% %{_partXp}% points"
+                    set {_item} to getKimLoai("orichalcum")
+                    if {_p}'s inventory can hold {_item}:
+                        give {_item} to {_p}
+                    else:
+                        drop {_item} at {_deathLoc}
+                        send "{@prefix} &eTúi đầy — Orichalcum đã rơi tại chỗ nổ!" to {_p}
+                    if {_pUuid} is {_killerUuid}:
+                        emGiveMoney({_p}, {@killer-bonus-money}, "hardwither_lasthit")
+                        execute console command "minecraft:experience add %name of {_p}% %{_bonusXp}% points"
+                        send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+%emFormatMoney({_totalXp})% XP &7| &a+%emFormatMoney({_totalMoney})%$ &7| &6+1 Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+1 Orichalcum&a!" to {_p}
+                        send "{@prefix} &6&lĐòn kết liễu! &aNhận thêm: &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({@killer-bonus-money})%$&a!" to {_p}
+                    else:
+                        send title "&4&l THAM GIA HẠ HARD WITHER! " with subtitle "&e+%emFormatMoney({_partXp})% XP &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+1 Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+1 Orichalcum&a!" to {_p}
+                    play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_p}
+
+    # Trường hợp người kết liễu gây dưới 100 sát thương nhưng vẫn hợp lệ nhận thưởng kết liễu
+    if {_killerUuid} is not "":
+        set {_kDmg} to {hardwither::damage::%{_killerUuid}%} ? 0
+        if {_kDmg} < {@min-participation-damage}:
+            set {_killer} to {_killerUuid} parsed as offline player
+            if {_globalAllowed} is true:
+                set {_seasonKills} to {hardwither::season-kills::%{_killerUuid}%} ? 0
+                set {_playerCdLeft} to ({hardwither::player-cd-until::%{_killerUuid}%} ? 0) - {_nowTs}
+                if {_seasonKills} < {@reward-cap-per-season}:
+                    if {_playerCdLeft} <= 0:
+                        if {_killer} is online:
+                            add 1 to {hardwither::season-kills::%{_killerUuid}%}
+                            set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
+                            set {_rewardedAny} to true
+                            emGiveMoney({_killer}, {@killer-bonus-money}, "hardwither_lasthit")
+                            execute console command "minecraft:experience add %name of {_killer}% %{_bonusXp}% points"
+                            send title "&4&l ĐÒN KẾT LIỄU! " with subtitle "&e+%emFormatMoney({_bonusXp})% XP &7| &a+%emFormatMoney({@killer-bonus-money})%$" to {_killer} for 4 seconds
+                            send "{@prefix} &6&lĐòn kết liễu! &aBạn nhận thêm &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({@killer-bonus-money})%$&a! &7(Gây &f%round({_kDmg})%/{@min-participation-damage} &7sát thương — chưa đủ mốc nhận quà tham gia)" to {_killer}
+                            play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_killer}
+
+    if {_rewardedAny} is true:
+        set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
 
     if {_fromDeathEvent} is not true:
         drop 1 nether star at {_deathLoc}
 
-    if {_rewarded} is true:
-        emRawBroadcast("{@prefix} &a%name of {_killer}% &fđã hạ gục &4&lHARD WITHER&f!")
+    set {_killerName} to ""
+    if {_killerUuid} is not "":
+        set {_killerObj} to {_killerUuid} parsed as offline player
+        if {_killerObj} is set:
+            set {_killerName} to name of {_killerObj}
+    if {_killerName} is not "":
+        emRawBroadcast("{@prefix} &a%{_killerName}% &fđã tung đòn kết liễu &4&lHARD WITHER&f!")
     else:
         emRawBroadcast("{@prefix} &4&lHARD WITHER &fđã bị hạ gục!")
     play sound "entity.wither.death" with volume 1 and pitch 0.8 to all players
@@ -355,6 +403,7 @@ function hardwitherCleanup():
     delete {hardwither::next-shockwave}
     delete {hardwither::next-minion}
     delete {hardwither::last-hitter}
+    delete {hardwither::damage::*}
     delete {hardwither::dying}
 
 on load:
@@ -396,6 +445,7 @@ on unload:
     delete {hardwither::next-shockwave}
     delete {hardwither::next-minion}
     delete {hardwither::last-hitter}
+    delete {hardwither::damage::*}
     delete {hardwither::dying}
 
 on entity added to world:
@@ -584,8 +634,10 @@ on damage with priority highest:
     set {_uuid} to uuid of {_shooter}
     set {hardwither::last-hitter} to {_uuid}
     set {hardwither::last-loc} to location of victim
+    add {_dmg} to {hardwither::damage::%{_uuid}%}
+    set {_totalDmg} to {hardwither::damage::%{_uuid}%}
 
-    send action bar "&4&l HARD WITHER &7| &c%round({_newHp})%/{@boss-hp} HP &8(&e-%round({_dmg})%&8)" to {_shooter}
+    send action bar "&4&l HARD WITHER &7| &c%round({_newHp})%/{@boss-hp} HP &8(&e-%round({_dmg})% &7| Tổng: &a%round({_totalDmg})%&8)" to {_shooter}
 
     if {_newHp} <= 0:
         cancel event
@@ -632,6 +684,9 @@ command /hardwither [<text>]:
                 set {_sid} to {season::id} ? 1
                 set {_used} to {hardwither::season-kills::%uuid of player%} ? 0
                 send "{@prefix} &7Lượt nhận thưởng mùa #%{_sid}%: &e%{_used}%/{@reward-cap-per-season}"
+                if {hardwither::active} is true:
+                    set {_myDmg} to {hardwither::damage::%uuid of player%} ? 0
+                    send "{@prefix} &7Sát thương của bạn: &a%round({_myDmg})%&7/{@min-participation-damage} (mốc nhận quà)"
             stop
         if sender does not have permission "hardwither.admin":
             if sender does not have permission "eventmanager.admin":

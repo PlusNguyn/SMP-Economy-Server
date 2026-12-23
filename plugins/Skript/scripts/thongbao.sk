@@ -1,7 +1,7 @@
 # ========================================================
 # THÔNG BÁO TỰ ĐỘNG BẤM ĐƯỢC (THAY THẾ InfiniteAnnouncements)
-#   - Gửi lần lượt 27 thông báo mỗi 60 giây (chỉ gửi khi có người chơi online)
-#   - Dùng send formatted + <tooltip:...><run command:/...>/<suggest command:/...>
+#   - Gửi lần lượt 27 thông báo mỗi 5 phút (chỉ gửi khi có người chơi online)
+#   - Dùng send formatted + <hover:show_text:'...'><click:run_command:'/...'> / <click:suggest_command:'/...'>
 #     để người chơi nhấp trực tiếp trên chat như /rewards
 #   - Admin: /thongbao next | /thongbao show <1..27>
 #
@@ -17,57 +17,57 @@ function thongbaoSend(idx: number):
     send "" to all players
     if {_idx} is 1:
         send formatted " &e&l✦ BẢO VỆ ĐẤT ĐAI & TÀI SẢN ✦" to all players
-        send formatted " &7Dùng &6Xẻng Vàng &7hoặc <tooltip:&aNhấp để chạy /claim><run command:/claim>&a&n[/claim]<reset> &7để bảo vệ nhà cửa!" to all players
+        send formatted " &7Dùng &6Xẻng Vàng &7hoặc <hover:show_text:'<green>Nhấp để chạy /claim'><click:run_command:'/claim'>&a&n[/claim]</click></hover><reset> &7để bảo vệ nhà cửa!" to all players
     else if {_idx} is 2:
         send formatted " &b&l✦ DỊCH CHUYỂN NGẪU NHIÊN ✦" to all players
-        send formatted " &7Tìm vùng đất mới để xây dựng? Nhấp <tooltip:&bNhấp để dịch chuyển ngẫu nhiên><run command:/rtp>&b&n[/rtp]<reset> &7ngay!" to all players
+        send formatted " &7Tìm vùng đất mới để xây dựng? Nhấp <hover:show_text:'<aqua>Nhấp để dịch chuyển ngẫu nhiên'><click:run_command:'/rtp'>&b&n[/rtp]</click></hover><reset> &7ngay!" to all players
     else if {_idx} is 3:
         send formatted " &a&l✦ KINH TẾ & CỬA HÀNG ✦" to all players
-        send formatted " &7Mua sắm tại <tooltip:&aNhấp để mở cửa hàng><run command:/shop>&a&n[/shop]<reset> &7hoặc bán nhanh qua <tooltip:&aNhấp để mở bán nhanh><run command:/sellgui>&a&n[/sellgui]<reset>!" to all players
+        send formatted " &7Mua sắm tại <hover:show_text:'<green>Nhấp để mở cửa hàng'><click:run_command:'/shop'>&a&n[/shop]</click></hover><reset> &7hoặc bán nhanh qua <hover:show_text:'<green>Nhấp để mở bán nhanh'><click:run_command:'/sellgui'>&a&n[/sellgui]</click></hover><reset>!" to all players
     else if {_idx} is 4:
         send formatted " &6&l✦ NGHỀ NGHIỆP & KỸ NĂNG ✦" to all players
-        send formatted " &7Chọn nghề tại <tooltip:&6Nhấp để mở nghề nghiệp><run command:/jobs>&6&n[/jobs]<reset> &7& nâng cấp kỹ năng tại <tooltip:&6Nhấp để mở kỹ năng><run command:/skills>&6&n[/skills]<reset>!" to all players
+        send formatted " &7Chọn nghề tại <hover:show_text:'<gold>Nhấp để mở nghề nghiệp'><click:run_command:'/jobs'>&6&n[/jobs]</click></hover><reset> &7& nâng cấp kỹ năng tại <hover:show_text:'<gold>Nhấp để mở kỹ năng'><click:run_command:'/skills'>&6&n[/skills]</click></hover><reset>!" to all players
     else if {_idx} is 5:
         send formatted " &a&l✦ TRAO ĐỔI AN TOÀN ✦" to all players
-        send formatted " &7Giao dịch không lo lừa đảo qua <tooltip:&aNhấp để điền /trade ><suggest command:/trade >&a&n[/trade <tên>]<reset>!" to all players
+        send formatted " &7Giao dịch không lo lừa đảo qua <hover:show_text:'<green>Nhấp để điền /trade '><click:suggest_command:'/trade '>&a&n[/trade <tên>]</click></hover><reset>!" to all players
     else if {_idx} is 6:
         send formatted " &e&l✦ CHỢ ĐẤU GIÁ NGƯỜI CHƠI ✦" to all players
-        send formatted " &7Rao bán đồ hiếm hoặc săn đồ giá hời tại <tooltip:&eNhấp để mở chợ đấu giá><run command:/ah>&e&n[/ah]<reset>!" to all players
+        send formatted " &7Rao bán đồ hiếm hoặc săn đồ giá hời tại <hover:show_text:'<yellow>Nhấp để mở chợ đấu giá'><click:run_command:'/ah'>&e&n[/ah]</click></hover><reset>!" to all players
     else if {_idx} is 7:
         send formatted " &b&l✦ DỊCH CHUYỂN ĐẾN BẠN BÈ ✦" to all players
-        send formatted " &7Gửi yêu cầu <tooltip:&bNhấp để điền /tpa ><suggest command:/tpa >&b&n[/tpa <tên>]<reset> &7• chấp nhận <tooltip:&bNhấp để chấp nhận><run command:/tpaccept>&b&n[/tpaccept]<reset>!" to all players
+        send formatted " &7Gửi yêu cầu <hover:show_text:'<aqua>Nhấp để điền /tpa '><click:suggest_command:'/tpa '>&b&n[/tpa <tên>]</click></hover><reset> &7• chấp nhận <hover:show_text:'<aqua>Nhấp để chấp nhận'><click:run_command:'/tpaccept'>&b&n[/tpaccept]</click></hover><reset>!" to all players
     else if {_idx} is 8:
         send formatted " &a&l✦ LƯU ĐIỂM VỀ NHÀ ✦" to all players
-        send formatted " &7Lưu căn cứ <tooltip:&aNhấp để điền /sethome ><suggest command:/sethome >&a&n[/sethome <tên>]<reset> &7• quay về <tooltip:&aNhấp để điền /home ><suggest command:/home >&a&n[/home <tên>]<reset>!" to all players
+        send formatted " &7Lưu căn cứ <hover:show_text:'<green>Nhấp để điền /sethome '><click:suggest_command:'/sethome '>&a&n[/sethome <tên>]</click></hover><reset> &7• quay về <hover:show_text:'<green>Nhấp để điền /home '><click:suggest_command:'/home '>&a&n[/home <tên>]</click></hover><reset>!" to all players
     else if {_idx} is 9:
         send formatted " &d&l✦ KIM LOẠI QUÝ KHI KHAI MỎ ✦" to all players
         send formatted " &7Đào Vàng/KC/Debris rơi &bMithril (3.000$)&7, &dAdamantite (10.000$)&7, &6Orichalcum (20.000$)&7!" to all players
-        send formatted " &7Bán tại <tooltip:&eNhấp để bán kim loại quý><run command:/banpc>&e&n[/banpc]<reset> &7hoặc rèn tăng giá tại <tooltip:&eNhấp để mở Lò Rèn><run command:/ren>&e&n[/ren]<reset>!" to all players
+        send formatted " &7Bán tại <hover:show_text:'<yellow>Nhấp để bán kim loại quý'><click:run_command:'/banpc'>&e&n[/banpc]</click></hover><reset> &7hoặc rèn tăng giá tại <hover:show_text:'<yellow>Nhấp để mở Lò Rèn'><click:run_command:'/ren'>&e&n[/ren]</click></hover><reset>!" to all players
     else if {_idx} is 10:
         send formatted " &6&l✦ LÒ RÈN KIM LOẠI QUÝ ✦" to all players
-        send formatted " &7Mở <tooltip:&6Nhấp để mở Lò Rèn><run command:/ren>&6&n[/ren]<reset> &7• Rèn Thường: 1–50 &a99%% an toàn&7, 51–60 rớt bậc, 61+ có thể vỡ phôi!" to all players
+        send formatted " &7Mở <hover:show_text:'<gold>Nhấp để mở Lò Rèn'><click:run_command:'/ren'>&6&n[/ren]</click></hover><reset> &7• Rèn Thường: 1–50 &a99%% an toàn&7, 51–60 rớt bậc, 61+ có thể vỡ phôi!" to all players
         send formatted " &7Hoặc thử vận may &cRèn Đôi (x2→x64) &7— nhớ mang &bBùa Bảo Hiểm&7!" to all players
     else if {_idx} is 11:
         send formatted " &6&l✦ THỢ TINH LUYỆN CUỐI MÙA ✦" to all players
         send formatted " &7Ngày cuối mùa (&ePha 7/7&7), Dân Làng Thợ Rèn xuất hiện ngẫu nhiên gần người chơi!" to all players
-        send formatted " &7Xem tọa độ & trạng thái tại <tooltip:&eNhấp để xem Thợ Tinh Luyện><run command:/tinhluyen>&e&n[/tinhluyen]<reset>!" to all players
+        send formatted " &7Xem tọa độ & trạng thái tại <hover:show_text:'<yellow>Nhấp để xem Thợ Tinh Luyện'><click:run_command:'/tinhluyen'>&e&n[/tinhluyen]</click></hover><reset>!" to all players
     else if {_idx} is 12:
         send formatted " &d&l✦ VÒNG QUAY 12 Ô ✦" to all players
-        send formatted " &7Mở <tooltip:&dNhấp để mở Vòng Quay><run command:/vongquay>&d&n[/vongquay]<reset> &7mỗi mùa (8 ngày game, tổng &6200.000$&7/12 lượt, tối đa &d3 vé miễn phí&7)!" to all players
+        send formatted " &7Mở <hover:show_text:'<light_purple>Nhấp để mở Vòng Quay'><click:run_command:'/vongquay'>&d&n[/vongquay]</click></hover><reset> &7mỗi mùa (8 ngày game, tổng &6200.000$&7/12 lượt, tối đa &d3 vé miễn phí&7)!" to all players
     else if {_idx} is 13:
         send formatted " &5&l✦ CỬA HÀNG BÍ ẨN ✦" to all players
-        send formatted " &7Mở <tooltip:&5Nhấp để mở Cửa Hàng Bí Ẩn><run command:/bian>&5&n[/bian]<reset> &7mỗi mùa để săn &6Vật Phẩm Đặc Biệt &7& 7 gói tiếp tế giới hạn!" to all players
+        send formatted " &7Mở <hover:show_text:'<dark_purple>Nhấp để mở Cửa Hàng Bí Ẩn'><click:run_command:'/bian'>&5&n[/bian]</click></hover><reset> &7mỗi mùa để săn &6Vật Phẩm Đặc Biệt &7& 7 gói tiếp tế giới hạn!" to all players
     else if {_idx} is 14:
         send formatted " &b&l✦ CÂU CÁ KỶ LỤC ✦" to all players
         send formatted " &7Kéo được &aĐột Biến&7, &bKhổng Lồ&7, &dThủy Quái &7& &6Thủy Thần &7(tới &e1.000.000$&7)!" to all players
-        send formatted " &7Xem bảng giá tại <tooltip:&bNhấp để mở Câu Cá Kỷ Lục><run command:/kylucca>&b&n[/kylucca]<reset> &7• bán nhanh tại <tooltip:&bNhấp để bán cá><run command:/banca>&b&n[/banca]<reset>!" to all players
+        send formatted " &7Xem bảng giá tại <hover:show_text:'<aqua>Nhấp để mở Câu Cá Kỷ Lục'><click:run_command:'/kylucca'>&b&n[/kylucca]</click></hover><reset> &7• bán nhanh tại <hover:show_text:'<aqua>Nhấp để bán cá'><click:run_command:'/banca'>&b&n[/banca]</click></hover><reset>!" to all players
     else if {_idx} is 15:
         send formatted " &e&l✦ XỔ SỐ MAY MẮN & JACKPOT ✦" to all players
-        send formatted " &7Mỗi 10 phút thực quay <tooltip:&eNhấp để mở Xổ Số><run command:/xoso>&e&n[/xoso]<reset> &7(phân phối chuẩn &a100$–1.000.000$&7)!" to all players
+        send formatted " &7Mỗi 10 phút thực quay <hover:show_text:'<yellow>Nhấp để mở Xổ Số'><click:run_command:'/xoso'>&e&n[/xoso]</click></hover><reset> &7(phân phối chuẩn &a100$–1.000.000$&7)!" to all players
         send formatted " &7Quỹ Jackpot tối đa &61.000.000$ &8(tiêu tiền 10%%, rèn & bán quặng 50%% → Độc Đắc max 2tr)!" to all players
     else if {_idx} is 16:
         send formatted " &6&l✦ ĐIỂM DANH & RƯƠNG QUÀ ✦" to all players
-        send formatted " &7Nhận quà mỗi ngày tại <tooltip:&6Nhấp để nhận quà><run command:/rewards>&6&n[/rewards]<reset> &7• mở rương kho báu tại <tooltip:&6Nhấp để tới khu Crates><run command:/warp crates>&6&n[/warp crates]<reset>!" to all players
+        send formatted " &7Nhận quà mỗi ngày tại <hover:show_text:'<gold>Nhấp để nhận quà'><click:run_command:'/rewards'>&6&n[/rewards]</click></hover><reset> &7• mở rương kho báu tại <hover:show_text:'<gold>Nhấp để tới khu Crates'><click:run_command:'/warp crates'>&6&n[/warp crates]</click></hover><reset>!" to all players
     else if {_idx} is 17:
         send formatted " &c&l✦ SỰ KIỆN SĂN BOSS ĐÊM ✦" to all players
         send formatted " &7Ác Ma Bóng Đêm xuất hiện ban đêm &ePha 4 (19:00)&7!" to all players
@@ -75,36 +75,36 @@ function thongbaoSend(idx: number):
     else if {_idx} is 18:
         send formatted " &6&l✦ BOSS THẦN TÀI GIÁNG TRẦN ✦" to all players
         send formatted " &7Mỗi mùa xuất hiện 1 lần (ưu tiên &ePha 3&7) mang quỹ vàng &6200.000$&7!" to all players
-        send formatted " &7Xem tọa độ & quỹ còn lại tại <tooltip:&6Nhấp để xem Boss Thần Tài><run command:/thantai>&6&n[/thantai]<reset>!" to all players
+        send formatted " &7Xem tọa độ & quỹ còn lại tại <hover:show_text:'<gold>Nhấp để xem Boss Thần Tài'><click:run_command:'/thantai'>&6&n[/thantai]</click></hover><reset>!" to all players
     else if {_idx} is 19:
         send formatted " &4&l✦ THỬ THÁCH HARD WITHER ✦" to all players
         send formatted " &7Triệu hồi Wither kích hoạt &cHard Wither &7(3.000 HP, giông bão, Sóng Xung Kích)!" to all players
-        send formatted " &7Thưởng: &a30 cấp XP&7, &e100.000$ &7& &d1 Orichalcum &8(2 lượt/mùa) &7— <tooltip:&cNhấp để xem Hard Wither><run command:/hardwither>&c&n[/hardwither]<reset>" to all players
+        send formatted " &7Thưởng (&f≥100 sát thương&7): &a1.395 XP &7(≈30 cấp), &e100.000$ &7& &d1 Orichalcum &7(+&e50.000$ &a& 465 XP &7kết liễu) &8(2 lượt/mùa) &7— <hover:show_text:'<red>Nhấp để xem Hard Wither'><click:run_command:'/hardwither'>&c&n[/hardwither]</click></hover><reset>" to all players
     else if {_idx} is 20:
         send formatted " &e&l✦ SỰ KIỆN HÒM THÍNH TIẾP TẾ ✦" to all players
-        send formatted " &7Hòm Thính rơi vào &ePha 7 lúc 06:00 &7— xem tọa độ & khoảng cách tại <tooltip:&eNhấp để xem Hòm Thính><run command:/homthinh>&e&n[/homthinh]<reset>!" to all players
+        send formatted " &7Hòm Thính rơi vào &ePha 7 lúc 06:00 &7— xem tọa độ & khoảng cách tại <hover:show_text:'<yellow>Nhấp để xem Hòm Thính'><click:run_command:'/homthinh'>&e&n[/homthinh]</click></hover><reset>!" to all players
     else if {_idx} is 21:
         send formatted " &d&l✦ SỰ KIỆN MAY RỦI (PHÚC HỌA) ✦" to all players
-        send formatted " &7Mỗi 2 giờ nhận cặp &aBuff 10p &7& &cDebuff 2p&7! Xem/tẩy hiệu ứng tại <tooltip:&dNhấp để mở May Rủi><run command:/mayrui>&d&n[/mayrui]<reset>!" to all players
+        send formatted " &7Mỗi 2 giờ nhận cặp &aBuff 10p &7& &cDebuff 2p&7! Xem/tẩy hiệu ứng tại <hover:show_text:'<light_purple>Nhấp để mở May Rủi'><click:run_command:'/mayrui'>&d&n[/mayrui]</click></hover><reset>!" to all players
     else if {_idx} is 22:
         send formatted " &b&l✦ MÙA GIẢI, TUẦN & TIỀM NĂNG ✦" to all players
-        send formatted " &7Mở <tooltip:&bNhấp để mở Sự Kiện><run command:/sukien>&b&n[/sukien]<reset> &7• <tooltip:&bNhấp để mở Sự Kiện Tuần><run command:/sukientuan>&b&n[/sukientuan]<reset> &7• <tooltip:&bNhấp để nâng cấp chỉ số><run command:/tiemnang>&b&n[/tiemnang]<reset> &7• <tooltip:&bNhấp để xem Ranks><run command:/ranks>&b&n[/ranks]<reset>!" to all players
+        send formatted " &7Mở <hover:show_text:'<aqua>Nhấp để mở Sự Kiện'><click:run_command:'/sukien'>&b&n[/sukien]</click></hover><reset> &7• <hover:show_text:'<aqua>Nhấp để mở Sự Kiện Tuần'><click:run_command:'/sukientuan'>&b&n[/sukientuan]</click></hover><reset> &7• <hover:show_text:'<aqua>Nhấp để nâng cấp chỉ số'><click:run_command:'/tiemnang'>&b&n[/tiemnang]</click></hover><reset> &7• <hover:show_text:'<aqua>Nhấp để xem Ranks'><click:run_command:'/ranks'>&b&n[/ranks]</click></hover><reset>!" to all players
     else if {_idx} is 23:
         send formatted " &a&l✦ TIỆN ÍCH SINH TỒN NHANH ✦" to all players
-        send formatted " &7Tự bán rác <tooltip:&aNhấp để mở Bán Nhanh><run command:/bannhanh>&a&n[/bannhanh]<reset> &7• sửa đồ <tooltip:&aNhấp để sửa nhanh><run command:/suado>&a&n[/suado]<reset> &7• bảng thông tin <tooltip:&aNhấp để bật/tắt bảng><run command:/sb>&a&n[/sb]<reset>!" to all players
+        send formatted " &7Tự bán rác <hover:show_text:'<green>Nhấp để mở Bán Nhanh'><click:run_command:'/bannhanh'>&a&n[/bannhanh]</click></hover><reset> &7• sửa đồ <hover:show_text:'<green>Nhấp để sửa nhanh'><click:run_command:'/suado'>&a&n[/suado]</click></hover><reset> &7• bảng thông tin <hover:show_text:'<green>Nhấp để bật/tắt bảng'><click:run_command:'/sb'>&a&n[/sb]</click></hover><reset>!" to all players
     else if {_idx} is 24:
         send formatted " &e&l✦ TRUY NÃ & NGÀY KIẾN THIẾT ✦" to all players
-        send formatted " &7Mỗi &ePha 6 &7xoay vòng giữa săn quái <tooltip:&cNhấp để xem Truy Nã><run command:/truyna>&c&n[/truyna]<reset> &7& xây dựng <tooltip:&6Nhấp để xem Kiến Thiết><run command:/kienthiet>&6&n[/kienthiet]<reset>!" to all players
+        send formatted " &7Mỗi &ePha 6 &7xoay vòng giữa săn quái <hover:show_text:'<red>Nhấp để xem Truy Nã'><click:run_command:'/truyna'>&c&n[/truyna]</click></hover><reset> &7& xây dựng <hover:show_text:'<gold>Nhấp để xem Kiến Thiết'><click:run_command:'/kienthiet'>&6&n[/kienthiet]</click></hover><reset>!" to all players
     else if {_idx} is 25:
         send formatted " &c&l✦ QUY ĐỊNH MÁY CHỦ ✦" to all players
         send formatted " &7Nghiêm cấm sử dụng Hack/Cheat, X-Ray và lợi dụng lỗi game." to all players
         send formatted " &7Tôn trọng người chơi khác để xây dựng cộng đồng văn minh!" to all players
     else if {_idx} is 26:
         send formatted " &a&l✦ CẦN TRỢ GIÚP & HƯỚNG DẪN? ✦" to all players
-        send formatted " &7Xem danh sách lệnh tại <tooltip:&aNhấp để mở trợ giúp><run command:/help>&a&n[/help]<reset> &7hoặc rủ bạn bè cùng chơi nhé!" to all players
+        send formatted " &7Xem danh sách lệnh tại <hover:show_text:'<green>Nhấp để mở trợ giúp'><click:run_command:'/help'>&a&n[/help]</click></hover><reset> &7hoặc rủ bạn bè cùng chơi nhé!" to all players
     else:
         send formatted " &5&l✦ THƯƠNG NHÂN CHỢ ĐEN ✦" to all players
-        send formatted " &7Mỗi 2 giờ thực xuất hiện &e30 phút &7ngẫu nhiên gần người chơi — xem tại <tooltip:&5Nhấp để xem Chợ Đen><run command:/choden>&5&n[/choden]<reset>!" to all players
+        send formatted " &7Mỗi 2 giờ thực xuất hiện &e30 phút &7ngẫu nhiên gần người chơi — xem tại <hover:show_text:'<dark_purple>Nhấp để xem Chợ Đen'><click:run_command:'/choden'>&5&n[/choden]</click></hover><reset>!" to all players
         send formatted " &7Đổi &dMảnh Tiềm Năng &7(giới hạn &e1/phiên&7) & săn hàng hiếm!" to all players
     send "" to all players
 
@@ -115,9 +115,9 @@ on load:
         set {thongbao::index} to 1
     if {thongbao::index} > {@total-announcements}:
         set {thongbao::index} to 1
-    send "&a[Thông Báo] Đã nạp {@total-announcements} thông báo bấm được (chu kỳ 60s)." to console
+    send "&a[Thông Báo] Đã nạp {@total-announcements} thông báo bấm được (chu kỳ 5 phút)." to console
 
-every 60 seconds:
+every 5 minutes:
     if number of all players <= 0:
         stop
     set {_idx} to {thongbao::index} ? 1
