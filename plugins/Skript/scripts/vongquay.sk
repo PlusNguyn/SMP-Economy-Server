@@ -171,10 +171,10 @@ function vqBuildCharmItem(charmId: text) :: item:
     if {_charmId} is "golden":
         set {_floor} to round(({mystery::price::golden} ? 60000) * 0.8)
         set persistent data tag "survival_events:ticket_floor" of {_it} to {_floor}
-        set lore of {_it} to "&7Chuột phải mở một kỳ riêng, chỉ 4 giải cao nhất.", "&6Độc Đắc 0,75%% &7• &dSiêu Cấp 2,5%%", "&cHuyền Thoại 6,75%% &7• &bCực Hiếm 90%%" and "&7Nhận từ &e%emFormatMoney({_floor})%$ &7đến &61.000.000$&7."
+        set lore of {_it} to "&7Chuột phải mở một kỳ riêng, chỉ 4 giải cao nhất.", "&6Độc Đắc 0,75%% &7• &dSiêu Cấp 2,5%%", "&cHuyền Thoại 6,75%% &7• &bCực Hiếm 90%%" and "&7Nhận từ &e%emFormatMoney({_floor})%$ &7đến &610.000.000$&7."
     else if {_charmId} is "regular":
         set name of {_it} to "&b&l✦ Vé Số Thường"
-        set lore of {_it} to "&7Chuột phải mở một kỳ xổ số riêng.", "&7Đủ 7 giải và tỉ lệ như xổ số định kỳ." and "&7Nhận từ &e100$ &7đến &61.000.000$&7."
+        set lore of {_it} to "&7Chuột phải mở một kỳ xổ số riêng.", "&7Đủ 7 giải và tỉ lệ như xổ số định kỳ." and "&7Nhận từ &e100$ &7đến &610.000.000$&7."
     else if {_charmId} is "insurance":
         set lore of {_it} to "&7Mang trong túi hoặc chuột phải để gắn.", "&7Khi vỡ phôi ở chế độ Rèn Đôi (/ren), hoàn &a50%% &7giá trị hiện tại." and "&7Tự dùng một bùa khi thua. Lượt test không tiêu bùa."
     else if {_charmId} is "bait":

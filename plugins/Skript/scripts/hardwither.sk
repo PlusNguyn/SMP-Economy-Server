@@ -8,7 +8,7 @@
 #   Con thứ 2 trong cùng mùa có HP và ATK x1,5 con đầu tiên (4500 HP);
 #   Khi chết: delay 4s phình to kiểu Bedrock rồi nổ lớn 11x11, trả lại thời tiết cũ,
 #   thưởng tham gia (gây >= 100 sát thương): 1.395 XP (tương đương 30 cấp) + 100.000$ + 2 Orichalcum;
-#   kết liễu nhận thêm 465 XP + 50.000$ (có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
+#   kết liễu nhận thêm 465 XP + 50.000$ (con thứ 2+ trong mùa nhân thưởng tiền/XP x1,5, item Orichalcum & Nether Star x2; có trần theo mùa & thời gian chờ; túi đầy thì rơi tại chỗ).
 # Yêu cầu: Paper 26.3, Skript 2.16.2+, Vault
 # ==========================================
 
@@ -37,6 +37,8 @@ options:
     killer-bonus-money: 50000             # Tiền thưởng thêm cho người kết liễu
     killer-bonus-xp: 465                  # XP thưởng thêm cho người kết liễu
     reward-cap-per-season: 2              # Số lượt nhận thưởng lớn tối đa / người / mùa
+    second-boss-reward-mult: 1.5          # Hệ số nhân thưởng tiền/XP cho Hard Wither thứ 2+ trong mùa
+    second-boss-item-mult: 2              # Hệ số nhân item (Orichalcum, Nether Star) cho Hard Wither thứ 2+ trong mùa
     player-reward-cooldown-seconds: 1800  # Hồi chiêu thưởng cá nhân (30 phút)
     global-reward-cooldown-seconds: 600   # Hồi chiêu thưởng toàn server (10 phút)
 
@@ -309,10 +311,22 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
     if {_globalCdLeft} > 0:
         set {_globalAllowed} to false
 
-    set {_partXp} to {@reward-xp}
-    set {_bonusXp} to {@killer-bonus-xp}
-    set {_totalXp} to {@reward-xp} + {@killer-bonus-xp}
-    set {_totalMoney} to {@reward-money} + {@killer-bonus-money}
+    set {_rewardMult} to 1
+    set {_itemMult} to 1
+    if ({hardwither::spawn-index} ? 1) >= 2:
+        set {_rewardMult} to {@second-boss-reward-mult}
+        set {_itemMult} to {@second-boss-item-mult}
+    set {_partMoney} to round({@reward-money} * {_rewardMult})
+    set {_partOri} to round({@reward-orichalcum} * {_itemMult})
+    set {_partXp} to round({@reward-xp} * {_rewardMult})
+    set {_bonusMoney} to round({@killer-bonus-money} * {_rewardMult})
+    set {_bonusXp} to round({@killer-bonus-xp} * {_rewardMult})
+    set {_starCount} to round(1 * {_itemMult})
+    set {_totalXp} to {_partXp} + {_bonusXp}
+    set {_totalMoney} to {_partMoney} + {_bonusMoney}
+    set {_xpNote} to "(tương đương 30 cấp)"
+    if {_rewardMult} > 1:
+        set {_xpNote} to "(x%{_rewardMult}% cường hóa)"
 
     # Thưởng cho tất cả người chơi tham gia gây >= min-participation-damage sát thương
     loop {hardwither::damage::*}:
@@ -336,10 +350,10 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
                     add 1 to {hardwither::season-kills::%{_pUuid}%}
                     set {hardwither::player-cd-until::%{_pUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
                     set {_rewardedAny} to true
-                    emGiveMoney({_p}, {@reward-money}, "hardwither_kill")
+                    emGiveMoney({_p}, {_partMoney}, "hardwither_kill")
                     execute console command "minecraft:experience add %name of {_p}% %{_partXp}% points"
                     set {_droppedAny} to false
-                    loop {@reward-orichalcum} times:
+                    loop {_partOri} times:
                         set {_item} to getKimLoai("orichalcum")
                         if {_p}'s inventory can hold {_item}:
                             give {_item} to {_p}
@@ -349,14 +363,14 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
                     if {_droppedAny} is true:
                         send "{@prefix} &eTúi đầy — Orichalcum đã rơi tại chỗ nổ!" to {_p}
                     if {_pUuid} is {_killerUuid}:
-                        emGiveMoney({_p}, {@killer-bonus-money}, "hardwither_lasthit")
+                        emGiveMoney({_p}, {_bonusMoney}, "hardwither_lasthit")
                         execute console command "minecraft:experience add %name of {_p}% %{_bonusXp}% points"
-                        send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+%emFormatMoney({_totalXp})% XP &7| &a+%emFormatMoney({_totalMoney})%$ &7| &6+{@reward-orichalcum} Orichalcum" to {_p} for 4 seconds
-                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+{@reward-orichalcum} Orichalcum&a!" to {_p}
-                        send "{@prefix} &6&lĐòn kết liễu! &aNhận thêm: &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({@killer-bonus-money})%$&a!" to {_p}
+                        send title "&4&l HẠ GỤC HARD WITHER! " with subtitle "&e+%emFormatMoney({_totalXp})% XP &7| &a+%emFormatMoney({_totalMoney})%$ &7| &6+%{_partOri}% Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7%{_xpNote}%&a, &6+%emFormatMoney({_partMoney})%$&a, &d+%{_partOri}% Orichalcum&a!" to {_p}
+                        send "{@prefix} &6&lĐòn kết liễu! &aNhận thêm: &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({_bonusMoney})%$&a!" to {_p}
                     else:
-                        send title "&4&l THAM GIA HẠ HARD WITHER! " with subtitle "&e+%emFormatMoney({_partXp})% XP &7| &a+%emFormatMoney({@reward-money})%$ &7| &6+{@reward-orichalcum} Orichalcum" to {_p} for 4 seconds
-                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7(tương đương 30 cấp)&a, &6+%emFormatMoney({@reward-money})%$&a, &d+{@reward-orichalcum} Orichalcum&a!" to {_p}
+                        send title "&4&l THAM GIA HẠ HARD WITHER! " with subtitle "&e+%emFormatMoney({_partXp})% XP &7| &a+%emFormatMoney({_partMoney})%$ &7| &6+%{_partOri}% Orichalcum" to {_p} for 4 seconds
+                        send "{@prefix} &aBạn đã gây &e%round({_pDmg})% &asát thương và nhận thưởng: &e+%emFormatMoney({_partXp})% XP &7%{_xpNote}%&a, &6+%emFormatMoney({_partMoney})%$&a, &d+%{_partOri}% Orichalcum&a!" to {_p}
                     play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_p}
 
     # Trường hợp người kết liễu gây dưới 100 sát thương nhưng vẫn hợp lệ nhận thưởng kết liễu
@@ -373,17 +387,19 @@ function hardwitherDefeat(killerUuid: text, deathLoc: location, fromDeathEvent: 
                             add 1 to {hardwither::season-kills::%{_killerUuid}%}
                             set {hardwither::player-cd-until::%{_killerUuid}%} to {_nowTs} + {@player-reward-cooldown-seconds}
                             set {_rewardedAny} to true
-                            emGiveMoney({_killer}, {@killer-bonus-money}, "hardwither_lasthit")
+                            emGiveMoney({_killer}, {_bonusMoney}, "hardwither_lasthit")
                             execute console command "minecraft:experience add %name of {_killer}% %{_bonusXp}% points"
-                            send title "&4&l ĐÒN KẾT LIỄU! " with subtitle "&e+%emFormatMoney({_bonusXp})% XP &7| &a+%emFormatMoney({@killer-bonus-money})%$" to {_killer} for 4 seconds
-                            send "{@prefix} &6&lĐòn kết liễu! &aBạn nhận thêm &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({@killer-bonus-money})%$&a! &7(Gây &f%round({_kDmg})%/{@min-participation-damage} &7sát thương — chưa đủ mốc nhận quà tham gia)" to {_killer}
+                            send title "&4&l ĐÒN KẾT LIỄU! " with subtitle "&e+%emFormatMoney({_bonusXp})% XP &7| &a+%emFormatMoney({_bonusMoney})%$" to {_killer} for 4 seconds
+                            send "{@prefix} &6&lĐòn kết liễu! &aBạn nhận thêm &e+%emFormatMoney({_bonusXp})% XP &a& &6+%emFormatMoney({_bonusMoney})%$&a! &7(Gây &f%round({_kDmg})%/{@min-participation-damage} &7sát thương — chưa đủ mốc nhận quà tham gia)" to {_killer}
                             play sound "entity.player.levelup" with volume 1 and pitch 1.1 to {_killer}
 
     if {_rewardedAny} is true:
         set {hardwither::global-cd-until} to {_nowTs} + {@global-reward-cooldown-seconds}
 
     if {_fromDeathEvent} is not true:
-        drop 1 nether star at {_deathLoc}
+        drop {_starCount} of nether star at {_deathLoc}
+    else if {_starCount} > 1:
+        drop ({_starCount} - 1) of nether star at {_deathLoc}
 
     set {_killerName} to ""
     if {_killerUuid} is not "":

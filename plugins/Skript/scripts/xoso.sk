@@ -1,6 +1,6 @@
 # ==========================================
 # SỰ KIỆN XỔ SỐ MAY MẮN (LOTTERY)
-# Tự động mỗi 10 phút | Thưởng: 100$ - 1.000.000$ (Độc Đắc: 0.5%, các giải khác ngẫu nhiên)
+# Tự động mỗi 10 phút | Thưởng: 100$ - 499.999$ (Độc Đắc ~0.3%: 1.000.000$ - 10.000.000$ + tối đa 1.000.000$ Quỹ)
 # ==========================================
 
 options:
@@ -74,7 +74,7 @@ function startLotteryEvent():
     emRawBroadcast("")
     emRawBroadcast("&8&m--------------------------------------------------")
     emRawBroadcast("{@prefix}&e&lQUAY THƯỞNG %{_evName}% SẮP BẮT ĐẦU!")
-    emRawBroadcast("{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l1.000.000$ &7(phân phối chuẩn, càng cao càng hiếm)!")
+    emRawBroadcast("{@prefix}&7Cơ hội nhận từ &a100$ &7đến &6&l10.000.000$ &7(+ tối đa 1.000.000$ Quỹ • Độc Đắc cực hiếm ~0.3%%)!")
     if ({xoso::pot} ? 0) > 0:
         emRawBroadcast("{@prefix}&6Quỹ Jackpot Cộng Dồn: &e&l+%emFormatMoney({xoso::pot})%$&7!")
     emRawBroadcast("&8&m--------------------------------------------------")
@@ -134,7 +134,7 @@ function rollLotteryFor(p: player):
 
 function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, minimum: number = 0, regularTicket: boolean = false):
     # Nửa phân phối chuẩn |N(0,1)| (CLT: tổng 12 số Uniform(0,1) - 6).
-    # Đỉnh gần mức sàn 100$, giảm mượt theo đường cong chuông lên trần 1.000.000$.
+    # Đỉnh gần mức sàn 100$, giảm mượt theo đường cong chuông. Khi chạm mốc >= 500.000$ (~0.3%) sẽ nổ Giải Độc Đắc (1.000.000$ - 10.000.000$ chưa cộng quỹ).
     if {_forcedRoll} > 0:
         set {_money} to 1000000
     else:
@@ -149,24 +149,34 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         if {_minimum} > 0:
             set {_money} to max({_minimum}, {_money})
 
+    set {_isJackpot} to false
+    if {_money} >= 500000:
+        set {_isJackpot} to true
+        # Phân phối lũy thừa bậc 4: tập trung gần 1tr, tỉ lệ giảm dần lên 10tr (chưa cộng quỹ)
+        set {_jpU} to random number between 0 and 1
+        set {_money} to round(1000000 + (9000000 * ({_jpU} ^ 4)))
+
+    set {_baseMoney} to {_money}
     set {_potBonus} to 0
     set {_pot} to {xoso::pot} ? 0
-    if {_minimum} > 0 or {_regularTicket} is true:
+    if {_minimum} > 0:
+        set {_pot} to 0
+    else if {_regularTicket} is true:
         set {_pot} to 0
 
-    if {_money} >= 500000:
-        # ~0.3%: Giải Độc Đắc (500.000$ - 1.000.000$ + 100% Quỹ)
+    if {_isJackpot} is true:
+        # ~0.3%: Giải Độc Đắc (1.000.000$ - 10.000.000$ + 100% Quỹ, trần quỹ 1.000.000$)
         set {_tier} to "&6&l★ GIẢI ĐỘC ĐẮC ★"
         set {_announce} to 2
         if {_dryRun} is true:
             if {_pot} > 0:
-                set {_potBonus} to {xoso::pot}
+                set {_potBonus} to min(1000000, {_pot})
             else:
-                set {_potBonus} to ({xoso::next_pot} ? 0)
+                set {_potBonus} to min(1000000, {xoso::next_pot} ? 0)
             add {_potBonus} to {_money}
         else if {_pot} > 0:
-            set {_potBonus} to {xoso::pot}
-            set {xoso::pot} to 0
+            set {_potBonus} to min(1000000, {_pot})
+            subtract {_potBonus} from {xoso::pot}
             add {_potBonus} to {_money}
     else if {_money} >= 250000:
         # ~1.0%: Giải Đặc Biệt (250.000$ - 499.999$ + 50% Quỹ)
@@ -174,7 +184,7 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         set {_announce} to 1
         if {_dryRun} is not true:
             if {_pot} > 0:
-                set {_potBonus} to round({xoso::pot} * 0.5)
+                set {_potBonus} to min({_pot}, round({_pot} * 0.5))
                 subtract {_potBonus} from {xoso::pot}
                 add {_potBonus} to {_money}
     else if {_money} >= 100000:
@@ -183,7 +193,7 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         set {_announce} to 1
         if {_dryRun} is not true:
             if {_pot} > 0:
-                set {_potBonus} to round({xoso::pot} * 0.25)
+                set {_potBonus} to min({_pot}, round({_pot} * 0.25))
                 subtract {_potBonus} from {xoso::pot}
                 add {_potBonus} to {_money}
     else if {_money} >= 25000:
@@ -226,6 +236,7 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
             set {xoso::record::player} to name of {_p}
             set {_newRecord} to true
 
+    set {_baseText} to emFormatMoney({_baseMoney})
     set {_moneyText} to emFormatMoney({_money})
     set {_potText} to emFormatMoney({_potBonus})
 
@@ -239,7 +250,7 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         broadcast "&6══════════════════════════════════════════════════"
         broadcast "&6&l★ %{_jackpotHeader}% &e%{_p}% &6&lTRÚNG GIẢI ĐỘC ĐẮC! ★"
         if {_potBonus} > 0:
-            broadcast "&7Phần thưởng: &a&l+%{_moneyText}%$ &e(bao gồm +%{_potText}%$ Quỹ Tích Lũy)!"
+            broadcast "&7Phần thưởng: &a&l+%{_moneyText}%$ &e(gốc %{_baseText}%$ + %{_potText}%$ Quỹ Tích Lũy)!"
         else if {_minimum} > 0:
             broadcast "&6Vé Hoàng Kim &7• &a&l+%{_moneyText}%$"
         else:
@@ -251,7 +262,7 @@ function rollLotteryInternal(p: player, forcedRoll: number, dryRun: boolean, min
         play sound "entity.player.levelup" with volume 1 and pitch 1.2 to all players
         send title "%{_tier}%" with subtitle "&a+%{_moneyText}%$" to {_p} for 3 seconds
         if {_potBonus} > 0:
-            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(+%{_potText}%$ Quỹ Tích Lũy)&7!"
+            broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$ &e(gốc %{_baseText}%$ + %{_potText}%$ Quỹ Tích Lũy)&7!"
         else:
             broadcast "{@prefix}&e%{_p}% &7vừa trúng %{_tier}% &7và nhận &a+%{_moneyText}%$&7!"
     else:
@@ -294,7 +305,7 @@ function openXosoGUI(p: player):
     set {_capTxt} to "Không giới hạn"
     if {_dailyCap} > 0:
         set {_capTxt} to "%{_usedToday}%/%{_dailyCap}% lượt/ngày thực"
-    set slot 6 of {_gui} to 1 of paper named "&b&lQuỹ Jackpot Cộng Dồn & Thể Lệ" with lore "&7• Tự động quay mỗi &e{@interval-minutes} phút thực", "&7• Yêu cầu hoạt động trong &e5 phút &7gần nhất", "&7• Miễn phí hôm nay: &f%{_capTxt}%", "&7• Quỹ Jackpot cộng dồn: &e&l%emFormatMoney({_potTotal})%$&8/1.000.000$", "&8  (Tiêu tiền góp 10%% • Rèn & Bán quặng góp 50%% • Độc Đắc tối đa 2.000.000$)", "&8  (Độc Đắc 100%%, Đặc Biệt 50%%, Nhất 25%% • chưa trúng giữ sang kỳ sau)" and "&7• Số người tối thiểu: &f{@min-players}"
+    set slot 6 of {_gui} to 1 of paper named "&b&lQuỹ Jackpot Cộng Dồn & Thể Lệ" with lore "&7• Tự động quay mỗi &e{@interval-minutes} phút thực", "&7• Yêu cầu hoạt động trong &e5 phút &7gần nhất", "&7• Miễn phí hôm nay: &f%{_capTxt}%", "&7• Quỹ Jackpot cộng dồn: &e&l%emFormatMoney({_potTotal})%$&8/1.000.000$", "&8  (Tiêu tiền góp 10%% • Rèn & Bán quặng góp 50%% • Độc Đắc tối đa 11.000.000$)", "&8  (Độc Đắc 100%%, Đặc Biệt 50%%, Nhất 25%% • chưa trúng giữ sang kỳ sau)" and "&7• Số người tối thiểu: &f{@min-players}"
 
     # Bảng 7 hạng giải (Slot 10..16) — phân phối nửa chuẩn |N(0,1)|
     set slot 10 of {_gui} to 1 of coal named "&7Giải Khuyến Khích" with lore "&7Tiền thưởng: &a100$ - 999$" and "&7Tỉ lệ: &f~45.6%%"
@@ -303,7 +314,7 @@ function openXosoGUI(p: player):
     set slot 13 of {_gui} to 1 of diamond named "&b&l✦ Giải Nhì" with lore "&7Tiền thưởng: &a25.000$ - 99.999$" and "&7Tỉ lệ: &f~11.5%%"
     set slot 14 of {_gui} to 1 of emerald named "&d&l✦ Giải Nhất" with lore "&7Tiền thưởng: &a100.000$ - 249.999$ &8(+25%% Quỹ)" and "&7Tỉ lệ: &f~3.6%%"
     set slot 15 of {_gui} to 1 of amethyst shard named "&c&l✦ Giải Đặc Biệt" with lore "&7Tiền thưởng: &a250.000$ - 499.999$ &8(+50%% Quỹ)" and "&7Tỉ lệ: &f~1.0%%"
-    set slot 16 of {_gui} to 1 of enchanted golden apple named "&6&l★ GIẢI ĐỘC ĐẮC ★" with lore "&7Tiền thưởng: &a&l500.000$ - 1.000.000$ &8(+100%% Quỹ)" and "&7Tỉ lệ: &e~0.3%%"
+    set slot 16 of {_gui} to 1 of enchanted golden apple named "&6&l★ GIẢI ĐỘC ĐẮC ★" with lore "&7Tiền thưởng: &a&l1.000.000$ - 10.000.000$ &8(+100%% Quỹ, max 1tr)", "&8(Càng gần 10tr càng hiếm)" and "&7Tỉ lệ: &e~0.3%%"
 
     set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
     set slot 22 of {_gui} to 1 of sunflower named "&a&lLàm Mới" with lore "&7Cập nhật lại thời gian đếm ngược"

@@ -9,7 +9,7 @@ options:
     em-chat-broadcast: false
     em-eco-log: true
     em-eco-log-file: economy.log
-    # Trần Quỹ Jackpot Xổ Số cộng dồn (tối đa 1.000.000$ → Độc Đắc tối đa 2.000.000$)
+    # Trần Quỹ Jackpot Xổ Số cộng dồn (tối đa 1.000.000$ → Độc Đắc 1tr-10tr + quỹ tối đa 11.000.000$)
     em-xoso-pot-cap: 1000000
     em-eco-log-min: 500
 

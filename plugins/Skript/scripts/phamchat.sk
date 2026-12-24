@@ -588,28 +588,28 @@ function openPhamChatGUI(p: player):
     set {_sell} to 1 of emerald
     set name of {_sell} to "&a&l✦ BÁN KIM LOẠI QUÝ ✦"
     if {_tongSL} > 0:
-        set lore of {_sell} to "&7Trong túi đang có: &e%{_tongSL}% món", "&7Tổng tiền nhận được: &a&l%{_tongTien}%$", "" and "&a▶ Click để bán tất cả (/banpc)!"
+        set lore of {_sell} to "&7Trong túi đang có: &e%{_tongSL}% món", "&7Tổng tiền nhận được: &a&l%emFormatMoney({_tongTien})%$", "" and "&a▶ Click để bán tất cả (/banpc)!"
     else:
         set lore of {_sell} to "&7Túi đồ chưa có kim loại quý", "&7nào để bán.", "" and "&8Hãy đào vàng, kim cương hoặc netherite!"
     set slot 6 of {_gui} to {_sell}
 
     set {_mit} to 1 of iron ingot
     set name of {_mit} to getQualityDisplayName("mithril", "hiem")
-    set {_mitLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_mithril}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_mitLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a%emFormatMoney({@gia_mithril})%$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_mit} to {_mitLore::*}
     set item model of {_mit} to "survival_events:mithril"
     set slot 11 of {_gui} to {_mit}
 
     set {_ada} to 1 of iron ingot
     set name of {_ada} to getQualityDisplayName("adamantite", "huyenthoai")
-    set {_adaLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_adamantite}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_adaLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a%emFormatMoney({@gia_adamantite})%$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ada} to {_adaLore::*}
     set item model of {_ada} to "survival_events:adamantite"
     set slot 13 of {_gui} to {_ada}
 
     set {_ori} to 1 of iron ingot
     set name of {_ori} to getQualityDisplayName("orichalcum", "thanthoai")
-    set {_oriLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a{@gia_orichalcum}$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
+    set {_oriLore::*} to "&7Nguồn: &eVàng / Kim Cương / Netherite", "&7Giá gốc: &a%emFormatMoney({@gia_orichalcum})%$", "&7Rèn thường tối đa: &ex32 &7(100 bậc)", "&7Rèn đôi tối đa: &ex64" and "&8Rèn để tăng giá trị trước khi bán"
     set lore of {_ori} to {_oriLore::*}
     set item model of {_ori} to "survival_events:orichalcum"
     set slot 15 of {_gui} to {_ori}

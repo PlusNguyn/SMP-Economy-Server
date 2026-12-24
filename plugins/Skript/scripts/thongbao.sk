@@ -63,8 +63,8 @@ function thongbaoSend(idx: number):
         send formatted " &7Xem bảng giá tại <hover:show_text:'<aqua>Nhấp để mở Câu Cá Kỷ Lục'><click:run_command:'/kylucca'>&b&n[/kylucca]</click></hover><reset> &7• bán nhanh tại <hover:show_text:'<aqua>Nhấp để bán cá'><click:run_command:'/banca'>&b&n[/banca]</click></hover><reset>!" to all players
     else if {_idx} is 15:
         send formatted " &e&l✦ XỔ SỐ MAY MẮN & JACKPOT ✦" to all players
-        send formatted " &7Mỗi 10 phút thực quay <hover:show_text:'<yellow>Nhấp để mở Xổ Số'><click:run_command:'/xoso'>&e&n[/xoso]</click></hover><reset> &7(phân phối chuẩn &a100$–1.000.000$&7)!" to all players
-        send formatted " &7Quỹ Jackpot tối đa &61.000.000$ &8(tiêu tiền 10%%, rèn & bán quặng 50%% → Độc Đắc max 2tr)!" to all players
+        send formatted " &7Mỗi 10 phút thực quay <hover:show_text:'<yellow>Nhấp để mở Xổ Số'><click:run_command:'/xoso'>&e&n[/xoso]</click></hover><reset> &7(Độc Đắc &6&l1tr–10tr$&7, cực hiếm ~0.3%%)!" to all players
+        send formatted " &7Quỹ Jackpot tối đa &61.000.000$ &8(tiêu tiền 10%%, rèn & bán quặng 50%% → Độc Đắc max 11tr)!" to all players
     else if {_idx} is 16:
         send formatted " &6&l✦ ĐIỂM DANH & RƯƠNG QUÀ ✦" to all players
         send formatted " &7Nhận quà mỗi ngày tại <hover:show_text:'<gold>Nhấp để nhận quà'><click:run_command:'/rewards'>&6&n[/rewards]</click></hover><reset> &7• mở rương kho báu tại <hover:show_text:'<gold>Nhấp để tới khu Crates'><click:run_command:'/warp crates'>&6&n[/warp crates]</click></hover><reset>!" to all players

@@ -399,11 +399,11 @@ function openRandomEffectGUI(p: player):
         if {randomeffect::cleansed::%{_uuid}%} is true:
             set {_cleanseItem} to 1 of lime dye named "&a&l✔ ĐÃ TẨY SẠCH DEBUFF" with lore "&7Bạn đã giải trừ hiệu ứng xấu." and "&7Buff &a%{randomeffect::buff-name::%{_uuid}%}% &7vẫn đang hiệu lực!"
         else if {randomeffect::debuff-name::%{_uuid}%} is set:
-            set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Debuff đang dính: &c%{randomeffect::debuff-name::%{_uuid}%}%", "&7Chi phí tẩy giải: &a{@cleanse-cost}$", "&7Số dư hiện tại: &f%balance of {_p}%$", "" and "&a▶ Click để xóa Debuff & giữ trọn Buff!"
+            set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Debuff đang dính: &c%{randomeffect::debuff-name::%{_uuid}%}%", "&7Chi phí tẩy giải: &a%emFormatMoney({@cleanse-cost})%$", "&7Số dư hiện tại: &f%emFormatMoney(balance of {_p})%$", "" and "&a▶ Click để xóa Debuff & giữ trọn Buff!"
         else:
             set {_cleanseItem} to 1 of milk bucket named "&7Tẩy Sạch Debuff" with lore "&7Bạn không dính Debuff nào trong đợt này."
     else:
-        set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Khi sự kiện kích hoạt, bạn có thể chi", "&a{@cleanse-cost}$ &7để xóa bỏ Debuff mà vẫn" and "&7giữ nguyên Buff trong suốt 10 phút!"
+        set {_cleanseItem} to 1 of milk bucket named "&e&l✦ TẨY SẠCH DEBUFF ✦" with lore "&7Khi sự kiện kích hoạt, bạn có thể chi", "&a%emFormatMoney({@cleanse-cost})%$ &7để xóa bỏ Debuff mà vẫn" and "&7giữ nguyên Buff trong suốt 10 phút!"
     set slot 13 of {_gui} to {_cleanseItem}
 
     # Slot 15: Debuff hiện tại + Danh sách 6 Debuff

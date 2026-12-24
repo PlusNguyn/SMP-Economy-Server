@@ -614,7 +614,7 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
 
     set {_info} to 1 of clock
     set name of {_info} to "&e&l✦ %{_name}% ✦"
-    set {_infoLore::*} to "&7Hệ số hiện tại: &e&lx%{_multShow}%" and "&7Giá trị bán: &a%{_value}%$"
+    set {_infoLore::*} to "&7Hệ số hiện tại: &e&lx%{_multShow}%" and "&7Giá trị bán: &a%emFormatMoney({_value})%$"
     if {_track} is "normal":
         add "&7Chế độ: &aRèn Thường &8(%{_steps}%/{@max-steps} bậc)" to {_infoLore::*}
     else if {_track} is "double":
@@ -686,7 +686,7 @@ function cuocDoiRenderGUI(p: player, gui: inventory):
     # Ô 22: Lấy phôi ra
     set {_cash} to 1 of emerald block
     set name of {_cash} to "&a&l✔ LẤY KIM LOẠI RA"
-    set lore of {_cash} to "&7Phôi hiện tại: &e%{_name}%", "&7Hệ số: &e&lx%{_multShow}% &8(&a%{_value}%$&8)", "", and "&a▶ Click để lấy ra khỏi lò!"
+    set lore of {_cash} to "&7Phôi hiện tại: &e%{_name}%", "&7Hệ số: &e&lx%{_multShow}% &8(&a%emFormatMoney({_value})%$&8)", "", and "&a▶ Click để lấy ra khỏi lò!"
     set slot 22 of {_gui} to {_cash}
 
     set slot 26 of {_gui} to 1 of barrier named "&c&lĐóng Menu"

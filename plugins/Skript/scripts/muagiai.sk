@@ -2300,7 +2300,7 @@ function buildPhaItem(phaIdx: number, currentPha: number, nextPha6: text) :: ite
         set {_it} to 1 of golden carrot
         set {_title} to "Pha 2: Ngày Kinh Tế"
         set {_time} to "06:00 -> 18:00"
-        set {_desc} to "50%% Bội Thu / 50%% Hội Câu Cá (x2 hoặc x3 tỉ lệ đồ hiếm)"
+        set {_desc} to "50%% Bội Thu / 50%% Hội Câu Cá (x2, x3 hoặc x4 tỉ lệ đồ hiếm)"
     else if {_phaIdx} is 3:
         set {_it} to 1 of campfire
         set {_title} to "Pha 3: Ngày Nghỉ"
@@ -2432,7 +2432,7 @@ function openSukienGUI(p: player):
     if {xoso::record::amount} is set:
         set {_recText} to "%{xoso::record::player}% (%emFormatMoney({xoso::record::amount})%$)"
     set {_potText} to emFormatMoney(({xoso::pot} ? 0) + ({xoso::next_pot} ? 0))
-    set lore of {_xosoItem} to "&7Độc Đắc: &6&l1.000.000$ &7(0.5%%) • Mỗi 10 phút", "&7Jackpot cộng dồn: &e%{_potText}%$", "&7Kỷ lục server: &e%{_recText}%", "" and "&e▶ Click để mở /xoso!"
+    set lore of {_xosoItem} to "&7Độc Đắc: &6&l1tr - 10tr$ &7(~0.3%%) • Mỗi 10 phút", "&7Jackpot cộng dồn: &e%{_potText}%$&8/1.000.000$", "&7Kỷ lục server: &e%{_recText}%", "" and "&e▶ Click để mở /xoso!"
     set slot 12 of {_gui} to {_xosoItem}
 
     set {_reItem} to 1 of ender eye
@@ -2450,7 +2450,7 @@ function openSukienGUI(p: player):
         else:
             set slot 16 of {_gui} to 1 of anvil named "&c&l⚒ LÒ RÈN (ĐANG CÓ PHÔI!)" with lore "&7Bạn đang có phôi kim loại trong lò!", "" and "&a▶ Click ngay để mở /ren!"
     else:
-        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 98/95/90/80/70/60/50/30%%, phí 5%% giá gốc/nhát, từ bậc 80 có nguy cơ vỡ phôi", "&7• Rèn đôi: x2 → x64, may rủi cao", "" and "&8Hiện chưa có phôi nào trong lò"
+        set slot 16 of {_gui} to 1 of iron ingot named "&6&l⚒ LÒ RÈN KIM LOẠI" with lore "&7Cầm kim loại quý trên tay rồi gõ &a/ren", "&7• Rèn thường: 100 bậc (x32), tỉ lệ 99/80/70/60/50/30%%, phí 3%% + 2%%/10 bậc, 1–50 an toàn, 51–60 rớt bậc, từ 61 vỡ 15/25/35%%", "&7• Rèn đôi: x2 → x64, tỉ lệ 55/50/45/40/35/30%%", "" and "&8Hiện chưa có phôi nào trong lò"
 
     # === HÀNG 3 (19, 21, 23, 25): HOẠT ĐỘNG & KINH TẾ ===
     set slot 19 of {_gui} to 1 of chest named "&e&l✈ HÒM THÍNH TIẾP TẾ" with lore "&7Xem tọa độ, khoảng cách & hạng hòm", "" and "&e▶ Click để mở /homthinh"
@@ -2472,7 +2472,7 @@ function openSukienGUI(p: player):
     set {_boithuItem} to 1 of wheat
     set name of {_boithuItem} to "&a&l🌾 BỘI THU & ĐỒ PHẨM CHẤT"
     if {_pcCash} > 0:
-        set lore of {_boithuItem} to "&7Đồ phẩm chất trong túi: &a&l+%{_pcCash}%$", "", "&e▶ Chuột trái: &fXem tỉ lệ & bảng giá (/boithu)" and "&a▶ Chuột phải: &lBÁN NHANH TOÀN BỘ (/banpc)!"
+        set lore of {_boithuItem} to "&7Đồ phẩm chất trong túi: &a&l+%emFormatMoney({_pcCash})%$", "", "&e▶ Chuột trái: &fXem tỉ lệ & bảng giá (/boithu)" and "&a▶ Chuột phải: &lBÁN NHANH TOÀN BỘ (/banpc)!"
     else:
         set lore of {_boithuItem} to "&7Túi đồ chưa có quặng/nông sản phẩm chất", "" and "&e▶ Chuột trái: &fXem tỉ lệ & bảng giá (/boithu)"
     set slot 23 of {_gui} to {_boithuItem}
@@ -2480,7 +2480,7 @@ function openSukienGUI(p: player):
     set {_caItem} to 1 of tropical fish
     set name of {_caItem} to "&b&l🐟 HỘI CÂU CÁ & CÁ QUÝ"
     if {_fishCash} > 0:
-        set lore of {_caItem} to "&7Cá quý trong túi: &a&l+%{_fishCash}%$", "", "&b▶ Chuột trái: &fXem kỷ lục & giá cá (/kylucca)" and "&a▶ Chuột phải: &lBÁN NHANH TẤT CẢ CÁ (/banca)!"
+        set lore of {_caItem} to "&7Cá quý trong túi: &a&l+%emFormatMoney({_fishCash})%$", "", "&b▶ Chuột trái: &fXem kỷ lục & giá cá (/kylucca)" and "&a▶ Chuột phải: &lBÁN NHANH TẤT CẢ CÁ (/banca)!"
     else:
         set lore of {_caItem} to "&7Túi đồ chưa có cá quý", "" and "&b▶ Chuột trái: &fXem kỷ lục & giá cá (/kylucca)"
     set slot 25 of {_gui} to {_caItem}

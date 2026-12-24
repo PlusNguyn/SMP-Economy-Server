@@ -10,6 +10,7 @@ options:
     challenge-base-min: 5000
     challenge-base-max: 12000
     challenge-base-chance: 2
+    challenge-retry-delay-seconds: 3
     afk-timeout-seconds: 180
     same-spot-afk-limit: 10
 
@@ -172,6 +173,31 @@ function fishChallengeCashOut(p: player, isAutoClose: boolean):
     if {_reward} >= 50000:
         emRawBroadcast("&6&l[Cá Thử Thách] &e%{_p}% &fđã chốt &6Cá Vàng Thử Thách &7(lần %{_step}%/4, x%{_mult}%) &fnhận &a&l%emFormatMoney({_reward})%$&f!")
 
+function fishChallengeCelebrate4(p: player, reward: number):
+    set {_pName} to name of {_p}
+    set {_rewardTxt} to emFormatMoney({_reward})
+    emRawBroadcast("&6══════════════════════════════════════════════════")
+    emRawBroadcast("&6&l★ KỲ TÍCH CÁ THỬ THÁCH! &e%{_pName}% &fvượt qua cả &c4/4 lần &f(&bx24&f) — thưởng &a&l%{_rewardTxt}%$&f!")
+    emRawBroadcast("&6══════════════════════════════════════════════════")
+    send title "&6&l★ CÁ THỬ THÁCH 4/4 ★" with subtitle "&e%{_pName}% &fđạt &bx24 &f— &a&l%{_rewardTxt}%$" to all players for 4 seconds
+    play sound "ui.toast.challenge_complete" with volume 1 and pitch 1.0 to all players
+    play sound "entity.firework_rocket.large_blast" with volume 1 and pitch 1.1 to all players
+    play sound "entity.firework_rocket.twinkle" with volume 1 and pitch 1.1 to all players
+    if {_p} is online:
+        launch ball large colored yellow, orange and red fading to white at location of {_p} with duration 0
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.8 1.0 0.8 0.35 80 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:end_rod ~ ~1.2 ~ 0.9 1.0 0.9 0.08 40 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:flame ~ ~1.0 ~ 0.7 0.8 0.7 0.05 35 force"
+        execute console command "minecraft:execute at %{_pName}% run particle minecraft:firework ~ ~1.5 ~ 1.0 1.0 1.0 0.15 45 force"
+        wait 8 ticks
+        if {_p} is online:
+            launch ball large colored aqua, purple and white fading to yellow at location of {_p} with duration 0
+            execute console command "minecraft:execute at %{_pName}% run particle minecraft:totem_of_undying ~ ~1.4 ~ 1.0 1.0 1.0 0.4 60 force"
+            wait 8 ticks
+            if {_p} is online:
+                launch ball large colored lime, yellow and white fading to orange at location of {_p} with duration 0
+                execute console command "minecraft:execute at %{_pName}% run particle minecraft:firework ~ ~1.6 ~ 1.1 1.1 1.1 0.18 50 force"
+
 function openChallengeFishGUI(p: player):
     set {_uuid} to uuid of {_p}
     if {cauca::challenge::%{_uuid}%::active} is not true:
@@ -214,13 +240,15 @@ function openChallengeFishGUI(p: player):
         set {_nextReward} to fishChallengeReward({_base}, {_nextStep})
         set {_retry} to 1 of fishing rod
         set name of {_retry} to "&e&l↺ THẢ ĐỂ CÂU LẠI (Lần %{_nextStep}%/4)"
-        set lore of {_retry} to "&7Tỉ lệ thành công: &a%{_chance}%%%", "&7Hệ số mới: &bx%{_nextMult}%", "&7Tiền nếu thắng: &6&l%emFormatMoney({_nextReward})%$", "&c⚠ Thất bại sẽ mất cá & toàn bộ tiền!", "" and "&e▶ Click để thử vận may!"
+        set lore of {_retry} to "&7Tỉ lệ thành công: &a%{_chance}%%%", "&7Hệ số mới: &bx%{_nextMult}%", "&7Tiền nếu thắng: &6&l%emFormatMoney({_nextReward})%$", "&7Thời gian chờ giữa mỗi lần: &e{@challenge-retry-delay-seconds}s", "&c⚠ Thất bại sẽ mất cá & toàn bộ tiền!", "" and "&e▶ Click để thử vận may!"
         set slot 15 of {_gui} to {_retry}
     else:
         set {_maxBtn} to 1 of barrier
         set name of {_maxBtn} to "&c&lĐÃ ĐẠT TỐI ĐA (4/4)"
         set lore of {_maxBtn} to "&7Bạn đã hoàn thành cả 4 lần thử thách!" and "&aHãy bấm NHẬN TIỀN NGAY ở bên trái."
         set slot 15 of {_gui} to {_maxBtn}
+
+    set slot 26 of {_gui} to 1 of barrier named "&c&lGiữ Cá & Đóng" with lore "&7Cá vẫn được giữ lại." and "&eMở lại bằng &f/cathuthach &ehoặc &f/cauca"
 
     open {_gui} to {_p}
     delete {cauca::challenge::%{_uuid}%::handling}
@@ -254,7 +282,7 @@ function taoCa(loai: text, pham: text, kg: number) :: item:
     else:
         return air
     set name of {_ca} to "&f%{_ten}% &8[%{_tag}%&8]"
-    set lore of {_ca} to "&7Phẩm chất: %{_tag}%", "&7Cân nặng: &e%{_kg}% kg", "&7Giá trị: &a%{_gia}%$" and "&8Dùng /banca để bán lấy tiền"
+    set lore of {_ca} to "&7Phẩm chất: %{_tag}%", "&7Cân nặng: &e%{_kg}% kg", "&7Giá trị: &a%emFormatMoney({_gia})%$" and "&8Dùng /banca để bán lấy tiền"
     set persistent data tag "survival_events:fish-price" of {_ca} to {_gia}
     set persistent data tag "survival_events:fish-tier" of {_ca} to {_pham}
     return {_ca}
@@ -503,20 +531,27 @@ function openCauCaGUI(p: player):
         set slot loop-value of {_gui} to {_pane}
 
     set {_totalHeso} to fishRateMultiplier({_p})
+    set {_hesoShow} to round({_totalHeso} * 100) / 100
     set {_info} to 1 of fishing rod
     set name of {_info} to "&b&l✦ TỈ LỆ KHI CÂU TRÚNG CÁ ✦"
-    set lore of {_info} to "&7Hệ số hiện tại: &ax%{_totalHeso}% &7(gồm các thưởng đang dùng)"
+    set lore of {_info} to "&7Hệ số hiện tại: &ax%{_hesoShow}% &7(gồm các thưởng đang dùng)"
     if {em::active} is "FISHING":
-        add "&bHội Câu Cá đang mở đến 18:00 • May Mắn II" to lore of {_info}
+        add "&bHội Câu Cá đang mở (x%({cauca::heso} ? 1)% đến 18:00) • May Mắn II" to lore of {_info}
     if fishHasVipRod({_p}) is true:
         add "&3Hải Vương: Tự kéo khi cá cắn, +20%% kg (tối đa 1.000 kg), +300$/cá" to lore of {_info}
     if {vq::bait-sec::%uuid of {_p}%} is set:
-        add "&bMồi Câu x2: còn %{vq::bait-sec::%uuid of {_p}%}%s (tổng tỉ lệ tối đa 100%%)" to lore of {_info}
+        set {_baitSec} to {vq::bait-sec::%uuid of {_p}%}
+        set {_baitMin} to floor({_baitSec} / 60)
+        set {_baitRem} to mod({_baitSec}, 60)
+        if {_baitMin} > 0:
+            add "&bMồi Câu x2: còn %{_baitMin}%p %{_baitRem}%s (3 phẩm đầu tối đa 99,5%%)" to lore of {_info}
+        else:
+            add "&bMồi Câu x2: còn %{_baitRem}%s (3 phẩm đầu tối đa 99,5%%)" to lore of {_info}
     add "&6Thủy Thần: 0,5%% cố định" to lore of {_info}
     add "&dThủy Quái: %round(2 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
     add "&aKhổng Lồ: %round(4 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
     add "&bĐột Biến: %round(8.5 * {_totalHeso} * 100) / 100%%%" to lore of {_info}
-    add "&6Cá Thử Thách: %round(min(10, {@challenge-base-chance} * {_totalHeso}) * 100) / 100%%%" to lore of {_info}
+    add "&6Cá Thử Thách: %round(min(10, {@challenge-base-chance} * {_totalHeso}) * 100) / 100%%% &8(tối đa 10%%)" to lore of {_info}
     set slot 2 of {_gui} to {_info}
 
     set {_rec} to 1 of nether star
@@ -543,7 +578,7 @@ function openCauCaGUI(p: player):
     set {_sell} to 1 of emerald
     set name of {_sell} to "&a&l✦ BÁN TẤT CẢ CÁ QUÝ ✦"
     if {_tongca} > 0:
-        set lore of {_sell} to "&7Cá quý trong túi: &e%{_tongca}% con", "&7Tổng tiền nhận được: &a&l%{_tongtien}%$", "" and "&a▶ Click để bán ngay (/banca)!"
+        set lore of {_sell} to "&7Cá quý trong túi: &e%{_tongca}% con", "&7Tổng tiền nhận được: &a&l%emFormatMoney({_tongtien})%$", "" and "&a▶ Click để bán ngay (/banca)!"
     else:
         set lore of {_sell} to "&7Bạn chưa có cá quý", "&7trong túi đồ để bán.", "" and "&8Hãy câu cá để săn cá quý!"
     set slot 6 of {_gui} to {_sell}
@@ -551,9 +586,10 @@ function openCauCaGUI(p: player):
     set slot 10 of {_gui} to 1 of cod named "&b&lĐột Biến" with lore "&7Cân nặng gốc: 2–6 kg" and "&a30$/kg • 60–180$"
     set slot 12 of {_gui} to 1 of salmon named "&a&lKhổng Lồ" with lore "&7Cân nặng gốc: 8–25 kg" and "&a40$/kg • 320–1.000$"
     set slot 14 of {_gui} to 1 of pufferfish named "&d&lThủy Quái" with lore "&7Cân nặng gốc: 30–100 kg" and "&a120$/kg • 3.600–12.000$"
+    set {_ttRateTxt} to emFormatMoney({@price-thuythan-per-kg})
     set {_ttMinTxt} to emFormatMoney(150 * {@price-thuythan-per-kg})
     set {_ttMaxTxt} to emFormatMoney({@max-fish-price})
-    set slot 16 of {_gui} to 1 of tropical fish named "&6&l★ Thủy Thần ★" with lore "&7Cân nặng: 150–1.000 kg", "&a{@price-thuythan-per-kg}$/kg • %{_ttMinTxt}%–%{_ttMaxTxt}%$" and "&7Giá bán tối đa kể cả Mũ Chiêu Tài: %{_ttMaxTxt}%$"
+    set slot 16 of {_gui} to 1 of tropical fish named "&6&l★ Thủy Thần ★" with lore "&7Cân nặng: 150–1.000 kg", "&a%{_ttRateTxt}%$/kg • %{_ttMinTxt}%–%{_ttMaxTxt}%$" and "&7Giá bán tối đa kể cả Mũ Chiêu Tài: %{_ttMaxTxt}%$"
 
     set slot 18 of {_gui} to 1 of arrow named "&e&l◀ Quay về /sukien" with lore "&7Mở lại menu sự kiện tổng hợp"
     if {cauca::challenge::%uuid of {_p}%::active} is true:
@@ -585,6 +621,14 @@ on inventory click:
             set {_step} to {cauca::challenge::%{_uuid}%::step} ? 0
             if {_step} >= 4:
                 stop
+            set {_nowTs} to unix timestamp of now
+            set {_cdUntil} to {cauca::challenge::%{_uuid}%::retry-cd-until} ? 0
+            if {_nowTs} < {_cdUntil}:
+                set {_left} to ceil({_cdUntil} - {_nowTs})
+                send "&6&l[Cá Thử Thách] &eVui lòng chờ &f%{_left}%s &etrước khi thả câu lại!" to player
+                play sound "block.note_block.bass" with volume 0.7 and pitch 0.8 to player
+                stop
+            set {cauca::challenge::%{_uuid}%::retry-cd-until} to {_nowTs} + {@challenge-retry-delay-seconds}
             set {_nextStep} to {_step} + 1
             set {_chance} to fishChallengeSuccessRate({_nextStep})
             set {_roll} to random integer between 1 and 100
@@ -597,8 +641,11 @@ on inventory click:
                 play sound "entity.player.levelup" with volume 0.9 and pitch (1 + ({_nextStep} * 0.15)) to player
                 send "&6&l[Cá Thử Thách] &aTHÀNH CÔNG lần %{_nextStep}%/4! &fPhần thưởng nâng lên &bx%{_newMult}% &8→ &a&l%emFormatMoney({_newReward})%$&f!" to player
                 if {_nextStep} >= 4:
-                    emRawBroadcast("&6&l[Cá Thử Thách] &e%player% &fvượt qua cả &c4/4 lần thử thách &f(x24) với phần thưởng &a&l%emFormatMoney({_newReward})%$&f!")
-                openChallengeFishGUI(player)
+                    openChallengeFishGUI(player)
+                    fishChallengeCelebrate4(player, {_newReward})
+                else:
+                    emRawBroadcast("&6&l[Cá Thử Thách] &e%player% &fđã lên lần &a%{_nextStep}%/4 &f(&bx%{_newMult}% &8→ &a&l%emFormatMoney({_newReward})%$&f)!")
+                    openChallengeFishGUI(player)
             else:
                 set {cauca::challenge::%{_uuid}%::handling} to true
                 set {_lost} to {cauca::challenge::%{_uuid}%::current} ? 0
@@ -607,6 +654,8 @@ on inventory click:
                 close inventory of player
                 play sound "entity.item.break" with volume 1 and pitch 0.7 to player
                 send "&6&l[Cá Thử Thách] &cTHẤT BẠI ở lần %{_nextStep}%/4 (&e%{_chance}%%%&c)! Con cá đã vùng thoát, bạn mất &e%emFormatMoney({_lost})%$&c." to player
+        else if {_s} is 26:
+            close inventory of player
         stop
     if name of player's current inventory is "{@gui-title}":
         cancel event
